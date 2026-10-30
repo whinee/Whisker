@@ -48,11 +48,9 @@ docker-compose.yml
 #                                 GITIGNORE.IO                                 #
 ################################################################################
 
-# Created by https://www.toptal.com/developers/gitignore/api/linux,macos,python,windows,visualstudiocode
-# Edit at https://www.toptal.com/developers/gitignore?templates=linux,macos,python,windows,visualstudiocode
-
-# Created by https://www.toptal.com/developers/gitignore/api/linux,macos,python,windows,visualstudiocode
-# Edit at https://www.toptal.com/developers/gitignore?templates=linux,macos,python,windows,visualstudiocode
+# Generated from gitignore.io-fetched templates
+# Targets: linux,macos,python,windows,visualstudiocode
+# Last updated: 2026-10-30 12:24:37 UTC
 
 ### Linux ###
 *~
@@ -76,7 +74,8 @@ docker-compose.yml
 .LSOverride
 
 # Icon must end with two \r
-Icon
+Icon
+
 
 # Thumbnails
 ._*
@@ -273,25 +272,6 @@ poetry.toml
 # LSP config files
 pyrightconfig.json
 
-### VisualStudioCode ###
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-!.vscode/*.code-snippets
-
-# Local History for Visual Studio Code
-.history/
-
-# Built Visual Studio Code Extensions
-*.vsix
-
-### VisualStudioCode Patch ###
-# Ignore all local history of files
-.history
-.ionide
-
 ### Windows ###
 # Windows thumbnail cache files
 Thumbs.db
@@ -318,7 +298,27 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
+### VisualStudioCode ###
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+
+# Local History for Visual Studio Code
+.history/
+
+# Built Visual Studio Code Extensions
+*.vsix
+
+### VisualStudioCode Patch ###
+# Ignore all local history of files
+.history
+.ionide
+
 # End of https://www.toptal.com/developers/gitignore/api/linux,macos,python,windows,visualstudiocode
+
 !dev/tmp/.gitkeep
 !**/tmp/.gitkeep
 !dev/values/config/*.test.yaml
