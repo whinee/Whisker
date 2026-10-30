@@ -1,0 +1,37 @@
+[project]
+name = "whisker"
+version = "0.1.0"
+description = "Whisker? I barely know 'er!"
+readme = "docs/README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [
+    { name = "Lyra Phasma <whinyaan@disroot.org>" },
+]
+dependencies = []
+
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = ["setuptools>=64"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "whisker*"]
+
+[dependency-groups]
+dev = [
+    "black>=25.1.0",
+    "mypy>=1.15.0",
+    "no-implicit-optional>=1.4",
+    "pdoc3>=0.11.5",
+    "pytest>=8.0.0",
+    "ruff>=0.9.6",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.mypy]
+strict = true
+exclude = ["dev"]
