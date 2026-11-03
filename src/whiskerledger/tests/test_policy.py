@@ -1,0 +1,58 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from whiskerledger.policy import IndexPolicy
+
+
+def test_default_policy_excludes_life_admin_and_ai_memory():
+    policy = IndexPolicy(Path(__file__).parents[1] / "config" / "index-policy.yaml")
+    assert policy.excluded("jdex", "10-19 Life Admin/notes.md", {})
+    assert policy.excluded(
+        "jdex", "00-09 System/00 Management/05 AI/memory/profile/background.md", {}
+    )
+    assert not policy.excluded("jdex", "20-29 Sysadmin/21 Devices/server.md", {})
+
+
+def test_frontmatter_can_opt_out():
+    policy = IndexPolicy(Path(__file__).parents[1] / "config" / "index-policy.yaml")
+    assert policy.excluded("jdex", "notes/private.md", {"ai_index": False})
+    # Explicit opt-in remains allowed if not matching exclude rules
+    assert not policy.excluded("jdex", "notes/public.md", {"ai_index": True})
+
+
+def test_path_traversal_non_canonical_paths_cannot_bypass_exclusions():
+    """Verify non-canonical paths (../, ./) are rejected or cannot bypass policy."""
+    policy = IndexPolicy(Path(__file__).parents[1] / "config" / "index-policy.yaml")
+
+    # Non-canonical paths attempting to disguise excluded prefixes
+    assert policy.excluded_path("jdex", "allowed/../10-19 Life Admin/secret.md")
+    assert policy.excluded_path("jdex", "./10-19 Life Admin/secret.md")
+    assert policy.excluded_path(
+        "jdex", "20-29 Sysadmin/../../10-19 Life Admin/notes.md"
+    )
+
+    # Paths with dot-segments anywhere are treated as excluded
+    assert policy.excluded_path("jdex", "../escape.md")
+    assert policy.excluded_path("jdex", "foo/./bar.md")
+
+
+def test_hidden_directories_and_files_are_excluded():
+    policy = IndexPolicy(Path(__file__).parents[1] / "config" / "index-policy.yaml")
+    assert policy.excluded_path("jdex", ".git/config.md")
+    assert policy.excluded_path("jdex", "subfolder/.hidden_note.md")
+    assert policy.excluded_path("jdex", ".obsidian/workspace.md")
+
+
+def test_excluded_terms_in_path():
+    policy = IndexPolicy(Path(__file__).parents[1] / "config" / "index-policy.yaml")
+    assert policy.excluded_path("jdex", "20-29 Sysadmin/my_api_key_backup.md")
+    assert policy.excluded_path("jdex", "notes/credential_storage.md")
+    assert policy.excluded_path("jdex", "personal/passport_copy.md")
+
+
+def test_excluded_directory_names():
+    policy = IndexPolicy(Path(__file__).parents[1] / "config" / "index-policy.yaml")
+    assert policy.excluded_path("jdex", "project/node_modules/readme.md")
+    assert policy.excluded_path("jdex", "project/.venv/installed.md")
+    assert policy.excluded_path("jdex", "notes/assets/diagram.md")

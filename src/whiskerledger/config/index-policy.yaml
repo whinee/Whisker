@@ -1,0 +1,48 @@
+# Conservative initial policy for external LLM context.
+# Embedding generation is local, but retrieved text may later be sent to OmniRoute.
+# Edit these rules deliberately as you decide which JDex areas the AI may use.
+
+jdex:
+  exclude_prefixes:
+    # Broad personal-administration area: keep excluded until individual scopes are reviewed.
+    - "10-19 Life Admin"
+    # Account inventories, exported private conversations, and machine logs.
+    - "20-29 Sysadmin/22 Accounts"
+    - "20-29 Sysadmin/29 Miscellaneous/29.11 Logs"
+    - "20-29 Sysadmin/29 Miscellaneous/29.12 Software"
+    # AI memory is indexed separately into its own collection.
+    - "00-09 System/00 Management/05 AI/memory"
+  exclude_path_terms:
+    - "health"
+    - "medical"
+    - "mental health"
+    - "financial"
+    - "finance"
+    - "bank account"
+    - "passport"
+    - "identity card"
+    - "birth certificate"
+    - "voter registration"
+    - "recovery kit"
+    - "credential"
+    - "password"
+    - "private key"
+    - "api key"
+    - "secret"
+  exclude_directory_names:
+    - ".git"
+    - ".obsidian"
+    - ".trash"
+    - "node_modules"
+    - ".venv"
+    - "venv"
+    - "assets"
+    - "attachments"
+
+memory:
+  exclude_prefixes:
+    - "templates"
+    - "archive/conversations"
+  exclude_path_terms: []
+  exclude_directory_names:
+    - ".git"
