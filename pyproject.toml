@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Whisker? I barely know 'er!"
 readme = "docs/README.md"
 requires-python = ">=3.12"
-license = "MIT"
+license = "AGPL-3.0-or-later"
 authors = [
     { name = "Lyra Phasma <whinyaan@disroot.org>" },
 ]
@@ -31,6 +31,7 @@ dev = [
 [tool.ruff]
 line-length = 88
 target-version = "py312"
+extend-exclude = ["src/whiskerledger"]
 
 [tool.mypy]
 strict = true
