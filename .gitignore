@@ -15,6 +15,7 @@
 ################################################################################
 
 # Template Ignored Folders
+.direnv/
 **/__pycache__/
 **/.obsidian/plugins
 **/.trash/
@@ -25,7 +26,7 @@
 
 # Template Ignored Files
 .env
-docker-compose.yml
+docker-compose.yaml
 **/*.bak
 **/*.bak.*
 **/*.db
@@ -43,6 +44,7 @@ docker-compose.yml
 
 # Template Unignored Files
 !.env.example
+!docker-compose.example.yaml
 
 ################################################################################
 #                                 GITIGNORE.IO                                 #
