@@ -83,3 +83,24 @@
 - **Risk flags:** Unintended config overwrites on active workstation.
 - **Promotion criteria:** Ansible dry-run (`--check --diff`) produces zero destructive unexpected changes.
 - **Size (Guess):** M
+
+---
+
+## Parked Investigations & Release Gates (2026-11-03)
+
+### To Fix, Parked Investigation: EasyEffects vs pavucontrol on YAN
+- **Summary:** On YAN (P01.21.200, Lyra's laptop), investigate using EasyEffects instead of pavucontrol.
+- **Rules:** Do not install it, remove pavucontrol, or change audio routing. Establish what "instead" must cover (pavucontrol handles routing and per-app volume; EasyEffects is mainly an effects chain, so it may complement rather than replace).
+- **Links:** Unfettered Idea #7 (YAN/CSN parity) and phone-mic service (PipeWire nodes).
+
+### WhiskerLedger Release Gates (Lyra's, not automated in this run)
+- `uv.lock` (online refresh)
+- Ruff lint & format pass
+- `docker compose config` validation and local image build
+- Live hermetic smoke test with Qdrant + TEI containers
+- Export privacy scan review
+- **License decision:** package license currently MIT (selected by prior agent without explicit instruction; pending Lyra confirmation)
+
+### Orchestration Evaluation (Pending)
+- Orca CLI was excluded from this run by Lyra's explicit instruction.
+- The Orca-vs-native comparison (earlier Decision 10) is deferred until Orca is re-enabled.

@@ -6,6 +6,8 @@ description: Orca-style continuous supervisor loop for the Whiskerframe Cyberdec
 
 # Orchestrator — Whiskerframe Cyberdeck Supervision Loop
 
+> **Scope boundary:** This rule is specific to the Whiskerframe Cyberdeck / Pi Zero 2W infrastructure project. Its host, Ansible, serial, network, and perpetual-operator-loop instructions do not automatically apply to unrelated repositories or Whisker workstreams. For other projects, follow their active Layer 0/Layer 1 orchestrator prompt and only reuse general principles (ground facts, parallelize independent DAG nodes, verify worker claims, and preserve human approval gates). When the active Whisker prompt specifies Claude Code native `Agent` subagents, do not substitute Orca CLI.
+
 Lead-orchestrator contract for coordinating worker agents against the Pi Zero 2W host over SSH. Codifies the continuous Orca supervision model: strict supervisor, typed task fan-out, verification gates, and perpetual operator loops.
 
 ## Core Invariants
@@ -81,11 +83,11 @@ Every completed wave updates all three files simultaneously:
 
 The Handoff Journal is a fourth artifact with a different role (session state, not architecture), exempt from the triad's lockstep rule:
 
-4. `docs/dev/ai-agent-handoff.md` — Write-ahead log of operator questions, answers, decisions, and INTENT/RESULT markers. Log BEFORE asking, BEFORE acting, and IMMEDIATELY on receiving an answer. Read it first on startup or takeover. Full protocol: `.agents/rules/document-architecture-sync.md`.
+4. `docs/dev/ai/handoff/y-MM-dd_H-m-s.md` and `docs/dev/ai/recovery/y-MM-dd_H-m-s.md` — Timestamped write-ahead session state and recovery notes. Use the real clock and the current `.agents/rules/handoff-protocol.md`; the legacy `docs/dev/ai-agent-handoff.md` is not the default destination for new work.
 
 ## Supervision Loop (Per Turn)
 
-0. Read the Handoff Journal; log intent before acting.
+0. Read the latest timestamped handoff and any relevant recovery note; log intent before acting.
 1. Ground facts against the live system.
 2. Decompose intent into a dependency DAG.
 3. Fan out ready contracts to workers.

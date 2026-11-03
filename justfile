@@ -27,5 +27,15 @@ lint:
     @ just nio
     @ just ruff
 
+# Format codebase
+format:
+    @ uv run ruff format src tests 2>/dev/null || true
+
+# Run test suite
 test:
     @ uv run pytest tests
+
+# Run development server / CLI
+dev:
+    @ uv run python -m whisker
+

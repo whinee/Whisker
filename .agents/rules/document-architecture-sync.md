@@ -26,7 +26,7 @@ contract change) without the three doc edits in the same change.
    `.agents/rules/changelog.md` (Keep a Changelog headings, past-tense bullets,
    fully-qualified backticked symbols, the file touched).
 
-5. **`docs/dev/ai-recovery/<date>.md` — Recovery Reports.**
+5. **`docs/dev/ai/recovery/y-MM-dd_H-m-s.md` — Recovery Reports.**
    When an agent session crashes or is interrupted, the subsequent recovery process
    logs its verification matrix, task statuses, and evidence here instead of a general dev log.
 
@@ -52,16 +52,16 @@ contract change) without the three doc edits in the same change.
 Leave no decision recorded in fewer than three places. Treat the triad as one
 living architecture record viewed from three angles.
 
-## Handoff Journal: `docs/dev/ai-agent-handoff.md`
+## Handoff and Recovery Notes: `docs/dev/ai/handoff/` and `docs/dev/ai/recovery/`
 
-A fourth artifact with a different role: **session state, not architecture.** It lets any agent die at any moment while its successor resumes with zero context. Entries live ONLY in this file and are exempt from the triad's "three places" rule.
+A separate artifact with a different role: **session state, not architecture.** Create one timestamped handoff per substantial session/lane in `docs/dev/ai/handoff/y-MM-dd_H-m-s.md`; create recovery notes in `docs/dev/ai/recovery/y-MM-dd_H-m-s.md` when interrupted or stopping with blockers. These are exempt from the documentation triad's "three places" rule. The legacy `docs/dev/ai-agent-handoff.md` remains historical and is not the destination for new handoffs unless the user explicitly requests it.
 
 ### Write-ahead order (mandatory: log first, act second)
 
 1. **Question:** write a `Q-` entry (OPEN) BEFORE asking the dev in chat.
 2. **Answer:** write the dev's answer verbatim (ANSWERED) IMMEDIATELY on receipt, BEFORE acting on it or replying.
 3. **Decision:** write a `D-` entry BEFORE executing or announcing it. Include the 1-3 line reply you are about to send the dev and the next action.
-4. **Action:** write `INTENT` before any multi-step or destructive action, `RESULT` after. An INTENT with no RESULT means an agent died mid-action: investigate that first.
+4. **Action:** record `INTENT` in the current timestamped handoff/recovery note before any multi-step or destructive action, then record `RESULT`. An INTENT with no RESULT means an agent died mid-action: investigate that first.
 
 A decision worth logging is any choice that changes state or behavior and wasn't already dictated by the dev. Skip trivia.
 
@@ -78,12 +78,12 @@ Every entry must be self-contained: a fresh agent with zero context can understa
 
 ### Startup protocol
 
-On session start or takeover, read this file FIRST. Never re-ask an ANSWERED question. Surface all OPEN ones in one batch. Investigate dangling INTENTs before anything else.
+On session start or takeover, read the latest timestamped handoff and relevant recovery note. Never re-ask an ANSWERED question. Surface all OPEN questions in one batch. Investigate dangling INTENTs before anything else.
 
 ### Hygiene
 
-- **Live State block** (top of file, 15 lines max, the only rewritable part): current task, last RESULT, open blockers, next action. The journal below it is append-only.
-- When the journal passes ~500 lines, move older entries to `docs/dev/handoff-archive/<date>.md`. Keep the Live State block and OPEN items.
+- Each timestamped handoff/recovery note is a complete snapshot for that session. Do not append new sessions to a single unbounded journal.
+- Keep earlier handoff/recovery notes intact as historical records; write a new timestamped file for each new session or recovery event.
 - **NEVER record secrets**: private keys, vault passwords, setup keys, tokens. If the dev pastes one into chat, log "[secret received, redacted]" and where it was stored. Public keys are fine.
 - Log decisions and reasons, not raw chain-of-thought.
 - Commit this file in its own `docs(handoff)` commits, separate from feature work.
