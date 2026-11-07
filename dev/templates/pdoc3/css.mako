@@ -385,29 +385,40 @@
 
 <%def name="desktop()" filter="minify_css">
   @media screen and (min-width: 700px) {
+    main {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+    }
     #sidebar {
-      width: 30%;
+      width: 16rem;
+      flex-shrink: 0;
       height: 100vh;
       overflow: auto;
       position: sticky;
       top: 0;
     }
     #content {
-      width: 70%;
+      flex: 1 1 auto;
       max-width: 68rem;
-      padding: 3em 4em;
-      border-left: 1px solid var(--border-color);
+      margin: 0;
+      padding: 2.5rem;
+    }
+    #resizer {
+      width: 6px;
+      cursor: col-resize;
+      background-color: var(--border-color);
+      transition: background-color 0.2s;
+      flex-shrink: 0;
+    }
+    #resizer:hover, #resizer.dragging {
+      background-color: var(--accent-pink);
     }
     pre code {
       font-size: 1em;
     }
     .name {
       font-size: 1em;
-    }
-    main {
-      display: flex;
-      flex-direction: row-reverse;
-      justify-content: flex-end;
     }
     .toc ul ul,
     #index ul ul {

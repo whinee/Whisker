@@ -37,9 +37,16 @@ test:
 
 # Generate API documentation via pdoc3
 docs:
-    PYTHONPATH="src/whiskerledger/src" uv run pdoc3 --html --template-dir dev/templates/pdoc3 --output-dir docs/api --force src/whiskerledger
+    @mkdir -p site/version/unreleased/api docs/version/unreleased/api
+    PYTHONPATH="src/whiskerledger/src" uv run pdoc3 --html --template-dir dev/templates/pdoc3 --output-dir site/version/unreleased/api --force src/whiskerledger
+    PYTHONPATH="src/whiskerledger/src" uv run pdoc3 --template-dir dev/templates/pdoc3 --output-dir docs/version/unreleased/api --force src/whiskerledger
 
 # Run development server / CLI
 dev:
     @ uv run python -m whisker
+
+# Bump project version and freeze documentation (humans only)
+bump level="patch":
+    uv run python dev/scripts/py/bump.py {{level}}
+
 

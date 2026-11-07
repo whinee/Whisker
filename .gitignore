@@ -329,4 +329,5 @@ $RECYCLE.BIN/
 !**/tmp/.gitkeep
 !dev/values/config/*.test.yaml
 
-docs/dev/ai/condom/
+docs/dev/ai/**
+!docs/dev/ai/**/.gitkeep

@@ -442,16 +442,17 @@
 </head>
 <body>
 <main>
-  % if module_list:
-    <article id="content">
-      ${show_module_list(modules)}
-    </article>
-  % else:
-    <article id="content">
-      ${show_module(module)}
-    </article>
+  % if not module_list:
     ${module_index(module)}
+    <div id="resizer"></div>
   % endif
+  <article id="content">
+    % if module_list:
+      ${show_module_list(modules)}
+    % else:
+      ${show_module(module)}
+    % endif
+  </article>
 </main>
 
 <footer id="footer">

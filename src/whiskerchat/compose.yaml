@@ -44,12 +44,12 @@ services:
       RAG_EMBEDDING_ENGINE: "openai"
       RAG_OPENAI_API_BASE_URL: "${EMBEDDING_BASE_URL:-http://tei:80}/v1"
       RAG_OPENAI_API_KEY: "EMPTY"
-      RAG_EMBEDDING_MODEL: "${RAG_EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}"
+      RAG_EMBEDDING_MODEL: "${RAG_EMBEDDING_MODEL:-${EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}}"
       RAG_EMBEDDING_BATCH_SIZE: ${RAG_EMBEDDING_BATCH_SIZE:-32}
 
     volumes:
       - type: bind
-        source: ${DATA_DIR_OPENWEBUI:-/srv/whiskerchat/data/open-webui}
+        source: ${DATA_DIR_OPENWEBUI:-/srv/whisker/data/open-webui}
         target: /app/backend/data
         bind:
           create_host_path: false
@@ -63,7 +63,7 @@ services:
         max-file: "3"
 
   tika:
-    image: apache/tika:latest
+    image: ${TIKA_IMAGE:-apache/tika:latest}
     container_name: whiskerchat-tika
     restart: unless-stopped
     networks:
@@ -75,7 +75,7 @@ services:
         max-file: "3"
 
   searxng:
-    image: searxng/searxng:latest
+    image: ${SEARXNG_IMAGE:-searxng/searxng:latest}
     container_name: whiskerchat-searxng
     restart: unless-stopped
     ports:
@@ -84,7 +84,7 @@ services:
       SEARXNG_BASE_URL: "http://${BIND_IP:-127.0.0.1}:8020/"
     volumes:
       - type: bind
-        source: ${DATA_DIR_SEARXNG:-/srv/whiskerchat/data/searxng}
+        source: ${DATA_DIR_SEARXNG:-/srv/whisker/data/searxng}
         target: /etc/searxng
         bind:
           create_host_path: false
@@ -97,22 +97,25 @@ services:
         max-file: "3"
 
   tei:
-    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9
+    image: ${TEI_IMAGE:-ghcr.io/huggingface/text-embeddings-inference:cpu-1.9}
     container_name: whiskerchat-tei
     restart: unless-stopped
     init: true
     command:
       - --model-id
-      - Qwen/Qwen3-Embedding-0.6B
+      - ${EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}
+      - --port
+      - "80"
       - --max-batch-tokens
-      - "16384"
+      - "${TEI_MAX_BATCH_TOKENS:-16384}"
       - --max-concurrent-requests
-      - "32"
+      - "${TEI_MAX_CONCURRENT_REQUESTS:-32}"
       - --max-client-batch-size
-      - "64"
+      - "${TEI_MAX_CLIENT_BATCH_SIZE:-64}"
+      - --auto-truncate
     volumes:
       - type: bind
-        source: ${DATA_DIR_TEI:-/srv/whiskerchat/data/tei}
+        source: ${DATA_DIR_TEI:-/srv/whisker/data/tei}
         target: /data
         bind:
           create_host_path: false
@@ -125,17 +128,20 @@ services:
         max-file: "3"
 
   qdrant:
-    image: qdrant/qdrant:v1.20.0-unprivileged
+    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.20.0-unprivileged}
     container_name: whiskerchat-qdrant
     restart: unless-stopped
+    environment:
+      QDRANT__SERVICE__HTTP_PORT: "6333"
+      QDRANT__LOG_LEVEL: "${QDRANT_LOG_LEVEL:-INFO}"
     volumes:
       - type: bind
-        source: ${DATA_DIR_QDRANT_STORAGE:-/srv/whiskerchat/data/qdrant/storage}
+        source: ${DATA_DIR_QDRANT_STORAGE:-/srv/whisker/data/qdrant/storage}
         target: /qdrant/storage
         bind:
           create_host_path: false
       - type: bind
-        source: ${DATA_DIR_QDRANT_SNAPSHOTS:-/srv/whiskerchat/data/qdrant/snapshots}
+        source: ${DATA_DIR_QDRANT_SNAPSHOTS:-/srv/whisker/data/qdrant/snapshots}
         target: /qdrant/snapshots
         bind:
           create_host_path: false

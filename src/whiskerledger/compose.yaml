@@ -14,7 +14,7 @@ services:
       MEMORY_DATA_DIR: /data
       INDEX_POLICY_FILE: /app/config/index-policy.yaml
       TEI_BASE_URL: ${TEI_BASE_URL:-http://tei:80/v1}
-      QDRANT_URL: http://qdrant:6333
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}
       EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
       CHUNK_MAX_CHARS: ${CHUNK_MAX_CHARS:-1100}
@@ -23,19 +23,19 @@ services:
       DEFAULT_SEARCH_LIMIT: ${DEFAULT_SEARCH_LIMIT:-6}
     volumes:
       - type: bind
-        source: ${JDEX_HOST_PATH:?Set JDEX_HOST_PATH in .env}
+        source: ${JDEX_HOST_PATH:-/srv/whisker/knowledge/jdex}
         target: /knowledge/jdex
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ${MEMORY_HOST_PATH:?Set MEMORY_HOST_PATH in .env}
+        source: ${MEMORY_HOST_PATH:-/srv/whisker/memory}
         target: /memory
         read_only: false
         bind:
           create_host_path: false
       - type: bind
-        source: ${API_DATA_HOST_PATH:-${DATA_DIR:?Set DATA_DIR in .env}/api}
+        source: ${DATA_DIR_WHISKERLEDGER:-${API_DATA_HOST_PATH:-${DATA_DIR:-/srv/whisker/data/whiskerledger}}}
         target: /data
         bind:
           create_host_path: false
@@ -53,7 +53,7 @@ services:
       - qdrant
 
   tei:
-    image: ${TEI_IMAGE:-ghcr.io/huggingface/text-embeddings-inference:cpu-1.5}
+    image: ${TEI_IMAGE:-ghcr.io/huggingface/text-embeddings-inference:cpu-1.9}
     restart: unless-stopped
     command:
       - --model-id
@@ -71,7 +71,7 @@ services:
       - --auto-truncate
     volumes:
       - type: bind
-        source: ${TEI_CACHE_HOST_PATH:-${DATA_DIR:?Set DATA_DIR in .env}/tei}
+        source: ${DATA_DIR_TEI:-${TEI_CACHE_HOST_PATH:-${DATA_DIR:-/srv/whisker/data}/tei}}
         target: /data
         bind:
           create_host_path: false
@@ -79,19 +79,19 @@ services:
       - backend
 
   qdrant:
-    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.12.1-unprivileged}
+    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.20.0-unprivileged}
     restart: unless-stopped
     environment:
       QDRANT__SERVICE__HTTP_PORT: "6333"
-      QDRANT__LOG_LEVEL: "INFO"
+      QDRANT__LOG_LEVEL: "${QDRANT_LOG_LEVEL:-INFO}"
     volumes:
       - type: bind
-        source: ${QDRANT_STORAGE_HOST_PATH:-${DATA_DIR:?Set DATA_DIR in .env}/qdrant/storage}
+        source: ${DATA_DIR_QDRANT_STORAGE:-${QDRANT_STORAGE_HOST_PATH:-${DATA_DIR:-/srv/whisker/data}/qdrant/storage}}
         target: /qdrant/storage
         bind:
           create_host_path: false
       - type: bind
-        source: ${QDRANT_SNAPSHOTS_HOST_PATH:-${DATA_DIR:?Set DATA_DIR in .env}/qdrant/snapshots}
+        source: ${DATA_DIR_QDRANT_SNAPSHOTS:-${QDRANT_SNAPSHOTS_HOST_PATH:-${DATA_DIR:-/srv/whisker/data}/qdrant/snapshots}}
         target: /qdrant/snapshots
         bind:
           create_host_path: false
