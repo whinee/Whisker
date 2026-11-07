@@ -35,11 +35,13 @@ format:
 test:
     @ uv run pytest tests
 
-# Generate API documentation via pdoc3
+# Generate documentation site via pdoc3 and MkDocs
 docs:
-    @mkdir -p site/version/unreleased/api docs/version/unreleased/api
-    PYTHONPATH="src/whiskerledger/src" uv run pdoc3 --html --template-dir dev/templates/pdoc3 --output-dir site/version/unreleased/api --force src/whiskerledger
+    @mkdir -p docs/version/unreleased/api docs/version/unreleased/dev/whiskerledger
     PYTHONPATH="src/whiskerledger/src" uv run pdoc3 --template-dir dev/templates/pdoc3 --output-dir docs/version/unreleased/api --force src/whiskerledger
+    @if [ -f docs/version/unreleased/api/whiskerledger/index.md ]; then mv -f docs/version/unreleased/api/whiskerledger/index.md docs/version/unreleased/api/whiskerledger/README.md; fi
+    cp src/whiskerledger/README.md docs/version/unreleased/dev/whiskerledger/README.md
+    uv run mkdocs build -d site/
 
 # Run development server / CLI
 dev:

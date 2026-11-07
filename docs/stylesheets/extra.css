@@ -1,0 +1,47 @@
+:root {
+  --bg-color: #191a28;
+  --surface-color: #222436;
+  --accent-lavender: #ae89ff;
+  --accent-pink: #fd7da6;
+  --accent-blue: #75beff;
+}
+
+[data-md-color-scheme="slate"],
+:root {
+  --md-default-bg-color: var(--bg-color);
+  --md-default-bg-color--light: var(--surface-color);
+  --md-default-bg-color--lighter: var(--surface-color);
+  --md-default-bg-color--lightest: #2d3047;
+
+  --md-default-fg-color: #e2e4f0;
+  --md-default-fg-color--light: #b4b8d6;
+  --md-default-fg-color--lighter: #898ea8;
+  --md-default-fg-color--lightest: #5c607a;
+
+  --md-primary-fg-color: var(--accent-lavender);
+  --md-primary-fg-color--dark: #9168f0;
+  --md-primary-bg-color: var(--bg-color);
+  --md-primary-bg-color--light: var(--surface-color);
+
+  --md-accent-fg-color: var(--accent-pink);
+  --md-accent-bg-color: var(--accent-pink);
+
+  --md-code-bg-color: var(--surface-color);
+  --md-code-fg-color: #f0f2ff;
+
+  --md-typeset-a-color: var(--accent-blue);
+}
+
+.md-header {
+  background-color: var(--surface-color);
+  border-bottom: 1px solid rgba(174, 137, 255, 0.2);
+}
+
+.md-tabs {
+  background-color: var(--surface-color);
+  border-bottom: 1px solid rgba(174, 137, 255, 0.15);
+}
+
+.md-nav__link--active {
+  color: var(--accent-lavender);
+}

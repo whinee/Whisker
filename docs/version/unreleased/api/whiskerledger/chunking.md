@@ -1,73 +1,63 @@
-<h1 id=""><a href="#">Module whiskerledger.chunking</a></h1>
+# Module whiskerledger.chunking
 
-[← Go back to `whiskerledger`](./index.md)
+[← Go back to `whiskerledger`](./README.md)
 
-<h2 id="functions"><a href="#functions">Functions</a></h2>
+## Functions
 
-<h3 id="functions-chunk_markdown"><a href="#functions-chunk_markdown"><pre>chunk_markdown</pre></a></h3>
+### chunk_markdown
 
 ```python
-(markdown: str, *, relative_path: str, max_chars: int = 1100, overlap_chars: int = 160) → list[whiskerledger.chunking.MarkdownChunk]
+def chunk_markdown(markdown: str, *, relative_path: str, max_chars: int = 1100, overlap_chars: int = 160) -> list[whiskerledger.chunking.MarkdownChunk]
 ```
 
-<h3 id="functions-split_frontmatter"><a href="#functions-split_frontmatter"><pre>split_frontmatter</pre></a></h3>
+### split_frontmatter
 
 ```python
-(markdown: str) → tuple[dict[str, typing.Any], str]
+def split_frontmatter(markdown: str) -> tuple[dict[str, typing.Any], str]
 ```
 
-<h2 id="classes"><a href="#classes">Classes</a></h2>
+## Classes
 
-<h3 id="classes-markdownchunk"><a href="#classes-markdownchunk"><pre>MarkdownChunk</pre></a></h3>
+### MarkdownChunk
 
 ```python
-(text: str, title: str, heading: str, tags: list[str], chunk_index: int)
+class MarkdownChunk(text: str, title: str, heading: str, tags: list[str], chunk_index: int)
 ```
 
 MarkdownChunk(text: 'str', title: 'str', heading: 'str', tags: 'list[str]', chunk_index: 'int')
 
-<h4 id="classes-markdownchunk-instance-variables"><a href="#classes-markdownchunk-instance-variables">Instance variables</a></h4>
+#### Instance variables
 
-<h5 id="classes-markdownchunk-instance-variables-chunk_index"><a href="#classes-markdownchunk-instance-variables-chunk_index"><pre>chunk_index</pre></a></h5>
-
-```python
-int
-```
-
-The type of the None singleton.
-
-<h5 id="classes-markdownchunk-instance-variables-heading"><a href="#classes-markdownchunk-instance-variables-heading"><pre>heading</pre></a></h5>
+##### chunk_index
 
 ```python
-str
+chunk_index: int
 ```
 
-The type of the None singleton.
-
-<h5 id="classes-markdownchunk-instance-variables-tags"><a href="#classes-markdownchunk-instance-variables-tags"><pre>tags</pre></a></h5>
+##### heading
 
 ```python
-list[str]
+heading: str
 ```
 
-The type of the None singleton.
-
-<h5 id="classes-markdownchunk-instance-variables-text"><a href="#classes-markdownchunk-instance-variables-text"><pre>text</pre></a></h5>
+##### tags
 
 ```python
-str
+tags: list[str]
 ```
 
-The type of the None singleton.
-
-<h5 id="classes-markdownchunk-instance-variables-title"><a href="#classes-markdownchunk-instance-variables-title"><pre>title</pre></a></h5>
+##### text
 
 ```python
-str
+text: str
 ```
 
-The type of the None singleton.
+##### title
+
+```python
+title: str
+```
 
 ---
 
-[← Go back to `whiskerledger`](./index.md)
+[← Go back to `whiskerledger`](./README.md)

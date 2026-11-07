@@ -1,0 +1,1928 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal life and automation management system for Lyra Phasma">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>003r1 - Whisker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../../../.." title="Whisker" class="md-header__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Whisker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              003r1
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../../version/unreleased/dev/" class="md-tabs__link">
+          
+  
+  
+  Developer Docs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../../../version/unreleased/api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../../../CHANGELOG/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../../.." title="Whisker" class="md-nav__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Whisker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/GETTING-STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specifications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specifications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/specifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/specifications/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/specifications/foundation-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundation Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/specifications/design-system-m3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System (M3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_5" id="__nav_2_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/specifications/contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/specifications/contracts/whiskerdex-p01-frontmatter-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerDex P01 Frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_6" id="__nav_2_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/specifications/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/specifications/deployment/cloudflare-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_7" id="__nav_2_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deferred
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deferred
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/specifications/deferred/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/dev/specifications/deferred/architecture-and-tools-backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    WhiskerLedger
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/api/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/api/whiskerledger/main/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Main
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/api/whiskerledger/indexer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/api/whiskerledger/chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/api/whiskerledger/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/api/whiskerledger/providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/api/whiskerledger/qdrant_store/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qdrant Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/api/whiskerledger/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../version/unreleased/api/whiskerledger/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+  <h1>003r1</h1>
+
+<p>Whisker — Post-Execution Reconciliation &amp; Read-Only Verification Audit</p>
+<p>Role: Claude Code Unified Parent Orchestrator
+Mode: Strictly read-only verification and reconciliation
+Date: 2026-11-04</p>
+<hr />
+<ol>
+<li>Executive Reconciliation: What Is Actually Complete</li>
+</ol>
+<p>Core Phase 1 code implementations, schema generalization, Git privacy history purge, hermetic tests, and side-by-side terminal diffing exist and function. However, previous handoff contained significant inaccuracies regarding repository clean state, Git remotes, test breakdown totals, and license uniformness:</p>
+<ol>
+<li>JDexer Schema &amp; Lossless Migration: Done. SystemConfig generalized (backward-compatible P01Config alias preserved in jdexer/models/config.py). 3-digit device ID padding ("030", "200", "204") and Category 6 work_irreplaceable enforced. Local P01.yaml matches systems/P01.migrated.yaml byte-for-byte (SHA-256 6360c0cad4...).</li>
+<li>Side-by-Side Diff Tooling: Done. Both python -m jdexer.migrate.cli --diff and just diff work natively without invoking an interactive pager.</li>
+<li>Git History Privacy Purge: Done. Root P01.* and systems/P01 completely purged from JDexer Git history. Backup bundle verified at /home/lyra/temp/jdexer-pre-rewrite-20261103.bundle. Local disk files preserved intact.</li>
+<li>WhiskerLedger Service: Done at unit/mock level. Standalone package imports cleanly without env vars. Hermetic test suite passes (43/43). Docker compose specifies :ro volume mount for JDex and internal backend network. Real Obsidian vault write-back does not exist in code (proposals route strictly to memory_root/inbox/).</li>
+<li>Personal Context: Rules symmit a88d127. Uncommittedhuman-authored extraction scripts and tests preserved intact.</li>
+<li>False Claims in Previous Handoff:</li>
+<li>Previous handoff claimed all repos had zero Git remotes. False: 41.41 Personal Context has active remote origin https://github.com/whinee/personal-context.git.</li>
+<li>Previous handoff claimedlse: 41.42 Whisker has 4modified/untracked files; 41.41 Personal Context has 4 modified and 2 untracked files.</li>
+<li>Previous handoff reportencomplete:src/whiskerledger/open-webui/memory_filter.py:5 still declares license: MIT.</li>
+</ol>
+<hr />
+<ol>
+<li>Four-Repository Status Table</li>
+</ol>
+<p>Repository: 41.42 Whisker
+Path: /home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software
+Projects/41.42 Whisker
+Branch: feat/20261103-whisker-phase1-execution
+HEAD Commit: 79fb859
+Remotes: (none)
+Working Tree Status: DIRTY (1 M, 1 D, 2 ??)
+Expected Feature Branch: Pres
+Human Work Preserved: Yes
+─────────────────────────────
+Repository: 41.29 JDexer
+Path: /home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software
+Projects/41.29 JDexer
+Branch: feat/20261030-whdaml-whiskerdex-schema
+HEAD Commit: 025ff1a
+Remotes: (none)
+Working Tree Status: CLEAN
+Expected Feature Branch: Present
+Human Work Preserved: Yes (P0
+────────────────────────────────────────
+Repository: 41.38 lyra_dev_tools
+Path: /home/lyra/systems/P01 and Software/41 Software
+Projects/41.38 lyra_dev_tools
+Branch: feat/20261103-copier-canonical-template
+HEAD Commit: 2c95629
+Remotes: (none)
+Working Tree Status: CLEAN
+Expected Feature Branch: Pres
+Human Work Preserved: Yes
+────────────────────────────────────────
+Repository: 41.41 Personal Co
+Path: /home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software
+Projects/41.41 Personal Context
+Branch: feat/20261030-convent
+HEAD Commit: a88d127
+Remotes: origin https://github.com/whinee/personal-context.git
+Working Tree Status: DIRTY (4
+Expected Feature Branch: Present
+Human Work Preserved: Yes (Scripts intact)</p>
+<hr />
+<ol>
+<li>Test and Verification Resu</li>
+</ol>
+<p>All suites executed read-onlywith isolated temporary cachedirectories (-o cache_dir=/tmp/...). Zero workspace pollution.</p>
+<p>Total Automated Tests: 135 pa</p>
+<p>┌────────────┬───────────────────┬────────────┬─────┬──────┬─────────┬──────────────┐
+│            │                   │   Env /    │ Exi │ Test │ Failed  │ Classificati │
+│ Test Suite │ Execution Comm │   /     │      on      │
+│            │                   │            │ ode │ ssed │ Skipped │              │
+├────────────┼───────────────────┼────────────┼─────┼──────┼─────────┼──────────────┤
+│            │ .venv/bin/pyte │         │ Unit &amp;       │
+│ JDexer     │ tests/            │ .venv (Py  │  0  │  86  │  0 / 0  │ Mocked Schem │
+│            │                   │ 3.12)      │     │      │         │ a/Migration  │
+├────────────┼───────────────────┼────────────┼─────┼──────┼─────────┼──────────────┤
+│            │                   │ WhiskerLed │     │      │ 0 / 0   │ Unit &amp;       │
+│ WhiskerLed │ .venv/bin/pyte │ (2 warn │ Hermetic     │
+│ ger        │ tests             │ (Py 3.12)  │     │      │  ings)  │ In-Memory    │
+│            │                │         │ Mocks        │
+├────────────┼───────────────────┼────────────┼─────┼──────┼─────────┼──────────────┤
+│ Whisker    │ .venv/bin/pyte │         │ Root Smoke   │
+│ Root       │ tests/            │ .venv (Py  │  0  │  1   │  0 / 0  │ Test         │
+│            │                │         │              │
+├────────────┼───────────────────┼────────────┼─────┼──────┼─────────┼──────────────┤
+│ Personal   │ .venv/bin/pytest  │ JDexer     │     │      │         │ CLI Export   │
+│ Context    │ scripts/test_e │  0 / 0  │ Fixture      │
+│            │ rt.py             │ 3.12)      │     │      │         │ Validation   │
+└────────────┴───────────────────┴────────────┴─────┴──────┴─────────┴──────────────┘</p>
+<p>Discrepancy Breakdown: 130 vs 132 vs 135</p>
+<ul>
+<li>130 Total (Progress update): 86 (JDexer) + 43 (WhiskerLedger) + 1 (Whisker root). Personal Context excluded.</li>
+<li>132 Total (Handoff doc): 13 tests in 41.41 PersonalContext (test_generic_archive_* and test_export_chatgpt).</li>
+<li>135 Total (Current live workspace): In 41.41 Personal Context, uncommitted working-tree
+  edits in scripts/test_expor andtest_extract_claude_chat_local_packaging, totaling 5 tests in Personal Context (86 + 43</li>
+<li>1 + 5 = 135).</li>
+</ul>
+<hr />
+<ol>
+<li>JDexer Diff and Migration Verification</li>
+</ol>
+<p>Command Verification</p>
+<p>Both interfaces exist, execute cleanly, and produce side-by-side terminal diffs:
+1. python -m jdexer.migrate.c
+   - Works directly inside activated venv / direnv.
+   - Falls back gracefully toGit HEAD has untracked file(cd38a5d).
+   - Context defaults to 3 lines (--context N).
+2. just diff *args:
+   - Defined at justfile:64: uv run python -m jdexer.migrate.cli --diff {{args}}.
+   - Ensures correct .venv exis unactivated.</p>
+<p>Cognitive &amp; Terminal Formatting Inspection</p>
+<ul>
+<li>Side-by-side presentation: Implemented via rich.table.Table with two equal-ratio columns (ratio=1) and line numbers.</li>
+<li>Color contrast: Removed lines highlighted with bright_red; added lines highlighted with bright_green.</li>
+<li>Intra-line highlighting: ImeMatcher.get_opcodes()highlighting word/character differences with bold bright_white on dark_red and bold
+  bright_white on dark_green.</li>
+<li>Whitespace visualization: Replaces whitespace diffs with visible ␣ markers.</li>
+<li>Context folding: Folds unchk split (folded unchangedlines) ---[/dim].</li>
+<li>Pager non-blocking: Uses st.print(). No interactive pager(less/more) is spawned.</li>
+<li>Narrow terminal width: Usable down to ~100 columns; below 90 columns table wraps within
+  cells. Traditional unified</li>
+</ul>
+<hr />
+<ol>
+<li>
+<p>Git Privacy and Checksum Verification</p>
+</li>
+<li>
+<p>Backup Bundle: Exists at /hite-20261103.bundle (82,383bytes).</p>
+</li>
+<li>git bundle verify output: The bundle records a complete history. /
+    /home/lyra/temp/jdexer-prokay (Exit code: 0).</li>
+<li>Git History Purge: Verified. git log --all -- P01.yaml systems/P01 returns 0 commits. History was rewritten on feat/20261030-whdaml-whiskerdex-schema.</li>
+<li>Disk File Preservation: Ver</li>
+<li>P01.yaml: 25,142 bytes, SHA-256: 6360c0cad480763f9572704579ce190088e0fad207852858a05a1362863e2155</li>
+<li>systems/P01.migrated.yaml6360c0cad480763f9572704579ce190088e0fad207852858a05a1362863e2155</li>
+<li>Files are byte-for-byte identical.</li>
+<li>Gitleaks Protection: gitleaDexer: 5 commits scanned, 0leaks found (Exit code: 0).</li>
+</ol>
+<hr />
+<ol>
+<li>Approval-Gate Reconciliati</li>
+</ol>
+<p>Gate: G1
+Canonical Description: Install Graphify via pipx
+User Authorized?: Yes
+Execution Status: EXECUTED
+Supporting Evidence: Installed by human in terminal (graphifyy 0.9.101).
+────────────────────────────────────────
+Gate: G2
+Canonical Description: Untrack P01 files from JDexer Git index
+User Authorized?: Yes
+Execution Status: EXECUTED
+Supporting Evidence: git rm --cached -- P01.* committed; files in .gitignore.
+─────────────────────────────
+Gate: G3
+Canonical Description: Rewrite JDexer Git history via git-filter-repo
+User Authorized?: Yes
+Execution Status: EXECUTED
+Supporting Evidence: Bundle verified; 0 P01 commits in Git history; disk files intact.
+────────────────────────────────────────
+Gate: G4
+Canonical Description: Promote staged P01.migrated.yaml to root P01.yaml
+User Authorized?: Yes
+Execution Status: EXECUTED
+Supporting Evidence: Verifiedc0cad4...).
+────────────────────────────────────────
+Gate: G5
+Canonical Description: Personal Context rules patch &amp; sync
+User Authorized?: Yes
+Execution Status: EXECUTED
+Supporting Evidence: Committed at a88d127 in 41.41; synced to ~/.config/lyra/.
+────────────────────────────────────────
+Gate: G6
+Canonical Description: Architectural Decisions:
+User Authorized?: Yes
+Execution Status: EXECUTED
+Supporting Evidence:
+────────────────────────────────────────
+Gate:
+Canonical Description: 1. Device ID padding: "030" per 16.81
+User Authorized?: Yes
+Execution Status: VERIFIED
+Supporting Evidence: _normalize_device_id in jdexer/models/config.py:165.
+────────────────────────────────────────
+Gate:
+Canonical Description: 2. Category 6 bucket: work_irreplaceable
+User Authorized?: Yes
+Execution Status: VERIFIED
+Supporting Evidence: systems/P01/system.yaml:332.
+────────────────────────────────────────
+Gate:
+Canonical Description: 3. Linting case convention: null
+User Authorized?: Default
+Execution Status: VERIFIED
+Supporting Evidence: Retained as null in configuration models.
+─────────────────────────────
+Gate:
+Canonical Description: 4. Generalize P01Config to SystemConfig
+User Authorized?: Yes (Explicit)
+Execution Status: VERIFIED
+Supporting Evidence: SystemConfig implemented; alias retained (config.py:321).
+────────────────────────────────────────
+Gate: G7
+Canonical Description: Commit Copier template &amp; sync Whisker skeleton
+User Authorized?: Yes
+Execution Status: EXECUTED
+Supporting Evidence: Committed at 2c95629 in 41.38; files synced to 41.42.
+─────────────────────────────
+Gate: G8
+Canonical Description: Monorepo AGPL-3.0 conversion &amp; standalone export
+User Authorized?: Yes
+Execution Status: EXECUTED
+Supporting Evidence: Export skerledger-standalone-export.</p>
+<hr />
+<ol>
+<li>
+<p>WhiskerLedger Operational Readiness</p>
+</li>
+<li>
+<p>Package Imports: Clean. from whiskerledger.main import create_app succeeds without
+   requiring environment vari</p>
+</li>
+<li>Test Isolation: 43/43 tests rely on hermetic in-memory mocks (FakeEmbeddingProvider,
+   in-memory Qdrant, in-memor embeddings tested.</li>
+<li>Runtime Prerequisites: Running live service requires:</li>
+<li>MEMORY_API_KEY (secret, ≥32 chars).</li>
+<li>Live TEI container serving embeddings on TEI_BASE_URL (default port 80).</li>
+<li>Live Qdrant vector database container on QDRANT_URL (default port 6333).</li>
+<li>Valid host bind mounts fT_PATH, and DATA_DIR.</li>
+<li>Obsidian Vault Safety: Ful</li>
+<li>In compose.yaml: JDEX_HOST_PATH is mounted read_only: true with create_host_path: false.</li>
+<li>In Python codebase: Zero write calls target jdex_root.</li>
+<li>New proposals write strith strict relative path escapes validation (main.py:353).</li>
+<li>If pointed at real JDex ian vault files.</li>
+</ol>
+<hr />
+<ol>
+<li>
+<p>Licensing and Release Readiness</p>
+</li>
+<li>
+<p>Monorepo Conversion: Implemclares license ="AGPL-3.0-or-later". Root LICENSE symlink points to docs/LICENSE.md (GNU AGPL v3).</p>
+</li>
+<li>WhiskerLedger Subpackage: sml declares license =
+  "AGPL-3.0-or-later". src/whGNU AGPL v3 text.</li>
+<li>License Inconsistency Found:</li>
+<li>src/whiskerledger/open-webui/memory_filter.py:5 still contains license: MIT in docstring valve header.</li>
+<li>Publication vs Implementation:</li>
+<li>License conversion implem</li>
+<li>License consistency verifader requires fix).</li>
+<li>Ready for public release: NO (dirty trees in Whisker and Personal Context; remote audit pending; release docs incomplete).</li>
+<li>Actually published: NO (Zero remote pushes; local working trees only).</li>
+</ol>
+<hr />
+<ol>
+<li>
+<p>Contradictions, Stale Clai</p>
+</li>
+<li>
+<p>CONTRADICTED: "All repositories have zero Git remotes"</p>
+</li>
+<li>Handoff claim: Every repo has git remote -v empty.</li>
+<li>Actual: 41.41 Personal Chttps://github.com/whinee/personal-context.git.</li>
+<li>CONTRADICTED: "Working trees are clean"</li>
+<li>41.42 Whisker contains 4docs/dev/ai/condom/layer-1/i/.</li>
+<li>41.41 Personal Context contains 4 modified files (CONVENTIONS-MANUAL.md, justfile, broken-claude-export-downloader.py, test_export.py) and 2 untracked files (claude-export-downloader.py, extract-claude-chat.py).</li>
+<li>CONTRADICTED: "100% AGPL-3.0-or-later conversion across codebase"</li>
+<li>src/whiskerledger/open-wring declares license: MIT.</li>
+<li>STALE: Test count reported as 130 in earlier wave</li>
+<li>Omitted Personal Contextly 2 canary tests).</li>
+</ol>
+<hr />
+<ol>
+<li>
+<p>Human-Impact Assessment</p>
+</li>
+<li>
+<p>Explicit Preferences:</p>
+</li>
+<li>Clear, colorful, GitHub-sffs to minimize ADHD cognitivefatigue.</li>
+<li>Zero-padded 3-digit devic</li>
+<li>Strict preservation of all uncommitted work.</li>
+<li>Avoidance of unrequested abstractions, extra layers, or premature generalization.</li>
+<li>Observable Patterns:</li>
+<li>Terminal-first workflow (just, CLI tools, direnv).</li>
+<li>Prefers inspecting visual diffs before approving changes to canonical files.</li>
+<li>Central Tension:</li>
+<li>Whisker aims to lower cognitive friction in managing personal knowledge, but
+    multi-agent governance, les, and audit documents riskcreating maintenance overhead that exceeds the tool's immediate utility.</li>
+<li>Remedy:</li>
+<li>Freeze further meta-orchestration and subagent proliferation.</li>
+<li>Focus exclusively on bounded CLI utilities (just diff, jdexer generate --diff) that
+    deliver immediate persona</li>
+</ol>
+<hr />
+<ol>
+<li>
+<p>Three Prioritized Next Steps</p>
+</li>
+<li>
+<p>Step 1: Inspect Migration Diff (0 human minutes of code; 2 minutes visual check)</p>
+</li>
+<li>Run just diff --context w the side-by-side match.</li>
+<li>Step 2: Correct License Header in Open WebUI Filter (1 minute)</li>
+<li>Update license: MIT to lsrc/whiskerledger/open-webui/memory_filter.py:5.</li>
+<li>Step 3: Run Isolated Dry-Rinutes)</li>
+<li>Test just generate against a test fixture to verify frontmatter engine without
+     touching live files.</li>
+</ol>
+<hr />
+<ol>
+<li>One Recommended Immediate Action (&lt; 2 Minutes)</li>
+</ol>
+<p>Run the side-by-side migration diff in 41.29 JDexer to inspect the clean, zero-loss match:</p>
+<p>cd "/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.29 JDexer" &amp;&amp; just diff --context 2</p>
+<hr />
+<p>Compact Status Table</p>
+<p>┌──────────────────┬───────────────┬────────────────────────────────────────────────┐
+│   Item / Claim   │ Classifing Evidence               │
+│                  │       n       │                                                │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ JDexer           │               │                                                │
+│ SystemConfig     │   VERIFIpy:321                    │
+│ generalization &amp; │               │                                                │
+│  P01Config alias │                                   │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ 3-digit device   │               │                                                │
+│ ID padding       │   VERIFIED    │ jdexer/models/config.py:165 validator          │
+│ ("030", "200",   │               │                                                │
+│ "204")           │                                   │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Category 6 work_ │               │                                                │
+│ irreplaceable    │   VERIFIml:332                    │
+│ update           │               │                                                │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Lossless split-t │               │                                                │
+│ o-monolith       │   VERIFIED    │ Byte-identical SHA-256 (6360c0cad4...)         │
+│ migration        │                                   │
+│ determinism      │               │                                                │
+├──────────────────┼───────────────────────────────────┤
+│ JDexer           │               │                                                │
+│ side-by-side     │   VERIFIED    │ jdexer/migrate/diff.py, exit 0, rich table     │
+│ colorful diff    │               │                                                │
+│ CLI (--diff)     │               │                                                │
+├──────────────────┼───────────────────────────────────┤
+│ just diff        │   VERIFIED    │ 41.29 JDexer/justfile:64                       │
+│ wrapper recipe   │               │                                                │
+├──────────────────┼───────────────────────────────────┤
+│ JDexer Git       │               │                                                │
+│ history purge of │   VERIFIED    │ git log --all -- P01.yaml empty; 0 leaks       │
+│  P01 blobs       │               │                                                │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Pre-rewrite      │         r-pre-rewrite-20261103.bu │
+│ backup bundle    │   VERIFIED    │ ndle ok                                        │
+│ integrity        │                                   │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Direnv &amp; .envrc  │                                   │
+│ configuration in │   VERIFIED    │ Active in 41.29 and 41.42                      │
+│  workspaces      │                                   │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Automated test   │               │ 86 JDexer, 43 WhiskerLedger, 1 Whisker, 5      │
+│ suites pass      │   VERIFI                          │
+│ (135/135 tests)  │               │                                                │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ WhiskerLedger    │                                   │
+│ standalone       │   VERIFIED    │ Exit 0, 43 passed                              │
+│ imports &amp;        │               │                                                │
+│ hermetic tests   │                                   │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ WhiskerLedger    │               │ compose.yaml:38 (read_only: true); 0 writes in │
+│ read-only JDex   │   VERIFI                          │
+│ mount boundary   │               │                                                │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Monorepo root AG │                                   │
+│ PL-3.0-or-later  │   VERIFIED    │ pyproject.toml:7, LICENSE -&gt; docs/LICENSE.md   │
+│ conversion       │               │                                                │
+├──────────────────┼───────────────────────────────────┤
+│ Personal Context │               │ Commit a88d127 in 41.41; synced to             │
+│  rules applied   │   VERIFI                          │
+│ and synced       │               │                                                │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Personal Context │               │                                                │
+│  uncommitted     │   VERIFI-export-downloader.py     │
+│ scripts          │               │ etc. intact                                    │
+│ preserved        │                                   │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Whisker working  │ CONTRADICTED  │ 4 modified/untracked files in                  │
+│ tree clean       │               │ docs/dev/ai/condom/layer-1/i/                  │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Personal Context │                                   │
+│  working tree    │ CONTRADICTED  │ 4 modified files, 2 untracked files            │
+│ clean            │               │                                                │
+├──────────────────┼───────────────────────────────────┤
+│ Personal Context │               │ Remote origin                                  │
+│  zero Git        │ CONTRADICTED  │ https://github.com/whinee/personal-context.git │
+│ remotes          │               │                                                │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Uniform AGPL     │         ter.py:5 docstring has    │
+│ licensing in     │ CONTRADICTED  │ license: MIT                                   │
+│ WhiskerLedger    │                                   │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ WhiskerLedger    │                                   │
+│ live             │   REPORTED    │ Unverified against live Komodo / GPU           │
+│ multi-container  │                                   │
+│ deployment       │               │                                                │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Write-back to    │          authorized or            │
+│ live Obsidian    │    BLOCKED    │ implemented                                    │
+│ JDex vault       │                                   │
+├──────────────────┼───────────────┼────────────────────────────────────────────────┤
+│ Public           │ PENDING HUMAN │ Remotes absent or unpushed; awaiting explicit  │
+│ repository push  │    APPRO                          │
+│ / release        │               │                                                │
+└──────────────────┴───────────────┴────────────────────────────────────────────────┘</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -5,36 +5,8 @@
 <%!
     import re
 
-    # Track last used H2-H5 slugs for hierarchical slugs
-    last_slugs = [""] * 5  # For H2 to H6
-
-    # Store TOC entries (level, text, slug)
-    toc_entries = []
-
-    def slugify(text: str) -> str:
-        text = text.lower().strip()  # Convert to lowercase and trim spaces
-        text = re.sub(r"[^\w\s-]", "", text)  # Remove special characters
-        return re.sub(r"\s+", "-", text)
-
     def heading(level, text, prefix='', suffix=''):
-        global last_slugs
-
-        slug = slugify(text)
-
-        index = level - 2  # H2 -> 0, H3 -> 1, ..., H6 -> 4
-        last_slugs[index] = slug  # Update slug for this level
-
-        # Reset deeper levels when a new higher-level heading appears
-        for i in range(index + 1, 5):
-            last_slugs[i] = ""
-
-        # Construct hierarchical slug
-        slug_parts = [s for s in last_slugs if s]  # Ignore empty parts
-        slug = "-".join(slug_parts)
-
-        toc_entries.append((level, text, slug))  # Store TOC entry
-
-        return f'<h{level} id="{slug}"><a href="#{slug}">{prefix}{text}{suffix}</a></h{level}>\n'
+        return f"{'#' * level} {text}\n"
 
     def indent(s, spaces=4):
         new = s.replace('\n', '\n' + ' ' * spaces)
@@ -42,7 +14,7 @@
 
     def submodule_list_item(submodule):
         name = submodule.name
-        return f"- [{name}](./" + name.split(".")[-1] + ('/index' if submodule.is_package else '') + ".md)"
+        return f"- [{name}](./" + name.split(".")[-1] + ('/README' if submodule.is_package else '') + ".md)"
 
     def go_back_to_index(module, top_bar: bool = False, bottom_bar: bool = False):
         bar = "---"
@@ -53,68 +25,77 @@
         dots_multiplier = 1
         if module.is_package:
             dots_multiplier = 2
-        return ("\n\n" + bar if top_bar else "") + "\n\n[← Go back to `" + ".".join(name_parts[:-1]) + f"`]({"." * dots_multiplier}/index.md)\n\n" + (bar + "\n\n" if bottom_bar else "")
-
-    def reset_toc_entries_ls():
-        toc_entries = []
-        toc_html = ""
+        return ("\n\n" + bar if top_bar else "") + "\n\n[← Go back to `" + ".".join(name_parts[:-1]) + f"`]({"." * dots_multiplier}/README.md)\n\n" + (bar + "\n\n" if bottom_bar else "")
 %>
-
-<%def name="return_toc_entries()">
-<%
-    toc_html = ""
-    toc_html = '<div class="toc">\n<ul>'
-    for level, text, slug in toc_entries:
-        indent = "    " * (level - 2)
-        toc_html += f'\n{indent}<li><a href="#{slug}">{text}</a></li>'
-    reset_toc_entries_ls()
-
-    print(toc_entries)
-    
-    toc_html += "\n</ul>\n</div>"
-
-%>${toc_html}
-<%
-    toc_html = "reset"
-%>${toc_html}
-</%def>
 
 <%def name="function(func, level=2)" buffered="True">
 <%
     returns = show_type_annotations and func.return_annotation() or ''
     if returns:
-        returns = ' → ' + returns
+        returns = ' -> ' + returns.replace('\xa0', ' ')
+    params_list = func.params(annotate=show_type_annotations)
+    params = ", ".join(p.replace('\xa0', ' ') for p in params_list)
+    funcdef = func.funcdef()
+    doc = func.docstring.strip() if func.docstring else ""
+    if doc == 'The type of the None singleton.':
+        doc = ""
 %>
-${heading(level, func.name, prefix="<pre>", suffix="</pre>")}
+${heading(level, func.name)}
 ```python
-(${", ".join(func.params(annotate=show_type_annotations))})${returns}
+${funcdef} ${func.name}(${params})${returns}
 ```
+% if doc:
 
-${func.docstring}
+${doc}
+% endif
 </%def>
 
 <%def name="variable(var, level=2)" buffered="True">
 <%
     annotation = show_type_annotations and var.type_annotation() or ''
     if annotation:
-        annotation = f"\n\n```python\n{annotation}\n```"
+        annotation = annotation.replace('\xa0', ' ')
+    doc = var.docstring.strip() if var.docstring else ""
+    if doc == 'The type of the None singleton.':
+        doc = ""
 %>
-${heading(level, var.name, prefix="<pre>", suffix="</pre>")}${annotation}
+${heading(level, var.name)}
+% if annotation:
+```python
+${var.name}: ${annotation}
+```
+% endif
+% if doc:
 
-${var.docstring}
+${doc}
+% endif
 </%def>
 
 <%def name="class_(cls, level)" buffered="True">
-${heading(level, cls.name, prefix="<pre>", suffix="</pre>")}<%
-annotation_ls = cls.params(annotate=show_type_annotations)
-if not len(annotation_ls):
-    annotation = ""
-else:
-    annotation = f'```python\n({", ".join(annotation_ls)})\n```'
+<%
+    params_list = cls.params(annotate=show_type_annotations)
+    params = ", ".join(p.replace('\xa0', ' ') for p in params_list)
+    doc = ""
+    if getattr(cls, 'obj', None) and getattr(cls.obj, '__doc__', None) is not None:
+        doc = cls.docstring.strip() if cls.docstring else ""
+        if doc == 'The type of the None singleton.':
+            doc = ""
+        doc = doc.replace('(../concepts/models.md)', '(https://docs.pydantic.dev/latest/concepts/models/)')
 %>
-${annotation}
+${heading(level, cls.name)}
+% if params:
+```python
+class ${cls.name}(${params})
+```
+% else:
+```python
+class ${cls.name}
+```
+% endif
+% if doc:
 
-${cls.docstring}
+${doc}
+% endif
 <%
   class_vars = cls.class_variables(show_inherited_members, sort=sort_identifiers)
   static_methods = cls.functions(show_inherited_members, sort=sort_identifiers)
@@ -124,43 +105,44 @@ ${cls.docstring}
   subclasses = cls.subclasses()
 %>
 % if mro:
-${heading(4, 'Ancestors (in MRO)')}
+${heading(level + 1, 'Ancestors (in MRO)')}
 % for c in mro:
 - ${c.refname}
 % endfor
 
 % endif
 % if subclasses:
-${heading(4, 'Descendants')}
+${heading(level + 1, 'Descendants')}
 % for c in subclasses:
 - ${c.refname}
 % endfor
 
 % endif
 % if class_vars:
-${heading(4, 'Class variables')}
+${heading(level + 1, 'Class variables')}
 % for v in class_vars:
-${variable(v, 5)}
+${variable(v, level + 2)}
+
 % endfor
 % endif
 % if static_methods:
-${heading(4, 'Static methods')}
+${heading(level + 1, 'Static methods')}
 % for f in static_methods:
-${function(f, 5)}
+${function(f, level + 2)}
 
 % endfor
 % endif
 % if inst_vars:
-${heading(4, 'Instance variables')}
+${heading(level + 1, 'Instance variables')}
 % for v in inst_vars:
-${variable(v, 5)}
+${variable(v, level + 2)}
 
 % endfor
 % endif
 % if methods:
-${heading(4, 'Methods')}
+${heading(level + 1, 'Methods')}
 % for m in methods:
-${function(m, 5)}
+${function(m, level + 2)}
 
 % endfor
 % endif
@@ -170,7 +152,6 @@ ${function(m, 5)}
 ## Start the output logic for an entire module.
 
 <%
-  toc_entries = []
   variables = module.variables(sort=sort_identifiers)
   classes = module.classes(sort=sort_identifiers)
   functions = module.functions(sort=sort_identifiers)
@@ -179,42 +160,38 @@ ${function(m, 5)}
 %>
 
 ${heading(1, heading_text + " " + module.name)}
-## =${'=' * (len(module.name) + len(heading_text))}
+% if module.docstring:
 
 ${module.docstring.strip()}
-
-## ${heading(2, 'Table of Contents')}
-## <%block name="table"/>
+% endif
 
 ${go_back_to_index(module)}
 % if submodules:
 ${heading(2, 'Sub-modules')}
-    % for m in submodules:
+% for m in submodules:
 ${submodule_list_item(m)}
-    % endfor
-% endif
+% endfor
 
+% endif
 % if variables:
 ${heading(2, 'Variables')}
-    % for v in variables:
+% for v in variables:
 ${variable(v, 3)}
 
-    % endfor
+% endfor
 % endif
-
 % if functions:
 ${heading(2, 'Functions')}
-    % for f in functions:
+% for f in functions:
 ${function(f, 3)}
 
-    % endfor
+% endfor
 % endif
-
 % if classes:
 ${heading(2, 'Classes')}
-    % for c in classes:
+% for c in classes:
 ${class_(c, 3)}
 
-    % endfor
+% endfor
 % endif
 ${go_back_to_index(module, top_bar=True)}

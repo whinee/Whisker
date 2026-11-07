@@ -1,0 +1,2115 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal life and automation management system for Lyra Phasma">
+      
+      
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../../../../api/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Backlog - Whisker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#architecture-and-tools-backlog-deferred-specifications" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../../../.." title="Whisker" class="md-header__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Whisker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Backlog
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../" class="md-tabs__link">
+          
+  
+  
+  Developer Docs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../../../CHANGELOG/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../../.." title="Whisker" class="md-nav__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Whisker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../GETTING-STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specifications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specifications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../foundation-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundation Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-system-m3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System (M3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_5" id="__nav_2_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contracts/whiskerdex-p01-frontmatter-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerDex P01 Frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_6" id="__nav_2_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deployment/cloudflare-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_7" id="__nav_2_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deferred
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deferred
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#status-and-rationale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status and Rationale
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-dual-interface-interaction-model-whiskertalk-vs-whiskerwork" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Dual-Interface Interaction Model: WhiskerTalk vs. WhiskerWork
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Dual-Interface Interaction Model: WhiskerTalk vs. WhiskerWork">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#whiskertalk-conversational-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WhiskerTalk (Conversational Interface)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#whiskerwork-execution-and-observability-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WhiskerWork (Execution and Observability Interface)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-5-layer-agent-hierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 5-Layer Agent Hierarchy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 5-Layer Agent Hierarchy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#layer-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layer Definitions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#escalation-protocols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Escalation Protocols
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Escalation Protocols">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bubbling-query-escalation-bottom-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bubbling Query Escalation (Bottom-Up)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#approval-escalation-top-down-security-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Approval Escalation (Top-Down Security Gates)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-tool-evaluations-and-future-integration-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Tool Evaluations and Future Integration Targets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Tool Evaluations and Future Integration Targets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-nizosprobity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 nizos/probity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-spec-kittyspec-kitty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 spec-kitty/spec-kitty
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-borgheiclaude-skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 borghei/Claude-Skills
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-orchestratorincagent-orchestrator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 OrchestratorInc/agent-orchestrator
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-integration-roadmap-and-promotion-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Integration Roadmap and Promotion Criteria
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    WhiskerLedger
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../api/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../api/whiskerledger/main/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Main
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../api/whiskerledger/indexer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../api/whiskerledger/chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../api/whiskerledger/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../api/whiskerledger/providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../api/whiskerledger/qdrant_store/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qdrant Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../api/whiskerledger/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../api/whiskerledger/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#status-and-rationale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status and Rationale
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-dual-interface-interaction-model-whiskertalk-vs-whiskerwork" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Dual-Interface Interaction Model: WhiskerTalk vs. WhiskerWork
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Dual-Interface Interaction Model: WhiskerTalk vs. WhiskerWork">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#whiskertalk-conversational-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WhiskerTalk (Conversational Interface)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#whiskerwork-execution-and-observability-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WhiskerWork (Execution and Observability Interface)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-5-layer-agent-hierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 5-Layer Agent Hierarchy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. 5-Layer Agent Hierarchy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#layer-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layer Definitions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#escalation-protocols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Escalation Protocols
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Escalation Protocols">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bubbling-query-escalation-bottom-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bubbling Query Escalation (Bottom-Up)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#approval-escalation-top-down-security-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Approval Escalation (Top-Down Security Gates)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-tool-evaluations-and-future-integration-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Tool Evaluations and Future Integration Targets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Tool Evaluations and Future Integration Targets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-nizosprobity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 nizos/probity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-spec-kittyspec-kitty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 spec-kitty/spec-kitty
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-borgheiclaude-skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 borghei/Claude-Skills
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-orchestratorincagent-orchestrator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 OrchestratorInc/agent-orchestrator
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-integration-roadmap-and-promotion-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Integration Roadmap and Promotion Criteria
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="architecture-and-tools-backlog-deferred-specifications">Architecture and Tools Backlog (Deferred Specifications)<a class="headerlink" href="#architecture-and-tools-backlog-deferred-specifications" title="Permanent link">&para;</a></h1>
+<h2 id="status-and-rationale">Status and Rationale<a class="headerlink" href="#status-and-rationale" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Status:</strong> Deferred (Phase 2+ Backlog)</li>
+<li><strong>Authority:</strong> Lyra Phasma (Direct architectural instruction, November 2026; Layer 1 Orchestrator Brief <code>docs/dev/ai/condom/layer-1/009/002.md</code>; Layer 0 Prompt <code>docs/dev/ai/condom/layer-0/009.md</code>)</li>
+<li><strong>Purpose:</strong> Document deferred architectural concepts, multi-tier agent execution models, and third-party tooling evaluations. Preserves intellectual property, technical insights, and architectural decisions without committing to premature implementation during Phase 1 skeleton stabilization.</li>
+</ul>
+<hr />
+<h2 id="1-dual-interface-interaction-model-whiskertalk-vs-whiskerwork">1. Dual-Interface Interaction Model: WhiskerTalk vs. WhiskerWork<a class="headerlink" href="#1-dual-interface-interaction-model-whiskertalk-vs-whiskerwork" title="Permanent link">&para;</a></h2>
+<p>The Whisker operational architecture separates conversational interaction from execution observability and status tracking to avoid polluting conversational contexts with high-frequency agent telemetry.</p>
+<h3 id="whiskertalk-conversational-interface">WhiskerTalk (Conversational Interface)<a class="headerlink" href="#whiskertalk-conversational-interface" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Role:</strong> Primary conversational interface for human interaction, intent elicitation, task submission, and conversational triage.</li>
+<li><strong>Underlying Technology:</strong> OpenWebUI instance deployed at <code>chat.lyra-on.top</code>.</li>
+<li><strong>Integration Boundary:</strong> OpenWebUI acts as the frontend client interfacing with Whisker backends via OpenWebUI Pipelines and Filter Functions (such as <code>src/whiskerledger/open-webui/whiskerledger_filter.py</code>).</li>
+<li><strong>Upstream Compatibility Invariant:</strong> Avoid hard forks or modifications to the OpenWebUI core frontend to maintain continuous compatibility with upstream releases. Use official plugin, tool, pipeline, and filter extension points.</li>
+<li><strong>Future Direction:</strong> Evaluation of a custom minimal chat interface is deferred until backend interfaces, memory schemas, and execution pipelines reach specification freeze.</li>
+</ul>
+<h3 id="whiskerwork-execution-and-observability-interface">WhiskerWork (Execution and Observability Interface)<a class="headerlink" href="#whiskerwork-execution-and-observability-interface" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Role:</strong> Real-time visibility and supervision over autonomous and semi-autonomous agent execution fleets.</li>
+<li><strong>Core Views:</strong></li>
+<li><strong>Agent Status Board:</strong> Real-time process monitoring tracking agent session states, tool invocations, CPU/memory usage, and heartbeats.</li>
+<li><strong>Kanban Execution Board:</strong> Work-item lifecycle tracking partitioned into lanes (<code>Planned</code>, <code>In Progress</code>, <code>Needs Approval / Escalation</code>, <code>Review</code>, <code>Done</code>).</li>
+<li><strong>Blocker Resolution View:</strong> Dedicated triage inbox showing agents paused on ambiguous inputs, permission requests, or bubbling queries awaiting human decision.</li>
+<li><strong>Architectural Approach:</strong> A lightweight web dashboard built with FastAPI, SQLite, and server-sent events (SSE) or WebSockets, consuming execution events emitted by Layer 3 orchestrators. Eliminates the overhead of bloated third-party orchestration suites while providing focused operational oversight.</li>
+</ul>
+<hr />
+<h2 id="2-5-layer-agent-hierarchy">2. 5-Layer Agent Hierarchy<a class="headerlink" href="#2-5-layer-agent-hierarchy" title="Permanent link">&para;</a></h2>
+<p>The agent hierarchy establishes clear separation of concern across authority, triage, domain management, execution orchestration, and leaf task execution.</p>
+<h3 id="layer-definitions">Layer Definitions<a class="headerlink" href="#layer-definitions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Layer</th>
+<th style="text-align: left;">Designation</th>
+<th style="text-align: left;">Primary Role</th>
+<th style="text-align: left;">Operational Scope and Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Layer 0</strong></td>
+<td style="text-align: left;">Human Operator (Lyra Phasma)</td>
+<td style="text-align: left;">Ultimate Authority and Governance</td>
+<td style="text-align: left;">Retains sole authorization for destructive actions, external repository pushes, database schema drops, financial decisions, and architectural baseline changes. Enforces Safe Autocommit and Push policies.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Layer 1</strong></td>
+<td style="text-align: left;">Chatbots / User Interface</td>
+<td style="text-align: left;">Conversational Entrypoint and Triage</td>
+<td style="text-align: left;">Interfaces directly with Layer 0 via WhiskerTalk (OpenWebUI). Interprets natural language requests, clarifies ambiguity, decomposes open-ended goals into structured requests, and routes intent to appropriate domain managers.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Layer 2</strong></td>
+<td style="text-align: left;">Managers</td>
+<td style="text-align: left;">Context Management and Lane Coordination</td>
+<td style="text-align: left;">Domain-specialized supervisory agents (for example: Development, Infrastructure, Database, Bookkeeping, Legal / DPA Compliance, Systems Engineering). Maintains domain context, selects relevant skills and tooling, batches requirements, and formulates execution specifications for orchestrators.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Layer 3</strong></td>
+<td style="text-align: left;">Orchestrators</td>
+<td style="text-align: left;">Execution Loop and DAG Management</td>
+<td style="text-align: left;">Receives execution specifications from Layer 2. Generates task Directed Acyclic Graphs (DAGs), enforces barrier synchronization gates, manages concurrent worker pools, monitors sub-agent execution limits, and verifies test exit codes prior to reporting completion.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Layer 4</strong></td>
+<td style="text-align: left;">Sub-Agents</td>
+<td style="text-align: left;">Specialized Leaf Workers</td>
+<td style="text-align: left;">Ephemeral, hermetic execution workers assigned strictly disjoint file ownership or isolated git worktrees. Operates with bounded tool sets (e.g., single-file edits, compiler/test runs) to complete concrete leaf tasks without cross-branch interference.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="escalation-protocols">Escalation Protocols<a class="headerlink" href="#escalation-protocols" title="Permanent link">&para;</a></h3>
+<h4 id="bubbling-query-escalation-bottom-up">Bubbling Query Escalation (Bottom-Up)<a class="headerlink" href="#bubbling-query-escalation-bottom-up" title="Permanent link">&para;</a></h4>
+<p>To prevent terminal lockups and minimize human intervention interruptions (governed by the Babysitting Frequency evaluation metric):</p>
+<ol>
+<li><strong>Layer 4 Blocker:</strong> When a leaf sub-agent encounters missing documentation, an unexpected file conflict, or ambiguity, it does not immediately halt or interrupt Layer 0.</li>
+<li><strong>Escalation to Layer 3 (Orchestrator):</strong> The sub-agent pauses and passes a structured query to its supervising Orchestrator. The Orchestrator inspects the overall execution DAG, adjacent task outputs, and cached project invariants. If resolvable from context, the Orchestrator responds and resumes the sub-agent.</li>
+<li><strong>Escalation to Layer 2 (Manager):</strong> If the Orchestrator cannot resolve the query, it bubbles the request to the relevant domain Manager. The Manager checks domain-specific context (e.g., specifications, architectural standards, legal requirements) or coordinates with peer managers.</li>
+<li><strong>Escalation to Layer 1 / Layer 0:</strong> If the query represents an unresolvable contradiction, missing business logic, or a trade-off requiring human preference, the Manager forwards the query through Layer 1 to Layer 0 (Lyra Phasma). The query is presented with concise context and a recommended default.</li>
+</ol>
+<h4 id="approval-escalation-top-down-security-gates">Approval Escalation (Top-Down Security Gates)<a class="headerlink" href="#approval-escalation-top-down-security-gates" title="Permanent link">&para;</a></h4>
+<p>Actions classified as hazardous or policy-constrained bypass intermediate caching and trigger immediate top-down approval gates:</p>
+<ul>
+<li><strong>Destructive File Operations:</strong> Mass deletion, git resets discarding unstaged changes, or overwriting unversioned user assets.</li>
+<li><strong>External Network Actions:</strong> Git pushes to remote origins (strictly governed by <code>agent-push</code>), external API calls sending local data, or container deployments to live hypervisors.</li>
+<li><strong>Secret Access:</strong> Decryption of credential stores, access to production tokens, or modification of security boundary configurations.</li>
+</ul>
+<hr />
+<h2 id="3-tool-evaluations-and-future-integration-targets">3. Tool Evaluations and Future Integration Targets<a class="headerlink" href="#3-tool-evaluations-and-future-integration-targets" title="Permanent link">&para;</a></h2>
+<h3 id="31-nizosprobity">3.1 <code>nizos/probity</code><a class="headerlink" href="#31-nizosprobity" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Repository:</strong> <code>https://github.com/nizos/probity</code></li>
+<li><strong>Category:</strong> Verification, Guardrails, and Test-Driven Development (TDD) Enforcement.</li>
+<li><strong>Core Functionality:</strong></li>
+<li>Hooks directly into AI coding agent runtimes (Claude Code, Codex, Copilot CLI) to intercept file writes and shell execution commands before they occur.</li>
+<li>Implements deterministic pattern matching and AST-level inspections alongside agent transcript validation.</li>
+<li>Enforces strict TDD lifecycles: blocks production code writes unless preceded by an observed failing unit test, requiring red-green-refactor discipline.</li>
+<li>Built-in rules include <code>enforceTdd()</code>, <code>forbidCommandPattern()</code>, <code>requireCommand()</code>, <code>forbidContentPattern()</code>, and <code>enforceFilenameCasing()</code>.</li>
+<li><strong>Whisker Assessment and Applicability:</strong></li>
+<li><strong>Pros:</strong> Directly prevents the common failure mode where coding agents write speculative production code without verification, or write tests that pass trivially. Enforces filename casing (<code>kebab-case</code> documentation, <code>snake_case</code> Python) programmatically at write time.</li>
+<li><strong>Cons:</strong> Introduces a TypeScript/Node.js runtime dependency into a repository primarily standardized on Python (<code>uv</code>) and shell automation. May add turn latency when using AI-validated rules.</li>
+<li><strong>Verdict:</strong> Deferred for Phase 1. Highly attractive as a Layer 3 pre-execution gate in Phase 2 once multi-agent execution loops are formalized. Alternatively, implement lightweight Python-native equivalents using <code>pytest</code> hooks and pre-commit checks.</li>
+</ul>
+<h3 id="32-spec-kittyspec-kitty">3.2 <code>spec-kitty/spec-kitty</code><a class="headerlink" href="#32-spec-kittyspec-kitty" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Repository:</strong> <code>https://github.com/spec-kitty/spec-kitty</code></li>
+<li><strong>Category:</strong> Spec-Driven Development (SDD) and Governed Software Factory CLI.</li>
+<li><strong>Core Functionality:</strong></li>
+<li>Establishes a repository-native workflow: <code>spec -&gt; plan -&gt; tasks -&gt; next -&gt; review -&gt; accept -&gt; merge</code>.</li>
+<li>Maintains mission artifacts, specifications, and lifecycle lanes (<code>planned</code>, <code>in_progress</code>, <code>for_review</code>, <code>approved</code>, <code>done</code>) directly inside git under <code>kitty-specs/</code>.</li>
+<li>Spawns isolated git worktrees (<code>.worktrees/</code>) for parallel agent execution to prevent git branch collisions and index corruption.</li>
+<li>Provides runtime governance commands (<code>spec-kitty dispatch</code>, <code>spec-kitty next</code>) and integration with multiple agent CLIs (Claude Code, Codex, Cursor).</li>
+<li><strong>Whisker Assessment and Applicability:</strong></li>
+<li><strong>Pros:</strong> Directly mirrors Lyra's architectural philosophy of git-native source-of-truth and disciplined phase transitions. The isolated git worktree model solves multi-agent workspace collision issues.</li>
+<li><strong>Cons:</strong> Adds operational weight and requires adherence to Spec Kitty's specific CLI conventions and directory naming layouts, which may conflict with Whisker's custom Johnny Decimal filesystem indexing.</li>
+<li><strong>Verdict:</strong> Deferred. Whisker Phase 1 utilizes native Claude Code subagent orchestration (<code>Agent</code> tool) with explicit disjoint directory ownership. Re-evaluate in Phase 2 for cross-repository worktree orchestration across <code>41.42 Whisker</code> and <code>41.29 JDexer</code>.</li>
+</ul>
+<h3 id="33-borgheiclaude-skills">3.3 <code>borghei/Claude-Skills</code><a class="headerlink" href="#33-borgheiclaude-skills" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Repository:</strong> <code>https://github.com/borghei/Claude-Skills</code></li>
+<li><strong>Category:</strong> Reusable Agent Skills, Domain Personas, and Standard Library Tools.</li>
+<li><strong>Core Functionality:</strong></li>
+<li>Packaging of 385+ modular agent skills, 76 specialized domain personas (e.g., <code>startup-cto</code>, <code>product-manager</code>, <code>cs-security-auditor</code>), and 906 stdlib Python tools.</li>
+<li>Covers engineering, project management, legal analysis, GDPR/compliance frameworks, finance, and system operations.</li>
+<li>Tools are implemented in pure Python using only standard library modules, making them zero-dependency and executable across constrained environments.</li>
+<li><strong>Whisker Assessment and Applicability:</strong></li>
+<li><strong>Pros:</strong> The stdlib Python tool design aligns with Whisker's philosophy of zero bloat and reproducible environments. Skills in compliance (GDPR, RA 10173 data privacy) and security audits directly serve Layer 2 Manager roles.</li>
+<li><strong>Cons:</strong> Massive surface area; importing the entire catalog wholesale would introduce noise and dilute project-specific invariants.</li>
+<li><strong>Verdict:</strong> Deferred wholesale adoption. Cherry-pick specific relevant domain skills (such as compliance checklists, code security auditing, and metric calculators) into <code>~/.config/lyra/skills/</code> or <code>.agents/rules/</code> on an as-needed basis.</li>
+</ul>
+<h3 id="34-orchestratorincagent-orchestrator">3.4 <code>OrchestratorInc/agent-orchestrator</code><a class="headerlink" href="#34-orchestratorincagent-orchestrator" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Repository:</strong> <code>https://github.com/OrchestratorInc/agent-orchestrator</code></li>
+<li><strong>Category:</strong> Fleet Supervision, Multi-Agent Desktop/Mobile Orchestration, and Kanban Lifecycle Management.</li>
+<li><strong>Core Functionality:</strong></li>
+<li>Local desktop application (macOS, Windows, Linux) and paired mobile application (iOS, Android) for planning, running, and supervising fleets of coding agents.</li>
+<li>Provides a live Kanban session board categorizing agent sessions into <code>Working</code>, <code>Needs you</code>, <code>In review</code>, and <code>Ready to merge</code>.</li>
+<li>Manages git worktrees per task and automatically routes CI failures, pull request review comments, and merge conflicts back to the responsible agent session.</li>
+<li>Sends push notifications to mobile devices when an agent is blocked, allowing the operator to reply, approve, or inspect the terminal remotely.</li>
+<li><strong>Whisker Assessment and Applicability:</strong></li>
+<li><strong>Pros:</strong> Validates the WhiskerWork concept and provides a ready-made mobile approval loop matching Lyra's requirement for untethered monitoring during commutes.</li>
+<li><strong>Cons:</strong> Heavy electron/desktop footprint; includes telemetry that must be disabled; potential licensing and platform divergence from Whisker's headless homelab host (<code>ckn-omv-main</code>) and cyberdeck target (<code>Midori Neko</code> Pi Zero 2W).</li>
+<li><strong>Verdict:</strong> Deferred. Useful as an architectural reference for WhiskerWork's event schema, state derivation model, and mobile notification patterns. Long-term preference remains a headless, self-hosted daemon running on <code>ckn-omv-main</code> exposed via NetBird mesh VPN.</li>
+</ul>
+<hr />
+<h2 id="4-integration-roadmap-and-promotion-criteria">4. Integration Roadmap and Promotion Criteria<a class="headerlink" href="#4-integration-roadmap-and-promotion-criteria" title="Permanent link">&para;</a></h2>
+<p>A backlog item or tool evaluated in this document may be promoted to active implementation when the following criteria are met:</p>
+<ol>
+<li><strong>Phase 1 Stability:</strong> Whisker monorepo core contracts, configuration pipelines, and JDexer synchronization pass all verification suites without manual intervention.</li>
+<li><strong>Explicit Operator Approval:</strong> Layer 0 (Lyra Phasma) issues a formal promotion directive designating the target component and scope.</li>
+<li><strong>Hermetic Packaging:</strong> Any third-party tool must operate in a headless, reproducible manner under <code>uv</code> or containerized under Komodo without compromising repository hygiene or hard-wrapping policies.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

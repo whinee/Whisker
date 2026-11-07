@@ -1,0 +1,2267 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal life and automation management system for Lyra Phasma">
+      
+      
+      
+      
+        <link rel="prev" href="../foundation-decisions/">
+      
+      
+        <link rel="next" href="../contracts/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Design System (M3) - Whisker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#design-system-specification-material-design-3-lyra-aesthetic-tokens" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../../.." title="Whisker" class="md-header__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Whisker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Design System (M3)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  Developer Docs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../../CHANGELOG/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../.." title="Whisker" class="md-nav__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Whisker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../GETTING-STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specifications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specifications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../foundation-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundation Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System (M3)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System (M3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-overview-and-core-philosophy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Overview and Core Philosophy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-lyra-aesthetic-core-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Lyra Aesthetic Core Tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-material-design-3-color-roles-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Material Design 3 Color Roles Mapping
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Material Design 3 Color Roles Mapping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-primary-color-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1. Primary Color Group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-secondary-color-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2. Secondary Color Group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-tertiary-color-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3. Tertiary Color Group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-error-and-status-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4. Error and Status Group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-surface-and-neutral-group-dark-theme-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5. Surface and Neutral Group (Dark Theme Default)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-elevation-and-depth-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Elevation and Depth Tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-typography-scale-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Typography Scale Tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-implementation-specifications-for-whisker-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Implementation Specifications for Whisker Interfaces
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Implementation Specifications for Whisker Interfaces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-whiskertalk-conversational-chat-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1. WhiskerTalk (Conversational Chat Interface)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-whiskerwork-agent-fleet-supervision-and-telemetry-board" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2. WhiskerWork (Agent Fleet Supervision and Telemetry Board)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-accessibility-and-component-safety-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Accessibility and Component Safety Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_5" id="__nav_2_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/whiskerdex-p01-frontmatter-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerDex P01 Frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_6" id="__nav_2_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/cloudflare-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_7" id="__nav_2_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deferred
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deferred
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deferred/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deferred/architecture-and-tools-backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    WhiskerLedger
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/main/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Main
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/indexer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/qdrant_store/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qdrant Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-overview-and-core-philosophy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Overview and Core Philosophy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-lyra-aesthetic-core-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Lyra Aesthetic Core Tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-material-design-3-color-roles-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Material Design 3 Color Roles Mapping
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Material Design 3 Color Roles Mapping">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-primary-color-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1. Primary Color Group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-secondary-color-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2. Secondary Color Group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-tertiary-color-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3. Tertiary Color Group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-error-and-status-group" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4. Error and Status Group
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-surface-and-neutral-group-dark-theme-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5. Surface and Neutral Group (Dark Theme Default)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-elevation-and-depth-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Elevation and Depth Tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-typography-scale-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Typography Scale Tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-implementation-specifications-for-whisker-interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Implementation Specifications for Whisker Interfaces
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Implementation Specifications for Whisker Interfaces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-whiskertalk-conversational-chat-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1. WhiskerTalk (Conversational Chat Interface)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-whiskerwork-agent-fleet-supervision-and-telemetry-board" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2. WhiskerWork (Agent Fleet Supervision and Telemetry Board)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-accessibility-and-component-safety-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Accessibility and Component Safety Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="design-system-specification-material-design-3-lyra-aesthetic-tokens">Design System Specification: Material Design 3 &amp; Lyra Aesthetic Tokens<a class="headerlink" href="#design-system-specification-material-design-3-lyra-aesthetic-tokens" title="Permanent link">&para;</a></h1>
+<p><strong>Status:</strong> Draft / Active<br />
+<strong>Version:</strong> 1.0.0<br />
+<strong>Authority:</strong> Whisker Frontend Foundations; referenced against <a href="https://m3.material.io/foundations">Material Design 3 Foundations</a><br />
+<strong>Target Applications:</strong> WhiskerTalk (Conversational Interface) &amp; WhiskerWork (Execution &amp; Observability Dashboard)</p>
+<hr />
+<h2 id="1-overview-and-core-philosophy">1. Overview and Core Philosophy<a class="headerlink" href="#1-overview-and-core-philosophy" title="Permanent link">&para;</a></h2>
+<p>The Whisker Design System synthesizes Google's Material Design 3 (M3) design token architecture with Lyra's personal aesthetic palette. It provides a deterministic, accessible, and expressive foundation for all human-facing interfaces across the Whisker ecosystem, notably WhiskerTalk (conversational chat frontend) and WhiskerWork (agent supervision and telemetry board).</p>
+<p>Core principles:
+- <strong>Expressive and Intentional:</strong> Visual techniques serve structural hierarchy, clear system state, and ergonomic reading. Unpurposed decorative gradients, excessive glassmorphism, and gratuitous glow effects are prohibited.
+- <strong>High Contrast and Accessibility:</strong> Every element complies with WCAG 2.1 AA standards (minimum 4.5:1 contrast for normal text and 3:1 for large graphical elements). Visible <code>:focus-visible</code> indicators are mandatory for keyboard navigation.
+- <strong>Tokenized Theming:</strong> All color roles, elevation steps, typography styles, and shape radii are declared as CSS custom properties (<code>--md-sys-*</code>), ensuring seamless runtime swapping between dark mode (default) and light mode.</p>
+<hr />
+<h2 id="2-lyra-aesthetic-core-tokens">2. Lyra Aesthetic Core Tokens<a class="headerlink" href="#2-lyra-aesthetic-core-tokens" title="Permanent link">&para;</a></h2>
+<p>Whisker adopts Lyra's signature blurple dark base accented by pastel primaries, providing a lively, cute, and anti-corporate visual identity:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Token Name</th>
+<th style="text-align: left;">Value</th>
+<th style="text-align: left;">Role in Palette</th>
+<th style="text-align: left;">Purpose and Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>--bg-color</code></td>
+<td style="text-align: left;"><code>#191a28</code></td>
+<td style="text-align: left;">Canvas Base</td>
+<td style="text-align: left;">Deep blurple background canvas across dark surfaces, root windows, and viewport bases.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-lavender</code></td>
+<td style="text-align: left;"><code>#ae89ff</code></td>
+<td style="text-align: left;">Primary Accent</td>
+<td style="text-align: left;">Signature pastel lavender. Primary action triggers, selected navigation states, and primary focus accents.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-pink</code></td>
+<td style="text-align: left;"><code>#fd7da6</code></td>
+<td style="text-align: left;">Secondary Accent</td>
+<td style="text-align: left;">Vibrant pastel pink. Secondary highlights, user message bubbles, active badges, and interactive feedback.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-blue</code></td>
+<td style="text-align: left;"><code>#75beff</code></td>
+<td style="text-align: left;">Tertiary Accent</td>
+<td style="text-align: left;">Soft baby blue. Tertiary elements, informational notifications, telemetry indicators, and agent state chips.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-yellow</code></td>
+<td style="text-align: left;"><code>#ffe082</code></td>
+<td style="text-align: left;">Supplementary Accent</td>
+<td style="text-align: left;">Warm pastel yellow. Warning states, pending memory proposals, and transient review flags.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-material-design-3-color-roles-mapping">3. Material Design 3 Color Roles Mapping<a class="headerlink" href="#3-material-design-3-color-roles-mapping" title="Permanent link">&para;</a></h2>
+<p>Material Design 3 establishes semantic color roles that decouple component structure from raw hex values. Below is the canonical token mapping for Whisker's default Dark Theme and alternate Light Theme.</p>
+<h3 id="31-primary-color-group">3.1. Primary Color Group<a class="headerlink" href="#31-primary-color-group" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>--md-sys-color-primary</code>: <code>#ae89ff</code> (Dark: Lavender) / <code>#6d3bd6</code> (Light: Deep Lavender)</li>
+<li><code>--md-sys-color-on-primary</code>: <code>#2a0068</code> (Dark: Deep Violet) / <code>#ffffff</code> (Light: White)</li>
+<li><code>--md-sys-color-primary-container</code>: <code>#4f18a8</code> (Dark: Muted Purple) / <code>#eaddff</code> (Light: Soft Lavender)</li>
+<li><code>--md-sys-color-on-primary-container</code>: <code>#eaddff</code> (Dark: Soft Lavender) / <code>#24005a</code> (Light: Dark Purple)</li>
+<li><code>--md-sys-color-inverse-primary</code>: <code>#6d3bd6</code> (Dark) / <code>#ae89ff</code> (Light)</li>
+</ul>
+<h3 id="32-secondary-color-group">3.2. Secondary Color Group<a class="headerlink" href="#32-secondary-color-group" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>--md-sys-color-secondary</code>: <code>#fd7da6</code> (Dark: Vibrant Pink) / <code>#a62860</code> (Light: Deep Rose)</li>
+<li><code>--md-sys-color-on-secondary</code>: <code>#5c002f</code> (Dark: Deep Maroon) / <code>#ffffff</code> (Light: White)</li>
+<li><code>--md-sys-color-secondary-container</code>: <code>#7f1444</code> (Dark: Muted Rose) / <code>#ffd9e2</code> (Light: Soft Pink)</li>
+<li><code>--md-sys-color-on-secondary-container</code>: <code>#ffd9e2</code> (Dark: Soft Pink) / <code>#3b001c</code> (Light: Dark Rose)</li>
+</ul>
+<h3 id="33-tertiary-color-group">3.3. Tertiary Color Group<a class="headerlink" href="#33-tertiary-color-group" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>--md-sys-color-tertiary</code>: <code>#75beff</code> (Dark: Soft Blue) / <code>#00629e</code> (Light: Deep Blue)</li>
+<li><code>--md-sys-color-on-tertiary</code>: <code>#003256</code> (Dark: Navy) / <code>#ffffff</code> (Light: White)</li>
+<li><code>--md-sys-color-tertiary-container</code>: <code>#004979</code> (Dark: Muted Blue) / <code>#cfe5ff</code> (Light: Soft Sky Blue)</li>
+<li><code>--md-sys-color-on-tertiary-container</code>: <code>#cfe5ff</code> (Dark: Soft Sky Blue) / <code>#001d35</code> (Light: Deep Navy)</li>
+</ul>
+<h3 id="34-error-and-status-group">3.4. Error and Status Group<a class="headerlink" href="#34-error-and-status-group" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>--md-sys-color-error</code>: <code>#ffb4ab</code> (Dark: Pastel Red) / <code>#ba1a1a</code> (Light: Pure Red)</li>
+<li><code>--md-sys-color-on-error</code>: <code>#690005</code> (Dark: Deep Red) / <code>#ffffff</code> (Light: White)</li>
+<li><code>--md-sys-color-error-container</code>: <code>#93000a</code> (Dark: Dark Crimson) / <code>#ffdad6</code> (Light: Soft Red)</li>
+<li><code>--md-sys-color-on-error-container</code>: <code>#ffdad6</code> (Dark: Soft Red) / <code>#410002</code> (Light: Very Dark Red)</li>
+</ul>
+<h3 id="35-surface-and-neutral-group-dark-theme-default">3.5. Surface and Neutral Group (Dark Theme Default)<a class="headerlink" href="#35-surface-and-neutral-group-dark-theme-default" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>--md-sys-color-surface</code>: <code>#191a28</code> (Primary application canvas, blurple base)</li>
+<li><code>--md-sys-color-on-surface</code>: <code>#e4e1ee</code> (High-contrast text and primary iconography)</li>
+<li><code>--md-sys-color-surface-dim</code>: <code>#12131f</code> (Recessed areas and sunken inputs)</li>
+<li><code>--md-sys-color-surface-bright</code>: <code>#2f3042</code> (Elevated cards and active panel headers)</li>
+<li><code>--md-sys-color-surface-container-lowest</code>: <code>#0e0f18</code> (Lowest surface layer, terminal backgrounds)</li>
+<li><code>--md-sys-color-surface-container-low</code>: <code>#161724</code> (Subtle card base)</li>
+<li><code>--md-sys-color-surface-container</code>: <code>#1f2030</code> (Standard card and dialog body)</li>
+<li><code>--md-sys-color-surface-container-high</code>: <code>#2a2b3c</code> (Dropdown menus and floating dialogs)</li>
+<li><code>--md-sys-color-surface-container-highest</code>: <code>#353648</code> (Selected cards, chips, and hovered items)</li>
+<li><code>--md-sys-color-surface-variant</code>: <code>#2c2d3e</code> (Distinct secondary surface for sidebars)</li>
+<li><code>--md-sys-color-on-surface-variant</code>: <code>#c7c4d5</code> (Medium-contrast secondary text and icons)</li>
+<li><code>--md-sys-color-outline</code>: <code>#8f8c9d</code> (Component borders, card dividers, and active stroke outlines)</li>
+<li><code>--md-sys-color-outline-variant</code>: <code>#474654</code> (Subtle non-critical dividers and inactive borders)</li>
+<li><code>--md-sys-color-scrim</code>: <code>#000000</code> (Backdrop scrim for modal dialogs)</li>
+<li><code>--md-sys-color-shadow</code>: <code>#000000</code> (Base shadow color for elevated surfaces)</li>
+</ul>
+<hr />
+<h2 id="4-elevation-and-depth-tokens">4. Elevation and Depth Tokens<a class="headerlink" href="#4-elevation-and-depth-tokens" title="Permanent link">&para;</a></h2>
+<p>In accordance with Material Design 3, elevation is rendered primarily through surface color shifting (<code>--md-sys-color-surface-container-*</code>) paired with subtle box-shadows:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Elevation Level</th>
+<th style="text-align: left;">Container Token</th>
+<th style="text-align: left;">CSS Box Shadow Definition</th>
+<th style="text-align: left;">Usage Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Level 0</strong> (0dp)</td>
+<td style="text-align: left;"><code>surface</code></td>
+<td style="text-align: left;"><code>none</code></td>
+<td style="text-align: left;">Flat page canvas, inline text areas.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Level 1</strong> (1dp)</td>
+<td style="text-align: left;"><code>surface-container-low</code></td>
+<td style="text-align: left;"><code>0 1px 2px 0 rgba(0, 0, 0, 0.3)</code></td>
+<td style="text-align: left;">Card containers, list items, search bars.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Level 2</strong> (3dp)</td>
+<td style="text-align: left;"><code>surface-container</code></td>
+<td style="text-align: left;"><code>0 2px 4px 1px rgba(0, 0, 0, 0.35)</code></td>
+<td style="text-align: left;">Hovered cards, standard buttons, top app bars.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Level 3</strong> (6dp)</td>
+<td style="text-align: left;"><code>surface-container-high</code></td>
+<td style="text-align: left;"><code>0 4px 8px 3px rgba(0, 0, 0, 0.4)</code></td>
+<td style="text-align: left;">Floating action buttons, navigation drawers, bottom sheets.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Level 4</strong> (8dp)</td>
+<td style="text-align: left;"><code>surface-container-high</code></td>
+<td style="text-align: left;"><code>0 6px 12px 4px rgba(0, 0, 0, 0.45)</code></td>
+<td style="text-align: left;">Active popovers, context menus, tooltips.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Level 5</strong> (12dp)</td>
+<td style="text-align: left;"><code>surface-container-highest</code></td>
+<td style="text-align: left;"><code>0 8px 16px 6px rgba(0, 0, 0, 0.5)</code></td>
+<td style="text-align: left;">Modal dialogs, memory proposal review dialogs.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-typography-scale-tokens">5. Typography Scale Tokens<a class="headerlink" href="#5-typography-scale-tokens" title="Permanent link">&para;</a></h2>
+<p>Typography uses system-native and modern open sans-serif fonts for UI, paired with strict monospace fonts for agent logs, JSON payloads, and CLI telemetry:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Token Name</th>
+<th style="text-align: left;">Font Family</th>
+<th style="text-align: left;">Size (rem / px)</th>
+<th style="text-align: left;">Line Height</th>
+<th style="text-align: left;">Weight</th>
+<th style="text-align: left;">Tracking</th>
+<th style="text-align: left;">Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-display-large</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">3.5rem (56px)</td>
+<td style="text-align: left;">4.0rem (64px)</td>
+<td style="text-align: left;">400</td>
+<td style="text-align: left;">-0.25px</td>
+<td style="text-align: left;">Hero banners, splash screens</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-display-medium</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">2.8rem (45px)</td>
+<td style="text-align: left;">3.25rem (52px)</td>
+<td style="text-align: left;">400</td>
+<td style="text-align: left;">0.0px</td>
+<td style="text-align: left;">Main page headings</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-display-small</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">2.25rem (36px)</td>
+<td style="text-align: left;">2.75rem (44px)</td>
+<td style="text-align: left;">400</td>
+<td style="text-align: left;">0.0px</td>
+<td style="text-align: left;">Section headers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-headline-large</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">2.0rem (32px)</td>
+<td style="text-align: left;">2.5rem (40px)</td>
+<td style="text-align: left;">600</td>
+<td style="text-align: left;">0.0px</td>
+<td style="text-align: left;">Modal dialog titles, card group headers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-headline-medium</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">1.75rem (28px)</td>
+<td style="text-align: left;">2.25rem (36px)</td>
+<td style="text-align: left;">600</td>
+<td style="text-align: left;">0.0px</td>
+<td style="text-align: left;">Agent view headers, telemetry titles</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-headline-small</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">1.5rem (24px)</td>
+<td style="text-align: left;">2.0rem (32px)</td>
+<td style="text-align: left;">600</td>
+<td style="text-align: left;">0.0px</td>
+<td style="text-align: left;">Sub-panel titles</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-title-large</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">1.375rem (22px)</td>
+<td style="text-align: left;">1.75rem (28px)</td>
+<td style="text-align: left;">500</td>
+<td style="text-align: left;">0.0px</td>
+<td style="text-align: left;">Task titles, card headers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-title-medium</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">1.0rem (16px)</td>
+<td style="text-align: left;">1.5rem (24px)</td>
+<td style="text-align: left;">500</td>
+<td style="text-align: left;">0.15px</td>
+<td style="text-align: left;">Sub-item titles, menu headers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-title-small</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">0.875rem (14px)</td>
+<td style="text-align: left;">1.25rem (20px)</td>
+<td style="text-align: left;">500</td>
+<td style="text-align: left;">0.1px</td>
+<td style="text-align: left;">Status chip headers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-body-large</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">1.0rem (16px)</td>
+<td style="text-align: left;">1.5rem (24px)</td>
+<td style="text-align: left;">400</td>
+<td style="text-align: left;">0.5px</td>
+<td style="text-align: left;">Chat message body text, long-form reading</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-body-medium</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">0.875rem (14px)</td>
+<td style="text-align: left;">1.25rem (20px)</td>
+<td style="text-align: left;">400</td>
+<td style="text-align: left;">0.25px</td>
+<td style="text-align: left;">Secondary descriptions, task notes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-body-small</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">0.75rem (12px)</td>
+<td style="text-align: left;">1.0rem (16px)</td>
+<td style="text-align: left;">400</td>
+<td style="text-align: left;">0.4px</td>
+<td style="text-align: left;">Timestamps, metadata, footnotes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-label-large</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">0.875rem (14px)</td>
+<td style="text-align: left;">1.25rem (20px)</td>
+<td style="text-align: left;">600</td>
+<td style="text-align: left;">0.1px</td>
+<td style="text-align: left;">Primary action buttons, tab labels</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-label-medium</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">0.75rem (12px)</td>
+<td style="text-align: left;">1.0rem (16px)</td>
+<td style="text-align: left;">600</td>
+<td style="text-align: left;">0.5px</td>
+<td style="text-align: left;">Badge text, filter chips</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-label-small</code></td>
+<td style="text-align: left;">Sans-serif / Inter</td>
+<td style="text-align: left;">0.6875rem (11px)</td>
+<td style="text-align: left;">1.0rem (16px)</td>
+<td style="text-align: left;">600</td>
+<td style="text-align: left;">0.5px</td>
+<td style="text-align: left;">Status indicators, micro tags</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-code-medium</code></td>
+<td style="text-align: left;">Monospace / Fira Code</td>
+<td style="text-align: left;">0.875rem (14px)</td>
+<td style="text-align: left;">1.375rem (22px)</td>
+<td style="text-align: left;">400</td>
+<td style="text-align: left;">0.0px</td>
+<td style="text-align: left;">Code snippets, JSON records, CLI commands</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--md-sys-typescale-code-small</code></td>
+<td style="text-align: left;">Monospace / Fira Code</td>
+<td style="text-align: left;">0.75rem (12px)</td>
+<td style="text-align: left;">1.125rem (18px)</td>
+<td style="text-align: left;">400</td>
+<td style="text-align: left;">0.0px</td>
+<td style="text-align: left;">Telemetry traces, device IDs, hex offsets</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-implementation-specifications-for-whisker-interfaces">6. Implementation Specifications for Whisker Interfaces<a class="headerlink" href="#6-implementation-specifications-for-whisker-interfaces" title="Permanent link">&para;</a></h2>
+<h3 id="61-whiskertalk-conversational-chat-interface">6.1. WhiskerTalk (Conversational Chat Interface)<a class="headerlink" href="#61-whiskertalk-conversational-chat-interface" title="Permanent link">&para;</a></h3>
+<p>WhiskerTalk acts as the direct conversational companion for intent capture and reasoning:
+- <strong>Message Bubbles (Human):</strong> Rendered with <code>--md-sys-color-secondary-container</code> (<code>#7f1444</code>) with high-contrast text <code>--md-sys-color-on-secondary-container</code> (<code>#ffd9e2</code>). Positioned right-aligned with rounded corners (16px radius, bottom-right 4px).
+- <strong>Message Bubbles (AI Agent):</strong> Rendered with <code>--md-sys-color-surface-container</code> (<code>#1f2030</code>) bordered by <code>--md-sys-color-outline-variant</code> (<code>#474654</code>). Left-aligned with 16px radius (bottom-left 4px).
+- <strong>System &amp; Memory Notifications:</strong> Displayed inline as compact cards styled with <code>--md-sys-color-tertiary-container</code> and accompanied by explicit source labels.
+- <strong>Input Field:</strong> Full-width container styled with <code>--md-sys-color-surface-container-high</code> and a minimum touch target height of 48px, bordered by <code>--accent-lavender</code> upon <code>:focus-visible</code>.</p>
+<h3 id="62-whiskerwork-agent-fleet-supervision-and-telemetry-board">6.2. WhiskerWork (Agent Fleet Supervision and Telemetry Board)<a class="headerlink" href="#62-whiskerwork-agent-fleet-supervision-and-telemetry-board" title="Permanent link">&para;</a></h3>
+<p>WhiskerWork provides real-time visibility into autonomous agent runs without cluttering chat channels:
+- <strong>Kanban Task Columns:</strong> Styled with <code>--md-sys-color-surface-container-low</code> (<code>#161724</code>). Headers display agent counts with <code>--md-sys-typescale-title-small</code>.
+- <strong>Active Task Cards:</strong> Styled with <code>--md-sys-color-surface-container</code> (<code>#1f2030</code>) at Elevation Level 1. Hovering shifts cards to Elevation Level 2 (<code>surface-container-high</code>) with smooth 150ms transitions.
+- <strong>Telemetry Strips:</strong> Real-time CPU, RAM, battery voltage, and SSD temperature bars use categorical tokens: Lavender (nominal), Blue (active networking), Yellow (throttling/warning), and Pink/Red (critical thermal or battery cutoff).
+- <strong>Memory Inbox Proposal Inspector:</strong> Modal dialog rendered at Elevation Level 5 (<code>#353648</code>) with clear two-column diff display showing proposed memory key, category, extraction confidence, and raw conversational source.</p>
+<hr />
+<h2 id="7-accessibility-and-component-safety-rules">7. Accessibility and Component Safety Rules<a class="headerlink" href="#7-accessibility-and-component-safety-rules" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Contrast Ratio Strictness:</strong> Contrast between text and background tokens must always be tested with automated tooling (such as Lighthouse or axe-core) to ensure at least 4.5:1 for normal body text and 3:1 for graphical borders.</li>
+<li><strong>Focus Visibility:</strong> Never set <code>outline: none</code> without providing an explicit replacement. Default focus ring: <code>outline: 2px solid var(--accent-lavender); outline-offset: 2px;</code>.</li>
+<li><strong>No Color-Only State:</strong> Status badges must always combine color with an explicit textual label or accessible icon description (e.g. "Active", "Pending", "Failed").</li>
+<li><strong>Touch Target Sizing:</strong> All interactive elements (buttons, chips, icon toggles, inputs) must maintain a minimum bounding box of 44px by 44px on mobile and touch-enabled devices.</li>
+<li><strong>Motion Safety:</strong> All transitions and animations must honor <code>@media (prefers-reduced-motion: reduce)</code> by falling back to immediate property changes without easing delays.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

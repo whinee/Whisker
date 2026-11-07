@@ -1,0 +1,75 @@
+site_name: Whisker
+site_description: Personal life and automation management system for Lyra Phasma
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: custom
+    accent: custom
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - toc:
+      permalink: true
+
+nav:
+  - Overview: README.md
+  - Developer Docs:
+    - Overview: version/unreleased/dev/README.md
+    - Getting Started: version/unreleased/dev/GETTING-STARTED.md
+    - WhiskerLedger: version/unreleased/dev/whiskerledger/README.md
+    - Specifications:
+      - Overview: version/unreleased/dev/specifications/README.md
+      - Architecture: version/unreleased/dev/specifications/architecture.md
+      - Foundation Decisions: version/unreleased/dev/specifications/foundation-decisions.md
+      - Design System (M3): version/unreleased/dev/specifications/design-system-m3.md
+      - Contracts:
+        - Overview: version/unreleased/dev/specifications/contracts/README.md
+        - WhiskerDex P01 Frontmatter: version/unreleased/dev/specifications/contracts/whiskerdex-p01-frontmatter-v1.md
+      - Deployment:
+        - Overview: version/unreleased/dev/specifications/deployment/README.md
+        - Cloudflare Pages: version/unreleased/dev/specifications/deployment/cloudflare-pages.md
+      - Deferred:
+        - Overview: version/unreleased/dev/specifications/deferred/README.md
+        - Backlog: version/unreleased/dev/specifications/deferred/architecture-and-tools-backlog.md
+  - API Reference:
+    - Overview: version/unreleased/api/README.md
+    - WhiskerLedger:
+      - Overview: version/unreleased/api/whiskerledger/README.md
+      - Main: version/unreleased/api/whiskerledger/main.md
+      - Indexer: version/unreleased/api/whiskerledger/indexer.md
+      - Chunking: version/unreleased/api/whiskerledger/chunking.md
+      - Policy: version/unreleased/api/whiskerledger/policy.md
+      - Providers: version/unreleased/api/whiskerledger/providers.md
+      - Qdrant Store: version/unreleased/api/whiskerledger/qdrant_store.md
+      - Settings: version/unreleased/api/whiskerledger/settings.md
+      - Storage: version/unreleased/api/whiskerledger/storage.md
+  - Changelog: CHANGELOG.md
+
+validation:
+  omitted_files: ignore
+  unrecognized_links: warn

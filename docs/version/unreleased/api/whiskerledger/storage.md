@@ -1,55 +1,55 @@
-<h1 id=""><a href="#">Module whiskerledger.storage</a></h1>
+# Module whiskerledger.storage
 
-[← Go back to `whiskerledger`](./index.md)
+[← Go back to `whiskerledger`](./README.md)
 
-<h2 id="classes"><a href="#classes">Classes</a></h2>
+## Classes
 
-<h3 id="classes-lexicalstore"><a href="#classes-lexicalstore"><pre>LexicalStore</pre></a></h3>
+### LexicalStore
 
 ```python
-(path: Path)
+class LexicalStore(path: Path)
 ```
 
 Small local SQLite FTS5 index, used alongside Qdrant dense retrieval.
 
-<h4 id="classes-lexicalstore-methods"><a href="#classes-lexicalstore-methods">Methods</a></h4>
+#### Methods
 
-<h5 id="classes-lexicalstore-methods-file_states"><a href="#classes-lexicalstore-methods-file_states"><pre>file_states</pre></a></h5>
+##### file_states
 
 ```python
-(self, corpus: str) → dict[str, str]
+def file_states(self, corpus: str) -> dict[str, str]
 ```
 
-<h5 id="classes-lexicalstore-methods-get_file_hash"><a href="#classes-lexicalstore-methods-get_file_hash"><pre>get_file_hash</pre></a></h5>
+##### get_file_hash
 
 ```python
-(self, corpus: str, source_path: str) → str | None
+def get_file_hash(self, corpus: str, source_path: str) -> str | None
 ```
 
-<h5 id="classes-lexicalstore-methods-remove_source"><a href="#classes-lexicalstore-methods-remove_source"><pre>remove_source</pre></a></h5>
+##### remove_source
 
 ```python
-(self, corpus: str, source_path: str) → None
+def remove_source(self, corpus: str, source_path: str) -> None
 ```
 
-<h5 id="classes-lexicalstore-methods-replace_source"><a href="#classes-lexicalstore-methods-replace_source"><pre>replace_source</pre></a></h5>
+##### replace_source
 
 ```python
-(self, *, corpus: str, source_path: str, sha256: str, indexed_at: str, chunks: list[dict[str, Any]]) → None
+def replace_source(self, *, corpus: str, source_path: str, sha256: str, indexed_at: str, chunks: list[dict[str, Any]]) -> None
 ```
 
-<h5 id="classes-lexicalstore-methods-search"><a href="#classes-lexicalstore-methods-search"><pre>search</pre></a></h5>
+##### search
 
 ```python
-(self, query: str, corpora: list[str], limit: int) → list[dict[str, typing.Any]]
+def search(self, query: str, corpora: list[str], limit: int) -> list[dict[str, typing.Any]]
 ```
 
-<h5 id="classes-lexicalstore-methods-stats"><a href="#classes-lexicalstore-methods-stats"><pre>stats</pre></a></h5>
+##### stats
 
 ```python
-(self) → dict[str, typing.Any]
+def stats(self) -> dict[str, typing.Any]
 ```
 
 ---
 
-[← Go back to `whiskerledger`](./index.md)
+[← Go back to `whiskerledger`](./README.md)

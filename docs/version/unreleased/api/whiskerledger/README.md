@@ -1,15 +1,120 @@
-# WhiskerLedger Unreleased API Reference (Markdown)
+# Module whiskerledger
 
-This directory contains markdown-formatted API reference documentation for the `whiskerledger` service modules.
+WhiskerLedger Markdown-first memory service.
 
-## Modules
+## Sub-modules
 
-- **[Index (`index.md`)](index.md):** Main module entry point and package summary.
-- **[Main (`main.md`)](main.md):** FastAPI application initialization, lifespan management, and endpoint routing.
-- **[Indexer (`indexer.md`)](indexer.md):** Semantic indexing and pipeline scheduling.
-- **[Chunking (`chunking.md`)](chunking.md):** Text chunking and document segmentation strategies.
-- **[Policy (`policy.md`)](policy.md):** RA 10173 data privacy rules and memory filtering policies.
-- **[Providers (`providers.md`)](providers.md):** Embedding and vector database provider abstractions.
-- **[Qdrant Store (`qdrant_store.md`)](qdrant_store.md):** Qdrant vector database persistence and search execution.
-- **[Settings (`settings.md`)](settings.md):** Configuration settings and environment variable bindings.
-- **[Storage (`storage.md`)](storage.md):** Local file storage and memory proposal inbox persistence.
+- [whiskerledger.chunking](./chunking.md)
+- [whiskerledger.indexer](./indexer.md)
+- [whiskerledger.main](./main.md)
+- [whiskerledger.policy](./policy.md)
+- [whiskerledger.providers](./providers.md)
+- [whiskerledger.qdrant_store](./qdrant_store.md)
+- [whiskerledger.settings](./settings.md)
+- [whiskerledger.storage](./storage.md)
+
+## Functions
+
+### create_app
+
+```python
+def create_app(app_settings: Settings | None = None) -> fastapi.applications.FastAPI
+```
+
+## Classes
+
+### Settings
+
+```python
+class Settings(jdex_root: Path, memory_root: Path, data_dir: Path, tei_base_url: str, qdrant_url: str, embedding_model: str, embedding_dimensions: int, memory_api_key: str, index_policy_file: Path, chunk_max_chars: int, chunk_overlap_chars: int, max_file_bytes: int, default_search_limit: int)
+```
+
+Settings(jdex_root: 'Path', memory_root: 'Path', data_dir: 'Path', tei_base_url: 'str', qdrant_url: 'str', embedding_model: 'str', embedding_dimensions: 'int', memory_api_key: 'str', index_policy_file: 'Path', chunk_max_chars: 'int', chunk_overlap_chars: 'int', max_file_bytes: 'int', default_search_limit: 'int')
+
+#### Static methods
+
+##### from_env
+
+```python
+def from_env() -> whiskerledger.settings.Settings
+```
+
+#### Instance variables
+
+##### chunk_max_chars
+
+```python
+chunk_max_chars: int
+```
+
+##### chunk_overlap_chars
+
+```python
+chunk_overlap_chars: int
+```
+
+##### data_dir
+
+```python
+data_dir: pathlib._local.Path
+```
+
+##### default_search_limit
+
+```python
+default_search_limit: int
+```
+
+##### embedding_dimensions
+
+```python
+embedding_dimensions: int
+```
+
+##### embedding_model
+
+```python
+embedding_model: str
+```
+
+##### index_policy_file
+
+```python
+index_policy_file: pathlib._local.Path
+```
+
+##### jdex_root
+
+```python
+jdex_root: pathlib._local.Path
+```
+
+##### max_file_bytes
+
+```python
+max_file_bytes: int
+```
+
+##### memory_api_key
+
+```python
+memory_api_key: str
+```
+
+##### memory_root
+
+```python
+memory_root: pathlib._local.Path
+```
+
+##### qdrant_url
+
+```python
+qdrant_url: str
+```
+
+##### tei_base_url
+
+```python
+tei_base_url: str
+```
