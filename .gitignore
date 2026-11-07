@@ -3,18 +3,21 @@
 ################################################################################
 
 # User-Ignored Folders
+dev/tmp/*
 
 # User-Ignored Files
 
 # User-Unignored Folders
 
 # User-Unignored Files
+!dev/tmp/.gitkeep
 
 ################################################################################
 #                                   TEMPLATE                                   #
 ################################################################################
 
 # Template Ignored Folders
+/scripts/ai/tmp/
 .direnv/
 **/__pycache__/
 **/.obsidian/plugins
@@ -39,6 +42,7 @@ docker-compose.yaml
 **/test.*
 **/.obsidian/workspace.json
 **/.obsidian/workspace-mobile.json
+**/tmp
 
 # Template Unignored Folders
 
@@ -324,3 +328,5 @@ $RECYCLE.BIN/
 !dev/tmp/.gitkeep
 !**/tmp/.gitkeep
 !dev/values/config/*.test.yaml
+
+docs/dev/ai/condom/

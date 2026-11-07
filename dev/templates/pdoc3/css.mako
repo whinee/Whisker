@@ -4,6 +4,16 @@
 
 <%def name="mobile()" filter="minify_css">
   :root {
+    --bg-color: #191a28;
+    --surface-color: #222436;
+    --surface-alt: #10111a;
+    --text-primary: #f0f0f8;
+    --text-muted: #b8b9cf;
+    --border-color: #323550;
+    --accent-lavender: #ae89ff;
+    --accent-pink: #fd7da6;
+    --accent-blue: #75beff;
+    --accent-yellow: #f8e789;
     --highlight-color: #fe9;
   }
   .flex {
@@ -11,14 +21,28 @@
   }
 
   body {
-    line-height: 1.5em;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 1.5rem;
   }
 
   #content {
-    padding: 20px;
+    max-width: 68rem;
+    margin: 0 auto;
+    background-color: var(--surface-color);
+    padding: 2.5rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
   }
 
   #sidebar {
+    background-color: var(--surface-alt);
+    border-right: 1px solid var(--border-color);
+    color: var(--text-muted);
     padding: 1.5em;
     overflow: hidden;
   }
@@ -26,12 +50,23 @@
       margin-bottom: 2cm;
     }
 
+  #sidebar a {
+    color: var(--text-muted);
+  }
+
+  #sidebar a:hover {
+    color: var(--accent-pink);
+  }
+
   % if lunr_search is not None:
   #lunr-search {
     width: 100%;
     font-size: 1em;
     padding: 6px 9px 5px 9px;
-    border: 1px solid silver;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-alt);
+    color: var(--text-primary);
+    border-radius: 0.375rem;
   }
   % endif
 
@@ -43,8 +78,9 @@
   #footer {
     font-size: .75em;
     padding: 5px 30px;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--border-color);
     text-align: right;
+    color: var(--text-muted);
   }
     #footer p {
       margin: 0 0 0 1em;
@@ -54,14 +90,20 @@
       margin-right: 30px;
     }
 
-  h1, h2, h3, h4, h5 {
-    font-weight: 300;
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--text-primary);
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.3rem;
   }
+
   h1 {
+    color: var(--accent-lavender);
     font-size: 2.5em;
     line-height: 1.1em;
   }
   h2 {
+    color: var(--accent-blue);
     font-size: 1.75em;
     margin: 2em 0 .50em 0;
   }
@@ -84,12 +126,15 @@
   }
 
   a {
-    color: #058;
+    color: var(--accent-lavender);
     text-decoration: none;
-    transition: color .2s ease-in-out;
+    transition: color 0.15s ease-in-out;
   }
-  a:visited {color: #503}
-  a:hover {color: #b62}
+
+  a:hover {
+    color: var(--accent-pink);
+    text-decoration: underline;
+  }
 
   .title code {
     font-weight: bold;
@@ -98,8 +143,31 @@
     margin-top: 2em;
   }
   .ident {
-    color: #900;
+    color: var(--accent-pink);
     font-weight: bold;
+  }
+
+  .desc {
+    color: var(--text-muted);
+  }
+
+  code, pre {
+    font-family: "JetBrains Mono", "Fira Code", Menlo, Monaco, Consolas, monospace;
+    background-color: var(--surface-alt);
+    color: var(--accent-blue);
+    border-radius: 0.375rem;
+  }
+
+  pre {
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    overflow-x: auto;
+    margin: 1em 0;
+  }
+
+  code {
+    padding: 0.15rem 0.35rem;
+    font-size: 0.9em;
   }
 
   pre code {
@@ -108,18 +176,11 @@
     padding: 1em;
     display: block;
   }
-  code {
-    background: #f3f3f3;
-    font-family: "DejaVu Sans Mono", monospace;
-    padding: 1px 4px;
-    overflow-wrap: break-word;
-  }
   h1 code { background: transparent }
 
-  pre {
-    border-top: 1px solid #ccc;
-    border-bottom: 1px solid #ccc;
-    margin: 1em 0;
+  .hljs {
+    background: var(--surface-alt);
+    color: var(--text-primary);
   }
 
   #http-server-module-list {
@@ -146,7 +207,7 @@
       background: transparent;
     }
     #index h3 {
-      border-bottom: 1px solid #ddd;
+      border-bottom: 1px solid var(--border-color);
     }
     #index ul {
       padding: 0;
@@ -179,14 +240,17 @@
       margin: 10px 0;
     }
     .name {
-      background: #eee;
+      background: var(--surface-alt);
+      color: var(--text-primary);
       font-size: .85em;
       padding: 5px 10px;
       display: inline-block;
       min-width: 40%;
+      border: 1px solid var(--border-color);
+      border-radius: 0.375rem;
     }
       .name:hover {
-        background: #e0e0e0;
+        background: var(--border-color);
       }
       dt:target .name {
         background: var(--highlight-color);
@@ -198,8 +262,8 @@
         margin-left: .4em;
       }
     .inherited {
-      color: #999;
-      border-left: 5px solid #eee;
+      color: var(--text-muted);
+      border-left: 5px solid var(--border-color);
       padding-left: 1em;
     }
     .inheritance em {
@@ -221,7 +285,7 @@
 
     .source > summary,
     .git-link-div {
-      color: #666;
+      color: var(--text-muted);
       text-align: right;
       font-weight: 400;
       font-size: .8em;
@@ -265,13 +329,29 @@
   img {
     max-width: 100%;
   }
-  td {
-    padding: 0 .5em;
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1.5rem 0;
+  }
+
+  th, td {
+    border: 1px solid var(--border-color);
+    padding: 0.75rem;
+    text-align: left;
+  }
+
+  th {
+    background-color: var(--surface-alt);
+    color: var(--accent-yellow);
   }
 
   .admonition {
     padding: .1em 1em;
     margin: 1em 0;
+    border-radius: 0.375rem;
+    border: 1px solid var(--border-color);
   }
     .admonition-title {
       font-weight: bold;
@@ -279,23 +359,27 @@
     .admonition.note,
     .admonition.info,
     .admonition.important {
-      background: #aef;
+      background: #1e2840;
+      border-color: var(--accent-blue);
     }
     .admonition.todo,
     .admonition.versionadded,
     .admonition.tip,
     .admonition.hint {
-      background: #dfd;
+      background: #1a2f26;
+      border-color: #5af78e;
     }
     .admonition.warning,
     .admonition.versionchanged,
     .admonition.deprecated {
-      background: #fd4;
+      background: #332b1a;
+      border-color: var(--accent-yellow);
     }
     .admonition.error,
     .admonition.danger,
     .admonition.caution {
-      background: lightpink;
+      background: #361c28;
+      border-color: var(--accent-pink);
     }
 </%def>
 
@@ -310,9 +394,9 @@
     }
     #content {
       width: 70%;
-      max-width: 100ch;
+      max-width: 68rem;
       padding: 3em 4em;
-      border-left: 1px solid #ddd;
+      border-left: 1px solid var(--border-color);
     }
     pre code {
       font-size: 1em;

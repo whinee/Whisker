@@ -2,7 +2,7 @@
 title: Personal AI Memory
 author: WhiskerLedger
 version: 0.1.0
-license: MIT
+license: AGPL-3.0-or-later
 
 Injects relevant passages from the external Personal AI Memory API before each
 model request. Configure API_URL and API_KEY in this filter's Valves.
@@ -55,7 +55,7 @@ class Filter:
     @staticmethod
     def _latest_user_query(messages: list[dict]) -> str:
         for message in reversed(messages):
-            if message.get("role") == "user":
+            if isinstance(message, dict) and message.get("role") == "user":
                 return Filter._text_from_content(message.get("content", "")).strip()
         return ""
 
@@ -67,6 +67,9 @@ class Filter:
         )
         cleaned_messages = []
         for message in messages:
+            if not isinstance(message, dict):
+                cleaned_messages.append(message)
+                continue
             if message.get("role") == "system":
                 content = message.get("content")
                 if isinstance(content, str):
@@ -112,7 +115,7 @@ class Filter:
         cleaned = cleaned.replace("<!--", "&lt;!--").replace("-->", "--&gt;")
         return cleaned
 
-    async def request(
+    async def inlet(
         self,
         body: dict,
         __user__: dict | None = None,
@@ -160,8 +163,11 @@ class Filter:
             print(f"Personal Memory retrieval failed: {type(exc).__name__}: {exc}")
             return body
 
+        if not isinstance(data, dict):
+            return body
+
         items = data.get("items") or []
-        if not items:
+        if not isinstance(items, list) or not items:
             return body
 
         context_lines = [
@@ -171,6 +177,8 @@ class Filter:
             "",
         ]
         for index, item in enumerate(items, start=1):
+            if not isinstance(item, dict):
+                continue
             corpus = self._sanitize_context_text(item.get("corpus", ""))
             source = self._sanitize_context_text(item.get("source_path", ""))
             heading = self._sanitize_context_text(item.get("heading") or "")
@@ -187,3 +195,14 @@ class Filter:
         memory_message = {"role": "system", "content": "\n".join(context_lines)}
         messages.insert(0, memory_message)
         return body
+
+    async def outlet(
+        self,
+        body: dict,
+        __user__: dict | None = None,
+        __model__: dict | None = None,
+    ) -> dict:
+        return body
+
+    # Alias request to inlet for backward compatibility
+    request = inlet

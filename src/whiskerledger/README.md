@@ -9,7 +9,7 @@ WhiskerLedger operates under a strict principle: **Markdown files are the canoni
 ```
                     +------------------------------------+
                     |        Open WebUI Container        |
-                    | (memory_filter.py Pipeline Filter) |
+                    | (whiskerledger_filter.py Pipeline Filter) |
                     +-----------------+------------------+
                                       |
                       External Network (${OPEN_WEBUI_NETWORK})
@@ -181,13 +181,13 @@ print(json.dumps(json.loads(res.read()), indent=2))
 
 ## Open WebUI Integration
 
-WhiskerLedger includes an Open WebUI Pipeline Filter in `open-webui/memory_filter.py`.
+WhiskerLedger includes an Open WebUI Pipeline Filter in `open-webui/whiskerledger_filter.py`.
 
 ### Installation in Open WebUI
 
 1. Log into your Open WebUI instance as an administrator.
 2. Navigate to **Admin Panel** -> **Functions**.
-3. Click **+ (Add Function)**, select **Filter**, and paste the contents of `open-webui/memory_filter.py`.
+3. Click **+ (Add Function)**, select **Filter**, and paste the contents of `open-webui/whiskerledger_filter.py`.
 4. Name the function `WhiskerLedger Memory` and save.
 5. In the Function settings, configure **Valves**:
    - `API_URL`: `http://memory-api:8000` (resolves across the shared Docker network).
@@ -243,6 +243,29 @@ The script:
 - Verifies and copies only package files (`src/`, `config/`, `open-webui/`, `scripts/`, `docs/`, `Dockerfile`, `compose.yaml`, `pyproject.toml`, etc.).
 - Strips Git history, `.git` metadata, `.env` secrets, cached SQLite databases, `.venv`, and temporary build artifacts.
 - Ensures the export is completely clean and ready for a fresh `git init`.
+
+---
+
+## Container Image Publishing
+
+WhiskerLedger includes a release automation script to build and publish container images to GitHub Container Registry (GHCR):
+
+```bash
+# Build and tag images locally (latest, semver, git SHA) without pushing
+./scripts/publish_ghcr.sh
+
+# Build, tag, and push images to GitHub Container Registry
+./scripts/publish_ghcr.sh --push
+
+# Dry-run mode: inspect commands without executing docker build or push
+./scripts/publish_ghcr.sh --dry-run
+```
+
+The script:
+- Extracts the project version dynamically from `pyproject.toml`.
+- Detects the short Git commit SHA via `git rev-parse --short HEAD`.
+- Tags the image as `ghcr.io/whinee/whiskerledger:latest`, `ghcr.io/whinee/whiskerledger:<version>`, and `ghcr.io/whinee/whiskerledger:<git-sha>`.
+- Enforces push guards: pushes to GHCR require the explicit `--push` flag.
 
 ---
 

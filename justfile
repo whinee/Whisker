@@ -35,6 +35,10 @@ format:
 test:
     @ uv run pytest tests
 
+# Generate API documentation via pdoc3
+docs:
+    PYTHONPATH="src/whiskerledger/src" uv run pdoc3 --html --template-dir dev/templates/pdoc3 --output-dir docs/api --force src/whiskerledger
+
 # Run development server / CLI
 dev:
     @ uv run python -m whisker

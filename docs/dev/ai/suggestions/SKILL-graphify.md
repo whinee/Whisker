@@ -40,7 +40,7 @@ pipx install graphifyy==0.9.101
 
 ## Strict prohibitions and constraints
 
-- NEVER run on client/work repositories (e.g., `K11 Klik-A-Snap`, student/customer records).
+- NEVER run on commercial client or confidential work repositories as defined in global personal context (SKILLS.md).
 - NEVER run on collaborator or hackathon repositories without separate written authorization.
 - NEVER run on repositories containing unencrypted secrets or credentials.
 - NEVER execute `graphify install` (prohibited: mutates `~/.claude/` and user shell configs).

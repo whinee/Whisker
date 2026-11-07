@@ -1,0 +1,154 @@
+services:
+  open-webui:
+    image: ${OPEN_WEBUI_IMAGE:-ghcr.io/open-webui/open-webui:latest}
+    container_name: whiskerchat-ui
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8019:8080"
+    environment:
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?Set WEBUI_SECRET_KEY}
+      WEBUI_URL: ${WEBUI_URL:-http://localhost:8019}
+      CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-http://localhost:8019}
+      WEBUI_SESSION_COOKIE_SECURE: "${WEBUI_SESSION_COOKIE_SECURE:-false}"
+      WEBUI_AUTH_COOKIE_SECURE: "${WEBUI_AUTH_COOKIE_SECURE:-false}"
+      WEBUI_SESSION_COOKIE_SAME_SITE: "lax"
+      WEBUI_AUTH_COOKIE_SAME_SITE: "lax"
+      WEBUI_ADMIN_EMAIL: ${WEBUI_ADMIN_EMAIL:-admin@example.top}
+      WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD:?Set WEBUI_ADMIN_PASSWORD}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      ENABLE_API_KEY: ${ENABLE_API_KEY:-true}
+
+      # LLM Gateway
+      OPENAI_API_BASE_URLS: ${OPENAI_API_BASE_URLS:-http://host.docker.internal:11434/v1}
+      OPENAI_API_KEYS: ${OPENAI_API_KEYS:-EMPTY}
+
+      # Code Execution
+      ENABLE_CODE_EXECUTION: ${ENABLE_CODE_EXECUTION:-true}
+      CODE_EXECUTION_ENGINE: ${CODE_EXECUTION_ENGINE:-default}
+
+      # Search
+      ENABLE_RAG_WEB_SEARCH: ${ENABLE_RAG_WEB_SEARCH:-true}
+      RAG_WEB_SEARCH_ENGINE: ${RAG_WEB_SEARCH_ENGINE:-searxng}
+      SEARXNG_QUERY_URL: ${SEARXNG_QUERY_URL:-http://searxng:8080/search?q=<query>}
+      RAG_WEB_SEARCH_RESULT_COUNT: ${RAG_WEB_SEARCH_RESULT_COUNT:-3}
+      ENABLE_SEARCH_QUERY_GENERATION: ${ENABLE_SEARCH_QUERY_GENERATION:-true}
+
+      # Document Extraction
+      CONTENT_EXTRACTION_ENGINE: ${CONTENT_EXTRACTION_ENGINE:-tika}
+      TIKA_SERVER_URL: ${TIKA_SERVER_URL:-http://tika:9998}
+
+      # Vector Database & Embeddings
+      VECTOR_DB: "qdrant"
+      QDRANT_URI: ${QDRANT_URL:-http://qdrant:6333}
+      RAG_EMBEDDING_ENGINE: "openai"
+      RAG_OPENAI_API_BASE_URL: "${EMBEDDING_BASE_URL:-http://tei:80}/v1"
+      RAG_OPENAI_API_KEY: "EMPTY"
+      RAG_EMBEDDING_MODEL: "${RAG_EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}"
+      RAG_EMBEDDING_BATCH_SIZE: ${RAG_EMBEDDING_BATCH_SIZE:-32}
+
+    volumes:
+      - type: bind
+        source: ${DATA_DIR_OPENWEBUI:-/srv/whiskerchat/data/open-webui}
+        target: /app/backend/data
+        bind:
+          create_host_path: false
+    networks:
+      - whiskerchat-net
+      - proxy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  tika:
+    image: apache/tika:latest
+    container_name: whiskerchat-tika
+    restart: unless-stopped
+    networks:
+      - whiskerchat-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: whiskerchat-searxng
+    restart: unless-stopped
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8020:8080"
+    environment:
+      SEARXNG_BASE_URL: "http://${BIND_IP:-127.0.0.1}:8020/"
+    volumes:
+      - type: bind
+        source: ${DATA_DIR_SEARXNG:-/srv/whiskerchat/data/searxng}
+        target: /etc/searxng
+        bind:
+          create_host_path: false
+    networks:
+      - whiskerchat-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  tei:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9
+    container_name: whiskerchat-tei
+    restart: unless-stopped
+    init: true
+    command:
+      - --model-id
+      - Qwen/Qwen3-Embedding-0.6B
+      - --max-batch-tokens
+      - "16384"
+      - --max-concurrent-requests
+      - "32"
+      - --max-client-batch-size
+      - "64"
+    volumes:
+      - type: bind
+        source: ${DATA_DIR_TEI:-/srv/whiskerchat/data/tei}
+        target: /data
+        bind:
+          create_host_path: false
+    networks:
+      - whiskerchat-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.0-unprivileged
+    container_name: whiskerchat-qdrant
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ${DATA_DIR_QDRANT_STORAGE:-/srv/whiskerchat/data/qdrant/storage}
+        target: /qdrant/storage
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DATA_DIR_QDRANT_SNAPSHOTS:-/srv/whiskerchat/data/qdrant/snapshots}
+        target: /qdrant/snapshots
+        bind:
+          create_host_path: false
+    networks:
+      - whiskerchat-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  whiskerchat-net:
+    driver: bridge
+  proxy:
+    external: true

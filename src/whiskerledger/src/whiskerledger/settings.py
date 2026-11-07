@@ -33,7 +33,7 @@ class Settings:
             jdex_root=Path(os.getenv("JDEX_ROOT", "/knowledge/jdex")).resolve(),
             memory_root=Path(os.getenv("MEMORY_ROOT", "/memory")).resolve(),
             data_dir=Path(os.getenv("MEMORY_DATA_DIR", "/data")).resolve(),
-            tei_base_url=os.getenv("TEI_BASE_URL", "http://tei:80").rstrip("/"),
+            tei_base_url=os.getenv("TEI_BASE_URL", "http://tei:80/v1").rstrip("/"),
             qdrant_url=os.getenv("QDRANT_URL", "http://qdrant:6333").rstrip("/"),
             embedding_model=os.getenv("EMBEDDING_MODEL", "Qwen/Qwen3-Embedding-0.6B"),
             embedding_dimensions=int(os.getenv("EMBEDDING_DIMENSIONS", "1024")),

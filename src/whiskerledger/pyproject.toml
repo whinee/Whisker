@@ -7,6 +7,14 @@ name = "whiskerledger"
 version = "0.1.0"
 description = "Markdown-first personal memory and JDex retrieval service"
 license = "AGPL-3.0-or-later"
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Communications :: Chat",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.115,<1",

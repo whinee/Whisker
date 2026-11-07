@@ -62,7 +62,8 @@ When an agent needed steering to do its job, it records here which **rules and s
   - INTENT VS EXECUTION: User requested global installation; this records user intent but does NOT grant permission to execute the installation now. Installation is held at Gate G1 pending Lyra approval.
   - Vetted: License is Apache-2.0 / MIT. No default network telemetry (querylog is opt-in only, local cache). Egress occurs only on explicit `--llm` flags with API keys.
   - Prohibited: NEVER run `graphify install` or allow modifying `~/.claude/` or machine configuration.
-  - Scope: Personal non-client repositories only (e.g., `41.29 JDexer`). NEVER run on client/work repositories (e.g., `K11 Klik-A-Snap`, student/customer records) or collaborator/hackathon repositories without separate written authorization.
+  - Scope: Personal non-client repositories only (e.g., `41.29 JDexer`). NEVER run on commercial client or confidential work repositories as defined in global personal context (SKILLS.md) or collaborator/hackathon repositories without separate written authorization.
+  - Sanitization: Sanitized commercial client references per global personal context (SKILLS.md) scope rules (Phase 3 hygiene audit, 2026-11-07).
 - Promotion criteria: Lyra approves Gate G1; parent orchestrator executes pinned install command without sudo.
 
 ### S005 — EasyEffects audio-control investigation (parked)

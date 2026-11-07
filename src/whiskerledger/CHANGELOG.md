@@ -5,6 +5,11 @@ All notable changes to WhiskerLedger will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Release automation script (`scripts/publish_ghcr.sh`) to build, tag (`latest`, `<version>`, `<git-sha>`), and publish Docker images to GitHub Container Registry with push guards.
+
 ## [0.1.0] - 2026-11-03
 
 ### Added
@@ -17,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Background asynchronous indexing pipeline with path filtering and incremental SHA256 change detection.
 - Configurable exclusion policies supporting path prefixes, regex terms, and directory exclusions (`config/index-policy.yaml`).
 - Memory proposal API (`POST /v1/memory/proposals`) creating inbox markdown files for human-in-the-loop review.
-- Open WebUI integration filter (`open-webui/memory_filter.py`) with strict prompt injection sanitization and message history cleanup.
+- Open WebUI integration filter (`open-webui/whiskerledger_filter.py`) with strict prompt injection sanitization and message history cleanup.
 - Clean export script (`scripts/export_standalone.sh`) for packaging the service into a standalone public repository without monorepo metadata.
 - Comprehensive API reference documentation (`docs/api.md`).
 - Generic `.env.example` template with complete deployment instructions.

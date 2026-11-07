@@ -13,7 +13,7 @@ services:
       MEMORY_ROOT: /memory
       MEMORY_DATA_DIR: /data
       INDEX_POLICY_FILE: /app/config/index-policy.yaml
-      TEI_BASE_URL: http://tei:80
+      TEI_BASE_URL: ${TEI_BASE_URL:-http://tei:80/v1}
       QDRANT_URL: http://qdrant:6333
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}
       EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}

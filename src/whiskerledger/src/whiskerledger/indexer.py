@@ -209,10 +209,17 @@ class MarkdownIndexer:
         if not resolved.is_relative_to(root):
             raise ValueError("Memory file is outside the writable memory directory")
         relative = resolved.relative_to(root).as_posix()
+        if self.policy.excluded_path("memory", relative):
+            self.vectors.ensure_collection(COLLECTIONS["memory"])
+            self.vectors.delete_source(COLLECTIONS["memory"], "memory", relative)
+            self.lexical.remove_source("memory", relative)
+            return
         self.vectors.ensure_collection(COLLECTIONS["memory"])
         digest, chunks = self._prepare_file("memory", resolved, relative)
         self.vectors.delete_source(COLLECTIONS["memory"], "memory", relative)
         self.lexical.remove_source("memory", relative)
+        if not chunks:
+            return
         points: list[models.PointStruct] = []
         indexed_at = datetime.now(UTC).isoformat()
         for chunk in chunks:

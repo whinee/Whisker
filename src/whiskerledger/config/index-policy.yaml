@@ -43,6 +43,8 @@ memory:
   exclude_prefixes:
     - "templates"
     - "archive/conversations"
+    - "inbox"
   exclude_path_terms: []
   exclude_directory_names:
     - ".git"
+    - "inbox"
