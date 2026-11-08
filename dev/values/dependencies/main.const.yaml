@@ -1,0 +1,12 @@
+# Transitioned from main.libsonnet to multi-part semantic YAML (*.const.yaml)
+feature_flags: {}
+app_name_proper: Whisker
+app_name: whisker
+app_id: top.lyra-on.whisker
+site: https://whisker.lyra-on.top
+copyright_holder: Lyra Phasma <whinyaan@disroot.org>
+synopsis: Whisker? I barely know 'er!
+description: Whisker is an AI manager of my life :3
+interfaces: cli
+defaults:
+  language: en

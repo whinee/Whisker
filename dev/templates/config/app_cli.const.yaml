@@ -1,0 +1,11 @@
+# Transitioned from app_cli.jsonnet to multi-part semantic YAML (*.const.yaml)
+_metadata:
+  output_path: ${app_values_output_dir}/cli.json
+group_command_params:
+  context_settings:
+    help_option_names:
+      - -h
+      - --help
+commands:
+  credits: {}
+  version: {}

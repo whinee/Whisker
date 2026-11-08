@@ -1,0 +1,4 @@
+# Transitioned from app_variables.jsonnet to multi-part semantic YAML (*.const.yaml)
+_metadata:
+  output_path: ${app_values_output_dir}/variables.json
+feature_flags: {}
