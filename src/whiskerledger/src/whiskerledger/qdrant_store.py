@@ -39,25 +39,19 @@ class VectorStore:
             return
         selector = models.Filter(
             must=[
-                models.FieldCondition(
-                    key="corpus", match=models.MatchValue(value=corpus)
-                ),
+                models.FieldCondition(key="corpus", match=models.MatchValue(value=corpus)),
                 models.FieldCondition(
                     key="source_path", match=models.MatchValue(value=source_path)
                 ),
             ]
         )
-        self.client.delete(
-            collection_name=collection, points_selector=selector, wait=True
-        )
+        self.client.delete(collection_name=collection, points_selector=selector, wait=True)
 
     def upsert(self, collection: str, points: list[models.PointStruct]) -> None:
         if points:
             self.client.upsert(collection_name=collection, points=points, wait=True)
 
-    def search(
-        self, collection: str, vector: list[float], limit: int
-    ) -> list[dict[str, Any]]:
+    def search(self, collection: str, vector: list[float], limit: int) -> list[dict[str, Any]]:
         if not self.client.collection_exists(collection):
             return []
         result = self.client.query_points(

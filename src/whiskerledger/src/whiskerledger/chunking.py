@@ -40,9 +40,7 @@ def _normalise_tags(value: Any) -> list[str]:
     return []
 
 
-def _split_long_paragraph(
-    paragraph: str, max_chars: int, overlap_chars: int
-) -> list[str]:
+def _split_long_paragraph(paragraph: str, max_chars: int, overlap_chars: int) -> list[str]:
     parts: list[str] = []
     remaining = paragraph.strip()
     while len(remaining) > max_chars:
@@ -57,9 +55,7 @@ def _split_long_paragraph(
     return parts
 
 
-def _chunk_section(
-    text: str, prefix: str, max_chars: int, overlap_chars: int
-) -> list[str]:
+def _chunk_section(text: str, prefix: str, max_chars: int, overlap_chars: int) -> list[str]:
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
     if not paragraphs:
         return []
@@ -111,9 +107,7 @@ def chunk_markdown(
 
     def flush() -> None:
         if section_lines:
-            heading_path = " > ".join(
-                heading_stack[level] for level in sorted(heading_stack)
-            )
+            heading_path = " > ".join(heading_stack[level] for level in sorted(heading_stack))
             sections.append((heading_path, "\n".join(section_lines).strip()))
             section_lines.clear()
 

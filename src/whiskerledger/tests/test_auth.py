@@ -6,9 +6,7 @@ from whiskerledger.settings import Settings
 
 
 def test_missing_auth_header_returns_401(client: TestClient) -> None:
-    response = client.post(
-        "/v1/documents/read", json={"corpus": "jdex", "path": "test.md"}
-    )
+    response = client.post("/v1/documents/read", json={"corpus": "jdex", "path": "test.md"})
     assert response.status_code == 401
     assert response.json()["detail"] == "Missing bearer token"
 

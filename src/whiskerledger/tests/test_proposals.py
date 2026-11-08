@@ -71,16 +71,16 @@ def test_proposal_quarantine_not_automatically_indexed(
     data = response.json()
 
     # Proposal must not be marked as indexed upon creation
-    assert (
-        data.get("index_status") != "indexed"
-    ), "Memory proposal was automatically indexed without review"
+    assert data.get("index_status") != "indexed", (
+        "Memory proposal was automatically indexed without review"
+    )
 
     # Stores must not have indexed chunks for this proposal
     relative_path = data["path"]
     file_states = test_services.lexical.file_states("memory")
-    assert (
-        relative_path not in file_states
-    ), f"Proposal {relative_path} was indexed in lexical store file_states"
+    assert relative_path not in file_states, (
+        f"Proposal {relative_path} was indexed in lexical store file_states"
+    )
 
     lexical_hits = test_services.lexical.search("Quarantined Proposal", ["memory"], 5)
     assert len(lexical_hits) == 0, "Quarantined proposal chunk found in lexical store"
@@ -108,21 +108,17 @@ def test_proposal_quarantined_from_corpus_and_single_file_indexing(
     test_services.indexer.index_corpus("memory")
     # File in inbox/ is excluded by policy, so it should not be indexed
     file_states = test_services.lexical.file_states("memory")
-    assert (
-        rel_path not in file_states
-    ), "Proposal file in inbox/ was indexed during index_corpus"
+    assert rel_path not in file_states, "Proposal file in inbox/ was indexed during index_corpus"
 
     # Attempt explicit single-file indexing on the proposal
     test_services.indexer.index_single_memory_file(abs_path)
     file_states_after = test_services.lexical.file_states("memory")
-    assert (
-        rel_path not in file_states_after
-    ), "Proposal file was indexed during index_single_memory_file"
+    assert rel_path not in file_states_after, (
+        "Proposal file was indexed during index_single_memory_file"
+    )
 
     # Verify search yields zero hits across lexical store
-    search_hits = test_services.lexical.search(
-        "Confidential proposal data", ["memory"], 5
-    )
+    search_hits = test_services.lexical.search("Confidential proposal data", ["memory"], 5)
     assert len(search_hits) == 0, "Quarantined proposal content found in search results"
 
 
@@ -141,8 +137,6 @@ def test_approved_memory_indexing_and_searchability(
     file_states = test_services.lexical.file_states("memory")
     assert "2026-observations.md" in file_states
 
-    search_hits = test_services.lexical.search(
-        "Verified operational knowledge", ["memory"], 5
-    )
+    search_hits = test_services.lexical.search("Verified operational knowledge", ["memory"], 5)
     assert len(search_hits) >= 1
     assert search_hits[0]["title"] == "Approved Memory"

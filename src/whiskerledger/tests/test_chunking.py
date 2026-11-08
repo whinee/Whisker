@@ -51,9 +51,7 @@ def test_stable_chunk_identity() -> None:
 
 def test_deep_heading_provenance() -> None:
     """Verify H1 > H2 > H3 heading hierarchy is maintained."""
-    text = (
-        "# Root\n\n" "## Level 2\n\n" "### Level 3\n\n" "Deeply nested note paragraph."
-    )
+    text = "# Root\n\n## Level 2\n\n### Level 3\n\nDeeply nested note paragraph."
     chunks = chunk_markdown(text, relative_path="deep.md", max_chars=300)
     assert len(chunks) == 1
     assert chunks[0].heading == "Root > Level 2 > Level 3"

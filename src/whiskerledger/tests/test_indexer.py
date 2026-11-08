@@ -32,9 +32,7 @@ def test_indexing_idempotence_and_incremental(
     assert res2["chunks"] == 0
 
     # Modify file
-    doc.write_text(
-        "# Guide\n\nUpdated content with more information.", encoding="utf-8"
-    )
+    doc.write_text("# Guide\n\nUpdated content with more information.", encoding="utf-8")
     res3 = test_services.indexer.index_corpus("jdex")
     assert res3["discovered"] == 1
     assert res3["indexed"] == 1
@@ -46,9 +44,7 @@ def test_stale_file_removal(
     test_services: Services,
 ) -> None:
     temp_doc = fake_settings.jdex_root / "temp_note.md"
-    temp_doc.write_text(
-        "# Temporary Note\n\nTemporary content to delete.", encoding="utf-8"
-    )
+    temp_doc.write_text("# Temporary Note\n\nTemporary content to delete.", encoding="utf-8")
 
     res1 = test_services.indexer.index_corpus("jdex")
     assert res1["indexed"] == 1
@@ -110,26 +106,22 @@ def test_cache_invalidation_when_embedding_model_changes(
 ) -> None:
     """Verify cache is invalidated (file not treated as unchanged) when embedding model changes."""
     doc = fake_settings.jdex_root / "model_test.md"
-    doc.write_text(
-        "# Model Test\n\nTesting model change invalidation.", encoding="utf-8"
-    )
+    doc.write_text("# Model Test\n\nTesting model change invalidation.", encoding="utf-8")
 
     res1 = test_services.indexer.index_corpus("jdex")
     assert res1["indexed"] == 1
 
     # Switch embedding model in settings
-    updated_settings = dataclasses.replace(
-        fake_settings, embedding_model="new-model-v2"
-    )
+    updated_settings = dataclasses.replace(fake_settings, embedding_model="new-model-v2")
     new_embeddings = FakeEmbeddingProvider(updated_settings)
     new_indexer = MarkdownIndexer(
         updated_settings, new_embeddings, test_services.vectors, test_services.lexical
     )
 
     res2 = new_indexer.index_corpus("jdex")
-    assert (
-        res2["unchanged"] == 0
-    ), "Cache was not invalidated: file was marked unchanged despite embedding model change"
+    assert res2["unchanged"] == 0, (
+        "Cache was not invalidated: file was marked unchanged despite embedding model change"
+    )
     assert res2["indexed"] == 1
 
 
@@ -140,9 +132,7 @@ def test_cache_invalidation_when_chunking_parameters_change(
 ) -> None:
     """Verify cache is invalidated when chunking parameters change."""
     doc = fake_settings.jdex_root / "chunk_test.md"
-    doc.write_text(
-        "# Chunk Test\n\nTesting chunk parameter invalidation.", encoding="utf-8"
-    )
+    doc.write_text("# Chunk Test\n\nTesting chunk parameter invalidation.", encoding="utf-8")
 
     res1 = test_services.indexer.index_corpus("jdex")
     assert res1["indexed"] == 1
@@ -154,7 +144,7 @@ def test_cache_invalidation_when_chunking_parameters_change(
     )
 
     res2 = new_indexer.index_corpus("jdex")
-    assert (
-        res2["unchanged"] == 0
-    ), "Cache was not invalidated: file was marked unchanged despite chunk_max_chars change"
+    assert res2["unchanged"] == 0, (
+        "Cache was not invalidated: file was marked unchanged despite chunk_max_chars change"
+    )
     assert res2["indexed"] == 1

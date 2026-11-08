@@ -19,7 +19,7 @@ def test_import_whiskerledger_without_api_key(monkeypatch: pytest.MonkeyPatch) -
 def test_import_whiskerledger_in_clean_subprocess() -> None:
     """Verify import whiskerledger in completely isolated environment without API key."""
     env = {k: v for k, v in os.environ.items() if k != "MEMORY_API_KEY"}
-    code = "import whiskerledger\n" "assert hasattr(whiskerledger, '__version__')\n"
+    code = "import whiskerledger\nassert hasattr(whiskerledger, '__version__')\n"
     result = subprocess.run(
         [sys.executable, "-c", code],
         capture_output=True,

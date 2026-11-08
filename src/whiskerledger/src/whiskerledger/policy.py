@@ -24,9 +24,7 @@ class IndexPolicy:
         section = self.raw.get("jdex" if corpus == "jdex" else "memory", {})
         if not isinstance(section, dict):
             section = {}
-        path_segments = [
-            seg for seg in relative_path.replace("\\", "/").split("/") if seg
-        ]
+        path_segments = [seg for seg in relative_path.replace("\\", "/").split("/") if seg]
         if any(seg.startswith(".") for seg in path_segments):
             return True
 
@@ -46,19 +44,14 @@ class IndexPolicy:
                 return True
 
         excluded_dirs = {
-            str(name).casefold()
-            for name in section.get("exclude_directory_names", []) or []
+            str(name).casefold() for name in section.get("exclude_directory_names", []) or []
         }
-        if any(
-            part.casefold() in excluded_dirs for part in Path(normalized).parts[:-1]
-        ):
+        if any(part.casefold() in excluded_dirs for part in Path(normalized).parts[:-1]):
             return True
 
         return False
 
-    def excluded(
-        self, corpus: str, relative_path: str, metadata: dict[str, Any]
-    ) -> bool:
+    def excluded(self, corpus: str, relative_path: str, metadata: dict[str, Any]) -> bool:
         # A note can explicitly opt out using YAML frontmatter: ai_index: false.
         if (
             metadata.get("ai_index") is False

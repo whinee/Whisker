@@ -66,9 +66,7 @@ class Services:
         self.embeddings = EmbeddingProvider(settings)
         self.vectors = VectorStore(settings)
         self.lexical = LexicalStore(settings.data_dir / "memory-index.sqlite3")
-        self.indexer = MarkdownIndexer(
-            settings, self.embeddings, self.vectors, self.lexical
-        )
+        self.indexer = MarkdownIndexer(settings, self.embeddings, self.vectors, self.lexical)
 
 
 settings: Settings | None = None
@@ -105,9 +103,7 @@ def _safe_document_path(settings: Settings, corpus: str, relative_path: str) -> 
     try:
         candidate = (root / relative_path).resolve(strict=True)
     except (FileNotFoundError, OSError) as exc:
-        raise HTTPException(
-            status_code=404, detail="Markdown document not found"
-        ) from exc
+        raise HTTPException(status_code=404, detail="Markdown document not found") from exc
     try:
         candidate.relative_to(root)
     except ValueError as exc:
@@ -164,9 +160,7 @@ def _rrf_merge(
 
 def _run_index_job(services: Services, job_id: str, corpora: list[str]) -> None:
     with _jobs_lock:
-        _jobs[job_id].update(
-            {"status": "running", "started_at": datetime.now(UTC).isoformat()}
-        )
+        _jobs[job_id].update({"status": "running", "started_at": datetime.now(UTC).isoformat()})
     results: dict[str, Any] = {}
     try:
         for corpus in corpora:
@@ -175,9 +169,7 @@ def _run_index_job(services: Services, job_id: str, corpora: list[str]) -> None:
                 with _jobs_lock:
                     _jobs[job_id]["progress"] = progress
 
-            results[corpus] = services.indexer.index_corpus(
-                corpus, progress=update_progress
-            )
+            results[corpus] = services.indexer.index_corpus(corpus, progress=update_progress)
         with _jobs_lock:
             _jobs[job_id].update(
                 {
@@ -212,21 +204,16 @@ def readyz(services: Services = Depends(get_services)) -> dict[str, Any]:
         qdrant_ok = services.vectors.ready()
         tei_ok = services.embeddings.health()
     except Exception as exc:
-        raise HTTPException(
-            status_code=503, detail=f"Dependency not ready: {exc}"
-        ) from exc
+        raise HTTPException(status_code=503, detail=f"Dependency not ready: {exc}") from exc
     if not qdrant_ok or not tei_ok:
-        raise HTTPException(
-            status_code=503, detail={"qdrant": qdrant_ok, "tei": tei_ok}
-        )
+        raise HTTPException(status_code=503, detail={"qdrant": qdrant_ok, "tei": tei_ok})
     return {"status": "ready", "qdrant": qdrant_ok, "tei": tei_ok}
 
 
 @router.get("/v1/stats", dependencies=[Depends(require_api_key)])
 def stats(services: Services = Depends(get_services)) -> dict[str, Any]:
     vector_counts = {
-        corpus: services.vectors.count(collection)
-        for corpus, collection in COLLECTIONS.items()
+        corpus: services.vectors.count(collection) for corpus, collection in COLLECTIONS.items()
     }
     return {
         "collections": COLLECTIONS,
@@ -250,17 +237,13 @@ def search(
         dense: list[dict[str, Any]] = []
         for corpus in corpora:
             dense.extend(
-                services.vectors.search(
-                    COLLECTIONS[corpus], query_vector, request.limit * 3
-                )
+                services.vectors.search(COLLECTIONS[corpus], query_vector, request.limit * 3)
             )
         lexical = services.lexical.search(request.query, corpora, request.limit * 3)
         results = _rrf_merge(dense, lexical, request.limit)
     except (httpx.HTTPError, KeyError, RuntimeError) as exc:
         logger.exception("Retrieval failed")
-        raise HTTPException(
-            status_code=503, detail=f"Retrieval dependency failed: {exc}"
-        ) from exc
+        raise HTTPException(status_code=503, detail=f"Retrieval dependency failed: {exc}") from exc
 
     return {
         "query": request.query,
@@ -292,9 +275,7 @@ def read_document(
         raise HTTPException(status_code=400, detail="path is required")
     path = _safe_document_path(services.settings, corpus, relative_path)
     root = (
-        services.settings.jdex_root
-        if corpus == "jdex"
-        else services.settings.memory_root
+        services.settings.jdex_root if corpus == "jdex" else services.settings.memory_root
     ).resolve()
     canonical_relative = path.relative_to(root).as_posix()
     content = path.read_text(encoding="utf-8", errors="replace")
@@ -366,9 +347,7 @@ def create_memory_proposal(
     try:
         path.resolve().relative_to(memory_root)
     except ValueError as exc:
-        raise HTTPException(
-            status_code=400, detail="Proposal path escapes memory root"
-        ) from exc
+        raise HTTPException(status_code=400, detail="Proposal path escapes memory root") from exc
 
     frontmatter = {
         "id": f"memory.proposal.{uuid.uuid4().hex[:12]}",
@@ -385,9 +364,7 @@ def create_memory_proposal(
             handle.write(document)
     except OSError as exc:
         logger.exception("Could not create memory proposal")
-        raise HTTPException(
-            status_code=500, detail="Could not write memory proposal"
-        ) from exc
+        raise HTTPException(status_code=500, detail="Could not write memory proposal") from exc
 
     return {
         "status": "created",

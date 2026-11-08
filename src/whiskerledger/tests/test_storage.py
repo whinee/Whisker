@@ -50,8 +50,6 @@ def test_policy_change_hash_changes(tmp_path: Path) -> None:
     policy_file = tmp_path / "policy.yaml"
     policy_file.write_text("jdex:\n  exclude_prefixes: []\n", encoding="utf-8")
     first = IndexPolicy(policy_file).version_hash
-    policy_file.write_text(
-        "jdex:\n  exclude_prefixes:\n    - private\n", encoding="utf-8"
-    )
+    policy_file.write_text("jdex:\n  exclude_prefixes:\n    - private\n", encoding="utf-8")
     second = IndexPolicy(policy_file).version_hash
     assert first != second

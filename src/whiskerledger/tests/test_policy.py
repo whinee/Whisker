@@ -28,9 +28,7 @@ def test_path_traversal_non_canonical_paths_cannot_bypass_exclusions():
     # Non-canonical paths attempting to disguise excluded prefixes
     assert policy.excluded_path("jdex", "allowed/../10-19 Life Admin/secret.md")
     assert policy.excluded_path("jdex", "./10-19 Life Admin/secret.md")
-    assert policy.excluded_path(
-        "jdex", "20-29 Sysadmin/../../10-19 Life Admin/notes.md"
-    )
+    assert policy.excluded_path("jdex", "20-29 Sysadmin/../../10-19 Life Admin/notes.md")
 
     # Paths with dot-segments anywhere are treated as excluded
     assert policy.excluded_path("jdex", "../escape.md")

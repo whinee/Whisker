@@ -38,9 +38,7 @@ class Settings:
             embedding_model=os.getenv("EMBEDDING_MODEL", "Qwen/Qwen3-Embedding-0.6B"),
             embedding_dimensions=int(os.getenv("EMBEDDING_DIMENSIONS", "1024")),
             memory_api_key=key,
-            index_policy_file=Path(
-                os.getenv("INDEX_POLICY_FILE", "/app/config/index-policy.yaml")
-            ),
+            index_policy_file=Path(os.getenv("INDEX_POLICY_FILE", "/app/config/index-policy.yaml")),
             chunk_max_chars=int(os.getenv("CHUNK_MAX_CHARS", "1100")),
             chunk_overlap_chars=int(os.getenv("CHUNK_OVERLAP_CHARS", "160")),
             max_file_bytes=int(os.getenv("MAX_FILE_BYTES", str(2 * 1024 * 1024))),

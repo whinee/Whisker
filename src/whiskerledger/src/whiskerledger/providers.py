@@ -18,9 +18,7 @@ class EmbeddingProvider:
     def embed(self, text: str, *, query: bool = False) -> list[float]:
         input_text = QUERY_INSTRUCTION + text if query else text
         base = self.settings.tei_base_url.rstrip("/")
-        endpoint = (
-            f"{base}/embeddings" if base.endswith("/v1") else f"{base}/v1/embeddings"
-        )
+        endpoint = f"{base}/embeddings" if base.endswith("/v1") else f"{base}/v1/embeddings"
         response = self.client.post(
             endpoint,
             json={"model": self.settings.embedding_model, "input": [input_text]},

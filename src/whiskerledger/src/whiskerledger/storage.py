@@ -167,16 +167,12 @@ class LexicalStore:
             ).fetchall()
             return {str(row["source_path"]): str(row["sha256"]) for row in rows}
 
-    def search(
-        self, query: str, corpora: list[str], limit: int
-    ) -> list[dict[str, Any]]:
+    def search(self, query: str, corpora: list[str], limit: int) -> list[dict[str, Any]]:
         terms = re.findall(r"[\w-]{2,}", query, flags=re.UNICODE)
         if not terms:
             return []
         # Quote every term so user punctuation cannot turn into arbitrary FTS syntax.
-        match_expression = " OR ".join(
-            '"' + term.replace('"', '""') + '"' for term in terms[:24]
-        )
+        match_expression = " OR ".join('"' + term.replace('"', '""') + '"' for term in terms[:24])
         placeholders = ",".join("?" for _ in corpora)
         sql = f"""SELECT point_id, corpus, source_path, title, heading, text,
                          bm25(chunks_fts) AS rank
