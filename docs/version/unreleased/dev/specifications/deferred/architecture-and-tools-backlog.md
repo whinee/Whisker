@@ -132,3 +132,185 @@ A backlog item or tool evaluated in this document may be promoted to active impl
 1. **Phase 1 Stability:** Whisker monorepo core contracts, configuration pipelines, and JDexer synchronization pass all verification suites without manual intervention.
 2. **Explicit Operator Approval:** Layer 0 (Lyra Phasma) issues a formal promotion directive designating the target component and scope.
 3. **Hermetic Packaging:** Any third-party tool must operate in a headless, reproducible manner under `uv` or containerized under Komodo without compromising repository hygiene or hard-wrapping policies.
+
+---
+
+## 5. Svelte Mobile Execution Assessment: Expo Go Incompatibility vs. SvelteKit + Capacitor
+
+### 5.1 Context and Upstream References
+
+- **Reference Implementations:** Phasmadrosophila Verma (`https://github.com/Phasmadrosophila/Verma`) and Expo Application Framework (`https://expo.dev/`).
+- **Context:** Whisker requires an eventual mobile companion interface for Layer 0 supervision, triage, and task tracking (WhiskerWork mobile client). The chosen frontend stack across Lyra's personal ecosystem is standardized on Svelte (SvelteKit + Tailwind CSS + Vite). Evaluation assesses whether Expo / React Native tooling can host Svelte components directly versus deploying a hybrid native container.
+
+### 5.2 Technical Incompatibility: Svelte in Expo Go and React Native
+
+Executing Svelte natively inside the Expo Go runtime is architecturally impossible without an intermediate DOM emulation layer that compromises performance and stability. The incompatibility stems from fundamentally divergent compilation and rendering paradigms:
+
+```
+React Native / Expo Architecture:
+[React JSX Component] -> [React Reconciler (Fiber)] -> [Virtual DOM Diffing] -> [React Native Bridge / JSI] -> [Native OS Widgets: UIView / android.view.View]
+
+Svelte Native Web Architecture:
+[Svelte Template] -> [Svelte Compiler (Svelte 5 Runes)] -> [Imperative JavaScript DOM Mutations] -> [Browser DOM APIs: createElement, appendChild, textContent]
+```
+
+1. **Virtual DOM Bridge vs. Imperative DOM Mutation:**
+   - **React Native / Expo:** React does not target the browser DOM. JSX expressions compile into `React.createElement` invocations that construct an in-memory virtual DOM tree. The React reconciler calculates tree mutations and communicates layout/widget descriptions across the JavaScript Interface (JSI) or legacy asynchronous bridge to native UI engines. In iOS, this instantiates `UIView` / `UIStackView`; in Android, `android.view.View` / `android.widget.ViewGroup`.
+   - **Svelte:** Svelte eliminates the virtual DOM entirely. At build time, the Svelte compiler compiles `.svelte` source files into surgical, imperative JavaScript code that directly drives the browser's Document Object Model (e.g., `document.createElement('div')`, `node.appendChild(child)`, `node.textContent = value`). Svelte components assume a native W3C DOM runtime is present in global execution scope (`window`, `document`, `Element`, `Node`, `MutationObserver`).
+
+2. **JavaScript Engine Limitations in Expo Go:**
+   - Expo Go executes application code using the Hermes engine (or JavaScriptCore on legacy configurations). Hermes is a lightweight, headless ECMAScript engine optimized for fast React Native startup times, ahead-of-time bytecode compilation, and low memory footprints.
+   - Hermes strictly provides JavaScript standard library primitives (`Object`, `Array`, `Promise`, `Math`, `JSON`). It contains zero browser DOM implementations, no layout calculation engine (which React Native delegates to Yoga), and no HTML rendering tree.
+   - When compiled Svelte code executes in an unshimmed Hermes environment, execution halts immediately with terminal runtime exceptions:
+     ```text
+     ReferenceError: Property 'document' doesn't exist
+         at create_fragment (Component.svelte:12:8)
+         at init (svelte/internal/client:45:12)
+     ```
+
+3. **Deficiencies of DOM Polyfills and Abandoned Bridges:**
+   - Polyfilling the DOM inside React Native (e.g., via `react-native-dom` or headless DOM shims) introduces heavy runtime overhead, layout synchronization stutter, high garbage-collection latency, and incomplete CSS standard coverage.
+   - Projects attempting native Svelte bindings (such as Svelte Native built on NativeScript) remain unmaintained, unsupported in Expo Go, incompatible with modern Svelte 5 runes, and prone to breaking changes across major mobile operating system updates.
+   - Verma (`Phasmadrosophila/Verma`) demonstrates this structural boundary: its desktop core utilizes Vite + browser DOM, while its experimental mobile prototype (`apps/mobile`) uses React 19, React Native 0.86, and Expo 57, maintaining an isolated client path rather than attempting to render desktop web components directly in native mobile shells.
+
+### 5.3 Recommended Architecture: SvelteKit + Capacitor
+
+The verified, high-performance architecture for deploying Svelte to mobile clients is **SvelteKit coupled with Ionic Capacitor**.
+
+```
++---------------------------------------------------------------------------------------+
+| SvelteKit Mobile Client Application (Capacitor Container)                             |
+|                                                                                       |
+|  +---------------------------------------------------------------------------------+  |
+|  | Web Application Layer (Svelte 5 Runes, Tailwind CSS, Vite)                      |  |
+|  | - Single Page Application (SPA) compiled via @sveltejs/adapter-static           |  |
+|  | - Direct W3C DOM mutation via system WebEngine (WKWebView / Android System WebView) |
+|  | - Local state management, offline UI routing, optimistic UI updates            |  |
+|  +---------------------------------------------------------------------------------+  |
+|                                          |                                            |
+|                                [Capacitor Plugin Bridge]                              |
+|                                          |                                            |
+|  +---------------------------------------------------------------------------------+  |
+|  | Native Device Integration Plugins (@capacitor/*)                                |  |
+|  | - Local Storage / Preferences (@capacitor/preferences)                          |  |
+|  | - Network Status Supervision (@capacitor/network)                               |  |
+|  | - Push Notifications & Local Alerts (@capacitor/push-notifications)              |  |
+|  | - Secure Keystore Access (@capacitor-community/secure-storage)                     |  |
+|  | - Biometrics & Haptic Feedback (@capacitor/haptics)                              |  |
+|  +---------------------------------------------------------------------------------+  |
++---------------------------------------------------------------------------------------+
+                                           |
+                                [Encrypted VPN Transport]
+                                (NetBird Mesh: 100.86.0.0/16)
+                                           |
++---------------------------------------------------------------------------------------+
+| Whisker Homelab & Cyberdeck Infrastructure                                            |
+|  - Cezanne Kuro Neko (100.86.0.2 / ckn-omv-main): FastAPI Backends, WhiskerLedger     |
+|  - WhiskerFrame Cyberdeck (100.86.0.200 / Midori Neko): Supervision Daemon, CYD Bridge|
+|  - OpenWebUI (chat.lyra-on.top): Conversational Layer 1 Triage Gateway                |
++---------------------------------------------------------------------------------------+
+```
+
+### 5.4 Architectural Mechanics and Operational Benefits
+
+1. **Native WebEngine Execution Without Emulation:**
+   - SvelteKit generates a static SPA via `@sveltejs/adapter-static` (`fallback: 'index.html'`, `prerender: false`).
+   - Capacitor packages the static output directly inside a native platform wrapper: `WKWebView` on iOS and Android System WebView (Chromium) on Android.
+   - Svelte's compiled DOM mutations execute directly against the platform's hardware-accelerated browser engine, achieving native 60fps/120fps UI fluidity without virtual DOM diffing or JSI bridge serialization overhead.
+
+2. **Offline-First PWA Caching for Commute Resilience:**
+   - Designed for intermittent connectivity during daily transit (e.g., student commute along Cavite transit corridors).
+   - Combines Service Worker caching (Cache Storage API) for application assets and IndexedDB (via Dexie.js or native `idb`) for local task queues, pending approval items, and offline notes.
+   - When network drops occur, actions append to a local transactional outbox. Upon reconnection, Capacitor's Network listener triggers a background replay against homelab API endpoints.
+
+3. **Native Device Integration:**
+   - Capacitor plugins provide TypeScript-native access to hardware capabilities:
+     - `@capacitor/push-notifications` and `@capacitor/local-notifications`: Alert the human operator (Layer 0) when an autonomous agent pauses on a blocking query or hits a safety gate.
+     - `@capacitor/preferences` and `@capacitor-community/secure-storage`: Store authentication credentials and NetBird node certificates securely in iOS Keychain / Android KeyStore.
+     - `@capacitor/haptics`: Distinct tactile feedback patterns for urgent blocker escalations vs. completed batch jobs.
+
+4. **Homelab and Zero-Trust Mesh VPN Integration:**
+   - The mobile client communicates with homelab backends over NetBird Mesh VPN (`100.86.0.0/16`), routing securely to Cezanne Kuro Neko (`100.86.0.2` / `ckn-omv-main`) or the WhiskerFrame cyberdeck (`100.86.0.200` / `Midori Neko`).
+   - Eliminates public ingress requirements, avoiding third-party cloud intermediaries and preserving strict RA 10173 data privacy boundaries.
+
+---
+
+## 6. Universal Agent Task Delegation and Multi-Service Integration Patterns: ViQuery Synthesis
+
+### 6.1 Architectural Analysis of ViQuery
+
+- **Reference Implementation:** Schmayterling ViQuery (`https://github.com/schmayterling/viquery`).
+- **Core Purpose:** Offline, local-first media search indexing pictures, video, and spoken dialogue using strictly on-device neural models (ONNX Runtime, CLIP ViT-B/32, PP-OCRv5, Whisper base.en) and hybrid search retrieval (vector scan + SQLite FTS5 reciprocal rank fusion).
+- **Key Architectural Paradigms Extracted:**
+  - **Thin Coordinator Pattern:** The main coordinator process remains lightweight and non-blocking, delegating all I/O and heavy compute to isolated background worker processes (`utilityProcess`).
+  - **Single-Writer Database Concurrency:** SQLite persistence is isolated to a single dedicated writer worker, eliminating WAL contention, locking errors, and multi-thread race conditions.
+  - **Deterministic, Idempotent Task Lifecycle:** Work jobs are keyed by stable content hashes. Processing is resumable and safe against sudden process crashes.
+  - **Strict Trust Boundary Sanitization:** Strict boundary validation at every IPC crossing, filesystem read, and model inference output, preventing unvalidated inputs from corrupting application state.
+
+### 6.2 Universal Agent Delegation Architecture for Whisker
+
+Synthesizing ViQuery's local-first systems patterns with Whisker's 5-Layer Agent Hierarchy yields a resilient, multi-service task delegation model:
+
+```
++---------------------------------------------------------------------------------------+
+| Layer 1 / Layer 2: Conversational Triage & Domain Management                          |
+| (WhiskerTalk / OpenWebUI Filter / FastAPI Coordinator)                                |
+|                                                                                       |
+|  - Translates user intent into structured mission specifications                      |
+|  - Enforces policy invariants, scope constraints, and safety gates                    |
++---------------------------------------------------------------------------------------+
+                                          |
+                              [Async Mission Envelope]
+                                          |
+                                          v
++---------------------------------------------------------------------------------------+
+| Layer 3: Orchestrator Engine (Thin Coordinator & DAG Supervisor)                      |
+|                                                                                       |
+|  - Decomposes mission into Directed Acyclic Graph (DAG) with explicit barrier gates   |
+|  - Enforces execution timeouts, token budgets, and terminal circuit breakers          |
+|  - Dispatches leaf tasks to hermetic workers via bounded IPC / Process Pools          |
++---------------------------------------------------------------------------------------+
+           |                              |                               |
+           v                              v                               v
++-----------------------+     +-----------------------+     +-----------------------+
+| Layer 4 Worker Pool:  |     | Layer 4 Worker Pool:  |     | Layer 4 Worker Pool:  |
+| File & Code Engine    |     | Media & Indexing      |     | Notification & Sync   |
+|                       |     |                       |     |                       |
+| - Hermetic worktree   |     | - Whisper audio       |     | - Matrix / Ntfy push  |
+| - Safe Git staging    |     | - OCR & text parse    |     | - Email dispatch      |
+| - Linter / pytest     |     | - Vector embedding    |     | - Mesh state sync     |
++-----------------------+     +-----------------------+     +-----------------------+
+           \                              |                              /
+            \                             |                             /
+             v                            v                            v
++---------------------------------------------------------------------------------------+
+| Central Persistence & Invariant Gates                                                 |
+|                                                                                       |
+|  - Dedicated SQLite / Qdrant Single-Writer Worker (WAL mode, serialized commits)      |
+|  - Audit Log & Handoff Store (append-only Markdown records)                           |
+|  - Top-Down Security Gate (interception of destructive actions / external pushes)     |
++---------------------------------------------------------------------------------------+
+```
+
+### 6.3 Multi-Service Integration and Adapter Decoupling Patterns
+
+To maintain repository modularity and avoid vendor lock-in across homelab services, the delegation architecture applies four structural patterns:
+
+1. **Thin Coordinator, Isolated Worker Processes:**
+   - Following ViQuery's utility process model, the Layer 3 Orchestrator acts as a thin supervisor. High-compute tasks (e.g., embedding generation, AST linting, test suite execution, audio transcription) execute in isolated child processes (`multiprocessing` or subprocess workers managed under `uv run`).
+   - If a worker crashes or exceeds memory budgets (e.g., during heavy embedding generation), the coordinator isolates the fault, logs diagnostic metrics, and reschedules the bounded unit without dropping orchestrator state.
+
+2. **Single-Writer Persistence Architecture:**
+   - Concurrent agents writing to SQLite databases simultaneously trigger database locked errors and database fragmentation.
+   - Whisker enforces ViQuery's single-writer invariant: all metadata writes, ledger updates, and vector index updates route through a dedicated persistence channel. Leaf workers emit structured append events; the persistence worker validates schemas and executes transactional commits in sequence.
+
+3. **Pluggable Service Adapters with Strict Type Boundaries:**
+   - All external service integrations implement abstract adapter interfaces, separating agent reasoning from protocol implementation:
+     - **Notification Adapter:** Abstract `NotificationProvider` with implementations for `NtfyNotificationProvider` (homelab priority alerts), `MatrixNotificationProvider` (secure team channels), and `ConsoleFallbackProvider`.
+     - **Email Adapter:** Abstract `EmailIngestionProvider` handling IMAP polling, PII redaction, and thread deduplication without exposing raw credentials to agent contexts.
+     - **Media & Perception Adapter:** Abstract `MediaProcessor` wrapping local Whisper, OCR, and CLIP pipelines, following ViQuery's design where heavy models run strictly offline and communicate through normalized JSON metadata schemas.
+     - **Execution & Tooling Adapter:** Abstract `ExecutionSandbox` wrapping local bash runners, verifying that all executed commands comply with non-interactive flags, timeout limits, and explicit path staging rules before touching the shell.
+
+4. **Idempotent Job Lifecycle and Resume Semantics:**
+   - Tasks are dispatched with deterministic task fingerprints (`task_hash = hash(input_artifacts, instructions, model_parameters)`).
+   - If an agent turn is interrupted or disconnected, restarting the task looks up the execution journal. Already verified sub-steps are skipped, and execution resumes from the last uncommitted DAG barrier, preventing duplicate API charges, duplicated email dispatches, and corrupted git branches.
