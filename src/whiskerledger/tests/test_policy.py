@@ -56,3 +56,23 @@ def test_excluded_directory_names():
     assert policy.excluded_path("jdex", "project/node_modules/readme.md")
     assert policy.excluded_path("jdex", "project/.venv/installed.md")
     assert policy.excluded_path("jdex", "notes/assets/diagram.md")
+
+
+def test_errata_and_file_of_shame_are_excluded():
+    policy = IndexPolicy(Path(__file__).parents[1] / "config" / "index-policy.yaml")
+    assert policy.excluded("memory", "errata/file-of-shame.md", {}) is True
+    assert policy.excluded_path("memory", "errata/file-of-shame.md") is True
+    assert (
+        policy.excluded(
+            "jdex",
+            "00-09 System/00 Management/05 AI/memory/errata/file-of-shame.md",
+            {},
+        )
+        is True
+    )
+    assert (
+        policy.excluded_path(
+            "jdex", "00-09 System/00 Management/05 AI/memory/errata/file-of-shame.md"
+        )
+        is True
+    )

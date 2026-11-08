@@ -2,7 +2,7 @@
 
 - **Status:** Approved / Binding
 - **Author:** Antigravity (requirements-engineer / Sub-Agent 1)
-- **Governing Sources:** Specification Interview 001 (`docs/dev/ai/specification-interviews/001.md`), Product Requirements (`docs/version/unreleased/dev/specifications/product-requirements.md`), and Follow-ups (`docs/dev/ai/specification-interviews/001/followups/001.md`)
+- **Governing Sources:** Specification Interview 001 (`docs/dev/ai/specification-interviews/001.md`), Product Requirements (`docs/version/unreleased/dev/specifications/product-requirements.md`), and Ratified Follow-ups (`docs/dev/ai/specification-interviews/001/followups/001.md`)
 - **Target Release:** Unreleased (Phase 1 Synthesis -> Phase 5 Implementation)
 - **Version:** 1.0.0-unreleased
 
@@ -77,7 +77,7 @@ Whisker coordinates compute and storage across a distributed multi-node topology
                                                      v
        +---------------------------------------------+   +---------------------------------------------+
        | Mobile Controller: P01.21.205               |   | Cyberdeck Node: P01.21.212                  |
-       | Hostname: cherry-aoi-neko (Android Phone)   |   | Hostname: whiskerframe                      |
+       | Hostname: tapas-aoi-neko (Android Phone)    |   | Hostname: whiskerframe                      |
        | Role: Remote Controller & Mobile Audio      |   | Hardware: Raspberry Pi Zero 2W + 250GB SSD  |
        | - WhiskerTalk Mobile UI & Remote Triage     |   | Role: Edge Companion Node (Scope: P01.9008) |
        | - PipeWire-scrcpy Mic Stream (10.0.0.206)   |   | - Standalone Offline Task WAL Queue         |
@@ -88,7 +88,7 @@ Whisker coordinates compute and storage across a distributed multi-node topology
 - **Central Server `P01.21.030` (`ckn-omv-main`):** Hypervisor VM 300 hosted on Cezanne Kuro Neko (`P01.21.003`). Executes all heavy Docker services: WhiskerLedger, Qdrant vector database, text-embeddings-inference (TEI with `Qwen/Qwen3-Embedding-0.6B`), and centralized task management. It never serves as an interactive desktop environment.
 - **Primary Desktop Workstation `P01.21.204` (`cezanne-shiroi-neko`):** AMD Ryzen 5 5600G running Fedora with i3wm. Primary sitting workspace where Lyra spends most daily computing time. Autonomous developer agents execute file modifications, git staging, and code builds directly against local workstation storage.
 - **Mobile Laptop Workstation `P01.21.200` (`yoga-akai-neko`):** Lenovo Yoga Slim 7 running Fedora with i3wm. Active during campus travel, university lectures, and hackathons. Agents operate directly on local laptop storage.
-- **Mobile Controller Node `P01.21.205` (`cherry-aoi-neko`):** Android mobile smartphone. Acts as a lightweight client interface communicating with the central chatbot on `P01.21.030` and dispatching tasks to active workstations.
+- **Mobile Controller Node `P01.21.205` (`tapas-aoi-neko`):** Android mobile smartphone. Acts as a lightweight client interface communicating with the central chatbot on `P01.21.030` and dispatching tasks to active workstations.
 - **Cyberdeck Edge Node `P01.21.212` (`whiskerframe`):** Raspberry Pi Zero 2W with 512MB RAM and an internal 250GB SATA SSD. Functions as a dedicated edge hardware companion node (distinct from server `P01.21.030`). Hardware firmware, battery PMIC, and thermal management belong to project `P01.9008`.
 
 ### Offline-First Resilient Transaction Queue
@@ -133,7 +133,7 @@ Whisker maintains a strict separation between immutable human-authored notes and
 4. **Zero-Debounce Delay:** The sync-to-staging copy architecture introduces natural buffering. Debounce delay is configurable in `config.yaml`, configured with `debounce_seconds: 0` for Lyra's environment while supporting a standard 5-second default for lightweight single-host deployments.
 5. **WhDaml CLI Tooling:** Agents interface with Johnny.Decimal structures, path schemas, and directory linting exclusively through the `whdaml` CLI (`whdaml validate`, `whdaml query`) via Agent Skills, operating on the seven modular YAMLs in `systems/P01/` (REQ-MEM-01).
 6. **Unclassified Ingestion & Downloads Quarantine:** Notes or files lacking Johnny.Decimal identifiers route to `P01.01 Inbox` by default. Workstation file monitors scanning the `Downloads/` directory display a prominent adult-content and sensitivity warning banner prior to displaying directory listings or file previews (REQ-MEM-04).
-7. **Append-Only Sidecars & "File of Shame" Errata:** Agents are forbidden from in-place edits on human-authored notes. Agent observations write append-only records to `00-09 System/00 Management/05 AI/memory/logs/`. When an earlier record is proven inaccurate, it is marked superseded and archived into `memory/errata/file-of-shame.md` documenting the original entry, invalidation timestamp, and verifiable evidence proving error (REQ-MEM-05).
+7. **Append-Only Sidecars & "File of Shame" Errata:** Agents are forbidden from in-place edits on human-authored notes. Agent observations write append-only records to `00-09 System/00 Management/05 AI/memory/logs/`. When an earlier record is proven inaccurate, it is marked superseded and archived into `memory/errata/file-of-shame.md` documenting the original entry, invalidation timestamp, and verifiable evidence proving error (REQ-MEM-05). **Vector Exclusion Invariant:** All errata logs (`memory/errata/**` and `file-of-shame.md`) are strictly excluded from Qdrant dense vector indexing and SQLite FTS5 lexical search to prevent invalidated facts from contaminating agent retrieval contexts.
 
 ---
 
@@ -151,10 +151,10 @@ As a certified Data Protection Officer, Lyra embeds formal data protection contr
         |        |-- NO  --> Proceed
         v
 [ Local Bidirectional PII Redactor (REQ-PRIV-02) ]
-        |---> Injects Surrogate Tokens:
-        |        Jeremy Vien G. Arriola  --> [REDACTED_USER_GOV_NAME]
-        |        10.0.0.xxx              --> [REDACTED_LAN_IP_N]
-        |        whinyaan@gmail.com      --> [REDACTED_USER_EMAIL]
+        |---> Injects Alphanumeric Surrogate Tokens:
+        |        Jeremy Vien G. Arriola  --> VAR_USER_GOV_NAME_001
+        |        10.0.0.204              --> VAR_LAN_IP_001
+        |        whinyaan@gmail.com      --> VAR_USER_EMAIL_001
         v
 [ Egress-Filtering Gateway (REQ-PRIV-04) ]
         |---> Outbound HTTPS to Commercial APIs (Claude / Gemini / Groq)
@@ -163,14 +163,14 @@ As a certified Data Protection Officer, Lyra embeds formal data protection contr
         |
         v
 [ Reverse Token Restitution Engine (REQ-PRIV-02) ]
-        |---> Restores [REDACTED_*] surrogate tokens back to original values
+        |---> Restores VAR_*_001 surrogate identifiers back to original values
         v
 [ WhiskerTalk UI / Local Working Directory ]
 ```
 
 ### Privacy Specification Details:
 - **Multi-Entity Sandboxing (REQ-PRIV-01):** Personal context (`P01`), client photography and student ID systems (`K11 Klik-A-Snap` / `SnapID`), and business venture infrastructure (`R41 Raizen Systems`) are strictly partitioned. Whisker intercepts any cross-entity file read or context retrieval. The system displays an explicit warning and requires a temporary, session-scoped override (`override_until_session_close`) to proceed, automatically expiring upon session close and logging the access in an audit trail.
-- **Bidirectional Token Dictionary (REQ-PRIV-02):** Local pre-flight redaction middleware running on workstation hardware intercepts outbound prompts. A bidirectional substitution dictionary replaces real names, student numbers, home LAN IPs (`10.0.0.0/24`), VPN IPs (`100.86.0.0/16`), email addresses, and phone numbers with surrogate tokens. Inbound responses undergo inverse token restitution before rendering to Lyra or writing to disk.
+- **Bidirectional Token Dictionary (REQ-PRIV-02):** Local pre-flight redaction middleware running on workstation hardware intercepts outbound prompts. A bidirectional substitution dictionary replaces real names, student numbers, home LAN IPs (`10.0.0.0/24`), VPN IPs (`100.86.0.0/16`), email addresses, and phone numbers with surrogate tokens. **Alphanumeric Token Mandate:** To ensure strict compatibility with LaTeX compilers (`XeLaTeX via latexmk`), markdown AST parsers, and strict JSON schemas, bracketed surrogate tokens (`[REDACTED_...]`) are prohibited. Surrogate tokens must be formatted strictly as alphanumeric programming identifiers (e.g., `VAR_USER_GOV_NAME_001`, `VAR_USER_EMAIL_001`, `VAR_LAN_IP_001`, `VAR_PHONE_NUM_001`). Inbound responses undergo inverse token restitution before rendering to Lyra or writing to disk.
 - **Pragmatic Frontier API Utilization (REQ-PRIV-04):** Commercial frontier APIs (Claude Sonnet/Opus, Google Gemini) are approved for high-cognition architectural reasoning despite vendor retention policies, provided that all outbound requests strictly pass through local PII tokenization and entity boundary validation. Raw unredacted personal identifiers or client SPI never cross the local network boundary.
 - **Atomic Erasure & Research Anonymization (REQ-PRIV-03):** Under RA 10173 Section 16, tagging a memory node or note with `status: tombstone` triggers an atomic purge across WhiskerLedger: (1) deletes embeddings from Qdrant; (2) drops entries from SQLite FTS5 lexical indexes; and (3) records the deletion event in an append-only audit trail. If the note is marked for research data collection under signed consent agreements, an anonymization filter strips all direct identifiers and retains only de-identified behavioral/interaction metrics for research before storage purge.
 
@@ -215,8 +215,8 @@ Layer 4: AI Sub-agents (Isolated workers: requirements-engineer, docs-verifier, 
 ### Active Specifications & Contracts
 - **Product Requirements Specification:** [`docs/version/unreleased/dev/specifications/product-requirements.md`](product-requirements.md)
   - Formal definitions for `REQ-EXEC-01` through `REQ-EXEC-04`, `REQ-MEM-01` through `REQ-MEM-05`, `REQ-PRIV-01` through `REQ-PRIV-04`, and `REQ-HW-01` through `REQ-HW-04`.
-- **Follow-ups & Open Decisions:** [`docs/dev/ai/specification-interviews/001/followups/001.md`](../../../../dev/ai/specification-interviews/001/followups/001.md)
-  - Evaluated technical options, trade-offs, and engineering recommendations for interview questions answered with `idk` (A.03, A.05, A.07, B.03, B.07, C.01, C.04, C.05).
+- **Follow-ups & Open Decisions (Ratified / Approved):** [`docs/dev/ai/specification-interviews/001/followups/001.md`](../../../../dev/ai/specification-interviews/001/followups/001.md)
+  - Formally ratified architectural decisions approved by Lyra across all 8 interview open items (A.03, A.05, A.07, B.03, B.07, C.01, C.04, C.05), establishing binding technical contracts for verification, cognitive modes, emergency recovery, mesh storage, hybrid RRF retrieval, DPO purpose ACLs, zero-egress networks, and canary-verified clean-room packaging.
 - **WhiskerDex P01 Frontmatter Contract v1:** [`contracts/whiskerdex-p01-frontmatter-v1.md`](contracts/whiskerdex-p01-frontmatter-v1.md)
   - Device-keyed frontmatter metadata, schema enforcement, and Johnny.Decimal filesystem consistency rules.
 

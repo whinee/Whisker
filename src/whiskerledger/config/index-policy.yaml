@@ -12,6 +12,7 @@ jdex:
     - "20-29 Sysadmin/29 Miscellaneous/29.12 Software"
     # AI memory is indexed separately into its own collection.
     - "00-09 System/00 Management/05 AI/memory"
+    - "00-09 System/00 Management/05 AI/memory/errata"
   exclude_path_terms:
     - "health"
     - "medical"
@@ -29,6 +30,7 @@ jdex:
     - "private key"
     - "api key"
     - "secret"
+    - "file-of-shame"
   exclude_directory_names:
     - ".git"
     - ".obsidian"
@@ -38,13 +40,19 @@ jdex:
     - "venv"
     - "assets"
     - "attachments"
+    - "errata"
 
 memory:
   exclude_prefixes:
     - "templates"
     - "archive/conversations"
     - "inbox"
-  exclude_path_terms: []
+    - "errata"
+    - "memory/errata"
+  exclude_path_terms:
+    - "file-of-shame"
+    - "errata"
   exclude_directory_names:
     - ".git"
     - "inbox"
+    - "errata"

@@ -1502,6 +1502,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Tier High-Energy (Rapid Brainstorming / High Cognition - ≤ 5 Minutes)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ratified-interview-001-micro-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ratified Interview 001 Micro-Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#open-phase-5-micro-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open Phase 5 Micro-Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -1713,15 +1741,22 @@
 </ul>
 <h3 id="tier-high-energy-rapid-brainstorming-high-cognition-5-minutes">Tier High-Energy (Rapid Brainstorming / High Cognition - ≤ 5 Minutes)<a class="headerlink" href="#tier-high-energy-rapid-brainstorming-high-cognition-5-minutes" title="Permanent link">&para;</a></h3>
 <p><em>Requires high dopamine / creative sparks. Micro-architectural decisions to unblock design tensions without touching code, based directly on Specification Interview 001 follow-ups (<code>docs/dev/ai/specification-interviews/001/followups/001.md</code>).</em></p>
+<h4 id="ratified-interview-001-micro-decisions">Ratified Interview 001 Micro-Decisions<a class="headerlink" href="#ratified-interview-001-micro-decisions" title="Permanent link">&para;</a></h4>
 <ul>
-<li>[ ] <strong>Micro-Decision: Agent Verification Strategy (A.03):</strong> In <code>docs/dev/ai/specification-interviews/001/followups/001.md</code> (Question A.03), confirm Option 3 hybrid dual-key architecture (mandatory deterministic <code>pytest</code>/<code>ruff</code>/<code>mypy</code> machine gate exiting with code 0 reinforced by prompt-isolated auditor sub-agent on major feature branches with 2-strike circuit breaker) vs Option 2 pure deterministic test gate.</li>
-<li>[ ] <strong>Micro-Decision: Cognitive Energy Mode Toggle (A.05):</strong> In <code>001/followups/001.md</code> (Question A.05), confirm Option 1+3: persistent 3-state UI/CLI toggle (<code>High-Dopamine</code>, <code>Steady</code>, <code>Low-Energy/Grounding</code>) integrated with RFC #001 safe words (Red/Orange/Yellow) that decouples agent execution into an asynchronous 5-minute micro-triage bulletin with zero-streak anti-guilt UX.</li>
-<li>[ ] <strong>Micro-Decision: Emergency POSIX Trap &amp; Worktree Snapshots (A.07):</strong> In <code>001/followups/001.md</code> (Question A.07), confirm Option 1+3: global POSIX signal trap (<code>SIGINT</code>/<code>SIGTERM</code>) writing emergency handoff note to <code>docs/dev/ai/recovery/</code> while snapshotting in-flight sub-agent worktrees to temporary recovery branches (<code>recovery/agent-task-&lt;id&gt;-&lt;timestamp&gt;</code>).</li>
-<li>[ ] <strong>Micro-Decision: Obsidian Vault Mesh Replication over NetBird (B.03):</strong> In <code>001/followups/001.md</code> (Question B.03), confirm Option 1: local-first peer-to-peer Syncthing replication across <code>P01.21.204</code>, <code>P01.21.200</code>, and <code>P01.21.030</code> over NetBird (<code>100.86.0.0/16</code>) to eliminate remote CIFS/NFS mount freezes, with vector indexing executing on an ephemeral staging copy.</li>
-<li>[ ] <strong>Micro-Decision: Markdown AST Header Chunking &amp; Hybrid Retrieval (B.07):</strong> In <code>001/followups/001.md</code> (Question B.07), confirm Option 1: Markdown AST chunking by H2/H3 header boundaries with inherited root frontmatter context, indexed into both SQLite FTS5 (BM25 lexical) and Qdrant (dense vectors), fused via Reciprocal Rank Fusion (RRF) within TEI 512-token CPU budget.</li>
-<li>[ ] <strong>Micro-Decision: Operationalizing RA 10173 Purpose ACLs (C.01):</strong> In <code>001/followups/001.md</code> (Question C.01), confirm Option 1+3: porting regulatory patterns from <code>borghei/Claude-Skills</code> with purpose tokens (<code>purpose: software_development</code>) blocking retrieval of Sensitive Personal Information (SPI) from <code>00-09 System/00 Management/05 AI/memory/health/</code>, backed by append-only compliance audit logging.</li>
-<li>[ ] <strong>Micro-Decision: Zero-Egress Core &amp; Egress Allowlist Proxy (C.04):</strong> In <code>001/followups/001.md</code> (Question C.04), confirm Option 1: isolate WhiskerLedger core databases (Qdrant, TEI, SQLite) on a zero-egress Docker bridge (<code>internal: true</code>), while developer agents route external web traffic through a domain-allowlisted forward proxy.</li>
-<li>[ ] <strong>Micro-Decision: Public Release Sanitization &amp; Seeded Canaries (C.05):</strong> In <code>001/followups/001.md</code> (Question C.05), confirm Option 1+2: clean-room generation from generic Copier templates verified by synthetic canary token assertions (<code>CANARY_SECRET_TOKEN_&lt;UUID&gt;</code>), negative regex scans for personal identifiers, and gitleaks scans returning 0 leaks before staging public packages.</li>
+<li>[x] <strong>Question A.03:</strong> Adopted Option 3 (Dual-key verification: automated tests exit code 0 + isolated auditor sub-agent).</li>
+<li>[x] <strong>Question A.05:</strong> Adopted Option 1+3 (3-state toggle: High-Dopamine, Steady, Low-Energy/Grounding + 120s single micro-triage item).</li>
+<li>[x] <strong>Question A.07:</strong> Adopted Option 1+3 (POSIX signal trap emergency state handoff to <code>docs/dev/ai/recovery/</code> + recovery branch snapshot).</li>
+<li>[x] <strong>Question B.03:</strong> Adopted Option 1 (Local-first NVMe/SATA storage on workstations + Syncthing replication over NetBird mesh <code>100.86.0.0/16</code>; no remote CIFS/NFS mounts).</li>
+<li>[x] <strong>Question B.07:</strong> Adopted Option 1 (Heading-aware AST Markdown chunking H2/H3 max 400 tokens + RRF hybrid search combining SQLite FTS5 BM25 and Qdrant dense cosine vectors).</li>
+<li>[x] <strong>Question C.01:</strong> Adopted Option 1+3 (Purpose-scoped ACLs mapped to Johnny.Decimal tiers + immutable access audit logging).</li>
+<li>[x] <strong>Question C.04:</strong> Adopted Option 1 (Docker internal bridge <code>internal: true</code> for Qdrant/TEI + domain-allowlisted forward proxy for agent tools).</li>
+<li>[x] <strong>Question C.05:</strong> Adopted Option 1+2 (Clean-room Copier template generation + negative regex scans + Gitleaks canary verification).</li>
+</ul>
+<h4 id="open-phase-5-micro-decisions">Open Phase 5 Micro-Decisions<a class="headerlink" href="#open-phase-5-micro-decisions" title="Permanent link">&para;</a></h4>
+<ul>
+<li>[ ] <strong>Phase 5 Micro-Decision (Svelte UI Theme Tokens):</strong> Select CSS variable design token architecture for WhiskerTalk and WhiskerWork Svelte interface (blurple <code>#191a28</code>, lavender <code>#ae89ff</code>, baby pink <code>#fd7da6</code>, baby blue <code>#75beff</code>) ensuring WCAG AAA contrast compliance across dynamic light/dark modes.</li>
+<li>[ ] <strong>Phase 5 Micro-Decision (SQLite Schema for Chat History):</strong> In <code>REQ-EXEC-01</code>, select table indexing and migration strategy for <code>chat_history.db</code> (FTS5 virtual table for full-text conversation search vs normalized relational schema with foreign-key indexed turn sequences).</li>
+<li>[ ] <strong>Phase 5 Micro-Decision (Ephemeral Staging Invalidation Threshold):</strong> Determine cache TTL and filesystem event triggers (inotify batching vs Syncthing event hooks) for invalidating and triggering local WhiskerLedger embedding passes over NetBird mesh <code>100.86.0.0/16</code>.</li>
 </ul>
 <hr />
 <h2 id="active-phase-tasks">Active Phase Tasks<a class="headerlink" href="#active-phase-tasks" title="Permanent link">&para;</a></h2>

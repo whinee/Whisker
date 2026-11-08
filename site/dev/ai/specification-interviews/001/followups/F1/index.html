@@ -1668,12 +1668,12 @@
 <ul>
 <li><strong>Date:</strong> 2026-11-08</li>
 <li><strong>Author:</strong> Antigravity (requirements-engineer / Sub-Agent 1)</li>
-<li><strong>Status:</strong> Open Decisions Escalated to Layer 1 Orchestration &amp; Architectural Review</li>
+<li><strong>Status:</strong> Ratified / Approved by Lyra (2026-11-08)</li>
 <li><strong>Governing Document:</strong> <code>docs/dev/ai/specification-interviews/001.md</code></li>
 </ul>
 <hr />
 <h2 id="1-open-architectural-decisions-interview-001-idk-responses">1. Open Architectural Decisions (Interview 001 <code>idk</code> Responses)<a class="headerlink" href="#1-open-architectural-decisions-interview-001-idk-responses" title="Permanent link">&para;</a></h2>
-<p>This section catalogs all questions from Specification Interview 001 where Lyra responded with <code>idk</code>. Per orchestration invariants, each open decision details the problem context, Lyra's verbatim response, 2 to 3 actionable technical options with explicit trade-offs, and an engineering recommendation.</p>
+<p>This section catalogs all questions from Specification Interview 001 where Lyra responded with <code>idk</code>. Per orchestration invariants, each open decision details the problem context, Lyra's verbatim response, 2 to 3 actionable technical options with explicit trade-offs, an engineering recommendation, and the final binding ratification status. All 8 open decisions have been formally reviewed, ratified, and approved by Lyra as binding architectural direction.</p>
 <hr />
 <h3 id="question-a03-blackbox-factory-vs-deterministic-proof-eradicating-agent-self-certification">Question A.03: Blackbox Factory vs. Deterministic Proof (Eradicating Agent Self-Certification)<a class="headerlink" href="#question-a03-blackbox-factory-vs-deterministic-proof-eradicating-agent-self-certification" title="Permanent link">&para;</a></h3>
 <ul>
@@ -1692,6 +1692,7 @@
 <li><em>Cons:</em> Requires maintaining both testing harnesses and auditor agent prompt configurations.</li>
 <li><em>Trade-offs:</em> Optimal balance of zero human babysitting and robust protection against agent regression.</li>
 <li><strong>Engineering Recommendation:</strong> Adopt <strong>Option 3</strong>. All agent claims must be backed by automated test runners exiting with code 0 (<code>pytest</code>, <code>ruff</code>, <code>mypy</code>), reinforced by an isolated auditor sub-agent on major feature branches. Two consecutive verification failures trigger an immediate circuit-breaker stop.</li>
+<li><strong>Ratification Status:</strong> <strong>APPROVED / RATIFIED</strong> by Lyra. Adopted Option 3 (Dual-key verification: automated tests exit code 0 + isolated auditor sub-agent).</li>
 </ul>
 <hr />
 <h3 id="question-a05-dynamic-cognitive-energy-mode-adaptation-adhd-bipolar-states">Question A.05: Dynamic Cognitive Energy Mode Adaptation (ADHD &amp; Bipolar States)<a class="headerlink" href="#question-a05-dynamic-cognitive-energy-mode-adaptation-adhd-bipolar-states" title="Permanent link">&para;</a></h3>
@@ -1711,6 +1712,7 @@
 <li><em>Cons:</em> Complex orchestration logic required to decompose large blockers into micro-decisions.</li>
 <li><em>Trade-offs:</em> Requires sophisticated task chunking, but provides exceptional usability for neurodivergent workflows.</li>
 <li><strong>Engineering Recommendation:</strong> Adopt <strong>Option 1</strong> combined with <strong>Option 3</strong>. Expose an explicit 3-state selector (<code>High-Dopamine</code>, <code>Steady</code>, <code>Low-Energy / Grounding</code>) integrated with RFC #001 safe-word triggers. Enforce strict anti-guilt UX: during low-energy states, all agent questions are silenced, and the system offers a single 5-minute micro-triage item with a pre-selected default action.</li>
+<li><strong>Ratification Status:</strong> <strong>APPROVED / RATIFIED</strong> by Lyra. Adopted Option 1+3 (3-state toggle: High-Dopamine, Steady, Low-Energy/Grounding + 120s single micro-triage item).</li>
 </ul>
 <hr />
 <h3 id="question-a07-graceful-shutdown-circuit-breaking-context-survival">Question A.07: Graceful Shutdown, Circuit Breaking &amp; Context Survival<a class="headerlink" href="#question-a07-graceful-shutdown-circuit-breaking-context-survival" title="Permanent link">&para;</a></h3>
@@ -1730,6 +1732,7 @@
 <li><em>Cons:</em> Accumulates recovery branches if not routinely pruned.</li>
 <li><em>Trade-offs:</em> Isolates dirty state into git branches, preserving context without polluting main branches.</li>
 <li><strong>Engineering Recommendation:</strong> Adopt <strong>Option 1</strong> paired with <strong>Option 3</strong>. Implement a signal trap writing an emergency state handoff note to <code>docs/dev/ai/recovery/</code> while snapshotting in-flight sub-agent worktrees to temporary recovery branches. Combined with the 2-strike terminal circuit breaker, this guarantees complete context survival with zero working tree pollution.</li>
+<li><strong>Ratification Status:</strong> <strong>APPROVED / RATIFIED</strong> by Lyra. Adopted Option 1+3 (POSIX signal trap emergency state handoff to <code>docs/dev/ai/recovery/</code> + recovery branch snapshot).</li>
 </ul>
 <hr />
 <h3 id="question-b03-obsidian-vault-mounting-cross-host-network-partition-resilience">Question B.03: Obsidian Vault Mounting &amp; Cross-Host Network Partition Resilience<a class="headerlink" href="#question-b03-obsidian-vault-mounting-cross-host-network-partition-resilience" title="Permanent link">&para;</a></h3>
@@ -1749,6 +1752,7 @@
 <li><em>Cons:</em> Can lock or fail if both sides are edited offline simultaneously without an interactive resolver.</li>
 <li><em>Trade-offs:</em> Lighter than Syncthing, but less resilient during continuous mobile roaming.</li>
 <li><strong>Engineering Recommendation:</strong> Adopt <strong>Option 1</strong>. Enforce a strict local-first architecture using Syncthing over NetBird (<code>100.86.0.0/16</code>). Obsidian reads and writes exclusively to local NVMe/SATA storage. Remote server <code>P01.21.030</code> receives replicated changes locally and processes vector indexing on an ephemeral staging copy, completely eliminating network mount hangs.</li>
+<li><strong>Ratification Status:</strong> <strong>APPROVED / RATIFIED</strong> by Lyra. Adopted Option 1 (Local-first NVMe/SATA storage on workstations + Syncthing replication over NetBird mesh <code>100.86.0.0/16</code>; no remote CIFS/NFS mounts).</li>
 </ul>
 <hr />
 <h3 id="question-b07-context-window-budgeting-chunking-strategy-hybrid-retrieval">Question B.07: Context Window Budgeting, Chunking Strategy &amp; Hybrid Retrieval<a class="headerlink" href="#question-b07-context-window-budgeting-chunking-strategy-hybrid-retrieval" title="Permanent link">&para;</a></h3>
@@ -1768,6 +1772,7 @@
 <li><em>Cons:</em> Heavy upfront LLM summarization compute on thousands of personal notes; fails on large multi-topic specs.</li>
 <li><em>Trade-offs:</em> Good for short notes, but scales poorly on CPU homelab hardware.</li>
 <li><strong>Engineering Recommendation:</strong> Adopt <strong>Option 1</strong>. Implement Markdown AST chunking by header boundaries with invariant frontmatter context injection, indexed into both SQLite FTS5 (lexical) and Qdrant (dense vectors), merged via Reciprocal Rank Fusion (RRF). This guarantees exact IP/ID matching and semantic discovery within the 512-token limit.</li>
+<li><strong>Ratification Status:</strong> <strong>APPROVED / RATIFIED</strong> by Lyra. Adopted Option 1 (Heading-aware AST Markdown chunking H2/H3 max 400 tokens + RRF hybrid search combining SQLite FTS5 BM25 and Qdrant dense cosine vectors).</li>
 </ul>
 <hr />
 <h3 id="question-c01-operationalizing-philippine-data-privacy-act-ra-10173-in-agent-runtime">Question C.01: Operationalizing Philippine Data Privacy Act (RA 10173) in Agent Runtime<a class="headerlink" href="#question-c01-operationalizing-philippine-data-privacy-act-ra-10173-in-agent-runtime" title="Permanent link">&para;</a></h3>
@@ -1787,6 +1792,7 @@
 <li><em>Cons:</em> Detective control rather than preventive control; data leaks can occur before audit review.</li>
 <li><em>Trade-offs:</em> Low friction, but does not prevent accidental SPI leakage to external LLMs.</li>
 <li><strong>Engineering Recommendation:</strong> Adopt <strong>Option 1</strong> reinforced by <strong>Option 3</strong>. Integrate RA 10173 purpose-scoped ACLs within WhiskerLedger's retrieval middleware: engineering sub-agents are strictly denied retrieval of <code>00-09 System/00 Management/05 AI/memory/health/</code> and client PII. All data access is logged in an append-only audit trail to support verifiable DPO compliance reporting.</li>
+<li><strong>Ratification Status:</strong> <strong>APPROVED / RATIFIED</strong> by Lyra. Adopted Option 1+3 (Purpose-scoped ACLs mapped to Johnny.Decimal tiers + immutable access audit logging).</li>
 </ul>
 <hr />
 <h3 id="question-c04-zero-egress-network-architecture-air-gapped-local-model-execution">Question C.04: Zero-Egress Network Architecture &amp; Air-Gapped Local Model Execution<a class="headerlink" href="#question-c04-zero-egress-network-architecture-air-gapped-local-model-execution" title="Permanent link">&para;</a></h3>
@@ -1808,6 +1814,7 @@
 <li><em>Cons:</em> Does not protect against malicious binaries spawned inside sub-shells.</li>
 <li><em>Trade-offs:</em> Good developer flexibility, but requires robust per-tool sandboxing.</li>
 <li><strong>Engineering Recommendation:</strong> Adopt <strong>Option 1</strong>. Isolate WhiskerLedger data stores (Qdrant, TEI) inside a zero-egress Docker network (<code>internal: true</code>). Route external developer agent HTTP requests through an explicit domain-allowlisted egress proxy, preventing unauthorized data exfiltration.</li>
+<li><strong>Ratification Status:</strong> <strong>APPROVED / RATIFIED</strong> by Lyra. Adopted Option 1 (Docker internal bridge <code>internal: true</code> for Qdrant/TEI + domain-allowlisted forward proxy for agent tools).</li>
 </ul>
 <hr />
 <h3 id="question-c05-standalone-public-service-sanitization-seeded-canary-verification">Question C.05: Standalone Public Service Sanitization &amp; Seeded Canary Verification<a class="headerlink" href="#question-c05-standalone-public-service-sanitization-seeded-canary-verification" title="Permanent link">&para;</a></h3>
@@ -1852,6 +1859,7 @@
 <li><em>Cons:</em> High cognitive friction; prone to human fatigue; violates the "blackbox factory" philosophy.</li>
 <li><em>Trade-offs:</em> High friction and unreliable under executive exhaustion.</li>
 <li><strong>Engineering Recommendation:</strong> Adopt <strong>Option 1</strong> combined with <strong>Option 2</strong>. Build public releases via clean-room generation from generic Copier templates, validated by an automated canary verification test suite running <code>gitleaks</code> and negative regex scans across all personal identifiers before any release artifact is staged.</li>
+<li><strong>Ratification Status:</strong> <strong>APPROVED / RATIFIED</strong> by Lyra. Adopted Option 1+2 (Clean-room Copier template generation + negative regex scans + Gitleaks canary verification).</li>
 </ul>
 <hr />
 <h2 id="2-historical-follow-ups-pre-interview-001-scaffold">2. Historical Follow-ups (Pre-Interview 001 Scaffold)<a class="headerlink" href="#2-historical-follow-ups-pre-interview-001-scaffold" title="Permanent link">&para;</a></h2>
