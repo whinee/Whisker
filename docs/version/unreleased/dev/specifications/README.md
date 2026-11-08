@@ -8,6 +8,7 @@ This directory serves as the primary index for active specifications, architectu
 - **[System Architecture (`architecture.md`)](architecture.md):** Overall system architecture, high-level subsystem boundaries (WhiskerLedger, Configuration Pipeline, WhiskerDex / JDexer, WhiskerFrame Cyberdeck), and design rationale.
 - **[Foundation Decisions (`foundation-decisions.md`)](foundation-decisions.md):** Durable architectural foundations synthesized from Layer 0 prompts: Raspberry Pi Zero 2W + SSD physical cyberdeck host, Johnny Decimal read-only knowledge store, decoupled WhiskerChat and WhiskerLedger microservices, RA 10173 privacy-first data isolation, and operational repo invariants.
 - **[Design System M3 (`design-system-m3.md`)](design-system-m3.md):** Material Design 3 token definitions, color roles, elevation steps, typography hierarchy, and Lyra's personal aesthetic palette (`--bg-color: #191a28`, `--accent-lavender: #ae89ff`, `--accent-pink: #fd7da6`, `--accent-blue: #75beff`) for WhiskerTalk and WhiskerWork.
+- **[WhiskerTalk & WhiskerWork UI (`ui-whiskertalk-whiskerwork.md`)](ui-whiskertalk-whiskerwork.md):** Comprehensive interface specification detailing conversational interaction, model routing/failover, streaming controls, 5-column Kanban supervision, memory proposal review modal (REQ-MEM-03), and question bubbling UI (REQ-EXEC-02).
 
 ## Specification Subdirectories
 

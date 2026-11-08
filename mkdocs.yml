@@ -48,6 +48,7 @@ nav:
       - Architecture: version/unreleased/dev/specifications/architecture.md
       - Foundation Decisions: version/unreleased/dev/specifications/foundation-decisions.md
       - Design System (M3): version/unreleased/dev/specifications/design-system-m3.md
+      - WhiskerTalk & WhiskerWork UI: version/unreleased/dev/specifications/ui-whiskertalk-whiskerwork.md
       - Contracts:
         - Overview: version/unreleased/dev/specifications/contracts/README.md
         - WhiskerDex P01 Frontmatter: version/unreleased/dev/specifications/contracts/whiskerdex-p01-frontmatter-v1.md

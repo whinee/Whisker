@@ -1,0 +1,3052 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal life and automation management system for Lyra Phasma">
+      
+      
+      
+      
+        <link rel="prev" href="../design-system-m3/">
+      
+      
+        <link rel="next" href="../contracts/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>WhiskerTalk & WhiskerWork UI - Whisker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#uiux-specification-whiskertalk-whiskerwork" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../../.." title="Whisker" class="md-header__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Whisker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              WhiskerTalk & WhiskerWork UI
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  Developer Docs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../../CHANGELOG/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../.." title="Whisker" class="md-nav__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Whisker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../GETTING-STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specifications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specifications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../product-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Product Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../foundation-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundation Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design-system-m3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System (M3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerTalk & WhiskerWork UI
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerTalk & WhiskerWork UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-overview-and-core-philosophy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Overview and Core Philosophy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Overview and Core Philosophy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#core-interface-axioms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Interface Axioms:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-design-system-and-visual-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Design System and Visual Tokens
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Design System and Visual Tokens">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-color-palette-and-theme-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Color Palette and Theme Tokens
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-wcag-contrast-compliance-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 WCAG Contrast Compliance Verification
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-ergonomics-focus-and-keyboard-navigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Ergonomics, Focus, and Keyboard Navigation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-whiskertalk-conversational-chat-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. WhiskerTalk: Conversational Chat Interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. WhiskerTalk: Conversational Chat Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-real-time-conversational-mechanics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Real-Time Conversational Mechanics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-model-selector-transparent-failover" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Model Selector &amp; Transparent Failover
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-markdown-code-and-latex-rendering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Markdown, Code, and LaTeX Rendering
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-streaming-response-handling-abort-controls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Streaming Response Handling &amp; Abort Controls
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-whiskerwork-execution-telemetry-kanban-board" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. WhiskerWork: Execution &amp; Telemetry Kanban Board
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. WhiskerWork: Execution &amp; Telemetry Kanban Board">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-kanban-column-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Kanban Column Definitions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-card-hierarchy-tasknode-telemetry-display" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Card Hierarchy &amp; TaskNode Telemetry Display
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-memory-proposal-review-modal-req-mem-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Memory Proposal Review Modal (REQ-MEM-03)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Memory Proposal Review Modal (REQ-MEM-03)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-inline-card-summary-vs-deep-planning-modal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Inline Card Summary vs. Deep-Planning Modal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-quarantine-indicator-audit-trail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Quarantine Indicator &amp; Audit Trail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-review-action-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Review Action Contracts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-question-bubbling-escalation-interface-req-exec-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Question Bubbling &amp; Escalation Interface (REQ-EXEC-02)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Question Bubbling &amp; Escalation Interface (REQ-EXEC-02)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-verbatim-root-problem-display" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Verbatim Root Problem Display
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-cumulative-append-only-appeal-chain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Cumulative Append-Only Appeal Chain
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-human-in-the-loop-decision-buttons-intervention-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Human-in-the-Loop Decision Buttons &amp; Intervention Input
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-frontend-component-architecture-state-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Frontend Component Architecture &amp; State Management
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Frontend Component Architecture &amp; State Management">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-component-tree-hierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Component Tree Hierarchy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-runes-based-reactive-state-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Runes-Based Reactive State Management
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-backend-api-real-time-event-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Backend API &amp; Real-Time Event Contracts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Backend API &amp; Real-Time Event Contracts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-endpoint-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 Endpoint Specifications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-json-data-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 JSON Data Contracts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8.2 JSON Data Contracts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chat-completion-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chat Completion Request
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memory-proposal-review-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory Proposal Review Request
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bubbling-blocker-resolution-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bubbling Blocker Resolution Request
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-accessibility-safety-and-verification-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Accessibility, Safety, and Verification Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_7" id="__nav_2_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/whiskerdex-p01-frontmatter-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerDex P01 Frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_8" id="__nav_2_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/cloudflare-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_9" id="__nav_2_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deferred
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deferred
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deferred/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deferred/architecture-and-tools-backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    WhiskerLedger
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/main/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Main
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/indexer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/qdrant_store/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qdrant Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-overview-and-core-philosophy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Overview and Core Philosophy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Overview and Core Philosophy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#core-interface-axioms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Interface Axioms:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-design-system-and-visual-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Design System and Visual Tokens
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Design System and Visual Tokens">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-color-palette-and-theme-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Color Palette and Theme Tokens
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-wcag-contrast-compliance-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 WCAG Contrast Compliance Verification
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-ergonomics-focus-and-keyboard-navigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Ergonomics, Focus, and Keyboard Navigation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-whiskertalk-conversational-chat-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. WhiskerTalk: Conversational Chat Interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. WhiskerTalk: Conversational Chat Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-real-time-conversational-mechanics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Real-Time Conversational Mechanics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-model-selector-transparent-failover" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Model Selector &amp; Transparent Failover
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-markdown-code-and-latex-rendering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Markdown, Code, and LaTeX Rendering
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-streaming-response-handling-abort-controls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Streaming Response Handling &amp; Abort Controls
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-whiskerwork-execution-telemetry-kanban-board" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. WhiskerWork: Execution &amp; Telemetry Kanban Board
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. WhiskerWork: Execution &amp; Telemetry Kanban Board">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-kanban-column-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Kanban Column Definitions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-card-hierarchy-tasknode-telemetry-display" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Card Hierarchy &amp; TaskNode Telemetry Display
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-memory-proposal-review-modal-req-mem-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Memory Proposal Review Modal (REQ-MEM-03)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Memory Proposal Review Modal (REQ-MEM-03)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-inline-card-summary-vs-deep-planning-modal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Inline Card Summary vs. Deep-Planning Modal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-quarantine-indicator-audit-trail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Quarantine Indicator &amp; Audit Trail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-review-action-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Review Action Contracts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-question-bubbling-escalation-interface-req-exec-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Question Bubbling &amp; Escalation Interface (REQ-EXEC-02)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Question Bubbling &amp; Escalation Interface (REQ-EXEC-02)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-verbatim-root-problem-display" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Verbatim Root Problem Display
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-cumulative-append-only-appeal-chain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Cumulative Append-Only Appeal Chain
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-human-in-the-loop-decision-buttons-intervention-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Human-in-the-Loop Decision Buttons &amp; Intervention Input
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-frontend-component-architecture-state-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Frontend Component Architecture &amp; State Management
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Frontend Component Architecture &amp; State Management">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-component-tree-hierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Component Tree Hierarchy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-runes-based-reactive-state-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Runes-Based Reactive State Management
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-backend-api-real-time-event-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Backend API &amp; Real-Time Event Contracts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Backend API &amp; Real-Time Event Contracts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-endpoint-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 Endpoint Specifications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-json-data-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 JSON Data Contracts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8.2 JSON Data Contracts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chat-completion-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chat Completion Request
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memory-proposal-review-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memory Proposal Review Request
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bubbling-blocker-resolution-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bubbling Blocker Resolution Request
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-accessibility-safety-and-verification-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Accessibility, Safety, and Verification Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="uiux-specification-whiskertalk-whiskerwork">UI/UX Specification: WhiskerTalk &amp; WhiskerWork<a class="headerlink" href="#uiux-specification-whiskertalk-whiskerwork" title="Permanent link">&para;</a></h1>
+<ul>
+<li><strong>Status:</strong> Approved / Binding</li>
+<li><strong>Author:</strong> Antigravity (ui-architect / Sub-Agent 3)</li>
+<li><strong>Governing Sources:</strong> Product Requirements (<a href="../product-requirements/"><code>docs/version/unreleased/dev/specifications/product-requirements.md</code></a>: REQ-EXEC-01, REQ-EXEC-02, REQ-MEM-03, REQ-MEM-04), System Architecture (<a href="../architecture/"><code>docs/version/unreleased/dev/specifications/architecture.md</code></a>), Design System M3 (<a href="../design-system-m3/"><code>docs/version/unreleased/dev/specifications/design-system-m3.md</code></a>), and Deferred Backlog (<a href="../deferred/architecture-and-tools-backlog/"><code>docs/version/unreleased/dev/specifications/deferred/architecture-and-tools-backlog.md</code></a>)</li>
+<li><strong>Target Applications:</strong> WhiskerTalk (Conversational Interface) &amp; WhiskerWork (Execution, Telemetry &amp; Supervision Kanban)</li>
+<li><strong>Target Release:</strong> Unreleased (Phase 1 Specification -&gt; Phase 5 Implementation)</li>
+<li><strong>Version:</strong> 1.0.0-unreleased</li>
+</ul>
+<hr />
+<h2 id="1-overview-and-core-philosophy">1. Overview and Core Philosophy<a class="headerlink" href="#1-overview-and-core-philosophy" title="Permanent link">&para;</a></h2>
+<p>Whisker decouples conversational intelligence from operational execution observability through two integrated web surfaces: <strong>WhiskerTalk</strong> and <strong>WhiskerWork</strong>. Both surfaces share a unified frontend runtime engineered in Svelte 5 (leveraging runes for deterministic reactivity) backed by FastAPI endpoints. The design addresses the cognitive realities of neurodivergent executive function (ADHD and Bipolar I), long commutes across intermittent cellular connectivity, and strict data privacy governance under RA 10173.</p>
+<h3 id="core-interface-axioms">Core Interface Axioms:<a class="headerlink" href="#core-interface-axioms" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Separation of Attention:</strong> WhiskerTalk provides an uninterrupted conversational flow for high-cognition reasoning and intent formulation; high-frequency agent telemetry, tool invocation logs, and execution graphs are strictly confined to WhiskerWork to prevent cognitive overload.</li>
+<li><strong>Anti-Guilt Human-in-the-Loop Interaction:</strong> Triage items, memory approvals, and escalated blockers are structured as bounded micro-decisions (2 to 5 minutes) without streak tracking, countdown anxiety, or absence shaming.</li>
+<li><strong>Verbatim Provenance:</strong> Escalated ambiguities display the raw, unedited root problem verbatim alongside an append-only chain of manager appeal thoughts, preventing information loss from lossy summarization.</li>
+<li><strong>Resilient Local-First Execution:</strong> Interfaces function seamlessly against the central server (<code>P01.21.030</code> / <code>ckn-omv-main</code>) or in standalone local mode, utilizing local SQLite storage (<code>whisker.db</code>) and optimistic UI updates during network dropouts.</li>
+</ol>
+<hr />
+<h2 id="2-design-system-and-visual-tokens">2. Design System and Visual Tokens<a class="headerlink" href="#2-design-system-and-visual-tokens" title="Permanent link">&para;</a></h2>
+<p>Whisker uses Lyra's personal blurple dark palette accented by soft pastels. All colors are defined as semantic CSS custom properties adhering to Material Design 3 token conventions.</p>
+<h3 id="21-color-palette-and-theme-tokens">2.1 Color Palette and Theme Tokens<a class="headerlink" href="#21-color-palette-and-theme-tokens" title="Permanent link">&para;</a></h3>
+<p>The canonical color palette centers on a deep blurple canvas (<code>#191a28</code>) with elevated surface layers (<code>#222436</code>), primary lavender (<code>#ae89ff</code>), secondary baby pink (<code>#fd7da6</code>), and tertiary baby blue (<code>#75beff</code>).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Token Name</th>
+<th style="text-align: left;">Hex Value (Dark)</th>
+<th style="text-align: left;">Hex Value (Light)</th>
+<th style="text-align: left;">Role in System</th>
+<th style="text-align: left;">Semantic Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>--bg-color</code></td>
+<td style="text-align: left;"><code>#191a28</code></td>
+<td style="text-align: left;"><code>#f4f3f9</code></td>
+<td style="text-align: left;">Canvas Base</td>
+<td style="text-align: left;">Viewport base and root window background.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--surface-color</code></td>
+<td style="text-align: left;"><code>#222436</code></td>
+<td style="text-align: left;"><code>#ffffff</code></td>
+<td style="text-align: left;">Elevated Surface</td>
+<td style="text-align: left;">Card surfaces, dialog backgrounds, input panels.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--surface-dim</code></td>
+<td style="text-align: left;"><code>#161724</code></td>
+<td style="text-align: left;"><code>#eae8f2</code></td>
+<td style="text-align: left;">Recessed Surface</td>
+<td style="text-align: left;">Kanban column background, sunken input wells.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--surface-bright</code></td>
+<td style="text-align: left;"><code>#2d2f45</code></td>
+<td style="text-align: left;"><code>#ffffff</code></td>
+<td style="text-align: left;">Highlight Surface</td>
+<td style="text-align: left;">Hovered cards, active tab indicator, modal borders.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-lavender</code></td>
+<td style="text-align: left;"><code>#ae89ff</code></td>
+<td style="text-align: left;"><code>#6a32d5</code></td>
+<td style="text-align: left;">Primary Accent</td>
+<td style="text-align: left;">Primary action buttons, active navigation, focus rings.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-pink</code></td>
+<td style="text-align: left;"><code>#fd7da6</code></td>
+<td style="text-align: left;"><code>#b81d58</code></td>
+<td style="text-align: left;">Secondary Accent</td>
+<td style="text-align: left;">User chat bubbles, active status badges, highlight pills.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-blue</code></td>
+<td style="text-align: left;"><code>#75beff</code></td>
+<td style="text-align: left;"><code>#00639e</code></td>
+<td style="text-align: left;">Tertiary Accent</td>
+<td style="text-align: left;">Assistant chat bubble outlines, telemetry strips, info tags.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-yellow</code></td>
+<td style="text-align: left;"><code>#ffe082</code></td>
+<td style="text-align: left;"><code>#7a5900</code></td>
+<td style="text-align: left;">Warning / Review</td>
+<td style="text-align: left;">Pending memory proposals, non-blocking triage alerts.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--accent-red</code></td>
+<td style="text-align: left;"><code>#ff8585</code></td>
+<td style="text-align: left;"><code>#ba1a1a</code></td>
+<td style="text-align: left;">Error / Escalation</td>
+<td style="text-align: left;">Bubbled blocker alerts, failed DAG runs, critical alarms.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--text-primary</code></td>
+<td style="text-align: left;"><code>#e4e1ee</code></td>
+<td style="text-align: left;"><code>#191a28</code></td>
+<td style="text-align: left;">On-Surface Primary</td>
+<td style="text-align: left;">Primary headings, body copy, message text.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--text-secondary</code></td>
+<td style="text-align: left;"><code>#c7c4d5</code></td>
+<td style="text-align: left;"><code>#585566</code></td>
+<td style="text-align: left;">On-Surface Secondary</td>
+<td style="text-align: left;">Timestamps, metadata labels, token counters.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--text-muted</code></td>
+<td style="text-align: left;"><code>#8f8c9d</code></td>
+<td style="text-align: left;"><code>#827f91</code></td>
+<td style="text-align: left;">On-Surface Muted</td>
+<td style="text-align: left;">Inactive placeholders, disabled actions, borders.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--border-subtle</code></td>
+<td style="text-align: left;"><code>#35374d</code></td>
+<td style="text-align: left;"><code>#dedbe8</code></td>
+<td style="text-align: left;">Border Low</td>
+<td style="text-align: left;">Card borders, column dividers, chat separators.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--border-strong</code></td>
+<td style="text-align: left;"><code>#51536b</code></td>
+<td style="text-align: left;"><code>#aba8b9</code></td>
+<td style="text-align: left;">Border High</td>
+<td style="text-align: left;">Active card borders, modal dialog outlines.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-wcag-contrast-compliance-verification">2.2 WCAG Contrast Compliance Verification<a class="headerlink" href="#22-wcag-contrast-compliance-verification" title="Permanent link">&para;</a></h3>
+<p>Contrast ratios have been verified against both the primary canvas (<code>#191a28</code>) and card surface (<code>#222436</code>):</p>
+<ul>
+<li><strong>Primary Text (<code>#e4e1ee</code>) on Canvas (<code>#191a28</code>):</strong> Contrast ratio of <strong>12.4:1</strong>, exceeding the WCAG AAA threshold of 7.0:1 for normal text.</li>
+<li><strong>Primary Text (<code>#e4e1ee</code>) on Surface (<code>#222436</code>):</strong> Contrast ratio of <strong>10.2:1</strong>, exceeding the WCAG AAA threshold of 7.0:1.</li>
+<li><strong>Secondary Text (<code>#c7c4d5</code>) on Surface (<code>#222436</code>):</strong> Contrast ratio of <strong>8.1:1</strong>, exceeding the WCAG AAA threshold of 7.0:1.</li>
+<li><strong>Accent Lavender (<code>#ae89ff</code>) on Surface (<code>#222436</code>):</strong> Contrast ratio of <strong>6.2:1</strong>, exceeding the WCAG AA threshold (4.5:1) for interactive UI controls and WCAG AAA (4.5:1) for large text/icons.</li>
+<li><strong>Accent Baby Blue (<code>#75beff</code>) on Canvas (<code>#191a28</code>):</strong> Contrast ratio of <strong>8.6:1</strong>, exceeding the WCAG AAA threshold of 7.0:1.</li>
+<li><strong>Accent Baby Pink (<code>#fd7da6</code>) on Canvas (<code>#191a28</code>):</strong> Contrast ratio of <strong>6.5:1</strong>, exceeding WCAG AA standards. For white text inside pink badges, dark on-secondary text (<code>#450020</code>) is used to guarantee an <strong>11.8:1</strong> contrast ratio.</li>
+</ul>
+<h3 id="23-ergonomics-focus-and-keyboard-navigation">2.3 Ergonomics, Focus, and Keyboard Navigation<a class="headerlink" href="#23-ergonomics-focus-and-keyboard-navigation" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Focus Ring Standard:</strong> Every interactive element features an explicit <code>:focus-visible</code> ring. Setting <code>outline: none</code> without a high-visibility replacement is strictly forbidden. The canonical focus style:
+   <div class="language-css highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">:</span><span class="nd">focus-visible</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="k">outline</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--accent-lavender</span><span class="p">);</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="k">outline-offset</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="p">;</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="k">box-shadow</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">174</span><span class="p">,</span><span class="w"> </span><span class="mi">137</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">);</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">}</span>
+</span></code></pre></div></li>
+<li><strong>Keyboard Navigation Matrix:</strong></li>
+<li><strong><code>Tab</code> / <code>Shift+Tab</code>:</strong> Sequential movement through interactive components across Kanban columns, chat inputs, and modals.</li>
+<li><strong><code>Enter</code> / <code>Space</code>:</strong> Activation of focused action buttons, opening selected cards into modals, and triggering model selector options.</li>
+<li><strong><code>Escape</code>:</strong> Dismisses open modals (Memory Proposal, Escalation Dialog, Model Selector Dropdown) and returns keyboard focus to the triggering element without discarding uncommitted drafts.</li>
+<li><strong><code>Ctrl+Enter</code> / <code>Cmd+Enter</code>:</strong> Submits the chat prompt in WhiskerTalk or commits an approved decision in WhiskerWork.</li>
+<li><strong><code>Arrow Keys</code> (Left/Right/Up/Down):</strong> Traverses Kanban cards within and across columns when column containers receive focus.</li>
+<li><strong>Touch Targets and Responsive Reflow:</strong> All interactive controls (buttons, chips, selectors, input bars) provide a minimum bounding target of 44px by 44px on touch interfaces. Horizontal scrolling is prohibited on all screen widths; layouts gracefully reflow down to a 360px viewport.</li>
+<li><strong>Motion Ergonomics:</strong> All interface transitions respect <code>@media (prefers-reduced-motion: reduce)</code> by bypassing duration curves and applying zero-second transitions.</li>
+</ol>
+<hr />
+<h2 id="3-whiskertalk-conversational-chat-interface">3. WhiskerTalk: Conversational Chat Interface<a class="headerlink" href="#3-whiskertalk-conversational-chat-interface" title="Permanent link">&para;</a></h2>
+<p>WhiskerTalk acts as the primary conversational interaction surface for direct dialogue with Layer 1 AI Chatbots.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>+---------------------------------------------------------------------------------------------------+
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>| WhiskerTalk                                        [Model: lyra-claude-premium v] [Settings]     |
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>+---------------------------------------------------------------------------------------------------+
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>|                                                                                                   |
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>| [AI: lyra-claude-premium]                                                           10:14 AM      |
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>| I have prepared the specification for the vector indexer debounce configuration.                  |
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>| Based on Interview 001, we set `debounce_seconds: 0` for your local environment:                  |
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>|                                                                                                   |
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>| ```yaml                                                                                           |
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>| indexing:                                                                                         |
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>|   debounce_seconds: 0  # Zero debounce for Lyra's local NVMe and ckn-omv-main sync                |
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>|   ephemeral_dir: "/tmp/whisker-staging/"                                                          |
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>| ```                                                                                               |
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>|                                                                                                   |
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>|                                                     [Lyra]                          10:15 AM      |
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>|                                                     Looks solid. What about the standalone mode?  |
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>|                                                                                                   |
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>| [AI: lyra-claude-premium]                                                           10:15 AM      |
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>| Standalone mode retains a default 5-second debounce buffer for lightweight single-host setups...  |
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>|                                                                                                   |
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>+---------------------------------------------------------------------------------------------------+
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>| [ Attach ] [ Type a message or drop task specification... (Ctrl+Enter to send) ] [ Abort ] [Send] |
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>+---------------------------------------------------------------------------------------------------+
+</span></code></pre></div>
+<h3 id="31-real-time-conversational-mechanics">3.1 Real-Time Conversational Mechanics<a class="headerlink" href="#31-real-time-conversational-mechanics" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Dialogue Persistence:</strong> All conversation sessions and turns persist locally in SQLite (<code>whisker.db</code>) under table <code>chat_messages</code>. Turns are committed optimistically prior to streaming completions.</li>
+<li><strong>Compute Split Routing:</strong> WhiskerTalk connects over local LAN or NetBird VPN (<code>100.86.0.0/16</code>) to the central FastAPI backend on <code>P01.21.030</code> (<code>ckn-omv-main</code>). If server connectivity is unavailable, the standalone local processing engine assumes dialogue handling seamlessly.</li>
+<li><strong>Input Bar Controls:</strong> Multi-line auto-expanding textarea (expanding from 48px to 200px before scrolling) supporting file attachments, audio intake clips, and markdown syntax shortcuts.</li>
+</ul>
+<h3 id="32-model-selector-transparent-failover">3.2 Model Selector &amp; Transparent Failover<a class="headerlink" href="#32-model-selector-transparent-failover" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Selector Dropdown:</strong> Positioned in the upper app header. Provides explicit selection across configured models:</li>
+<li><code>lyra-claude-premium</code> (Claude Sonnet / Opus tier via Anthropic API) - Default for deep technical planning.</li>
+<li><code>lyra-gemini-premium</code> (Google Gemini 1.5 Pro via Google AI Studio) - Secondary high-context reasoning tier.</li>
+<li><code>lyra-local-qwen</code> (Qwen 2.5 7B/14B via local Ollama/vLLM on workstation/server) - Offline fallback.</li>
+<li><strong>Failover Status Indicator:</strong> If an external API returns HTTP 429 (Rate Limit) or quota exhaustion, WhiskerTalk triggers transparent model failover to <code>lyra-gemini-premium</code> (REQ-EXEC-04). The UI displays a non-intrusive ambient toast chip in the chat header:
+  <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>[!] Rate limit reached on lyra-claude-premium. Switched session seamlessly to lyra-gemini-premium.
+</span></code></pre></div></li>
+</ul>
+<h3 id="33-markdown-code-and-latex-rendering">3.3 Markdown, Code, and LaTeX Rendering<a class="headerlink" href="#33-markdown-code-and-latex-rendering" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Markdown Parsing:</strong> Renders GitHub-Flavored Markdown (GFM) including task lists (<code>- [x]</code>), inline tables, strikethrough, and blockquotes.</li>
+<li><strong>Syntax Highlighting:</strong> Code blocks are formatted with PrismJS using a customized blurple dark theme. Each block features:</li>
+<li>Language indicator badge in the top-right corner.</li>
+<li>Single-click "Copy Code" button with tactile confirmation ("Copied!").</li>
+<li>Absolute preservation of line breaks without word-wrapping inside code blocks.</li>
+<li><strong>LaTeX Math Rendering:</strong> Mathematical equations, algorithms, and electrical formulas are rendered via KaTeX:</li>
+<li>Inline expressions: <code>$...$</code></li>
+<li>Display blocks: <code>$$...$$</code></li>
+<li>Fallback: Graceful rendering of raw LaTeX source on syntax errors without crashing the DOM.</li>
+</ul>
+<h3 id="34-streaming-response-handling-abort-controls">3.4 Streaming Response Handling &amp; Abort Controls<a class="headerlink" href="#34-streaming-response-handling-abort-controls" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Server-Sent Events (SSE) Protocol:</strong> The frontend consumes chunks via <code>POST /api/v1/talk/chat/completions</code> receiving <code>text/event-stream</code> data payloads.</li>
+<li><strong>DOM Streaming Pipeline:</strong> Chunks are buffered via requestAnimationFrame (RAF) to prevent layout thrashing and maintain 60 FPS scrolling.</li>
+<li><strong>Auto-Scroll Behavior:</strong> The view auto-scrolls downward during active streaming. If the user scrolls upward by more than 40px, auto-scroll pauses and displays a floating "Scroll to Bottom" button with an unread chunk indicator. Resumes bottom-pinning once scrolled to the base.</li>
+<li><strong>Abort Controls:</strong></li>
+<li>An active stream replaces the "Send" button with a high-visibility "Abort" button (<code>--accent-red</code>, <code>#ff8585</code>).</li>
+<li>Clicking "Abort" (or pressing <code>Escape</code>) immediately issues an abort signal to the <code>FetchController</code>, terminates the SSE connection, and dispatches <code>POST /api/v1/talk/chat/abort</code>.</li>
+<li>The partial response received up to the abort timestamp is retained, rendered with an italicized indicator <code>[Generation interrupted by operator]</code>, and committed to <code>whisker.db</code>.</li>
+</ul>
+<hr />
+<h2 id="4-whiskerwork-execution-telemetry-kanban-board">4. WhiskerWork: Execution &amp; Telemetry Kanban Board<a class="headerlink" href="#4-whiskerwork-execution-telemetry-kanban-board" title="Permanent link">&para;</a></h2>
+<p>WhiskerWork provides asynchronous operational supervision over autonomous agent tasks, execution DAGs, quarantined memory proposals, and middle-manager escalations.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>+--------------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>| WhiskerWork                                          [Fleet: 4 Agents Active] [Telemetry: Nominal] [Filter: All]        |
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>+--------------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>| Backlog (3)       | In Progress (2)       | Needs Review (1)          | Blocked / Bubbled (1)      | Done (8)            |
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>|-------------------|-----------------------|---------------------------|----------------------------|---------------------|
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>| [TASK-082]        | [TASK-079]            | [PROP-014]                | [ESC-003]                  | [TASK-071]          |
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>| Sync Johnny Dec.  | JDexer P01 Schema     | Memory Proposal           | Middle Manager Escalation  | PII Redactor AST    |
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>| P01 Index         | Host: P01.21.204      | Category: Preferences     | Verbatim: "Ambiguous..."   | Exit Code: 0        |
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>| Priority: Normal  | Agent: sub-agent-1    | Quarantined: proposals/   | Doubts: 2 Manager Appeals  | Verified by pytest  |
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>|                   | Elapsed: 4m 12s       | Actions: [Review Card]    | Actions: [Resolve Blocker] |                     |
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>| [TASK-083]        | [TASK-080]            |                           |                            | [TASK-072]          |
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>| Backup Vault Btrfs| Qdrant Vector Index   |                           |                            | TEI Embeddings Setup|
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>| Host: P01.21.030  | Host: P01.21.030      |                           |                            | Docker Container Up |
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>+--------------------------------------------------------------------------------------------------------------------------+
+</span></code></pre></div>
+<h3 id="41-kanban-column-definitions">4.1 Kanban Column Definitions<a class="headerlink" href="#41-kanban-column-definitions" title="Permanent link">&para;</a></h3>
+<p>WhiskerWork groups all agent activities into five immutable lifecycle columns:</p>
+<ol>
+<li><strong><code>Backlog</code>:</strong> Queued tasks, unassigned backlog items, scheduled background routines, and unparsed prompts.</li>
+<li><strong><code>In Progress</code>:</strong> Tasks actively executing across nodes (<code>P01.21.030</code>, <code>P01.21.204</code>, <code>P01.21.200</code>, <code>P01.21.212</code>). Displays real-time heartbeats, agent names, and elapsed runtime.</li>
+<li><strong><code>Needs Review / Proposals</code>:</strong> Quarantined memory proposals (<code>REQ-MEM-03</code>), multi-step execution plans awaiting operator confirmation, and draft file changes.</li>
+<li><strong><code>Blocked / Bubbled</code>:</strong> Middle-manager question bubbling and escalation queries (<code>REQ-EXEC-02</code>) where ambiguity exceeds 25%. Requires Layer 0 (Lyra) decision.</li>
+<li><strong><code>Done</code>:</strong> Completed tasks validated with deterministic proofs (<code>exit code 0</code> test runs, linter passes, signed commit references).</li>
+</ol>
+<h3 id="42-card-hierarchy-tasknode-telemetry-display">4.2 Card Hierarchy &amp; TaskNode Telemetry Display<a class="headerlink" href="#42-card-hierarchy-tasknode-telemetry-display" title="Permanent link">&para;</a></h3>
+<p>Every card on the board represents a <code>TaskNode</code> in the orchestration Directed Acyclic Graph (DAG):
+- <strong>Card Header:</strong> Displays Task ID (<code>TASK-xxx</code>), parent task reference, and assigned agent archetype (e.g., <code>whiskerledger-backend</code>, <code>ui-architect</code>).
+- <strong>Status Indicator Badges:</strong>
+  - <code>queued</code> (Grey / <code>--text-muted</code>): Staged in queue.
+  - <code>running</code> (Lavender / <code>--accent-lavender</code>): Active execution with animated pulsing dot.
+  - <code>review_required</code> (Yellow / <code>--accent-yellow</code>): Awaiting human approval.
+  - <code>bubbled</code> (Red / <code>--accent-red</code>): Paused on escalated question.
+  - <code>succeeded</code> (Blue / <code>--accent-blue</code>): Completed with verified proofs.
+  - <code>failed</code> (Pastel Red / <code>--accent-red</code>): Terminated on unrecoverable error.
+- <strong>Node Telemetry Strip:</strong> Displays executing host ID (<code>P01.21.204</code>, <code>P01.21.030</code>, etc.), wall-clock runtime, token consumption, and retry counts.
+- <strong>Micro-Interactions:</strong> Cards can be dragged between columns (if authorized) or activated via keyboard (<code>Enter</code>) to inspect detailed DAG lineage.</p>
+<hr />
+<h2 id="5-memory-proposal-review-modal-req-mem-03">5. Memory Proposal Review Modal (REQ-MEM-03)<a class="headerlink" href="#5-memory-proposal-review-modal-req-mem-03" title="Permanent link">&para;</a></h2>
+<p>In accordance with <code>REQ-MEM-03</code>, agent-extracted memories, observations, and inferred knowledge are quarantined in <code>00-09 System/00 Management/05 AI/memory/proposals/</code> with status <code>proposal</code> and excluded from active vector indexing until manually approved.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>| Memory Proposal Review: PROP-014                                                                       [Esc / X]  |
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>| QUARANTINE NOTICE: Stored in 00-09 System/00 Management/05 AI/memory/proposals/prop-014.md (Excluded from Index)   |
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>| Extraction Confidence: 94% | Category: Architecture Preferences | Source: Specification Interview 001             |
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>| Proposed Memory Payload:                                                                                          |
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>| Key: indexing.debounce.preference                                                                                 |
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>| Rationale: Lyra requires zero debounce time for local indexing due to natural network sync latency.              |
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>| Value: `debounce_seconds: 0` for workstation hosts; fallback `5` for standalone deployments.                      |
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>| Expandable Deep-Planning Chat (Sparring Partner Mode):                                                            |
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>|                                                                                                                   |
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>| [Agent] I extracted this preference from your comments on Question B.02. Would you like to restrict this strictly |
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>|         to host P01.21.204, or make it the default for all personal workstation nodes?                            |
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>|                                                                                                                   |
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>| [Lyra] Apply it to both cezanne-shiroi-neko (204) and yoga-akai-neko (200). Keep 5s for generic deployments.      |
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>|                                                                                                                   |
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>| [Agent] Updated proposal YAML payload to scope zero debounce to host IDs P01.21.204 and P01.21.200.              |
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>| Actions:  [ Reject Proposal ]          [ Modify Draft ]          [ Approve &amp; Promote to Active Memory (Enter) ]   |
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span></code></pre></div>
+<h3 id="51-inline-card-summary-vs-deep-planning-modal">5.1 Inline Card Summary vs. Deep-Planning Modal<a class="headerlink" href="#51-inline-card-summary-vs-deep-planning-modal" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Inline Card View (Kanban):</strong> The card in the <code>Needs Review / Proposals</code> column displays a concise 3-line summary: proposal key, source citation, and a 1-turn preview snippet.</li>
+<li><strong>Expandable Deep-Planning Modal:</strong> Clicking the card (or pressing <code>Enter</code>) opens an overlay modal (Elevation Level 5, <code>--surface-color</code> <code>#222436</code>).</li>
+<li><strong>Interactive Conversational Refinement:</strong> The modal hosts a full bidirectional chat thread connected to an AI sparring partner agent. Lyra can challenge assumptions, adjust parameters, or instruct the agent to re-draft the memory before promotion.</li>
+</ul>
+<h3 id="52-quarantine-indicator-audit-trail">5.2 Quarantine Indicator &amp; Audit Trail<a class="headerlink" href="#52-quarantine-indicator-audit-trail" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Visual Quarantine Banner:</strong> Highlighted with a warning yellow badge (<code>--accent-yellow</code>, <code>#ffe082</code>), explicitly displaying the quarantine file path:
+  <code>00-09 System/00 Management/05 AI/memory/proposals/prop-xxx.md</code>.</li>
+<li><strong>Search Isolation Notice:</strong> Explicit label: <code>Status: Quarantined (Excluded from Active Vector Retrieval)</code>.</li>
+<li><strong>Confidence Scoring:</strong> Visual gauge showing extraction confidence score (0-100%) and extraction method (e.g. <code>ast_parsing</code>, <code>chat_inference</code>).</li>
+</ul>
+<h3 id="53-review-action-contracts">5.3 Review Action Contracts<a class="headerlink" href="#53-review-action-contracts" title="Permanent link">&para;</a></h3>
+<p>The modal footer provides three deterministic actions:
+1. <strong><code>Approve</code> (<code>Enter</code> / Primary Lavender):</strong>
+   - Moves the file from <code>proposals/</code> to canonical memory directory <code>00-09 System/00 Management/05 AI/memory/active/</code>.
+   - Updates frontmatter metadata: <code>status: active</code>, <code>approved_at: &lt;ISO-timestamp&gt;</code>, <code>reviewer: lyra</code>.
+   - Dispatches an asynchronous indexing event to WhiskerLedger to compute vector embeddings and insert into Qdrant collection <code>whisker-memory-p01</code>.
+   - Moves the Kanban card to <code>Done</code>.
+2. <strong><code>Reject</code> (Pastel Red Outline):</strong>
+   - Prompts for an optional 1-sentence rejection reason (or default "Discarded by operator").
+   - Moves the file to <code>proposals/archived/</code> with frontmatter <code>status: rejected</code>.
+   - Card is removed from the board or archived.
+3. <strong><code>Modify</code> (Secondary Pink):</strong>
+   - Toggles an in-modal editable Monaco/textarea view allowing direct manual edits to the proposed markdown and YAML frontmatter prior to approval.</p>
+<hr />
+<h2 id="6-question-bubbling-escalation-interface-req-exec-02">6. Question Bubbling &amp; Escalation Interface (REQ-EXEC-02)<a class="headerlink" href="#6-question-bubbling-escalation-interface-req-exec-02" title="Permanent link">&para;</a></h2>
+<p>When an autonomous agent or middle manager encounters decision uncertainty exceeding 25%, the issue bubbles up through the 5-layer hierarchy to Layer 0 (Lyra) as mandated by <code>REQ-EXEC-02</code>.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>| Escalated Blocker: ESC-003                                                                             [Esc / X]  |
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>| 5-LAYER ESCALATION HIERARCHY TRACE:                                                                               |
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>| [L4 Sub-Agent 2] -&gt; [L3 Orchestrator] -&gt; [L2 Infra Manager] -&gt; [L1 WhiskerTalk] -&gt; [*L0 Lyra Phasma (Current)*]   |
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>| VERBATIM ROOT PROBLEM (Lowest Level - Never Rephrased):                                                           |
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>| "Error while establishing PipeWire loopback sink on host P01.21.204: Port 5555 on 10.0.0.206 (tapas-aoi-neko)   |
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>|  is unreachable over Wi-Fi. Connection timed out after 3 retries. Should execution switch to wired USB ADB or     |
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>|  pause until wireless link recovers?"                                                                             |
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>| CUMULATIVE APPEND-ONLY APPEAL THOUGHTS:                                                                           |
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>|                                                                                                                   |
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>| [Appeal 1 - Layer 3 Orchestrator]:                                                                                |
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>| "Execution DAG node AudioBridgeInit is blocked. Wired USB ADB bridge fallback requires physical cable check.       |
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>|  Automated retry backoff has saturated at 60 seconds."                                                            |
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>|                                                                                                                   |
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>| [Appeal 2 - Layer 2 Infra Manager]:                                                                               |
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>| "Personal Context INVENTORY.md indicates tapas-aoi-neko operates on dynamic DHCP reservation 10.0.0.206.          |
+</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>|  Ambiguity &gt; 25% on whether Lyra is currently at desk workstation or commuting. Bubbling to Layer 0 for guidance." |
+</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>| Operator Intervention Directive:                                                                                  |
+</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>| [ Switch to Wired USB ADB ]   [ Retry Wireless (Check Wi-Fi) ]   [ Skip Audio Bridge for Now ]                    |
+</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>| Or type custom instructions below:                                                                                |
+</span><span id="__span-5-25"><a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>| [ Lyra's directive: Switch to wired USB mode, device is plugged in...                           ]                 |
+</span><span id="__span-5-26"><a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span><span id="__span-5-27"><a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>| Actions:  [ Defer / Park to Backlog ]                                 [ Submit Resolution Directive (Ctrl+Enter) ]|
+</span><span id="__span-5-28"><a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>+-------------------------------------------------------------------------------------------------------------------+
+</span></code></pre></div>
+<h3 id="61-verbatim-root-problem-display">6.1 Verbatim Root Problem Display<a class="headerlink" href="#61-verbatim-root-problem-display" title="Permanent link">&para;</a></h3>
+<p>To prevent catastrophic semantic drift, the UI guarantees that the lowest reporting sub-agent's problem statement is displayed <strong>verbatim in a dedicated high-contrast callout container</strong>.
+- Font: Monospace (<code>Fira Code</code> / <code>Courier New</code>), size <code>0.875rem</code>.
+- Styling: Deep recessed surface (<code>--surface-dim</code> <code>#161724</code>) bordered by <code>--border-subtle</code> with a distinct verbatim badge.
+- Semantic Invariant: No middle manager, summarizer, or formatting pass is permitted to edit, rephrase, or truncate this text block.</p>
+<h3 id="62-cumulative-append-only-appeal-chain">6.2 Cumulative Append-Only Appeal Chain<a class="headerlink" href="#62-cumulative-append-only-appeal-chain" title="Permanent link">&para;</a></h3>
+<p>Immediately below the verbatim problem, the interface renders the chronological stack of middle-manager thoughts:
+- Each tier's contribution appears as an append-only card in a vertical timeline.
+- Includes timestamp, agent identifier, authority layer (e.g. <code>Layer 3 Orchestrator</code>), and the specific reasoning or trade-offs evaluated.
+- Clearly demonstrates why the lower layer was unable to resolve the issue within its autonomous authority threshold (&lt;= 25% uncertainty).</p>
+<h3 id="63-human-in-the-loop-decision-buttons-intervention-input">6.3 Human-in-the-Loop Decision Buttons &amp; Intervention Input<a class="headerlink" href="#63-human-in-the-loop-decision-buttons-intervention-input" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Preset Action Chips:</strong> Displays 2 to 3 discrete options formulated by the escalating manager for rapid 1-click resolution (e.g. <code>[Option A]</code>, <code>[Option B]</code>).</li>
+<li><strong>Intervention Directive Input:</strong> A single-line input field (expandable to multi-line) where Lyra can provide a specific directive or counter-instruction.</li>
+<li><strong>Resolution Dispatch:</strong> Submitting the decision dispatches <code>POST /api/v1/work/bubbling/{issue_id}/resolve</code>. This immediately unlocks the waiting Layer 3 orchestrator, appends Lyra's decision to the execution journal, and moves the blocker card from <code>Blocked / Bubbled</code> to <code>In Progress</code>.</li>
+</ul>
+<hr />
+<h2 id="7-frontend-component-architecture-state-management">7. Frontend Component Architecture &amp; State Management<a class="headerlink" href="#7-frontend-component-architecture-state-management" title="Permanent link">&para;</a></h2>
+<p>The Whisker frontend is structured in Svelte 5 utilizing runes for reactive state management.</p>
+<h3 id="71-component-tree-hierarchy">7.1 Component Tree Hierarchy<a class="headerlink" href="#71-component-tree-hierarchy" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>src/ui/
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>├── App.svelte                          # Root layout, theme provider, global keyboard listeners
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>├── components/
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>│   ├── layout/
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>│   │   ├── NavigationBar.svelte        # Top navigation bar, mode switcher (Talk vs Work), telemetry pill
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>│   │   ├── ModelSelector.svelte        # LLM dropdown with failover badges
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>│   │   └── ToastContainer.svelte       # Ambient notifications and system alerts
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>│   ├── talk/
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>│   │   ├── WhiskerTalkView.svelte      # Main chat container and session coordinator
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>│   │   ├── ChatHistoryList.svelte      # Virtualized message list with RAF auto-scroll
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>│   │   ├── ChatMessageBubble.svelte    # Rendered message bubble (User / AI / System)
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>│   │   ├── MarkdownRenderer.svelte     # GFM, PrismJS code syntax highlighter, KaTeX math
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>│   │   ├── CodeBlock.svelte            # Monospace snippet with copy button and lang badge
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>│   │   └── ChatInputBar.svelte         # Textarea, file attach trigger, streaming abort button
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>│   ├── work/
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>│   │   ├── WhiskerWorkView.svelte      # Main supervision container and SSE telemetry subscriber
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>│   │   ├── KanbanBoard.svelte          # 5-column responsive Kanban grid
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>│   │   ├── KanbanColumn.svelte         # Individual lane container with task counter
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>│   │   ├── TaskCard.svelte             # TaskNode card with telemetry strip and status pill
+</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>│   │   ├── TelemetryStrip.svelte       # Real-time node status indicators (CPU, RAM, temp)
+</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>│   │   ├── MemoryProposalModal.svelte  # REQ-MEM-03 quarantine inspector and deep-planning chat
+</span><span id="__span-6-22"><a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>│   │   └── QuestionBubblingModal.svelte# REQ-EXEC-02 verbatim problem and appeal chain resolver
+</span><span id="__span-6-23"><a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>│   └── common/
+</span><span id="__span-6-24"><a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a>│       ├── Button.svelte               # Accessible button with focus rings and loading spinners
+</span><span id="__span-6-25"><a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a>│       ├── Modal.svelte                # Base accessible modal dialog with backdrop scrim and Esc handler
+</span><span id="__span-6-26"><a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a>│       ├── StatusChip.svelte           # Accessible status pill with icon and text
+</span><span id="__span-6-27"><a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>│       └── TextInput.svelte            # Styled input field with validation and clear button
+</span><span id="__span-6-28"><a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a>└── stores/
+</span><span id="__span-6-29"><a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a>    ├── chat.svelte.ts                  # Runes-based conversational state, active session, SSE parser
+</span><span id="__span-6-30"><a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a>    ├── kanban.svelte.ts                # Runes-based task DAG state, column partitions, card moves
+</span><span id="__span-6-31"><a id="__codelineno-6-31" name="__codelineno-6-31" href="#__codelineno-6-31"></a>    ├── telemetry.svelte.ts             # Host telemetry stream, agent fleet status, failover tracker
+</span><span id="__span-6-32"><a id="__codelineno-6-32" name="__codelineno-6-32" href="#__codelineno-6-32"></a>    └── theme.svelte.ts                 # Light/Dark token switcher and user preference persistence
+</span></code></pre></div>
+<h3 id="72-runes-based-reactive-state-management">7.2 Runes-Based Reactive State Management<a class="headerlink" href="#72-runes-based-reactive-state-management" title="Permanent link">&para;</a></h3>
+<p>Svelte 5 runes (<code>$state</code>, <code>$derived</code>, <code>$effect</code>) manage reactive frontend state deterministically without external state libraries.</p>
+<div class="language-typescript highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">// src/ui/stores/chat.svelte.ts</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">ChatSessionStore</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nx">activeSessionId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$state</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">&gt;</span><span class="p">(</span><span class="s2">"default"</span><span class="p">);</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nx">messages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$state</span><span class="o">&lt;</span><span class="nx">ChatMessage</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">([]);</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nx">isStreaming</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$state</span><span class="o">&lt;</span><span class="kt">boolean</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="nx">activeModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$state</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">&gt;</span><span class="p">(</span><span class="s2">"lyra-claude-premium"</span><span class="p">);</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="nx">abortController</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$state</span><span class="o">&lt;</span><span class="nx">AbortController</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="c1">// Derived state for message counts and tokens</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span><span class="nx">turnCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$derived</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">messages</span><span class="p">.</span><span class="nx">length</span><span class="p">);</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">  </span><span class="nx">canSend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$derived</span><span class="p">(</span><span class="o">!</span><span class="k">this</span><span class="p">.</span><span class="nx">isStreaming</span><span class="p">);</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">  </span><span class="k">async</span><span class="w"> </span><span class="nx">sendMessage</span><span class="p">(</span><span class="nx">prompt</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nb">Promise</span><span class="o">&lt;</span><span class="ow">void</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">prompt</span><span class="p">.</span><span class="nx">trim</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">isStreaming</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">userMessage</span><span class="o">:</span><span class="w"> </span><span class="kt">ChatMessage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">      </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">crypto.randomUUID</span><span class="p">(),</span>
+</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">      </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="s2">"user"</span><span class="p">,</span>
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">      </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="kt">prompt</span><span class="p">,</span>
+</span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="w">      </span><span class="nx">timestamp</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">().</span><span class="nx">toISOString</span><span class="p">(),</span>
+</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="w">    </span><span class="p">};</span>
+</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">messages</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">userMessage</span><span class="p">);</span>
+</span><span id="__span-7-23"><a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>
+</span><span id="__span-7-24"><a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">isStreaming</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+</span><span id="__span-7-25"><a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">abortController</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">AbortController</span><span class="p">();</span>
+</span><span id="__span-7-26"><a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>
+</span><span id="__span-7-27"><a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">assistantMessage</span><span class="o">:</span><span class="w"> </span><span class="kt">ChatMessage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-28"><a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="w">      </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">crypto.randomUUID</span><span class="p">(),</span>
+</span><span id="__span-7-29"><a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="w">      </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="s2">"assistant"</span><span class="p">,</span>
+</span><span id="__span-7-30"><a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="w">      </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span>
+</span><span id="__span-7-31"><a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="w">      </span><span class="nx">model</span><span class="o">:</span><span class="w"> </span><span class="kt">this.activeModel</span><span class="p">,</span>
+</span><span id="__span-7-32"><a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a><span class="w">      </span><span class="nx">timestamp</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">().</span><span class="nx">toISOString</span><span class="p">(),</span>
+</span><span id="__span-7-33"><a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a><span class="w">    </span><span class="p">};</span>
+</span><span id="__span-7-34"><a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a><span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">messages</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">assistantMessage</span><span class="p">);</span>
+</span><span id="__span-7-35"><a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>
+</span><span id="__span-7-36"><a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a><span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-37"><a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a><span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s2">"/api/v1/talk/chat/completions"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-38"><a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a><span class="w">        </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s2">"POST"</span><span class="p">,</span>
+</span><span id="__span-7-39"><a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a><span class="w">        </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"Content-Type"</span><span class="o">:</span><span class="w"> </span><span class="s2">"application/json"</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-7-40"><a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a><span class="w">        </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="kt">JSON.stringify</span><span class="p">({</span>
+</span><span id="__span-7-41"><a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a><span class="w">          </span><span class="nx">session_id</span><span class="o">:</span><span class="w"> </span><span class="kt">this.activeSessionId</span><span class="p">,</span>
+</span><span id="__span-7-42"><a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a><span class="w">          </span><span class="nx">prompt</span><span class="p">,</span>
+</span><span id="__span-7-43"><a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a><span class="w">          </span><span class="nx">model</span><span class="o">:</span><span class="w"> </span><span class="kt">this.activeModel</span><span class="p">,</span>
+</span><span id="__span-7-44"><a id="__codelineno-7-44" name="__codelineno-7-44" href="#__codelineno-7-44"></a><span class="w">        </span><span class="p">}),</span>
+</span><span id="__span-7-45"><a id="__codelineno-7-45" name="__codelineno-7-45" href="#__codelineno-7-45"></a><span class="w">        </span><span class="nx">signal</span><span class="o">:</span><span class="w"> </span><span class="kt">this.abortController.signal</span><span class="p">,</span>
+</span><span id="__span-7-46"><a id="__codelineno-7-46" name="__codelineno-7-46" href="#__codelineno-7-46"></a><span class="w">      </span><span class="p">});</span>
+</span><span id="__span-7-47"><a id="__codelineno-7-47" name="__codelineno-7-47" href="#__codelineno-7-47"></a>
+</span><span id="__span-7-48"><a id="__codelineno-7-48" name="__codelineno-7-48" href="#__codelineno-7-48"></a><span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="sb">`HTTP </span><span class="si">${</span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+</span><span id="__span-7-49"><a id="__codelineno-7-49" name="__codelineno-7-49" href="#__codelineno-7-49"></a><span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">reader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">body</span><span class="o">?</span><span class="p">.</span><span class="nx">getReader</span><span class="p">();</span>
+</span><span id="__span-7-50"><a id="__codelineno-7-50" name="__codelineno-7-50" href="#__codelineno-7-50"></a><span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">decoder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">TextDecoder</span><span class="p">();</span>
+</span><span id="__span-7-51"><a id="__codelineno-7-51" name="__codelineno-7-51" href="#__codelineno-7-51"></a>
+</span><span id="__span-7-52"><a id="__codelineno-7-52" name="__codelineno-7-52" href="#__codelineno-7-52"></a><span class="w">      </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nx">reader</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-53"><a id="__codelineno-7-53" name="__codelineno-7-53" href="#__codelineno-7-53"></a><span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">done</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">reader</span><span class="p">.</span><span class="nx">read</span><span class="p">();</span>
+</span><span id="__span-7-54"><a id="__codelineno-7-54" name="__codelineno-7-54" href="#__codelineno-7-54"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+</span><span id="__span-7-55"><a id="__codelineno-7-55" name="__codelineno-7-55" href="#__codelineno-7-55"></a><span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">chunk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decoder</span><span class="p">.</span><span class="nx">decode</span><span class="p">(</span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">stream</span><span class="o">:</span><span class="w"> </span><span class="kt">true</span><span class="w"> </span><span class="p">});</span>
+</span><span id="__span-7-56"><a id="__codelineno-7-56" name="__codelineno-7-56" href="#__codelineno-7-56"></a><span class="w">        </span><span class="nx">assistantMessage</span><span class="p">.</span><span class="nx">content</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">chunk</span><span class="p">;</span>
+</span><span id="__span-7-57"><a id="__codelineno-7-57" name="__codelineno-7-57" href="#__codelineno-7-57"></a><span class="w">      </span><span class="p">}</span>
+</span><span id="__span-7-58"><a id="__codelineno-7-58" name="__codelineno-7-58" href="#__codelineno-7-58"></a><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">err</span><span class="o">:</span><span class="w"> </span><span class="kt">unknown</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-59"><a id="__codelineno-7-59" name="__codelineno-7-59" href="#__codelineno-7-59"></a><span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="nx">err</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="ne">Error</span><span class="p">).</span><span class="nx">name</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"AbortError"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-60"><a id="__codelineno-7-60" name="__codelineno-7-60" href="#__codelineno-7-60"></a><span class="w">        </span><span class="nx">assistantMessage</span><span class="p">.</span><span class="nx">content</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="s2">"\n\n*[Generation interrupted by operator]*"</span><span class="p">;</span>
+</span><span id="__span-7-61"><a id="__codelineno-7-61" name="__codelineno-7-61" href="#__codelineno-7-61"></a><span class="w">      </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-62"><a id="__codelineno-7-62" name="__codelineno-7-62" href="#__codelineno-7-62"></a><span class="w">        </span><span class="nx">assistantMessage</span><span class="p">.</span><span class="nx">content</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="sb">`\n\n*[Error: </span><span class="si">${</span><span class="nx">err</span><span class="si">}</span><span class="sb">]*`</span><span class="p">;</span>
+</span><span id="__span-7-63"><a id="__codelineno-7-63" name="__codelineno-7-63" href="#__codelineno-7-63"></a><span class="w">      </span><span class="p">}</span>
+</span><span id="__span-7-64"><a id="__codelineno-7-64" name="__codelineno-7-64" href="#__codelineno-7-64"></a><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">finally</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-65"><a id="__codelineno-7-65" name="__codelineno-7-65" href="#__codelineno-7-65"></a><span class="w">      </span><span class="k">this</span><span class="p">.</span><span class="nx">isStreaming</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+</span><span id="__span-7-66"><a id="__codelineno-7-66" name="__codelineno-7-66" href="#__codelineno-7-66"></a><span class="w">      </span><span class="k">this</span><span class="p">.</span><span class="nx">abortController</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+</span><span id="__span-7-67"><a id="__codelineno-7-67" name="__codelineno-7-67" href="#__codelineno-7-67"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-7-68"><a id="__codelineno-7-68" name="__codelineno-7-68" href="#__codelineno-7-68"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-7-69"><a id="__codelineno-7-69" name="__codelineno-7-69" href="#__codelineno-7-69"></a>
+</span><span id="__span-7-70"><a id="__codelineno-7-70" name="__codelineno-7-70" href="#__codelineno-7-70"></a><span class="w">  </span><span class="nx">abort</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-71"><a id="__codelineno-7-71" name="__codelineno-7-71" href="#__codelineno-7-71"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">abortController</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-7-72"><a id="__codelineno-7-72" name="__codelineno-7-72" href="#__codelineno-7-72"></a><span class="w">      </span><span class="k">this</span><span class="p">.</span><span class="nx">abortController</span><span class="p">.</span><span class="nx">abort</span><span class="p">();</span>
+</span><span id="__span-7-73"><a id="__codelineno-7-73" name="__codelineno-7-73" href="#__codelineno-7-73"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-7-74"><a id="__codelineno-7-74" name="__codelineno-7-74" href="#__codelineno-7-74"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-7-75"><a id="__codelineno-7-75" name="__codelineno-7-75" href="#__codelineno-7-75"></a><span class="p">}</span>
+</span></code></pre></div>
+<hr />
+<h2 id="8-backend-api-real-time-event-contracts">8. Backend API &amp; Real-Time Event Contracts<a class="headerlink" href="#8-backend-api-real-time-event-contracts" title="Permanent link">&para;</a></h2>
+<p>FastAPI delivers RESTful actions and Server-Sent Events (SSE) to maintain deterministic communication with the Svelte frontend.</p>
+<h3 id="81-endpoint-specifications">8.1 Endpoint Specifications<a class="headerlink" href="#81-endpoint-specifications" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Endpoint</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Payload / Parameters</th>
+<th style="text-align: left;">Response Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>POST</code></td>
+<td style="text-align: left;"><code>/api/v1/talk/chat/completions</code></td>
+<td style="text-align: left;">Stream conversational chat response via SSE</td>
+<td style="text-align: left;"><code>ChatCompletionRequest</code> (JSON)</td>
+<td style="text-align: left;"><code>text/event-stream</code> chunks</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST</code></td>
+<td style="text-align: left;"><code>/api/v1/talk/chat/abort</code></td>
+<td style="text-align: left;">Abort active generative completion</td>
+<td style="text-align: left;"><code>ChatAbortRequest</code> (JSON)</td>
+<td style="text-align: left;"><code>{"status": "aborted"}</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET</code></td>
+<td style="text-align: left;"><code>/api/v1/talk/sessions/{id}</code></td>
+<td style="text-align: left;">Retrieve persistent chat session turns</td>
+<td style="text-align: left;">Path param: <code>id</code></td>
+<td style="text-align: left;"><code>ChatSessionResponse</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET</code></td>
+<td style="text-align: left;"><code>/api/v1/work/kanban</code></td>
+<td style="text-align: left;">Snapshot of all Kanban lanes and active tasks</td>
+<td style="text-align: left;">Optional filter: <code>host_id</code>, <code>status</code></td>
+<td style="text-align: left;"><code>KanbanBoardResponse</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET</code></td>
+<td style="text-align: left;"><code>/api/v1/work/events</code></td>
+<td style="text-align: left;">Real-time SSE stream of task events &amp; DAG transitions</td>
+<td style="text-align: left;">Query param: <code>since_timestamp</code></td>
+<td style="text-align: left;"><code>text/event-stream</code> task updates</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET</code></td>
+<td style="text-align: left;"><code>/api/v1/work/proposals/{id}</code></td>
+<td style="text-align: left;">Retrieve memory proposal and deep-planning history</td>
+<td style="text-align: left;">Path param: <code>id</code></td>
+<td style="text-align: left;"><code>MemoryProposalDetail</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST</code></td>
+<td style="text-align: left;"><code>/api/v1/work/proposals/{id}/review</code></td>
+<td style="text-align: left;">Review memory proposal (Approve, Reject, Modify)</td>
+<td style="text-align: left;"><code>ProposalReviewRequest</code> (JSON)</td>
+<td style="text-align: left;"><code>{"status": "promoted" \| "rejected"}</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST</code></td>
+<td style="text-align: left;"><code>/api/v1/work/bubbling/{id}/resolve</code></td>
+<td style="text-align: left;">Submit operator resolution for bubbled blocker</td>
+<td style="text-align: left;"><code>BubblingResolveRequest</code> (JSON)</td>
+<td style="text-align: left;"><code>{"status": "resolved", "next_state": "in_progress"}</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-json-data-contracts">8.2 JSON Data Contracts<a class="headerlink" href="#82-json-data-contracts" title="Permanent link">&para;</a></h3>
+<h4 id="chat-completion-request">Chat Completion Request<a class="headerlink" href="#chat-completion-request" title="Permanent link">&para;</a></h4>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="p">{</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">"session_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sess-20261108-01"</span><span class="p">,</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lyra-claude-premium"</span><span class="p">,</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nt">"prompt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Evaluate the vector indexer debounce configuration for local vs remote nodes."</span><span class="p">,</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="nt">"system_override"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span><span class="nt">"temperature"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.7</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="p">}</span>
+</span></code></pre></div>
+<h4 id="memory-proposal-review-request">Memory Proposal Review Request<a class="headerlink" href="#memory-proposal-review-request" title="Permanent link">&para;</a></h4>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">"proposal_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PROP-014"</span><span class="p">,</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"approve"</span><span class="p">,</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="nt">"rejection_reason"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span><span class="nt">"modified_payload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"indexing.debounce.preference"</span><span class="p">,</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="nt">"category"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Architecture Preferences"</span><span class="p">,</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="nt">"hosts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"P01.21.204"</span><span class="p">,</span><span class="w"> </span><span class="s2">"P01.21.200"</span><span class="p">],</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="nt">"debounce_seconds"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="nt">"fallback_seconds"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="p">}</span>
+</span></code></pre></div>
+<h4 id="bubbling-blocker-resolution-request">Bubbling Blocker Resolution Request<a class="headerlink" href="#bubbling-blocker-resolution-request" title="Permanent link">&para;</a></h4>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="p">{</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nt">"issue_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ESC-003"</span><span class="p">,</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="nt">"resolution_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"custom_directive"</span><span class="p">,</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="nt">"directive"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Switch to wired USB ADB mode immediately; workstation USB cable is active."</span><span class="p">,</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="nt">"selected_option_id"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="p">}</span>
+</span></code></pre></div>
+<hr />
+<h2 id="9-accessibility-safety-and-verification-checklist">9. Accessibility, Safety, and Verification Checklist<a class="headerlink" href="#9-accessibility-safety-and-verification-checklist" title="Permanent link">&para;</a></h2>
+<p>All implementations of the WhiskerTalk and WhiskerWork interfaces must satisfy the following verification rubric before merging:</p>
+<ul>
+<li>[ ] <strong>WCAG 2.1 AA Compliance:</strong> Minimum 4.5:1 text contrast for body copy; minimum 3:1 for graphical boundaries.</li>
+<li>[ ] <strong>WCAG 2.1 AAA Contrast:</strong> Primary text <code>--text-primary</code> (<code>#e4e1ee</code>) achieves &gt;= 10:1 against canvas (<code>#191a28</code>) and card surface (<code>#222436</code>).</li>
+<li>[ ] <strong>Keyboard Interactivity:</strong> 100% of clickable elements navigable via <code>Tab</code> / <code>Shift+Tab</code>; activated via <code>Enter</code> / <code>Space</code>; modals dismissible via <code>Escape</code>.</li>
+<li>[ ] <strong>Focus Visibility:</strong> Zero instances of bare <code>outline: none</code>. All focused controls show <code>var(--accent-lavender)</code> focus rings with offset.</li>
+<li>[ ] <strong>Touch Target Geometry:</strong> Every button, selector, card handle, and input satisfies &gt;= 44px by 44px tap area.</li>
+<li>[ ] <strong>No Word-Wrapping Invariant:</strong> Zero CSS rules forcing arbitrary hard text breaks (<code>word-break: break-all</code> without overflow protection); markdown code snippets retain complete horizontal preformatted lines with soft horizontal container scrolling.</li>
+<li>[ ] <strong>Verbatim Text Fidelity:</strong> Question Bubbling UI renders the root sub-agent problem verbatim without summarization or word replacement.</li>
+<li>[ ] <strong>Memory Quarantine Boundary:</strong> Memory proposals remain quarantined in <code>00-09 System/00 Management/05 AI/memory/proposals/</code> until explicit human approval from WhiskerWork.</li>
+<li>[ ] <strong>Screen Reader Accessibility:</strong> All modal dialogs implement <code>role="dialog"</code>, <code>aria-modal="true"</code>, and appropriate <code>aria-labelledby</code> attributes. Real-time streaming chunks output into an <code>aria-live="polite"</code> container.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

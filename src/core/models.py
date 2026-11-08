@@ -1,0 +1,231 @@
+"""Data models for Whisker headless core backend."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, datetime
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+VALID_KANBAN_STATUSES: frozenset[str] = frozenset(
+    {"backlog", "in_progress", "needs_review", "blocked", "done"}
+)
+VALID_BUBBLED_STATUSES: frozenset[str] = frozenset({"pending", "resolved", "dismissed"})
+VALID_PROPOSAL_STATUSES: frozenset[str] = frozenset(
+    {"quarantined", "approved", "rejected"}
+)
+
+
+class ChatSession(BaseModel):
+    """Chat session metadata and configuration."""
+
+    session_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str = "New Chat"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    model: str = "default"
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class ChatMessage(BaseModel):
+    """Single chat turn in a conversational thread."""
+
+    message_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    session_id: str
+    role: str
+    content: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    tokens: int = 0
+    redacted: bool = False
+
+
+class KanbanCard(BaseModel):
+    """Kanban work card tracking operational status and dependency graphs."""
+
+    card_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    description: str = ""
+    status: str = "backlog"
+    priority: str = "medium"
+    assigned_tier: str = "tier_1"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    dependencies: list[str] = Field(default_factory=list)
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        if v not in VALID_KANBAN_STATUSES:
+            raise ValueError(
+                f"Invalid status '{v}'. Allowed: {sorted(VALID_KANBAN_STATUSES)}"
+            )
+        return v
+
+
+class TaskNode(BaseModel):
+    """Sub-task node belonging to a Kanban card."""
+
+    node_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    card_id: str
+    name: str
+    status: str = "pending"
+    agent_assigned: str | None = None
+
+
+class BubbledQuery(BaseModel):
+    """Operational ambiguity or blocker bubbled up the agent escalation hierarchy."""
+
+    query_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    root_problem: str
+    status: str = "pending"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    resolved_at: datetime | None = None
+    appeal_thoughts: list[dict[str, Any]] = Field(default_factory=list)
+    resolution: str | None = None
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        if v not in VALID_BUBBLED_STATUSES:
+            raise ValueError(
+                f"Invalid status '{v}'. Allowed: {sorted(VALID_BUBBLED_STATUSES)}"
+            )
+        return v
+
+
+class MemoryProposal(BaseModel):
+    """Quarantined agent memory proposal awaiting human review."""
+
+    proposal_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    source_chunk: str
+    proposed_fact: str
+    status: str = "quarantined"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    reviewed_at: datetime | None = None
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        if v not in VALID_PROPOSAL_STATUSES:
+            raise ValueError(
+                f"Invalid status '{v}'. Allowed: {sorted(VALID_PROPOSAL_STATUSES)}"
+            )
+        return v
+
+
+class ChatSessionCreate(BaseModel):
+    """Payload to create a new chat session."""
+
+    title: str = "New Chat"
+    model: str = "default"
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class ChatMessageCreate(BaseModel):
+    """Payload to append a message to a session."""
+
+    role: str = "user"
+    content: str
+    tokens: int | None = None
+    redacted: bool = False
+
+
+class KanbanCardCreate(BaseModel):
+    """Payload to create a new Kanban card."""
+
+    title: str
+    description: str = ""
+    status: str = "backlog"
+    priority: str = "medium"
+    assigned_tier: str = "tier_1"
+    dependencies: list[str] = Field(default_factory=list)
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        if v not in VALID_KANBAN_STATUSES:
+            raise ValueError(
+                f"Invalid status '{v}'. Allowed: {sorted(VALID_KANBAN_STATUSES)}"
+            )
+        return v
+
+
+class KanbanCardUpdate(BaseModel):
+    """Payload to update an existing Kanban card."""
+
+    title: str | None = None
+    description: str | None = None
+    status: str | None = None
+    priority: str | None = None
+    assigned_tier: str | None = None
+    dependencies: list[str] | None = None
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str | None) -> str | None:
+        if v is not None and v not in VALID_KANBAN_STATUSES:
+            raise ValueError(
+                f"Invalid status '{v}'. Allowed: {sorted(VALID_KANBAN_STATUSES)}"
+            )
+        return v
+
+
+class BubbledQueryCreate(BaseModel):
+    """Payload to escalate a problem up the escalation hierarchy."""
+
+    root_problem: str
+    appeal_thoughts: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class AppealThoughtCreate(BaseModel):
+    """Payload to append a manager reasoning thought to an escalated query."""
+
+    model_config = ConfigDict(extra="allow")
+
+    thought: str
+    agent: str | None = None
+    timestamp: str | None = None
+
+
+class BubbledQueryResolve(BaseModel):
+    """Payload to resolve or dismiss a bubbled query."""
+
+    resolution: str
+    status: str = "resolved"
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        if v not in {"resolved", "dismissed"}:
+            raise ValueError(
+                f"Invalid resolution status '{v}'. Allowed: 'resolved', 'dismissed'"
+            )
+        return v
+
+
+class MemoryProposalCreate(BaseModel):
+    """Payload to submit a proposed fact into quarantine."""
+
+    source_chunk: str
+    proposed_fact: str
+
+
+class MemoryProposalReview(BaseModel):
+    """Payload to approve or reject a quarantined memory proposal."""
+
+    decision: str | None = None
+    status: str | None = None
+    action: str | None = None
+
+    @property
+    def target_status(self) -> str:
+        raw = self.decision or self.status or self.action or ""
+        normalized = raw.lower().strip()
+        if normalized in {"approve", "approved"}:
+            return "approved"
+        if normalized in {"reject", "rejected"}:
+            return "rejected"
+        raise ValueError(
+            f"Invalid review decision '{raw}'. Allowed: 'approve' or 'reject'"
+        )
