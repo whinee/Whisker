@@ -279,7 +279,7 @@ The script:
 
 ## Documentation & License
 
-- API Reference: see [docs/api.md](docs/api.md).
-- Changelog: see [CHANGELOG.md](CHANGELOG.md).
-- Third-Party Notices: see [NOTICE.md](NOTICE.md).
-- License: GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later). See [LICENSE](LICENSE).
+- API Reference: see `docs/api.md`.
+- Changelog: see `CHANGELOG.md`.
+- Third-Party Notices: see `NOTICE.md`.
+- License: GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later). See `LICENSE`.

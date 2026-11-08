@@ -18,17 +18,17 @@ This software uses [Semantic Versioning v2.0.0](https://semver.org/spec/v2.0.0.h
 ### Added
 
 - Initial canonical project structure scaffolded with Copier.
-- Formalized Product Requirements (`docs/version/unreleased/dev/specifications/product-requirements.md`) with 17 binding specifications (REQ-EXEC-01..04, REQ-MEM-01..05, REQ-PRIV-01..04, REQ-HW-01..04) derived from Specification Interview 001.
+- Formalized [Product Requirements](version/unreleased/dev/specifications/product-requirements.md) (`docs/version/unreleased/dev/specifications/product-requirements.md`) with 17 binding specifications (REQ-EXEC-01..04, REQ-MEM-01..05, REQ-PRIV-01..04, REQ-HW-01..04) derived from Specification Interview 001.
 - Architectural Follow-ups and Trade-off Analyses (`docs/dev/ai/specification-interviews/001/followups/001.md`) for 8 deferred interview questions across execution loops, vault sync, chunking, and privacy compliance.
 - Phone audio intake bridge service unit `scripts/audio/whisker-phone-mic.service` and executable bridge script `scripts/audio/phone_mic_bridge.sh` utilizing mDNS host resolution (`tapas-aoi-neko.local`) and PipeWire loopback sink.
 - Index policy unit test `test_errata_and_file_of_shame_are_excluded` asserting rejection of errata and invalidated notes in `src/whiskerledger/tests/test_policy.py`.
 
 ### Changed
 
-- Architecture Specification (`docs/version/unreleased/dev/specifications/architecture.md`) updated with asymmetric compute topology (`P01.21.030` server, `P01.21.204`/`P01.21.200` workstation clients, `P01.21.205` mobile controller), memory sync pipeline, and RA 10173 data privacy boundaries.
+- [Architecture Specification](version/unreleased/dev/specifications/architecture.md) (`docs/version/unreleased/dev/specifications/architecture.md`) updated with asymmetric compute topology (`P01.21.030` server, `P01.21.204`/`P01.21.200` workstation clients, `P01.21.205` mobile controller), memory sync pipeline, and RA 10173 data privacy boundaries.
 - Whisker Tasks & Parked Backlog (`docs/dev/ai/tasks.md`) updated with Phase 5 implementation DAG, unblocked Lane E ideas (phone mic audio bridge, Ansible laptop parity), and refreshed 5-Minute Triage Bulletin.
 - Ratified all 8 architectural follow-ups in `docs/dev/ai/specification-interviews/001/followups/001.md`.
 - Hardened WhiskerLedger index policy in `src/whiskerledger/config/index-policy.yaml` with explicit exclusion rules for `memory/errata/**` and `file-of-shame.md`.
-- Applied architectural errata to `docs/version/unreleased/dev/specifications/product-requirements.md` (`REQ-EXEC-01` durable SQLite chat history, `REQ-MEM-05` vector exclusion invariant, `REQ-PRIV-02` alphanumeric redaction tokens `VAR_*_001`, `REQ-HW-03` phone hostname `tapas-aoi-neko` and systemd service).
-- Updated `docs/version/unreleased/dev/specifications/architecture.md` with ratified follow-up statuses, alphanumeric redaction tokens, and node naming.
+- Applied architectural errata to [Product Requirements](version/unreleased/dev/specifications/product-requirements.md) (`docs/version/unreleased/dev/specifications/product-requirements.md`) (`REQ-EXEC-01` durable SQLite chat history, `REQ-MEM-05` vector exclusion invariant, `REQ-PRIV-02` alphanumeric redaction tokens `VAR_*_001`, `REQ-HW-03` phone hostname `tapas-aoi-neko` and systemd service).
+- Updated [Architecture Specification](version/unreleased/dev/specifications/architecture.md) (`docs/version/unreleased/dev/specifications/architecture.md`) with ratified follow-up statuses, alphanumeric redaction tokens, and node naming.
 - Updated `docs/dev/ai/tasks.md` closing ratified follow-up micro-decisions.

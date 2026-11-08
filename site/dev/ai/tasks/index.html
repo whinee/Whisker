@@ -1549,6 +1549,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#phase-1-authorization-ballot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 Authorization Ballot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parked-backlog-lane-e-unfettered-ideas" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1816,29 +1827,29 @@
 <tr>
 <td style="text-align: center;"><strong>1</strong></td>
 <td style="text-align: center;"><strong>A</strong></td>
-<td style="text-align: left;">Copier template repo creation &amp; dogfooding Whisker skeleton (M1)</td>
-<td style="text-align: left;">Pending Phase 0 Approval</td>
+<td style="text-align: left;">Copier template repo creation in <code>41.38 lyra_dev_tools</code> &amp; dogfooding Whisker skeleton (M1)</td>
+<td style="text-align: left;">Authorized (<code>41.38 lyra_dev_tools</code>)</td>
 <td style="text-align: left;">Branch write</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>1</strong></td>
 <td style="text-align: center;"><strong>B</strong></td>
 <td style="text-align: left;">B1-B5 Personal context cleanup on branch &amp; convention recording</td>
-<td style="text-align: left;">Pending Phase 0 Approval</td>
+<td style="text-align: left;">Ready for Ballot (<code>repo-recon-2026-11.md</code>)</td>
 <td style="text-align: left;">Branch write</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>1</strong></td>
 <td style="text-align: center;"><strong>C</strong></td>
-<td style="text-align: left;">C2-C3 WhDaml parser &amp; WhiskerDex generator implementation</td>
-<td style="text-align: left;">Pending Phase 0 Approval</td>
+<td style="text-align: left;">C2-C3 WhDaml parser &amp; WhiskerDex generator targeting modular <code>systems/P01/</code></td>
+<td style="text-align: left;">Authorized (<code>systems/P01/</code>)</td>
 <td style="text-align: left;">Branch write</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>1</strong></td>
 <td style="text-align: center;"><strong>D</strong></td>
-<td style="text-align: left;">Tier M desktop reliability fix application &amp; phone mic service</td>
-<td style="text-align: left;">Pending Phase 0 Approval</td>
+<td style="text-align: left;">Tier M desktop reliability fix (Flatpak override); Phone mic service: COMPLETED (Live Host / Systemd)</td>
+<td style="text-align: left;">Reconciled / Tier M Ready</td>
 <td style="text-align: left;">Tier M / Approval</td>
 </tr>
 <tr>
@@ -1879,18 +1890,27 @@
 <tr>
 <td style="text-align: center;"><strong>5</strong></td>
 <td style="text-align: center;"><strong>HW</strong></td>
-<td style="text-align: left;">5.HW: Asymmetric compute split (P01.21.030 server, P01.21.204/200 clients, P01.21.205 phone), offline queue for 4G nodes, PipeWire-scrcpy phone mic bridge, Ansible laptop parity with backup</td>
-<td style="text-align: left;">Pending Implementation (Settled in 001)</td>
+<td style="text-align: left;">5.HW: Asymmetric compute split (P01.21.030 server, P01.21.204/200 clients, P01.21.205 phone), offline queue for 4G nodes, Ansible laptop parity with backup (Pending Implementation); PipeWire-scrcpy phone mic bridge (REQ-HW-03: COMPLETED Live Host / Systemd)</td>
+<td style="text-align: left;">Partial (Phone Mic Live)</td>
 <td style="text-align: left;">Branch write</td>
 </tr>
 </tbody>
 </table>
 <hr />
+<h2 id="phase-1-authorization-ballot">Phase 1 Authorization Ballot<a class="headerlink" href="#phase-1-authorization-ballot" title="Permanent link">&para;</a></h2>
+<p><em>Formal operator authorization ballot for Phase 1 execution (reference: <code>docs/dev/ai/audit/repo-recon-2026-11.md</code> and Operator Steering Directive 2026-11).</em></p>
+<ul>
+<li>[ ] <strong>Ballot Item 1.A (Copier Template Scaffolding in <code>41.38 lyra_dev_tools</code>):</strong> Authorize branch <code>feat/lane-a-copier-template</code> in <code>/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.38 lyra_dev_tools/</code> (strictly rejecting <code>41.43 project-template</code> per ratified decision F2 in Interview 001) and dogfooding skeleton generation into <code>41.42 Whisker</code>.</li>
+<li>[ ] <strong>Ballot Item 1.B (Personal Context Cleanup):</strong> Authorize branch <code>chore/202611-personal-context-cleanup</code> in <code>/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.41 Personal Context</code> to commit untracked scripts and archive draft files without modifying live <code>~/.config/lyra</code>.</li>
+<li>[ ] <strong>Ballot Item 1.C (WhDaml AST Parser &amp; WhiskerDex Model on Modular <code>systems/P01/</code>):</strong> Authorize branch <code>feat/lane-c-whdaml-parser</code> in <code>41.42 Whisker</code> to implement Pydantic-based YAML AST parser and frontmatter validation targeting canonical modular directory <code>/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.29 JDexer/systems/P01/</code> (<code>system.yaml</code>, <code>schema.yaml</code>, <code>device_roots.yaml</code>, <code>backup_tiers.yaml</code>, <code>data_buckets.yaml</code>, <code>config.yaml</code>, <code>linting.yaml</code>), rejecting monolithic <code>P01.yaml</code>.</li>
+<li>[ ] <strong>Ballot Item 1.D (Tier M Desktop Reliability Override):</strong> Authorize manual operator execution of Flatpak user override on <code>P01.21.204</code>: <code>flatpak override --user --nofilesystem=/mnt md.obsidian.Obsidian</code> and <code>flatpak override --user --filesystem=/home/lyra md.obsidian.Obsidian</code> (Rollback: <code>flatpak override --user --reset md.obsidian.Obsidian</code>). REQ-HW-03 / Lane D phone mic service confirmed <strong>COMPLETED (Live Host / Systemd)</strong>.</li>
+</ul>
+<hr />
 <h2 id="parked-backlog-lane-e-unfettered-ideas">Parked Backlog (Lane E  -  Unfettered Ideas)<a class="headerlink" href="#parked-backlog-lane-e-unfettered-ideas" title="Permanent link">&para;</a></h2>
 <p><em>Catalog only: do not build, prototype, connect, or test without promotion approval.</em></p>
 <h3 id="promoted-ideas-moved-to-active-implementation-dag">Promoted Ideas (Moved to Active Implementation DAG)<a class="headerlink" href="#promoted-ideas-moved-to-active-implementation-dag" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Item 5 (Voice Recordings to Concrete Notes / Phone Mic):</strong> Unblocked and settled by <code>REQ-HW-03</code> (PipeWire-scrcpy mobile audio bridge) and promoted to active Phase 5.HW (<code>5.HW</code>).</li>
+<li><strong>Item 5 (Voice Recordings to Concrete Notes / Phone Mic):</strong> Unblocked and settled by <code>REQ-HW-03</code> (PipeWire-scrcpy mobile audio bridge) and promoted to active Phase 5.HW (<code>5.HW</code>). Confirmed <strong>COMPLETED (Live Host / Systemd)</strong> actively running on <code>P01.21.204</code> as systemd user unit <code>phone-mic.service</code> (<code>scrcpy</code> over TCP/IP <code>10.0.0.206:5555</code> with PipeWire loopback sink <code>phone_mic</code>).</li>
 <li><strong>Item 7 (Host &amp; Ansible Feature Parity):</strong> Unblocked and settled by <code>REQ-HW-04</code> (Ansible Laptop Parity Management with Automated Pre-Execution Backups) and promoted to active Phase 5.HW (<code>5.HW</code>).</li>
 </ul>
 <h3 id="active-parked-backlog-unsettled-ideas">Active Parked Backlog (Unsettled Ideas)<a class="headerlink" href="#active-parked-backlog-unsettled-ideas" title="Permanent link">&para;</a></h3>

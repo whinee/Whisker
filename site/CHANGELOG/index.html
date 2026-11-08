@@ -1628,19 +1628,19 @@
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Initial canonical project structure scaffolded with Copier.</li>
-<li>Formalized Product Requirements (<code>docs/version/unreleased/dev/specifications/product-requirements.md</code>) with 17 binding specifications (REQ-EXEC-01..04, REQ-MEM-01..05, REQ-PRIV-01..04, REQ-HW-01..04) derived from Specification Interview 001.</li>
+<li>Formalized <a href="../version/unreleased/dev/specifications/product-requirements/">Product Requirements</a> (<code>docs/version/unreleased/dev/specifications/product-requirements.md</code>) with 17 binding specifications (REQ-EXEC-01..04, REQ-MEM-01..05, REQ-PRIV-01..04, REQ-HW-01..04) derived from Specification Interview 001.</li>
 <li>Architectural Follow-ups and Trade-off Analyses (<code>docs/dev/ai/specification-interviews/001/followups/001.md</code>) for 8 deferred interview questions across execution loops, vault sync, chunking, and privacy compliance.</li>
 <li>Phone audio intake bridge service unit <code>scripts/audio/whisker-phone-mic.service</code> and executable bridge script <code>scripts/audio/phone_mic_bridge.sh</code> utilizing mDNS host resolution (<code>tapas-aoi-neko.local</code>) and PipeWire loopback sink.</li>
 <li>Index policy unit test <code>test_errata_and_file_of_shame_are_excluded</code> asserting rejection of errata and invalidated notes in <code>src/whiskerledger/tests/test_policy.py</code>.</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Architecture Specification (<code>docs/version/unreleased/dev/specifications/architecture.md</code>) updated with asymmetric compute topology (<code>P01.21.030</code> server, <code>P01.21.204</code>/<code>P01.21.200</code> workstation clients, <code>P01.21.205</code> mobile controller), memory sync pipeline, and RA 10173 data privacy boundaries.</li>
+<li><a href="../version/unreleased/dev/specifications/architecture/">Architecture Specification</a> (<code>docs/version/unreleased/dev/specifications/architecture.md</code>) updated with asymmetric compute topology (<code>P01.21.030</code> server, <code>P01.21.204</code>/<code>P01.21.200</code> workstation clients, <code>P01.21.205</code> mobile controller), memory sync pipeline, and RA 10173 data privacy boundaries.</li>
 <li>Whisker Tasks &amp; Parked Backlog (<code>docs/dev/ai/tasks.md</code>) updated with Phase 5 implementation DAG, unblocked Lane E ideas (phone mic audio bridge, Ansible laptop parity), and refreshed 5-Minute Triage Bulletin.</li>
 <li>Ratified all 8 architectural follow-ups in <code>docs/dev/ai/specification-interviews/001/followups/001.md</code>.</li>
 <li>Hardened WhiskerLedger index policy in <code>src/whiskerledger/config/index-policy.yaml</code> with explicit exclusion rules for <code>memory/errata/**</code> and <code>file-of-shame.md</code>.</li>
-<li>Applied architectural errata to <code>docs/version/unreleased/dev/specifications/product-requirements.md</code> (<code>REQ-EXEC-01</code> durable SQLite chat history, <code>REQ-MEM-05</code> vector exclusion invariant, <code>REQ-PRIV-02</code> alphanumeric redaction tokens <code>VAR_*_001</code>, <code>REQ-HW-03</code> phone hostname <code>tapas-aoi-neko</code> and systemd service).</li>
-<li>Updated <code>docs/version/unreleased/dev/specifications/architecture.md</code> with ratified follow-up statuses, alphanumeric redaction tokens, and node naming.</li>
+<li>Applied architectural errata to <a href="../version/unreleased/dev/specifications/product-requirements/">Product Requirements</a> (<code>docs/version/unreleased/dev/specifications/product-requirements.md</code>) (<code>REQ-EXEC-01</code> durable SQLite chat history, <code>REQ-MEM-05</code> vector exclusion invariant, <code>REQ-PRIV-02</code> alphanumeric redaction tokens <code>VAR_*_001</code>, <code>REQ-HW-03</code> phone hostname <code>tapas-aoi-neko</code> and systemd service).</li>
+<li>Updated <a href="../version/unreleased/dev/specifications/architecture/">Architecture Specification</a> (<code>docs/version/unreleased/dev/specifications/architecture.md</code>) with ratified follow-up statuses, alphanumeric redaction tokens, and node naming.</li>
 <li>Updated <code>docs/dev/ai/tasks.md</code> closing ratified follow-up micro-decisions.</li>
 </ul>
 

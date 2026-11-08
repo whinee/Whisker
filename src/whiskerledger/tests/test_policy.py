@@ -74,3 +74,11 @@ def test_errata_and_file_of_shame_are_excluded():
         )
         is True
     )
+    assert policy.excluded("memory", "memory/errata/test.md", {}) is True
+    assert policy.excluded_path("memory", "memory/errata/test.md") is True
+    assert policy.excluded("memory", "file-of-shame.md", {}) is True
+    assert policy.excluded_path("memory", "file-of-shame.md") is True
+    assert policy.excluded("jdex", "memory/errata/test.md", {}) is True
+    assert policy.excluded_path("jdex", "memory/errata/test.md") is True
+    assert policy.excluded("jdex", "file-of-shame.md", {}) is True
+    assert policy.excluded_path("jdex", "file-of-shame.md") is True

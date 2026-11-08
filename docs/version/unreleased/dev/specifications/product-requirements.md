@@ -3,6 +3,8 @@
 - **Status:** Approved / Binding
 - **Author:** Antigravity (requirements-engineer / Sub-Agent 1)
 - **Governing Source:** `docs/dev/ai/specification-interviews/001.md`
+- **Architecture Specification:** [`architecture.md`](architecture.md)
+- **Project Changelog:** [`docs/CHANGELOG.md`](../../../../CHANGELOG.md)
 - **Target Release:** Unreleased (Phase 1 Synthesis -> Phase 5 Implementation)
 - **Version:** 1.0.0-unreleased
 

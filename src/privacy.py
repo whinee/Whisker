@@ -1,0 +1,337 @@
+"""Bidirectional PII redaction engine with alphanumeric surrogate tokens for LaTeX and JSON safety."""
+
+from __future__ import annotations
+
+import ipaddress
+import re
+from collections import defaultdict
+from typing import Any
+
+DEFAULT_LAN_NETWORKS: tuple[ipaddress.IPv4Network, ...] = (
+    ipaddress.IPv4Network("10.0.0.0/8"),
+    ipaddress.IPv4Network("172.16.0.0/12"),
+    ipaddress.IPv4Network("192.168.0.0/16"),
+    ipaddress.IPv4Network("100.64.0.0/10"),
+    ipaddress.IPv4Network("127.0.0.0/8"),
+    ipaddress.IPv4Network("169.254.0.0/16"),
+)
+
+IPV4_PATTERN: re.Pattern[str] = re.compile(
+    r"\b(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\/(?:3[0-2]|[12]?[0-9]))?\b"
+)
+
+EMAIL_PATTERN: re.Pattern[str] = re.compile(
+    r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
+)
+
+PHONE_PATTERN: re.Pattern[str] = re.compile(
+    r"(?:(?:\+63|0063|\(\+63\))[\s.-]?(?:\(0\))?9\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|09\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|\(09\d{2}\)[\s.-]?\d{3}[\s.-]?\d{4}\b|(?:\+63|0063|\(\+63\))[\s.-]?(?:\(0\))?[2-8]\d?[\s.-]?\d{3,4}[\s.-]?\d{4}\b|(?:\(0[2-8]\d?\)[\s.-]?|0[2-8]\d?[\s.-])\d{3,4}[\s.-]?\d{4}\b|\+[1-9]\d{0,2}[\s.-]?(?:\(\d{1,4}\)[\s.-]?|\d{1,4}[\s.-]?){1,3}\d{3,4}\b)"
+)
+
+CATEGORY_ALIASES: dict[str, str] = {
+    "EMAIL": "USER_EMAIL",
+    "USER_EMAIL": "USER_EMAIL",
+    "IP": "LAN_IP",
+    "LAN_IP": "LAN_IP",
+    "PHONE": "PHONE_NUM",
+    "PHONE_NUM": "PHONE_NUM",
+    "NAME": "USER_GOV_NAME",
+    "GOV_NAME": "USER_GOV_NAME",
+    "USER_GOV_NAME": "USER_GOV_NAME",
+}
+
+
+def is_lan_ipv4(
+    candidate: str, networks: tuple[ipaddress.IPv4Network, ...] = DEFAULT_LAN_NETWORKS
+) -> bool:
+    """
+    Determine whether an IPv4 address or CIDR subnet belongs to a local or private network.
+
+    Args:
+    - candidate (`str`): IPv4 address or CIDR notation string.
+    - networks (`tuple[ipaddress.IPv4Network, ...]`, optional): Tuple of allowed LAN/mesh networks. Defaults to `DEFAULT_LAN_NETWORKS`.
+
+    Returns:
+    `bool`: True if the candidate is contained within any private or LAN network range, False otherwise.
+    """
+    try:
+        if "/" in candidate:
+            net = ipaddress.IPv4Network(candidate, strict=False)
+            return any(net.subnet_of(lan) for lan in networks)
+        addr = ipaddress.IPv4Address(candidate)
+        return any(addr in lan for lan in networks)
+    except ValueError:
+        return False
+
+
+def normalize_category(category: str) -> str:
+    """
+    Normalize category string to uppercase alphanumeric identifier with underscores.
+
+    Args:
+    - category (`str`): Raw category name or token prefix.
+
+    Returns:
+    `str`: Cleaned category name conforming to programming identifier standards.
+    """
+    cleaned = category.strip()
+    cleaned = cleaned.removeprefix("VAR_")
+    upper = re.sub(r"[^A-Za-z0-9]+", "_", cleaned).strip("_").upper()
+    return CATEGORY_ALIASES.get(upper, upper or "CUSTOM")
+
+
+class BidirectionalRedactor:
+    """
+    Bidirectional PII redaction engine replacing sensitive entities with alphanumeric surrogate tokens.
+
+    Ensures zero bracketed surrogate tokens (`[...]`) to maintain compatibility with LaTeX compilers (XeLaTeX) and JSON schema validators.
+    Maintains a bidirectional mapping between raw sensitive entities and surrogate tokens, supporting lossless round-trip restitution.
+    """
+
+    def __init__(
+        self,
+        custom_entities: dict[str, Any] | list[Any] | None = None,
+        *,
+        redact_emails: bool = True,
+        redact_lan_ips: bool = True,
+        redact_phones: bool = True,
+        custom_lan_networks: list[str] | tuple[str, ...] | None = None,
+    ) -> None:
+        """
+        Initialize the BidirectionalRedactor engine.
+
+        Args:
+        - custom_entities (`dict[str, Any] | list[Any]`, optional): Initial dictionary or list of custom entities to redact.
+        - redact_emails (`bool`, optional): Whether to detect and redact email addresses. Defaults to `True`.
+        - redact_lan_ips (`bool`, optional): Whether to detect and redact LAN/mesh IPv4 addresses. Defaults to `True`.
+        - redact_phones (`bool`, optional): Whether to detect and redact phone numbers. Defaults to `True`.
+        - custom_lan_networks (`list[str] | tuple[str, ...]`, optional): Custom list of IPv4 subnets considered LAN/private.
+        """
+        self.redact_emails = redact_emails
+        self.redact_lan_ips = redact_lan_ips
+        self.redact_phones = redact_phones
+        self._raw_to_token: dict[str, str] = {}
+        self._token_to_raw: dict[str, str] = {}
+        self._counters: dict[str, int] = defaultdict(lambda: 1)
+        self._custom_entities: list[tuple[str, str, bool]] = []
+
+        if custom_lan_networks:
+            self._lan_networks: tuple[ipaddress.IPv4Network, ...] = tuple(
+                ipaddress.IPv4Network(n, strict=False) for n in custom_lan_networks
+            )
+        else:
+            self._lan_networks = DEFAULT_LAN_NETWORKS
+
+        if custom_entities:
+            if isinstance(custom_entities, dict):
+                for k, v in custom_entities.items():
+                    if isinstance(v, (list, tuple, set)):
+                        for item in v:
+                            self.register_entity(str(item), category=str(k))
+                    elif isinstance(v, str):
+                        if v.isupper() or v.startswith("VAR_") or v in CATEGORY_ALIASES:
+                            self.register_entity(str(k), category=v)
+                        elif (
+                            k.isupper() or k.startswith("VAR_") or k in CATEGORY_ALIASES
+                        ):
+                            self.register_entity(str(v), category=k)
+                        else:
+                            self.register_entity(str(k), category=v)
+            elif isinstance(custom_entities, (list, tuple)):
+                for item in custom_entities:
+                    if isinstance(item, tuple) and len(item) == 2:
+                        self.register_entity(str(item[0]), category=str(item[1]))
+                    elif isinstance(item, str):
+                        self.register_entity(item, category="CUSTOM")
+
+    @property
+    def mapping(self) -> dict[str, str]:
+        """Return a copy of the token-to-raw mapping dictionary."""
+        return dict(self._token_to_raw)
+
+    @property
+    def context(self) -> dict[str, str]:
+        """Return a copy of the token-to-raw context dictionary."""
+        return dict(self._token_to_raw)
+
+    @property
+    def reverse_mapping(self) -> dict[str, str]:
+        """Return a copy of the raw-to-token mapping dictionary."""
+        return dict(self._raw_to_token)
+
+    def _generate_token(self, category: str) -> str:
+        """Generate next sequential alphanumeric surrogate token for given category."""
+        idx = self._counters[category]
+        self._counters[category] += 1
+        return f"VAR_{category}_{idx:03d}"
+
+    def register_entity(
+        self,
+        value: str,
+        category: str = "CUSTOM",
+        *,
+        case_sensitive: bool = True,
+    ) -> str:
+        """
+        Register a sensitive term or entity for redaction.
+
+        Args:
+        - value (`str`): Sensitive entity text to match and redact.
+        - category (`str`, optional): Category descriptor for surrogate token prefix. Defaults to `CUSTOM`.
+        - case_sensitive (`bool`, optional): Whether matching is case-sensitive. Defaults to `True`.
+
+        Returns:
+        `str`: The surrogate token allocated for this entity.
+        """
+        norm_cat = normalize_category(category)
+        if value not in self._raw_to_token:
+            token = self._generate_token(norm_cat)
+            self._raw_to_token[value] = token
+            self._token_to_raw[token] = value
+        else:
+            token = self._raw_to_token[value]
+
+        entry = (value, norm_cat, case_sensitive)
+        if entry not in self._custom_entities:
+            self._custom_entities.append(entry)
+        return token
+
+    def register_term(
+        self, value: str, category: str = "CUSTOM", *, case_sensitive: bool = True
+    ) -> str:
+        """Alias for register_entity."""
+        return self.register_entity(
+            value, category=category, case_sensitive=case_sensitive
+        )
+
+    def add_custom_entity(
+        self, value: str, category: str = "CUSTOM", *, case_sensitive: bool = True
+    ) -> str:
+        """Alias for register_entity."""
+        return self.register_entity(
+            value, category=category, case_sensitive=case_sensitive
+        )
+
+    def reset(self) -> None:
+        """Reset internal surrogate mappings and counters."""
+        self._raw_to_token.clear()
+        self._token_to_raw.clear()
+        self._counters.clear()
+        self._custom_entities.clear()
+
+    def redact(self, text: str) -> tuple[str, dict[str, str]]:
+        """
+        Redact sensitive entities from text and replace with alphanumeric surrogate tokens.
+
+        Args:
+        - text (`str`): Input string containing sensitive entities.
+
+        Returns:
+        `tuple[str, dict[str, str]]`: Tuple of (redacted_text, context_dict).
+        """
+        if not text:
+            return "", {}
+
+        candidates: list[tuple[int, int, str, str]] = []
+
+        for term, cat, case_sens in self._custom_entities:
+            if not term:
+                continue
+            prefix = r"\b" if term[0].isalnum() else ""
+            suffix = r"\b" if term[-1].isalnum() else ""
+            flags = 0 if case_sens else re.IGNORECASE
+            pattern = re.compile(prefix + re.escape(term) + suffix, flags=flags)
+            for m in pattern.finditer(text):
+                candidates.append((m.start(), m.end(), m.group(0), cat))
+
+        if self.redact_emails:
+            for m in EMAIL_PATTERN.finditer(text):
+                candidates.append((m.start(), m.end(), m.group(0), "USER_EMAIL"))
+
+        if self.redact_lan_ips:
+            for m in IPV4_PATTERN.finditer(text):
+                ip_cand = m.group(0)
+                if is_lan_ipv4(ip_cand, self._lan_networks):
+                    candidates.append((m.start(), m.end(), ip_cand, "LAN_IP"))
+
+        if self.redact_phones:
+            for m in PHONE_PATTERN.finditer(text):
+                candidates.append((m.start(), m.end(), m.group(0), "PHONE_NUM"))
+
+        candidates.sort(key=lambda c: (-(c[1] - c[0]), c[0]))
+
+        selected: list[tuple[int, int, str, str]] = []
+        for cand_item in candidates:
+            c_start, c_end, _, _ = cand_item
+            overlap = False
+            for s_sel, e_sel, _, _ in selected:
+                if not (c_end <= s_sel or e_sel <= c_start):
+                    overlap = True
+                    break
+            if not overlap:
+                selected.append(cand_item)
+
+        selected.sort(key=lambda c: c[0])
+
+        result_parts: list[str] = []
+        context_dict: dict[str, str] = {}
+        last_idx = 0
+
+        for match_start, match_end, raw_str, category in selected:
+            result_parts.append(text[last_idx:match_start])
+
+            if raw_str in self._raw_to_token:
+                token = self._raw_to_token[raw_str]
+            else:
+                norm_cat = normalize_category(category)
+                token = self._generate_token(norm_cat)
+                self._raw_to_token[raw_str] = token
+                self._token_to_raw[token] = raw_str
+
+            result_parts.append(token)
+            context_dict[token] = raw_str
+            last_idx = match_end
+
+        result_parts.append(text[last_idx:])
+        redacted_text = "".join(result_parts)
+        return redacted_text, context_dict
+
+    def restore(self, text: str, context: dict[str, str] | None = None) -> str:
+        """
+        Restore surrogate tokens back into original sensitive entities.
+
+        Args:
+        - text (`str`): Redacted text containing surrogate tokens.
+        - context (`dict[str, str]`, optional): Token-to-entity mapping dictionary. Defaults to internal mapping.
+
+        Returns:
+        `str`: Restored text with sensitive entities reconstituted.
+        """
+        if not text:
+            return ""
+
+        lookup: dict[str, str]
+        if context is None:
+            lookup = dict(self._token_to_raw)
+        else:
+            if not context:
+                return text
+            has_token_keys = any(re.match(r"^VAR_[A-Za-z0-9_]+$", k) for k in context)
+            has_token_vals = any(
+                re.match(r"^VAR_[A-Za-z0-9_]+$", v)
+                for v in context.values()
+                if isinstance(v, str)
+            )
+            if not has_token_keys and has_token_vals:
+                lookup = {v: k for k, v in context.items() if isinstance(v, str)}
+            else:
+                lookup = dict(context)
+
+        if not lookup:
+            return text
+
+        sorted_tokens = sorted(lookup.keys(), key=len, reverse=True)
+        pattern_parts = [r"\b" + re.escape(t) + r"\b" for t in sorted_tokens]
+        restore_pattern = re.compile("|".join(pattern_parts))
+
+        return restore_pattern.sub(lambda m: lookup[m.group(0)], text)

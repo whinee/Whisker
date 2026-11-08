@@ -2,7 +2,8 @@
 
 - **Status:** Approved / Binding
 - **Author:** Antigravity (requirements-engineer / Sub-Agent 1)
-- **Governing Sources:** Specification Interview 001 (`docs/dev/ai/specification-interviews/001.md`), Product Requirements (`docs/version/unreleased/dev/specifications/product-requirements.md`), and Ratified Follow-ups (`docs/dev/ai/specification-interviews/001/followups/001.md`)
+- **Governing Sources:** Specification Interview 001 (`docs/dev/ai/specification-interviews/001.md`), Product Requirements ([`docs/version/unreleased/dev/specifications/product-requirements.md`](product-requirements.md)), and Ratified Follow-ups ([`docs/dev/ai/specification-interviews/001/followups/001.md`](../../../../dev/ai/specification-interviews/001/followups/001.md))
+- **Project Changelog:** [`docs/CHANGELOG.md`](../../../../CHANGELOG.md)
 - **Target Release:** Unreleased (Phase 1 Synthesis -> Phase 5 Implementation)
 - **Version:** 1.0.0-unreleased
 
@@ -215,6 +216,8 @@ Layer 4: AI Sub-agents (Isolated workers: requirements-engineer, docs-verifier, 
 ### Active Specifications & Contracts
 - **Product Requirements Specification:** [`docs/version/unreleased/dev/specifications/product-requirements.md`](product-requirements.md)
   - Formal definitions for `REQ-EXEC-01` through `REQ-EXEC-04`, `REQ-MEM-01` through `REQ-MEM-05`, `REQ-PRIV-01` through `REQ-PRIV-04`, and `REQ-HW-01` through `REQ-HW-04`.
+- **Project Changelog:** [`docs/CHANGELOG.md`](../../../../CHANGELOG.md)
+  - Comprehensive chronological record of all changes, releases, and architectural ratifications following Keep a Changelog v1.1.0.
 - **Follow-ups & Open Decisions (Ratified / Approved):** [`docs/dev/ai/specification-interviews/001/followups/001.md`](../../../../dev/ai/specification-interviews/001/followups/001.md)
   - Formally ratified architectural decisions approved by Lyra across all 8 interview open items (A.03, A.05, A.07, B.03, B.07, C.01, C.04, C.05), establishing binding technical contracts for verification, cognitive modes, emergency recovery, mesh storage, hybrid RRF retrieval, DPO purpose ACLs, zero-egress networks, and canary-verified clean-room packaging.
 - **WhiskerDex P01 Frontmatter Contract v1:** [`contracts/whiskerdex-p01-frontmatter-v1.md`](contracts/whiskerdex-p01-frontmatter-v1.md)

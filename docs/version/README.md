@@ -18,7 +18,7 @@ For the complete chronological record of all changes, releases, bug fixes, and d
 
 ### 2. Released Versions
 
-- **[Version 0.1.0 (`0.1.0/`)](0.1.0/README.md):** Initial milestone release establishing the Whisker repository skeleton, standalone WhiskerLedger AGPL-3.0 service packaging, Direnv/uv reproducible environment, and foundational architectural contracts.
+- **Version 0.1.0 (`0.1.0/` — unreleased):** Initial milestone release establishing the Whisker repository skeleton, standalone WhiskerLedger AGPL-3.0 service packaging, Direnv/uv reproducible environment, and foundational architectural contracts (see [Unreleased Draft](unreleased/README.md)).
 
 ---
 

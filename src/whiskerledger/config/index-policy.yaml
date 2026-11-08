@@ -13,6 +13,7 @@ jdex:
     # AI memory is indexed separately into its own collection.
     - "00-09 System/00 Management/05 AI/memory"
     - "00-09 System/00 Management/05 AI/memory/errata"
+    - "memory/errata"
   exclude_path_terms:
     - "health"
     - "medical"
