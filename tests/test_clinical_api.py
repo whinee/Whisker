@@ -1,0 +1,199 @@
+"""API and persistence tests for Pebble Clinical (LIFE-02A): F1-F8 routes, R1 edit log, R2 packet.
+
+Test data uses neutral placeholder values only. No real patient data and no seed credentials
+are used, because the clinical routes do not implement auth (Pebble F9 is not ported).
+"""
+
+from __future__ import annotations
+
+import shutil
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from src.clinical import ClinicalDatabase
+from src.clinical.routes import attach_clinical
+
+
+@pytest.fixture
+def client(tmp_path: Path) -> TestClient:
+    app = FastAPI()
+    attach_clinical(app, db_path=tmp_path / "clinical.db")
+    return TestClient(app)
+
+
+def _iso(dt: datetime) -> str:
+    return dt.isoformat()
+
+
+def test_mood_routes_roundtrip(client: TestClient) -> None:
+    now = datetime.now(UTC)
+    created = client.post("/api/v1/clinical/moods", json={"valence": 0.4, "arousal": 0.1, "timestamp": _iso(now - timedelta(days=1))})
+    assert created.status_code == 201
+    assert created.json()["emotion_label"] is not None
+
+    listed = client.get("/api/v1/clinical/moods")
+    assert listed.status_code == 200
+    assert len(listed.json()) == 1
+    assert client.get("/api/v1/clinical/moods/latest").json()["valence"] == pytest.approx(0.4)
+
+
+def test_mood_rejects_out_of_range(client: TestClient) -> None:
+    assert client.post("/api/v1/clinical/moods", json={"valence": 2.0, "arousal": 0.0}).status_code == 422
+
+
+def test_empty_states_are_neutral(client: TestClient) -> None:
+    assert client.get("/api/v1/clinical/moods").json() == []
+    assert client.get("/api/v1/clinical/moods/latest").json() is None
+    assert client.get("/api/v1/clinical/medications/logs/latest").json() is None
+
+
+def test_adherence_day_view_and_backdating(client: TestClient) -> None:
+    client.post("/api/v1/clinical/medications", json={"name": "Placeholder A", "dosage_amount": 10, "dosage_unit": "mg"})
+    yesterday = datetime.now(UTC) - timedelta(days=1)
+    client.post("/api/v1/clinical/medications/logs", json={"medication_name": "Placeholder A", "taken": True, "timestamp": _iso(yesterday)})
+
+    assert len(client.get("/api/v1/clinical/medications/logs").json()) == 1
+    day_rows = client.get(f"/api/v1/clinical/medications/logs/{yesterday.date().isoformat()}").json()
+    assert len(day_rows) == 1
+    assert client.get(f"/api/v1/clinical/medications/logs/{datetime.now(UTC).date().isoformat()}").json() == []
+
+
+def test_medication_unit_validation(client: TestClient) -> None:
+    bad = client.post("/api/v1/clinical/medications", json={"name": "X", "dosage_amount": 1, "dosage_unit": "furlongs"})
+    assert bad.status_code == 422
+
+
+def test_side_effects_matrix_retrieve(client: TestClient) -> None:
+    client.post("/api/v1/clinical/side-effects/new", json={"medications": ["Placeholder A", "Placeholder B"], "side_effects_text": "dry mouth"})
+    client.post("/api/v1/clinical/side-effects/new", json={"medications": ["Placeholder B"], "side_effects_text": "headache"})
+
+    only_a = client.post("/api/v1/clinical/side-effects/retrieve", json={"medications": ["Placeholder A"]}).json()
+    assert [row["side_effects_text"] for row in only_a] == ["dry mouth"]
+    assert len(client.post("/api/v1/clinical/side-effects/retrieve", json={}).json()) == 2
+
+
+def test_energy_sleep_routes(client: TestClient) -> None:
+    created = client.post("/api/v1/clinical/energy-sleep", json={"energy_level": 0.6, "sleep_hours": 7.5})
+    assert created.status_code == 201
+    assert client.get("/api/v1/clinical/energy-sleep/latest").json()["sleep_hours"] == pytest.approx(7.5)
+
+
+def test_stats_and_csv_export(client: TestClient) -> None:
+    client.post("/api/v1/clinical/moods", json={"valence": 0.2, "arousal": 0.0})
+    stats = client.get("/api/v1/clinical/stats/mood").json()
+    assert stats["record_count"] == 1
+    assert stats["source_citation"]["table_source"] == "mood_logs"
+
+    csv_resp = client.post("/api/v1/clinical/export/csv/mood")
+    assert csv_resp.status_code == 200
+    assert csv_resp.text.splitlines()[0] == "timestamp,valence,arousal,emotion_label,note"
+
+
+def test_appointment_and_review_card_edit_log(client: TestClient) -> None:
+    now = datetime.now(UTC)
+    client.post("/api/v1/clinical/moods", json={"valence": 0.3, "arousal": 0.1, "timestamp": _iso(now - timedelta(days=2))})
+    appt = client.post(
+        "/api/v1/clinical/appointments",
+        json={"visit_date": _iso(now + timedelta(days=4)), "clinician_name": "Placeholder Clinician"},
+    ).json()
+    assert appt["clinician_title"] == "Psychiatrist"
+
+    status = client.get(f"/api/v1/clinical/appointments/{appt['appointment_id']}/pre-visit-status").json()
+    assert status["window_min_days"] == 3
+    assert status["window_max_days"] == 5
+
+    card = client.post(f"/api/v1/clinical/appointments/{appt['appointment_id']}/review-card").json()
+    field = card["fields"][0]
+    original = field["original_value"]
+
+    edited = client.patch(
+        f"/api/v1/clinical/review-cards/{card['card_id']}/fields/{field['field_id']}",
+        json={"new_value": 0.55, "annotation": "Entered by hand from notes"},
+    ).json()
+    edited_field = next(f for f in edited["fields"] if f["field_id"] == field["field_id"])
+    assert edited_field["original_value"] == original
+    assert edited_field["edited_value"] == 0.55
+    assert edited_field["is_edited"] is True
+
+    log = client.get(f"/api/v1/clinical/review-cards/{card['card_id']}/edits").json()
+    assert len(log) == 1
+    assert log[0]["previous_value"] == original
+    assert log[0]["new_value"] == 0.55
+
+
+def test_edit_rejects_guilt_copy(client: TestClient) -> None:
+    now = datetime.now(UTC)
+    appt = client.post(
+        "/api/v1/clinical/appointments",
+        json={"visit_date": _iso(now + timedelta(days=4)), "clinician_name": "Placeholder Clinician"},
+    ).json()
+    card = client.post(f"/api/v1/clinical/appointments/{appt['appointment_id']}/review-card").json()
+    field_id = card["fields"][0]["field_id"]
+    resp = client.patch(
+        f"/api/v1/clinical/review-cards/{card['card_id']}/fields/{field_id}",
+        json={"new_value": 0.1, "annotation": "you missed a day"},
+    )
+    assert resp.status_code == 422
+
+
+def test_packet_latex_a4_and_letter(client: TestClient) -> None:
+    now = datetime.now(UTC)
+    appt = client.post(
+        "/api/v1/clinical/appointments",
+        json={"visit_date": _iso(now + timedelta(days=4)), "clinician_name": "Placeholder Clinician"},
+    ).json()
+    card = client.post(f"/api/v1/clinical/appointments/{appt['appointment_id']}/review-card").json()
+    url = f"/api/v1/clinical/review-cards/{card['card_id']}/packet/latex"
+
+    a4 = client.post(url)
+    assert a4.status_code == 200
+    assert r"\documentclass[11pt,a4paper]{article}" in a4.text
+
+    letter = client.post(url, params={"paper_size": "letter"})
+    assert letter.status_code == 200
+    assert r"\documentclass[11pt,letterpaper]{article}" in letter.text
+
+    assert client.post(url, params={"paper_size": "a5"}).status_code == 422
+
+
+def test_packet_latex_omits_redacted_fields(client: TestClient) -> None:
+    now = datetime.now(UTC)
+    appt = client.post(
+        "/api/v1/clinical/appointments",
+        json={"visit_date": _iso(now + timedelta(days=4)), "clinician_name": "Placeholder Clinician"},
+    ).json()
+    card = client.post(f"/api/v1/clinical/appointments/{appt['appointment_id']}/review-card").json()
+    field_id = card["fields"][0]["field_id"]
+    client.post(f"/api/v1/clinical/review-cards/{card['card_id']}/fields/{field_id}/redact", json={"redact": True})
+    tex = client.post(f"/api/v1/clinical/review-cards/{card['card_id']}/packet/latex").text
+    assert card["fields"][0]["label"] not in tex
+
+
+@pytest.mark.skipif(shutil.which("latexmk") is None or shutil.which("xelatex") is None, reason="needs latexmk and xelatex")
+def test_packet_pdf_compiles(client: TestClient) -> None:
+    now = datetime.now(UTC)
+    appt = client.post(
+        "/api/v1/clinical/appointments",
+        json={"visit_date": _iso(now + timedelta(days=4)), "clinician_name": "Placeholder Clinician"},
+    ).json()
+    card = client.post(f"/api/v1/clinical/appointments/{appt['appointment_id']}/review-card").json()
+    resp = client.post(f"/api/v1/clinical/review-cards/{card['card_id']}/packet/pdf", params={"paper_size": "letter"})
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "application/pdf"
+    assert resp.content.startswith(b"%PDF")
+
+
+def test_migration_creates_tables_without_raw_ddl(tmp_path: Path) -> None:
+    db = ClinicalDatabase(tmp_path / "migrated.db")
+    try:
+        from sqlalchemy import inspect
+
+        names = set(inspect(db.engine).get_table_names())
+        assert {"medications", "mood_logs", "review_card_edit_logs", "review_cards"} <= names
+    finally:
+        db.close()
+

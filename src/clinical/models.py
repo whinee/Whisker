@@ -279,6 +279,18 @@ class ReviewCardField(BaseModel):
     wcag_accessible_label: str = ""
 
 
+class ReviewCardEditEntry(BaseModel):
+    """Audit record for one edit. Keeps the value that was replaced so the change can be traced."""
+
+    edit_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    card_id: str
+    field_id: str
+    previous_value: Any
+    new_value: Any
+    annotation: str = ""
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
 class WhiskerWorkReviewCard(BaseModel):
     """Pre-visit review card in WhiskerWork allowing Lyra to edit, redact, or annotate observations."""
 
@@ -291,6 +303,7 @@ class WhiskerWorkReviewCard(BaseModel):
     fields: list[ReviewCardField] = Field(default_factory=list)
     general_annotations: str = ""
     source_citations: list[SourceCitation] = Field(default_factory=list)
+    edit_history: list[ReviewCardEditEntry] = Field(default_factory=list)
 
 
 class MoodStatistics(BaseModel):

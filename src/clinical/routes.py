@@ -1,0 +1,468 @@
+"""FastAPI routes for Pebble Clinical: F1 to F8 logging, exports, R1 review cards, and R2 packets.
+
+Authentication (Pebble F9) is not ported. The Whisker core app is single-user and local, and
+no clinical auth design is ratified yet. See the open items in the Pebble Recall spec.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import tempfile
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Literal
+
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from pydantic import BaseModel, Field
+
+from .database import ClinicalDatabase
+from .latex_packet import PsychiatristPacketGenerator
+from .models import AntiGuiltViolationError, Appointment
+from .service import ClinicalService
+
+router = APIRouter(prefix="/api/v1/clinical", tags=["clinical"])
+
+# Matches the default lookback used by ClinicalService.generate_pre_visit_review_card.
+PACKET_LOOKBACK_DAYS = 30
+
+
+def attach_clinical(app: FastAPI, db_path: str | Path = ":memory:") -> ClinicalService:
+    """Create the clinical service on ``app.state`` and mount the clinical routes. Returns the service."""
+    service = ClinicalService(ClinicalDatabase(db_path))
+    app.state.clinical_service = service
+    app.include_router(router)
+
+    def _anti_guilt_handler(_request: Request, exc: AntiGuiltViolationError) -> JSONResponse:
+        return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+    app.add_exception_handler(AntiGuiltViolationError, _anti_guilt_handler)
+    return service
+
+# Dosage and frequency units from Pebble Recall F3 (app/models/medication.py).
+DosageUnit = Literal[
+    "mg", "g", "mcg", "ml", "l", "tbsp", "tsp", "tablet", "capsule", "caplet",
+    "softgel", "patch", "suppository", "meq", "iu", "drop", "spray", "puff",
+]
+FrequencyUnit = Literal[
+    "hourly", "daily", "weekly", "monthly", "before meal", "with meal", "after meal",
+    "on an empty stomach", "morning", "afternoon", "evening", "bedtime", "as needed",
+    "during an episode",
+]
+
+
+class MoodIn(BaseModel):
+    valence: float = Field(ge=-1.0, le=1.0)
+    arousal: float = Field(ge=-1.0, le=1.0)
+    note: str = ""
+    timestamp: datetime | None = None
+
+
+class EnergySleepIn(BaseModel):
+    energy_level: float = Field(default=0.5, ge=0.0, le=1.0)
+    sleep_hours: float = Field(default=8.0, ge=0.0, le=24.0)
+    notes: str = ""
+    timestamp: datetime | None = None
+
+
+class MedicationIn(BaseModel):
+    name: str = Field(min_length=1)
+    dosage_amount: float = Field(gt=0)
+    dosage_unit: DosageUnit
+    frequency_every: int = Field(default=1, ge=1)
+    frequency_unit: FrequencyUnit = "daily"
+    frequency_times_per: int = Field(default=1, ge=1)
+    notes: str = ""
+
+
+class AdherenceIn(BaseModel):
+    medication_name: str = Field(min_length=1)
+    taken: bool
+    side_effects_note: str = ""
+    timestamp: datetime | None = None
+
+
+class SideEffectIn(BaseModel):
+    medications: list[str] = Field(min_length=1)
+    side_effects_text: str = Field(min_length=1)
+    severity: str | None = None
+    timestamp: datetime | None = None
+
+
+class SideEffectRetrieveIn(BaseModel):
+    medications: list[str] = Field(default_factory=list)
+
+
+class AppointmentIn(BaseModel):
+    visit_date: datetime
+    clinician_name: str = Field(min_length=1)
+    clinician_title: str = "Psychiatrist"
+    clinic_location: str = ""
+    reminder_window_min_days: int = Field(default=3, ge=0)
+    reminder_window_max_days: int = Field(default=5, ge=0)
+    notes: str = ""
+
+
+class FieldEditIn(BaseModel):
+    new_value: str | float | int | bool
+    annotation: str = ""
+
+
+class RedactIn(BaseModel):
+    redact: bool = True
+
+
+class AnnotationIn(BaseModel):
+    annotations: str = ""
+
+
+def _service(request: Request):  # type: ignore[no-untyped-def]
+    return request.app.state.clinical_service
+
+
+def _not_found(what: str) -> HTTPException:
+    return HTTPException(status_code=404, detail=f"{what} not found")
+
+
+# -----------------------------------------------------------------------------
+# F1 Mood logging
+# -----------------------------------------------------------------------------
+@router.get("/moods")
+def list_moods(
+    request: Request,
+    start: datetime | None = None,
+    end: datetime | None = None,
+) -> list[dict]:
+    logs = _service(request).db.list_mood_logs(start_date=start, end_date=end)
+    return [log.model_dump(mode="json") for log in logs]
+
+
+@router.get("/moods/latest")
+def latest_mood(request: Request) -> dict | None:
+    logs = _service(request).db.list_mood_logs()
+    return logs[-1].model_dump(mode="json") if logs else None
+
+
+@router.post("/moods", status_code=201)
+def add_mood(payload: MoodIn, request: Request) -> dict:
+    log = _service(request).log_mood(
+        payload.valence, payload.arousal, note=payload.note, timestamp=payload.timestamp
+    )
+    return log.model_dump(mode="json")
+
+
+# -----------------------------------------------------------------------------
+# F2 Energy and sleep (persisted records; see open items)
+# -----------------------------------------------------------------------------
+@router.get("/energy-sleep")
+def list_energy_sleep(
+    request: Request,
+    start: datetime | None = None,
+    end: datetime | None = None,
+) -> list[dict]:
+    logs = _service(request).db.list_energy_sleep_logs(start_date=start, end_date=end)
+    return [log.model_dump(mode="json") for log in logs]
+
+
+@router.get("/energy-sleep/latest")
+def latest_energy_sleep(request: Request) -> dict | None:
+    logs = _service(request).db.list_energy_sleep_logs()
+    return logs[-1].model_dump(mode="json") if logs else None
+
+
+@router.post("/energy-sleep", status_code=201)
+def add_energy_sleep(payload: EnergySleepIn, request: Request) -> dict:
+    log = _service(request).log_energy_and_sleep(
+        energy_level=payload.energy_level,
+        sleep_hours=payload.sleep_hours,
+        notes=payload.notes,
+        timestamp=payload.timestamp,
+    )
+    return log.model_dump(mode="json")
+
+
+# -----------------------------------------------------------------------------
+# F3 Medication definitions, F4 yes/no adherence check-in
+# -----------------------------------------------------------------------------
+@router.get("/medications")
+def list_medications(request: Request, active_only: bool = True) -> list[dict]:
+    meds = _service(request).db.list_medications(active_only=active_only)
+    return [m.model_dump(mode="json") for m in meds]
+
+
+@router.post("/medications", status_code=201)
+def add_medication(payload: MedicationIn, request: Request) -> dict:
+    med = _service(request).register_medication(
+        name=payload.name,
+        dosage_amount=payload.dosage_amount,
+        dosage_unit=payload.dosage_unit,
+        frequency_every=payload.frequency_every,
+        frequency_unit=payload.frequency_unit,
+        frequency_times_per=payload.frequency_times_per,
+        notes=payload.notes,
+    )
+    return med.model_dump(mode="json")
+
+
+@router.get("/medications/logs")
+def list_adherence(
+    request: Request,
+    start: datetime | None = None,
+    end: datetime | None = None,
+) -> list[dict]:
+    logs = _service(request).db.list_adherence_logs(start_date=start, end_date=end)
+    return [log.model_dump(mode="json") for log in logs]
+
+
+@router.get("/medications/logs/latest")
+def latest_adherence(request: Request) -> dict | None:
+    logs = _service(request).db.list_adherence_logs()
+    return logs[-1].model_dump(mode="json") if logs else None
+
+
+@router.get("/medications/logs/{day}")
+def adherence_for_day(day: datetime, request: Request) -> list[dict]:
+    """Return logs on the given calendar day. An empty list means nothing logged that day."""
+    start = day.replace(hour=0, minute=0, second=0, microsecond=0)
+    end = start.replace(hour=23, minute=59, second=59, microsecond=999999)
+    logs = _service(request).db.list_adherence_logs(start_date=start, end_date=end)
+    return [log.model_dump(mode="json") for log in logs]
+
+
+@router.post("/medications/logs", status_code=201)
+def add_adherence(payload: AdherenceIn, request: Request) -> dict:
+    log = _service(request).checkin_medication(
+        payload.medication_name,
+        taken=payload.taken,
+        side_effects_note=payload.side_effects_note,
+        timestamp=payload.timestamp,
+    )
+    return log.model_dump(mode="json")
+
+
+# -----------------------------------------------------------------------------
+# F5 Side-effects journal (matrix logs)
+# -----------------------------------------------------------------------------
+@router.post("/side-effects/new", status_code=201)
+def add_side_effect(payload: SideEffectIn, request: Request) -> dict:
+    log = _service(request).log_side_effect(
+        payload.medications,
+        payload.side_effects_text,
+        severity=payload.severity,
+        timestamp=payload.timestamp,
+    )
+    return log.model_dump(mode="json")
+
+
+@router.post("/side-effects/retrieve")
+def retrieve_side_effects(payload: SideEffectRetrieveIn, request: Request) -> list[dict]:
+    db = _service(request).db
+    if not payload.medications:
+        return [log.model_dump(mode="json") for log in db.list_side_effects()]
+    seen: dict[str, dict] = {}
+    for med in payload.medications:
+        for log in db.list_side_effects(medication=med):
+            seen[log.log_id] = log.model_dump(mode="json")
+    return sorted(seen.values(), key=lambda row: row["timestamp"])
+
+
+# -----------------------------------------------------------------------------
+# F6 Recall prompt. The app shows prompts client-side; the server only reports which kind is due.
+# F7 Calendar and history statistics
+# -----------------------------------------------------------------------------
+@router.get("/recall/prompt")
+def recall_prompt(request: Request) -> dict:
+    db = _service(request).db
+    today = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+    adherence_today = db.list_adherence_logs(start_date=today)
+    return {
+        "medication_check_due": len(adherence_today) == 0 and bool(db.list_medications()),
+        "mood_check_due": len(db.list_mood_logs(start_date=today)) == 0,
+    }
+
+
+@router.get("/stats/mood")
+def stats_mood(request: Request, start: datetime | None = None, end: datetime | None = None) -> dict:
+    return _service(request).db.compute_mood_statistics(start_date=start, end_date=end).model_dump(mode="json")
+
+
+@router.get("/stats/adherence")
+def stats_adherence(request: Request, start: datetime | None = None, end: datetime | None = None) -> dict:
+    return _service(request).db.compute_adherence_statistics(start_date=start, end_date=end).model_dump(mode="json")
+
+
+@router.get("/stats/side-effects")
+def stats_side_effects(request: Request, start: datetime | None = None, end: datetime | None = None) -> dict:
+    return _service(request).db.compute_side_effects_summary(start_date=start, end_date=end).model_dump(mode="json")
+
+
+# -----------------------------------------------------------------------------
+# F8 CSV exports (generated per request, not stored)
+# -----------------------------------------------------------------------------
+@router.post("/export/csv/{kind}")
+def export_csv(
+    kind: Literal["mood", "adherence", "side-effects"],
+    request: Request,
+    start: datetime | None = None,
+    end: datetime | None = None,
+) -> Response:
+    db = _service(request).db
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    if kind == "mood":
+        writer.writerow(["timestamp", "valence", "arousal", "emotion_label", "note"])
+        for m in db.list_mood_logs(start_date=start, end_date=end):
+            writer.writerow([m.timestamp.isoformat(), m.valence, m.arousal, m.emotion_label or "", m.note])
+    elif kind == "adherence":
+        writer.writerow(["timestamp", "medication", "taken", "side_effects_note"])
+        for a in db.list_adherence_logs(start_date=start, end_date=end):
+            writer.writerow([a.timestamp.isoformat(), a.medication_name, a.taken, a.side_effects_note])
+    else:
+        writer.writerow(["timestamp", "medications", "side_effects_text", "severity"])
+        for s in db.list_side_effects(start_date=start, end_date=end):
+            writer.writerow([s.timestamp.isoformat(), ";".join(s.medications), s.side_effects_text, s.severity or ""])
+    return Response(
+        content=buffer.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="pebble-{kind}.csv"'},
+    )
+
+
+# -----------------------------------------------------------------------------
+# R1 Appointments and editable, source-cited review cards
+# -----------------------------------------------------------------------------
+@router.get("/appointments")
+def list_appointments(request: Request) -> list[dict]:
+    return [a.model_dump(mode="json") for a in _service(request).db.list_appointments()]
+
+
+@router.post("/appointments", status_code=201)
+def add_appointment(payload: AppointmentIn, request: Request) -> dict:
+    appt = Appointment(**payload.model_dump())
+    _service(request).db.create_appointment(appt)
+    return appt.model_dump(mode="json")
+
+
+@router.get("/appointments/{appointment_id}/pre-visit-status")
+def pre_visit_status(appointment_id: str, request: Request, as_of: datetime | None = None) -> dict:
+    service = _service(request)
+    appt = service.db.get_appointment(appointment_id)
+    if appt is None:
+        raise _not_found("Appointment")
+    return {
+        "appointment_id": appointment_id,
+        "in_pre_visit_window": service.is_in_pre_visit_window(appt, as_of=as_of),
+        "window_min_days": appt.reminder_window_min_days,
+        "window_max_days": appt.reminder_window_max_days,
+    }
+
+
+@router.post("/appointments/{appointment_id}/review-card", status_code=201)
+def create_review_card(appointment_id: str, request: Request, lookback_days: int = Query(default=30, ge=1, le=365)) -> dict:
+    service = _service(request)
+    if service.db.get_appointment(appointment_id) is None:
+        raise _not_found("Appointment")
+    card = service.generate_pre_visit_review_card(appointment_id=appointment_id, lookback_days=lookback_days)
+    return card.model_dump(mode="json")
+
+
+@router.get("/review-cards/{card_id}")
+def get_review_card(card_id: str, request: Request) -> dict:
+    card = _service(request).db.get_review_card(card_id)
+    if card is None:
+        raise _not_found("Review card")
+    return card.model_dump(mode="json")
+
+
+@router.patch("/review-cards/{card_id}/fields/{field_id}")
+def edit_field(card_id: str, field_id: str, payload: FieldEditIn, request: Request) -> dict:
+    try:
+        card = _service(request).edit_review_card_field(card_id, field_id, payload.new_value, annotation=payload.annotation)
+    except AntiGuiltViolationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise _not_found(str(exc)) from exc
+    return card.model_dump(mode="json")
+
+
+@router.post("/review-cards/{card_id}/fields/{field_id}/redact")
+def redact_field(card_id: str, field_id: str, payload: RedactIn, request: Request) -> dict:
+    try:
+        card = _service(request).redact_review_card_field(card_id, field_id, redact=payload.redact)
+    except AntiGuiltViolationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise _not_found(str(exc)) from exc
+    return card.model_dump(mode="json")
+
+
+@router.patch("/review-cards/{card_id}/annotations")
+def annotate_card(card_id: str, payload: AnnotationIn, request: Request) -> dict:
+    try:
+        card = _service(request).annotate_review_card(card_id, payload.annotations)
+    except AntiGuiltViolationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise _not_found(str(exc)) from exc
+    return card.model_dump(mode="json")
+
+
+@router.get("/review-cards/{card_id}/edits")
+def list_card_edits(card_id: str, request: Request) -> list[dict]:
+    if _service(request).db.get_review_card(card_id) is None:
+        raise _not_found("Review card")
+    return [e.model_dump(mode="json") for e in _service(request).db.list_review_card_edits(card_id)]
+
+
+# -----------------------------------------------------------------------------
+# R2 Psychiatrist packet (XeLaTeX via latexmk -xelatex)
+# -----------------------------------------------------------------------------
+def _build_tex(request: Request, card_id: str, paper_size: str) -> str:
+    """Build packet source for a card. The data window is the card's lookback (default 30 days)."""
+    service = _service(request)
+    card = service.db.get_review_card(card_id)
+    if card is None:
+        raise _not_found("Review card")
+    appt = service.db.get_appointment(card.appointment_id)
+    if appt is None:
+        raise _not_found("Appointment")
+    start = card.created_at - timedelta(days=PACKET_LOOKBACK_DAYS)
+    end = card.created_at
+    db = service.db
+    return PsychiatristPacketGenerator().generate_latex(
+        card=card,
+        appointment=appt,
+        medications=db.list_medications(active_only=True),
+        mood_stats=db.compute_mood_statistics(start_date=start, end_date=end),
+        adherence_stats=db.compute_adherence_statistics(start_date=start, end_date=end),
+        side_effects_summary=db.compute_side_effects_summary(start_date=start, end_date=end),
+        paper_size=paper_size,
+    )
+
+
+@router.post("/review-cards/{card_id}/packet/latex", response_class=PlainTextResponse)
+def packet_latex(
+    card_id: str,
+    request: Request,
+    paper_size: Literal["a4", "letter"] = "a4",
+) -> PlainTextResponse:
+    tex = _build_tex(request, card_id, paper_size)
+    return PlainTextResponse(tex, media_type="application/x-tex")
+
+
+@router.post("/review-cards/{card_id}/packet/pdf")
+def packet_pdf(
+    card_id: str,
+    request: Request,
+    paper_size: Literal["a4", "letter"] = "a4",
+) -> FileResponse:
+    tex = _build_tex(request, card_id, paper_size)
+    out_dir = Path(tempfile.mkdtemp(prefix="pebble-packet-"))
+    try:
+        pdf = PsychiatristPacketGenerator().compile_pdf(
+            tex, output_dir=out_dir, base_name=f"psychiatrist-packet-{card_id}"
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail="latexmk -xelatex failed; see server log") from exc
+    return FileResponse(pdf, media_type="application/pdf", filename=pdf.name)

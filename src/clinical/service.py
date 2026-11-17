@@ -13,6 +13,7 @@ from .models import (
     Medication,
     MedicationAdherenceLog,
     MoodLog,
+    ReviewCardEditEntry,
     ReviewCardField,
     SideEffectLog,
     SourceCitation,
@@ -283,20 +284,27 @@ class ClinicalService:
         assert_anti_guilt(annotation)
         assert_anti_guilt(str(new_value))
 
-        matched = False
-        for f in card.fields:
-            if f.field_id == field_id:
-                f.edited_value = new_value
-                f.is_edited = True
-                if annotation:
-                    f.annotation = annotation
-                matched = True
-                break
-
-        if not matched:
+        target = next((f for f in card.fields if f.field_id == field_id), None)
+        if target is None:
             raise ValueError(f"Field '{field_id}' not found in review card '{card_id}'")
 
-        card.updated_at = datetime.now(UTC)
+        now = datetime.now(UTC)
+        entry = ReviewCardEditEntry(
+            card_id=card_id,
+            field_id=field_id,
+            previous_value=target.edited_value,
+            new_value=new_value,
+            annotation=annotation,
+            timestamp=now,
+        )
+        target.edited_value = new_value
+        target.is_edited = True
+        if annotation:
+            target.annotation = annotation
+
+        card.edit_history.append(entry)
+        card.updated_at = now
+        self.db.log_review_card_edit(entry)
         self.db.save_review_card(card)
         return card
 

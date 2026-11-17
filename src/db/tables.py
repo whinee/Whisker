@@ -262,3 +262,19 @@ class ReviewCardRow(SQLModel, table=True):
         default="", sa_column_kwargs={"server_default": ""}
     )
     card_data_json: str
+
+
+class ReviewCardEditLogRow(SQLModel, table=True):
+    """Append-only R1 edit log. The app never updates or deletes these rows."""
+
+    __tablename__ = "review_card_edit_logs"
+
+    edit_id: str = Field(primary_key=True)
+    card_id: str = Field(
+        foreign_key="review_cards.card_id", ondelete="CASCADE", index=True
+    )
+    field_id: str = Field(index=True)
+    previous_value_json: str
+    new_value_json: str
+    annotation: str = Field(default="", sa_column_kwargs={"server_default": ""})
+    timestamp: str = Field(index=True)

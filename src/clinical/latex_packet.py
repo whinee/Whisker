@@ -37,6 +37,17 @@ def escape_latex(text: str) -> str:
     return text
 
 
+_PAPER_OPTIONS: dict[str, str] = {"a4": "a4paper", "letter": "letterpaper"}
+
+
+def _paper_option(paper_size: str) -> str:
+    """Map ``"a4"`` or ``"letter"`` to the documentclass paper option. Other values raise ValueError."""
+    key = paper_size.strip().lower()
+    if key not in _PAPER_OPTIONS:
+        raise ValueError(f"Unsupported paper size '{paper_size}'; use 'a4' or 'letter'")
+    return _PAPER_OPTIONS[key]
+
+
 class PsychiatristPacketGenerator:
     """Generates source-cited XeLaTeX clinical summary packets and compiles them to PDF via latexmk."""
 
@@ -52,13 +63,15 @@ class PsychiatristPacketGenerator:
         adherence_stats: AdherenceStatistics,
         side_effects_summary: SideEffectSummary,
         patient_lived_name: str = "Lyra Phasma",
+        paper_size: str = "a4",
     ) -> str:
         """
         Build a clean, accessible, source-cited XeLaTeX document string.
 
-        Excludes any fields marked as is_redacted by the patient in WhiskerWork.
+        ``paper_size`` is ``"a4"`` or ``"letter"``. Excludes any fields marked as is_redacted by the patient in WhiskerWork.
         Preserves audit annotations and displays source citations for each metric block.
         """
+        paper_option = _paper_option(paper_size)
         visit_date_str = appointment.visit_date.strftime("%B %d, %Y (%H:%M)")
         prep_date_str = card.created_at.strftime("%B %d, %Y")
 
@@ -120,7 +133,7 @@ class PsychiatristPacketGenerator:
             items_str = "\n".join(audit_items)
             audit_block = f"\\noindent\\textbf{{Patient WhiskerWork Review Adjustments:}}\n\\begin{{itemize}}[noitemsep]\n{items_str}\n\\end{{itemize}}\n\\vspace{{3mm}}"
 
-        tex_template = f"""\\documentclass[11pt,a4paper]{{article}}
+        tex_template = f"""\\documentclass[11pt,{paper_option}]{{article}}
 \\usepackage{{fontspec}}
 \\usepackage[margin=18mm]{{geometry}}
 \\usepackage{{booktabs}}

@@ -1,16 +1,33 @@
-"""SQLite persistence engine and analytical aggregations for Pebble Clinical."""
+"""SQLModel persistence and analytical aggregations for Pebble Clinical.
+
+Tables are defined in ``models.py`` and created only through the Alembic tree in
+``src/clinical/migrations``. Never add ad-hoc DDL here.
+"""
 
 from __future__ import annotations
 
 import json
-import sqlite3
 import statistics
-import threading
 from datetime import UTC, datetime
 from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 
+from sqlalchemy import Engine
+from sqlmodel import Session, select
+
+from src.db.tables import (
+    ClinicalAppointmentRow,
+    EnergySleepLogRow,
+    MedicationAdherenceRow,
+    MedicationRow,
+    MoodLogRow,
+    ReviewCardEditLogRow,
+    ReviewCardRow,
+    SideEffectLogRow,
+)
+
+from .db import make_engine, migrate
 from .models import (
     AdherenceStatistics,
     Appointment,
@@ -21,104 +38,11 @@ from .models import (
     MedicationAdherenceLog,
     MoodLog,
     MoodStatistics,
+    ReviewCardEditEntry,
     SideEffectLog,
     SideEffectSummary,
     SourceCitation,
     WhiskerWorkReviewCard,
-)
-
-CLINICAL_SCHEMA_STATEMENTS: tuple[str, ...] = (
-    """
-    CREATE TABLE IF NOT EXISTS medications (
-        medication_id TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
-        dosage_amount REAL NOT NULL,
-        dosage_unit TEXT NOT NULL,
-        freq_every INTEGER NOT NULL,
-        freq_unit TEXT NOT NULL,
-        freq_times_per INTEGER NOT NULL,
-        is_active INTEGER NOT NULL DEFAULT 1,
-        notes TEXT NOT NULL DEFAULT '',
-        created_at TEXT NOT NULL
-    );
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS mood_logs (
-        log_id TEXT PRIMARY KEY,
-        timestamp TEXT NOT NULL,
-        valence REAL NOT NULL,
-        arousal REAL NOT NULL,
-        emotion_label TEXT,
-        note TEXT NOT NULL DEFAULT '',
-        energy REAL,
-        sleep_hours REAL,
-        custom_date TEXT
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_mood_logs_timestamp ON mood_logs(timestamp);",
-    """
-    CREATE TABLE IF NOT EXISTS medication_adherence (
-        log_id TEXT PRIMARY KEY,
-        medication_id TEXT,
-        medication_name TEXT NOT NULL,
-        taken INTEGER NOT NULL,
-        side_effects_note TEXT NOT NULL DEFAULT '',
-        timestamp TEXT NOT NULL,
-        custom_date TEXT,
-        FOREIGN KEY (medication_id) REFERENCES medications(medication_id) ON DELETE SET NULL
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_med_adherence_timestamp ON medication_adherence(timestamp);",
-    """
-    CREATE TABLE IF NOT EXISTS side_effect_logs (
-        log_id TEXT PRIMARY KEY,
-        timestamp TEXT NOT NULL,
-        medications_json TEXT NOT NULL,
-        side_effects_text TEXT NOT NULL,
-        severity TEXT,
-        custom_date TEXT
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_side_effects_timestamp ON side_effect_logs(timestamp);",
-    """
-    CREATE TABLE IF NOT EXISTS energy_sleep_logs (
-        log_id TEXT PRIMARY KEY,
-        timestamp TEXT NOT NULL,
-        energy_level REAL NOT NULL DEFAULT 0.5,
-        sleep_hours REAL NOT NULL DEFAULT 8.0,
-        notes TEXT NOT NULL DEFAULT '',
-        custom_date TEXT
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_energy_sleep_timestamp ON energy_sleep_logs(timestamp);",
-    """
-    CREATE TABLE IF NOT EXISTS clinical_appointments (
-        appointment_id TEXT PRIMARY KEY,
-        visit_date TEXT NOT NULL,
-        clinician_name TEXT NOT NULL,
-        clinician_title TEXT NOT NULL DEFAULT 'Psychiatrist',
-        clinic_location TEXT NOT NULL DEFAULT '',
-        reminder_min_days INTEGER NOT NULL DEFAULT 3,
-        reminder_max_days INTEGER NOT NULL DEFAULT 5,
-        notes TEXT NOT NULL DEFAULT '',
-        created_at TEXT NOT NULL
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_appointments_visit_date ON clinical_appointments(visit_date);",
-    """
-    CREATE TABLE IF NOT EXISTS review_cards (
-        card_id TEXT PRIMARY KEY,
-        appointment_id TEXT NOT NULL,
-        title TEXT NOT NULL,
-        status TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        general_annotations TEXT NOT NULL DEFAULT '',
-        card_data_json TEXT NOT NULL,
-        FOREIGN KEY (appointment_id) REFERENCES clinical_appointments(appointment_id) ON DELETE CASCADE
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_review_cards_appt ON review_cards(appointment_id);",
 )
 
 
@@ -138,33 +62,27 @@ def _parse_iso(s: str) -> datetime:
         return datetime.now(UTC)
 
 
+def _range_clauses(
+    column: Any, start_date: datetime | None, end_date: datetime | None
+) -> list[Any]:
+    clauses: list[Any] = []
+    if start_date:
+        clauses.append(column >= _format_iso(start_date))
+    if end_date:
+        clauses.append(column <= _format_iso(end_date))
+    return clauses
+
+
 class ClinicalDatabase:
-    """Thread-safe SQLite database manager for pebble_clinical."""
+    """SQLModel database manager for Pebble Clinical. Schema comes from Alembic migrations."""
 
     def __init__(self, db_path: str | Path = ":memory:") -> None:
         self.db_path = str(db_path)
-        self._local = threading.local()
-        self._lock = threading.Lock()
-        if self.db_path != ":memory:":
-            Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
+        self.engine: Engine = make_engine(db_path)
         self.init_schema()
 
-    def _get_connection(self) -> sqlite3.Connection:
-        conn = getattr(self._local, "conn", None)
-        if conn is None:
-            conn = sqlite3.connect(self.db_path, check_same_thread=False)
-            conn.row_factory = sqlite3.Row
-            conn.execute("PRAGMA foreign_keys = ON;")
-            if self.db_path != ":memory:":
-                conn.execute("PRAGMA journal_mode = WAL;")
-            self._local.conn = conn
-        return conn
-
     def close(self) -> None:
-        conn = getattr(self._local, "conn", None)
-        if conn is not None:
-            conn.close()
-            self._local.conn = None
+        self.engine.dispose()
 
     def __enter__(self) -> Self:
         return self
@@ -178,97 +96,78 @@ class ClinicalDatabase:
         self.close()
 
     def init_schema(self) -> None:
-        """Apply all schema statements."""
-        with self._lock:
-            conn = self._get_connection()
-            with conn:
-                for stmt in CLINICAL_SCHEMA_STATEMENTS:
-                    conn.execute(stmt)
+        """Upgrade the clinical schema to Alembic head."""
+        migrate(self.engine)
+
+    def _session(self) -> Session:
+        return Session(self.engine, expire_on_commit=False)
 
     # -------------------------------------------------------------------------
     # Medication CRUD
     # -------------------------------------------------------------------------
     def create_medication(self, med: Medication) -> str:
-        conn = self._get_connection()
-        with conn:
-            conn.execute(
-                """
-                INSERT INTO medications (
-                    medication_id, name, dosage_amount, dosage_unit,
-                    freq_every, freq_unit, freq_times_per, is_active, notes, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-                """,
-                (
-                    med.medication_id,
-                    med.name,
-                    med.dosage.amount,
-                    med.dosage.unit,
-                    med.frequency.every,
-                    med.frequency.unit,
-                    med.frequency.times_per,
-                    1 if med.is_active else 0,
-                    med.notes,
-                    _format_iso(med.created_at),
-                ),
+        with self._session() as session:
+            session.add(
+                MedicationRow(
+                    medication_id=med.medication_id,
+                    name=med.name,
+                    dosage_amount=med.dosage.amount,
+                    dosage_unit=med.dosage.unit,
+                    freq_every=med.frequency.every,
+                    freq_unit=med.frequency.unit,
+                    freq_times_per=med.frequency.times_per,
+                    is_active=int(med.is_active),
+                    notes=med.notes,
+                    created_at=_format_iso(med.created_at),
+                )
             )
+            session.commit()
         return med.medication_id
 
-    def get_medication(self, med_id: str) -> Medication | None:
-        conn = self._get_connection()
-        row = conn.execute("SELECT * FROM medications WHERE medication_id = ?;", (med_id,)).fetchone()
-        if not row:
-            return None
+    @staticmethod
+    def _medication_from_row(r: MedicationRow) -> Medication:
         return Medication(
-            medication_id=row["medication_id"],
-            name=row["name"],
-            dosage=Dosage(amount=row["dosage_amount"], unit=row["dosage_unit"]),
-            frequency=Frequency(every=row["freq_every"], unit=row["freq_unit"], times_per=row["freq_times_per"]),
-            is_active=bool(row["is_active"]),
-            notes=row["notes"],
-            created_at=_parse_iso(row["created_at"]),
+            medication_id=r.medication_id,
+            name=r.name,
+            dosage=Dosage(amount=r.dosage_amount, unit=r.dosage_unit),
+            frequency=Frequency(every=r.freq_every, unit=r.freq_unit, times_per=r.freq_times_per),
+            is_active=bool(r.is_active),
+            notes=r.notes,
+            created_at=_parse_iso(r.created_at),
         )
 
+    def get_medication(self, med_id: str) -> Medication | None:
+        with self._session() as session:
+            row = session.get(MedicationRow, med_id)
+            return self._medication_from_row(row) if row else None
+
     def list_medications(self, active_only: bool = True) -> list[Medication]:
-        conn = self._get_connection()
-        query = "SELECT * FROM medications" + (" WHERE is_active = 1" if active_only else "") + " ORDER BY name ASC;"
-        rows = conn.execute(query).fetchall()
-        return [
-            Medication(
-                medication_id=r["medication_id"],
-                name=r["name"],
-                dosage=Dosage(amount=r["dosage_amount"], unit=r["dosage_unit"]),
-                frequency=Frequency(every=r["freq_every"], unit=r["freq_unit"], times_per=r["freq_times_per"]),
-                is_active=bool(r["is_active"]),
-                notes=r["notes"],
-                created_at=_parse_iso(r["created_at"]),
-            )
-            for r in rows
-        ]
+        statement = select(MedicationRow)
+        if active_only:
+            statement = statement.where(MedicationRow.is_active == True)
+        statement = statement.order_by(MedicationRow.name)
+        with self._session() as session:
+            return [self._medication_from_row(r) for r in session.exec(statement).all()]
 
     # -------------------------------------------------------------------------
     # Mood Logging CRUD
     # -------------------------------------------------------------------------
     def log_mood(self, log: MoodLog) -> str:
-        conn = self._get_connection()
-        with conn:
-            conn.execute(
-                """
-                INSERT INTO mood_logs (
-                    log_id, timestamp, valence, arousal, emotion_label, note, energy, sleep_hours, custom_date
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
-                """,
-                (
-                    log.log_id,
-                    _format_iso(log.timestamp),
-                    log.valence,
-                    log.arousal,
-                    log.emotion_label,
-                    log.note,
-                    log.energy,
-                    log.sleep_hours,
-                    log.custom_date,
-                ),
+        with self._session() as session:
+            session.add(
+                MoodLogRow(
+                    log_id=log.log_id,
+                    timestamp=_format_iso(log.timestamp),
+                    valence=log.valence,
+                    arousal=log.arousal,
+                    emotion_label=log.emotion_label,
+                    note=log.note,
+                    energy=log.energy,
+                    sleep_hours=log.sleep_hours,
+                    custom_date=log.custom_date,
+                )
             )
+            session.commit()
         return log.log_id
 
     def list_mood_logs(
@@ -276,33 +175,23 @@ class ClinicalDatabase:
         start_date: datetime | None = None,
         end_date: datetime | None = None,
     ) -> list[MoodLog]:
-        conn = self._get_connection()
-        clauses: list[str] = []
-        params: list[Any] = []
-        if start_date:
-            clauses.append("timestamp >= ?")
-            params.append(_format_iso(start_date))
-        if end_date:
-            clauses.append("timestamp <= ?")
-            params.append(_format_iso(end_date))
-
-        query = "SELECT * FROM mood_logs"
-        if clauses:
-            query += " WHERE " + " AND ".join(clauses)
-        query += " ORDER BY timestamp ASC;"
-
-        rows = conn.execute(query, params).fetchall()
+        statement = select(MoodLogRow)
+        for clause in _range_clauses(MoodLogRow.timestamp, start_date, end_date):
+            statement = statement.where(clause)
+        statement = statement.order_by(MoodLogRow.timestamp)
+        with self._session() as session:
+            rows = session.exec(statement).all()
         return [
             MoodLog(
-                log_id=r["log_id"],
-                timestamp=_parse_iso(r["timestamp"]),
-                valence=r["valence"],
-                arousal=r["arousal"],
-                emotion_label=r["emotion_label"],
-                note=r["note"],
-                energy=r["energy"],
-                sleep_hours=r["sleep_hours"],
-                custom_date=r["custom_date"],
+                log_id=r.log_id,
+                timestamp=_parse_iso(r.timestamp),
+                valence=r.valence,
+                arousal=r.arousal,
+                emotion_label=r.emotion_label,
+                note=r.note,
+                energy=r.energy,
+                sleep_hours=r.sleep_hours,
+                custom_date=r.custom_date,
             )
             for r in rows
         ]
@@ -311,24 +200,19 @@ class ClinicalDatabase:
     # Medication Adherence Logging CRUD
     # -------------------------------------------------------------------------
     def log_adherence(self, log: MedicationAdherenceLog) -> str:
-        conn = self._get_connection()
-        with conn:
-            conn.execute(
-                """
-                INSERT INTO medication_adherence (
-                    log_id, medication_id, medication_name, taken, side_effects_note, timestamp, custom_date
-                ) VALUES (?, ?, ?, ?, ?, ?, ?);
-                """,
-                (
-                    log.log_id,
-                    log.medication_id,
-                    log.medication_name,
-                    1 if log.taken else 0,
-                    log.side_effects_note,
-                    _format_iso(log.timestamp),
-                    log.custom_date,
-                ),
+        with self._session() as session:
+            session.add(
+                MedicationAdherenceRow(
+                    log_id=log.log_id,
+                    medication_id=log.medication_id,
+                    medication_name=log.medication_name,
+                    taken=int(log.taken),
+                    side_effects_note=log.side_effects_note,
+                    timestamp=_format_iso(log.timestamp),
+                    custom_date=log.custom_date,
+                )
             )
+            session.commit()
         return log.log_id
 
     def list_adherence_logs(
@@ -337,34 +221,23 @@ class ClinicalDatabase:
         end_date: datetime | None = None,
         medication_id: str | None = None,
     ) -> list[MedicationAdherenceLog]:
-        conn = self._get_connection()
-        clauses: list[str] = []
-        params: list[Any] = []
-        if start_date:
-            clauses.append("timestamp >= ?")
-            params.append(_format_iso(start_date))
-        if end_date:
-            clauses.append("timestamp <= ?")
-            params.append(_format_iso(end_date))
+        statement = select(MedicationAdherenceRow)
+        for clause in _range_clauses(MedicationAdherenceRow.timestamp, start_date, end_date):
+            statement = statement.where(clause)
         if medication_id:
-            clauses.append("medication_id = ?")
-            params.append(medication_id)
-
-        query = "SELECT * FROM medication_adherence"
-        if clauses:
-            query += " WHERE " + " AND ".join(clauses)
-        query += " ORDER BY timestamp ASC;"
-
-        rows = conn.execute(query, params).fetchall()
+            statement = statement.where(MedicationAdherenceRow.medication_id == medication_id)
+        statement = statement.order_by(MedicationAdherenceRow.timestamp)
+        with self._session() as session:
+            rows = session.exec(statement).all()
         return [
             MedicationAdherenceLog(
-                log_id=r["log_id"],
-                medication_id=r["medication_id"],
-                medication_name=r["medication_name"],
-                taken=bool(r["taken"]),
-                side_effects_note=r["side_effects_note"],
-                timestamp=_parse_iso(r["timestamp"]),
-                custom_date=r["custom_date"],
+                log_id=r.log_id,
+                medication_id=r.medication_id,
+                medication_name=r.medication_name,
+                taken=bool(r.taken),
+                side_effects_note=r.side_effects_note,
+                timestamp=_parse_iso(r.timestamp),
+                custom_date=r.custom_date,
             )
             for r in rows
         ]
@@ -373,23 +246,18 @@ class ClinicalDatabase:
     # Side Effects Logging CRUD
     # -------------------------------------------------------------------------
     def log_side_effect(self, log: SideEffectLog) -> str:
-        conn = self._get_connection()
-        with conn:
-            conn.execute(
-                """
-                INSERT INTO side_effect_logs (
-                    log_id, timestamp, medications_json, side_effects_text, severity, custom_date
-                ) VALUES (?, ?, ?, ?, ?, ?);
-                """,
-                (
-                    log.log_id,
-                    _format_iso(log.timestamp),
-                    json.dumps(log.medications),
-                    log.side_effects_text,
-                    log.severity,
-                    log.custom_date,
-                ),
+        with self._session() as session:
+            session.add(
+                SideEffectLogRow(
+                    log_id=log.log_id,
+                    timestamp=_format_iso(log.timestamp),
+                    medications_json=json.dumps(log.medications),
+                    side_effects_text=log.side_effects_text,
+                    severity=log.severity,
+                    custom_date=log.custom_date,
+                )
             )
+            session.commit()
         return log.log_id
 
     def list_side_effects(
@@ -398,35 +266,25 @@ class ClinicalDatabase:
         end_date: datetime | None = None,
         medication: str | None = None,
     ) -> list[SideEffectLog]:
-        conn = self._get_connection()
-        clauses: list[str] = []
-        params: list[Any] = []
-        if start_date:
-            clauses.append("timestamp >= ?")
-            params.append(_format_iso(start_date))
-        if end_date:
-            clauses.append("timestamp <= ?")
-            params.append(_format_iso(end_date))
-
-        query = "SELECT * FROM side_effect_logs"
-        if clauses:
-            query += " WHERE " + " AND ".join(clauses)
-        query += " ORDER BY timestamp ASC;"
-
-        rows = conn.execute(query, params).fetchall()
+        statement = select(SideEffectLogRow)
+        for clause in _range_clauses(SideEffectLogRow.timestamp, start_date, end_date):
+            statement = statement.where(clause)
+        statement = statement.order_by(SideEffectLogRow.timestamp)
+        with self._session() as session:
+            rows = session.exec(statement).all()
         results: list[SideEffectLog] = []
         for r in rows:
-            meds: list[str] = json.loads(r["medications_json"])
+            meds: list[str] = json.loads(r.medications_json)
             if medication and medication not in meds:
                 continue
             results.append(
                 SideEffectLog(
-                    log_id=r["log_id"],
-                    timestamp=_parse_iso(r["timestamp"]),
+                    log_id=r.log_id,
+                    timestamp=_parse_iso(r.timestamp),
                     medications=meds,
-                    side_effects_text=r["side_effects_text"],
-                    severity=r["severity"],
-                    custom_date=r["custom_date"],
+                    side_effects_text=r.side_effects_text,
+                    severity=r.severity,
+                    custom_date=r.custom_date,
                 )
             )
         return results
@@ -435,23 +293,18 @@ class ClinicalDatabase:
     # Energy and Sleep Logging CRUD
     # -------------------------------------------------------------------------
     def log_energy_sleep(self, log: EnergySleepLog) -> str:
-        conn = self._get_connection()
-        with conn:
-            conn.execute(
-                """
-                INSERT INTO energy_sleep_logs (
-                    log_id, timestamp, energy_level, sleep_hours, notes, custom_date
-                ) VALUES (?, ?, ?, ?, ?, ?);
-                """,
-                (
-                    log.log_id,
-                    _format_iso(log.timestamp),
-                    log.energy_level,
-                    log.sleep_hours,
-                    log.notes,
-                    log.custom_date,
-                ),
+        with self._session() as session:
+            session.add(
+                EnergySleepLogRow(
+                    log_id=log.log_id,
+                    timestamp=_format_iso(log.timestamp),
+                    energy_level=log.energy_level,
+                    sleep_hours=log.sleep_hours,
+                    notes=log.notes,
+                    custom_date=log.custom_date,
+                )
             )
+            session.commit()
         return log.log_id
 
     def list_energy_sleep_logs(
@@ -459,30 +312,20 @@ class ClinicalDatabase:
         start_date: datetime | None = None,
         end_date: datetime | None = None,
     ) -> list[EnergySleepLog]:
-        conn = self._get_connection()
-        clauses: list[str] = []
-        params: list[Any] = []
-        if start_date:
-            clauses.append("timestamp >= ?")
-            params.append(_format_iso(start_date))
-        if end_date:
-            clauses.append("timestamp <= ?")
-            params.append(_format_iso(end_date))
-
-        query = "SELECT * FROM energy_sleep_logs"
-        if clauses:
-            query += " WHERE " + " AND ".join(clauses)
-        query += " ORDER BY timestamp ASC;"
-
-        rows = conn.execute(query, params).fetchall()
+        statement = select(EnergySleepLogRow)
+        for clause in _range_clauses(EnergySleepLogRow.timestamp, start_date, end_date):
+            statement = statement.where(clause)
+        statement = statement.order_by(EnergySleepLogRow.timestamp)
+        with self._session() as session:
+            rows = session.exec(statement).all()
         return [
             EnergySleepLog(
-                log_id=r["log_id"],
-                timestamp=_parse_iso(r["timestamp"]),
-                energy_level=r["energy_level"],
-                sleep_hours=r["sleep_hours"],
-                notes=r["notes"],
-                custom_date=r["custom_date"],
+                log_id=r.log_id,
+                timestamp=_parse_iso(r.timestamp),
+                energy_level=r.energy_level,
+                sleep_hours=r.sleep_hours,
+                notes=r.notes,
+                custom_date=r.custom_date,
             )
             for r in rows
         ]
@@ -491,106 +334,118 @@ class ClinicalDatabase:
     # Appointments CRUD
     # -------------------------------------------------------------------------
     def create_appointment(self, appt: Appointment) -> str:
-        conn = self._get_connection()
-        with conn:
-            conn.execute(
-                """
-                INSERT INTO clinical_appointments (
-                    appointment_id, visit_date, clinician_name, clinician_title,
-                    clinic_location, reminder_min_days, reminder_max_days, notes, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
-                """,
-                (
-                    appt.appointment_id,
-                    _format_iso(appt.visit_date),
-                    appt.clinician_name,
-                    appt.clinician_title,
-                    appt.clinic_location,
-                    appt.reminder_window_min_days,
-                    appt.reminder_window_max_days,
-                    appt.notes,
-                    _format_iso(appt.created_at),
-                ),
+        with self._session() as session:
+            session.add(
+                ClinicalAppointmentRow(
+                    appointment_id=appt.appointment_id,
+                    visit_date=_format_iso(appt.visit_date),
+                    clinician_name=appt.clinician_name,
+                    clinician_title=appt.clinician_title,
+                    clinic_location=appt.clinic_location,
+                    reminder_min_days=appt.reminder_window_min_days,
+                    reminder_max_days=appt.reminder_window_max_days,
+                    notes=appt.notes,
+                    created_at=_format_iso(appt.created_at),
+                )
             )
+            session.commit()
         return appt.appointment_id
 
-    def get_appointment(self, appt_id: str) -> Appointment | None:
-        conn = self._get_connection()
-        row = conn.execute("SELECT * FROM clinical_appointments WHERE appointment_id = ?;", (appt_id,)).fetchone()
-        if not row:
-            return None
+    @staticmethod
+    def _appointment_from_row(r: ClinicalAppointmentRow) -> Appointment:
         return Appointment(
-            appointment_id=row["appointment_id"],
-            visit_date=_parse_iso(row["visit_date"]),
-            clinician_name=row["clinician_name"],
-            clinician_title=row["clinician_title"],
-            clinic_location=row["clinic_location"],
-            reminder_window_min_days=row["reminder_min_days"],
-            reminder_window_max_days=row["reminder_max_days"],
-            notes=row["notes"],
-            created_at=_parse_iso(row["created_at"]),
+            appointment_id=r.appointment_id,
+            visit_date=_parse_iso(r.visit_date),
+            clinician_name=r.clinician_name,
+            clinician_title=r.clinician_title,
+            clinic_location=r.clinic_location,
+            reminder_window_min_days=r.reminder_min_days,
+            reminder_window_max_days=r.reminder_max_days,
+            notes=r.notes,
+            created_at=_parse_iso(r.created_at),
         )
 
+    def get_appointment(self, appt_id: str) -> Appointment | None:
+        with self._session() as session:
+            row = session.get(ClinicalAppointmentRow, appt_id)
+            return self._appointment_from_row(row) if row else None
+
     def list_appointments(self) -> list[Appointment]:
-        conn = self._get_connection()
-        rows = conn.execute("SELECT * FROM clinical_appointments ORDER BY visit_date ASC;").fetchall()
-        return [
-            Appointment(
-                appointment_id=r["appointment_id"],
-                visit_date=_parse_iso(r["visit_date"]),
-                clinician_name=r["clinician_name"],
-                clinician_title=r["clinician_title"],
-                clinic_location=r["clinic_location"],
-                reminder_window_min_days=r["reminder_min_days"],
-                reminder_window_max_days=r["reminder_max_days"],
-                notes=r["notes"],
-                created_at=_parse_iso(r["created_at"]),
-            )
-            for r in rows
-        ]
+        statement = select(ClinicalAppointmentRow).order_by(ClinicalAppointmentRow.visit_date)
+        with self._session() as session:
+            return [self._appointment_from_row(r) for r in session.exec(statement).all()]
 
     # -------------------------------------------------------------------------
-    # Review Cards Persistence
+    # Review Cards Persistence and Edit Log (R1)
     # -------------------------------------------------------------------------
     def save_review_card(self, card: WhiskerWorkReviewCard) -> str:
-        conn = self._get_connection()
-        data_json = card.model_dump_json()
-        with conn:
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO review_cards (
-                    card_id, appointment_id, title, status, created_at, updated_at, general_annotations, card_data_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
-                """,
-                (
-                    card.card_id,
-                    card.appointment_id,
-                    card.title,
-                    card.status,
-                    _format_iso(card.created_at),
-                    _format_iso(card.updated_at),
-                    card.general_annotations,
-                    data_json,
-                ),
-            )
+        with self._session() as session:
+            row = session.get(ReviewCardRow, card.card_id)
+            if row is None:
+                row = ReviewCardRow(card_id=card.card_id, appointment_id=card.appointment_id, title=card.title, status=card.status, created_at=_format_iso(card.created_at), updated_at=_format_iso(card.updated_at), general_annotations=card.general_annotations, card_data_json=card.model_dump_json())
+            else:
+                row.title = card.title
+                row.status = card.status
+                row.updated_at = _format_iso(card.updated_at)
+                row.general_annotations = card.general_annotations
+                row.card_data_json = card.model_dump_json()
+            session.add(row)
+            session.commit()
         return card.card_id
 
     def get_review_card(self, card_id: str) -> WhiskerWorkReviewCard | None:
-        conn = self._get_connection()
-        row = conn.execute("SELECT card_data_json FROM review_cards WHERE card_id = ?;", (card_id,)).fetchone()
-        if not row:
-            return None
-        return WhiskerWorkReviewCard.model_validate_json(row["card_data_json"])
+        with self._session() as session:
+            row = session.get(ReviewCardRow, card_id)
+            return WhiskerWorkReviewCard.model_validate_json(row.card_data_json) if row else None
 
     def get_review_card_for_appointment(self, appointment_id: str) -> WhiskerWorkReviewCard | None:
-        conn = self._get_connection()
-        row = conn.execute(
-            "SELECT card_data_json FROM review_cards WHERE appointment_id = ? ORDER BY updated_at DESC LIMIT 1;",
-            (appointment_id,),
-        ).fetchone()
-        if not row:
-            return None
-        return WhiskerWorkReviewCard.model_validate_json(row["card_data_json"])
+        statement = (
+            select(ReviewCardRow)
+            .where(ReviewCardRow.appointment_id == appointment_id)
+            .order_by(ReviewCardRow.updated_at.desc())  # type: ignore[attr-defined]
+            .limit(1)
+        )
+        with self._session() as session:
+            row = session.exec(statement).first()
+            return WhiskerWorkReviewCard.model_validate_json(row.card_data_json) if row else None
+
+    def log_review_card_edit(self, entry: ReviewCardEditEntry) -> str:
+        """Append one edit to the edit log. Rows are never updated or deleted."""
+        with self._session() as session:
+            session.add(
+                ReviewCardEditLogRow(
+                    edit_id=entry.edit_id,
+                    card_id=entry.card_id,
+                    field_id=entry.field_id,
+                    previous_value_json=json.dumps(entry.previous_value, default=str),
+                    new_value_json=json.dumps(entry.new_value, default=str),
+                    annotation=entry.annotation,
+                    timestamp=_format_iso(entry.timestamp),
+                )
+            )
+            session.commit()
+        return entry.edit_id
+
+    def list_review_card_edits(self, card_id: str) -> list[ReviewCardEditEntry]:
+        statement = (
+            select(ReviewCardEditLogRow)
+            .where(ReviewCardEditLogRow.card_id == card_id)
+            .order_by(ReviewCardEditLogRow.timestamp)
+        )
+        with self._session() as session:
+            rows = session.exec(statement).all()
+        return [
+            ReviewCardEditEntry(
+                edit_id=r.edit_id,
+                card_id=r.card_id,
+                field_id=r.field_id,
+                previous_value=json.loads(r.previous_value_json),
+                new_value=json.loads(r.new_value_json),
+                annotation=r.annotation,
+                timestamp=_parse_iso(r.timestamp),
+            )
+            for r in rows
+        ]
 
     # -------------------------------------------------------------------------
     # Analytical Aggregations & Source Citations
@@ -777,7 +632,6 @@ class ClinicalDatabase:
             for med in log.medications:
                 by_med.setdefault(med, []).append(note)
 
-        # Aggregate common occurrences
         freq: dict[str, int] = {}
         for note in all_notes:
             freq[note] = freq.get(note, 0) + 1
