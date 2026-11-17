@@ -394,4 +394,18 @@ def test_cooling_off_vault_lifecycle_and_bypass_prevention(tmp_path: Path) -> No
     assert rejected.status == "rejected"
     assert "Realized I do not need it" in rejected.notes
 
+    # 6. WhiskerWork KanbanCard creation
+    card = vault.create_whiskerwork_card(item_unresearched.item_id)
+    assert card.priority == "medium"
+    assert card.assigned_tier == "tier_1"
+    assert "Retro Cyberdeck Keycaps" in card.title
+
     vault.close()
+
+    # 7. Persistence verification: reopen db and verify state survives
+    reopened = CoolingOffVault(db_path=db_file)
+    persisted = reopened.get_item(item_unresearched.item_id)
+    assert persisted is not None
+    assert persisted.status == "unlocked"
+    reopened.close()
+

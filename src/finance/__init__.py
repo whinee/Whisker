@@ -7,6 +7,13 @@ from .cooling_off import (
     calculate_cooldown_duration,
     round_remaining_cooldown,
 )
+from .db import make_engine, migrate
+from .models import (
+    MariBankAccount,
+    MariBankTransaction,
+    SubscriptionRow,
+    VaultItemRow,
+)
 from .receipt_scraper import (
     EmailReceiptScraper,
     GCashBlockedError,
@@ -24,12 +31,18 @@ __all__ = [
     "CoolingOffVault",
     "EmailReceiptScraper",
     "GCashBlockedError",
+    "MariBankAccount",
     "MariBankTracker",
+    "MariBankTransaction",
     "ReceiptTransaction",
     "RenewalAlert",
     "SubscriptionAlarmManager",
     "SubscriptionItem",
+    "SubscriptionRow",
     "VaultItem",
+    "VaultItemRow",
     "calculate_cooldown_duration",
+    "make_engine",
+    "migrate",
     "round_remaining_cooldown",
 ]

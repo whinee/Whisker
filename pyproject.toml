@@ -9,11 +9,16 @@ authors = [
     { name = "Lyra Phasma <whinyaan@disroot.org>" },
 ]
 dependencies = [
+    "aiosqlite>=0.20.0",
+    "alembic>=1.13.0",
+    "psycopg[binary]>=3.2.0",
     "pyyaml>=6.0.0",
+    "sqlmodel>=0.0.50",
 ]
 
 [project.scripts]
 whisker = "whisker.cli:main"
+whisker-backup = "whisker.backup.governor:main"
 
 [build-system]
 build-backend = "setuptools.build_meta"

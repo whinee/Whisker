@@ -2,15 +2,20 @@
 
 Enforces MariBank as the primary payment channel, blocks GCash per security
 specifications, parses transaction receipts, and tracks account balance.
+Persistence uses SQLModel tables created by the finance Alembic migrations.
 """
 
 from __future__ import annotations
 
 import re
-import sqlite3
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+
+from sqlmodel import Session, select
+
+from .db import make_engine, migrate
+from .models import MariBankAccount, MariBankTransaction, utc
 
 
 class GCashBlockedError(PermissionError):
@@ -32,116 +37,79 @@ class ReceiptTransaction:
 
 
 class MariBankTracker:
-    """Maintains MariBank account balance and records transaction history in SQLite."""
+    """Maintains MariBank account balance and records transaction history."""
 
     def __init__(self, db_path: str | Path | None = None, initial_balance: float = 0.0) -> None:
         self.db_path = str(db_path) if db_path else ":memory:"
-        self._conn = sqlite3.connect(self.db_path)
-        self._conn.row_factory = sqlite3.Row
-        self._init_db(initial_balance)
-
-    def _init_db(self, initial_balance: float) -> None:
-        with self._conn:
-            self._conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS maribank_account (
-                    id INTEGER PRIMARY KEY CHECK (id = 1),
-                    balance REAL NOT NULL,
-                    updated_at TEXT NOT NULL
-                );
-                """
-            )
-            self._conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS maribank_transactions (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    transaction_id TEXT,
-                    merchant TEXT NOT NULL,
-                    amount REAL NOT NULL,
-                    currency TEXT NOT NULL,
-                    timestamp TEXT NOT NULL,
-                    category TEXT NOT NULL,
-                    raw_subject TEXT NOT NULL,
-                    source TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                );
-                """
-            )
-            cursor = self._conn.execute("SELECT balance FROM maribank_account WHERE id = 1;")
-            if cursor.fetchone() is None:
-                now_str = datetime.now(UTC).isoformat()
-                self._conn.execute(
-                    "INSERT INTO maribank_account (id, balance, updated_at) VALUES (1, ?, ?);",
-                    (initial_balance, now_str),
-                )
+        self._engine = make_engine(db_path)
+        migrate(self._engine)
+        with Session(self._engine) as session:
+            if session.get(MariBankAccount, 1) is None:
+                session.add(MariBankAccount(id=1, balance=initial_balance, updated_at=datetime.now(UTC)))
+                session.commit()
 
     def get_balance(self) -> float:
-        cursor = self._conn.execute("SELECT balance FROM maribank_account WHERE id = 1;")
-        row = cursor.fetchone()
-        return float(row["balance"]) if row else 0.0
+        with Session(self._engine) as session:
+            account = session.get(MariBankAccount, 1)
+            return account.balance if account else 0.0
 
     def set_balance(self, new_balance: float) -> None:
-        now_str = datetime.now(UTC).isoformat()
-        with self._conn:
-            self._conn.execute(
-                "UPDATE maribank_account SET balance = ?, updated_at = ? WHERE id = 1;",
-                (new_balance, now_str),
-            )
+        with Session(self._engine) as session:
+            account = session.get(MariBankAccount, 1)
+            if account is None:
+                account = MariBankAccount(id=1, balance=new_balance, updated_at=datetime.now(UTC))
+            account.balance = new_balance
+            account.updated_at = datetime.now(UTC)
+            session.add(account)
+            session.commit()
 
     def deduct_expense(self, tx: ReceiptTransaction) -> float:
         """Deducts expense amount from MariBank balance and records the transaction."""
-        now_str = datetime.now(UTC).isoformat()
-        with self._conn:
-            cursor = self._conn.execute("SELECT balance FROM maribank_account WHERE id = 1;")
-            row = cursor.fetchone()
-            current_balance = float(row["balance"]) if row else 0.0
-            new_balance = current_balance - tx.amount
-            self._conn.execute(
-                "UPDATE maribank_account SET balance = ?, updated_at = ? WHERE id = 1;",
-                (new_balance, now_str),
+        now = datetime.now(UTC)
+        with Session(self._engine) as session:
+            account = session.get(MariBankAccount, 1)
+            current = account.balance if account else 0.0
+            new_balance = current - tx.amount
+            if account is None:
+                account = MariBankAccount(id=1, balance=new_balance, updated_at=now)
+            account.balance = new_balance
+            account.updated_at = now
+            session.add(account)
+            session.add(
+                MariBankTransaction(
+                    transaction_id=tx.transaction_id,
+                    merchant=tx.merchant,
+                    amount=tx.amount,
+                    currency=tx.currency,
+                    timestamp=tx.timestamp,
+                    category=tx.category,
+                    raw_subject=tx.raw_subject,
+                    source=tx.source,
+                    created_at=now,
+                )
             )
-            self._conn.execute(
-                """
-                INSERT INTO maribank_transactions (
-                    transaction_id, merchant, amount, currency, timestamp, category, raw_subject, source, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
-                """,
-                (
-                    tx.transaction_id,
-                    tx.merchant,
-                    tx.amount,
-                    tx.currency,
-                    tx.timestamp.isoformat(),
-                    tx.category,
-                    tx.raw_subject,
-                    tx.source,
-                    now_str,
-                ),
-            )
+            session.commit()
         return new_balance
 
     def list_transactions(self) -> list[ReceiptTransaction]:
-        cursor = self._conn.execute(
-            "SELECT transaction_id, merchant, amount, currency, timestamp, category, raw_subject, source FROM maribank_transactions ORDER BY id ASC;"
-        )
-        results: list[ReceiptTransaction] = []
-        for row in cursor.fetchall():
-            results.append(
+        with Session(self._engine) as session:
+            rows = session.exec(select(MariBankTransaction).order_by(MariBankTransaction.id)).all()
+            return [
                 ReceiptTransaction(
-                    transaction_id=row["transaction_id"],
-                    merchant=row["merchant"],
-                    amount=float(row["amount"]),
-                    currency=row["currency"],
-                    timestamp=datetime.fromisoformat(row["timestamp"]),
-                    category=row["category"],
-                    raw_subject=row["raw_subject"],
-                    source=row["source"],
+                    transaction_id=row.transaction_id,
+                    merchant=row.merchant,
+                    amount=row.amount,
+                    currency=row.currency,
+                    timestamp=utc(row.timestamp),
+                    category=row.category,
+                    raw_subject=row.raw_subject,
+                    source=row.source,
                 )
-            )
-        return results
+                for row in rows
+            ]
 
     def close(self) -> None:
-        self._conn.close()
+        self._engine.dispose()
 
 
 class EmailReceiptScraper:
