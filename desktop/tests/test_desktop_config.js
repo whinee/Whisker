@@ -44,6 +44,15 @@ test('comms-partition.js configures isolated persist partitions for all 5 servic
   assert.ok(DISCORD_CUSTOM_CSS.includes('#75beff'), 'Must include baby blue #75beff');
 });
 
+test('comms partitions use exact whisker-<service> names and are unique', () => {
+  const { COMMS_SERVICES } = require('../src/main/comms-partition');
+  const partitions = Object.values(COMMS_SERVICES).map((svc) => svc.partition);
+  for (const [key, svc] of Object.entries(COMMS_SERVICES)) {
+    assert.equal(svc.partition, `persist:whisker-${key}`, `Service ${key} must use persist:whisker-${key}`);
+  }
+  assert.equal(new Set(partitions).size, partitions.length, 'Each service must have its own partition');
+});
+
 test('window-manager.js defines distinct WM_CLASS hints for i3wm', () => {
   const { WindowManager } = require('../src/main/window-manager');
   const wm = new WindowManager();

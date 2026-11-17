@@ -35,11 +35,11 @@ Monitors and displays live Orca fleet telemetry on `WS 3` alongside the WhiskerW
 
 ### 6. Unified Comms (`WhiskerChat` & `WhiskerMail`)
 Hosts communication and webmail services in isolated `persist:` session partitions:
-- **Discord** (`persist:discord`): Injected with custom CSS matching Lyra's aesthetic: base canvas `#191a28`, primary lavender `#ae89ff`, secondary pink `#fd7da6`, and tertiary blue `#75beff`.
-- **Facebook Messenger** (`persist:messenger`).
-- **Telegram** (`persist:telegram`).
-- **Gmail** (`persist:gmail`).
-- **ProtonMail** (`persist:protonmail`).
+- **Discord** (`persist:whisker-discord`): Injected with custom CSS matching Lyra's aesthetic: base canvas `#191a28`, primary lavender `#ae89ff`, secondary pink `#fd7da6`, and tertiary blue `#75beff`.
+- **Facebook Messenger** (`persist:whisker-messenger`).
+- **Telegram** (`persist:whisker-telegram`).
+- **Gmail** (`persist:whisker-gmail`).
+- **ProtonMail** (`persist:whisker-protonmail`).
 
 ## Verification & Testing
 
