@@ -31,6 +31,9 @@ dev = [
   "ruff>=0.8,<1",
 ]
 
+[project.scripts]
+whiskerledger-nightly-embed = "whiskerledger.nightly_embed:main"
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]

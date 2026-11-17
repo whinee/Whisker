@@ -20,6 +20,7 @@ dependencies = [
 [project.scripts]
 whisker = "whisker.cli:main"
 whisker-backup = "whisker.backup.governor:main"
+whisker-git-sync = "whisker.sync.git_sync:main"
 
 [build-system]
 build-backend = "setuptools.build_meta"
