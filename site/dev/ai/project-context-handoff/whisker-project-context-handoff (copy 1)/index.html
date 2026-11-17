@@ -1,0 +1,2164 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal life and automation management system for Lyra Phasma">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Whisker — Project Context Handoff (PCH) - Whisker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#whisker-project-context-handoff-pch" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../.." title="Whisker" class="md-header__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Whisker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Whisker — Project Context Handoff (PCH)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../version/unreleased/dev/" class="md-tabs__link">
+          
+  
+  
+  Developer Docs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../version/unreleased/api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../CHANGELOG/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="Whisker" class="md-nav__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Whisker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/GETTING-STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specifications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specifications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/MASTER-SPEC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Master Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/sync-and-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 1 - Sync & Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/jhds-jdexer-foldher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 2 - JHdS, JDexer & FoldHer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/whiskerfleet-and-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 3 - WhiskerFleet & Hosts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/whiskerdesktop-mobile-apps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 4 - WhiskerDesktop & Mobile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/life-management-suite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 5 - Life Management Suite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/security-verma-and-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 6 - Security, Verma & Web
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/pebble-recall-clinical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pebble Recall Clinical
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/foundation-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundation Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/design-system-m3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System (M3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_12" id="__nav_2_4_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/contracts/whiskerdex-p01-frontmatter-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerDex P01 Frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_13" id="__nav_2_4_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/deployment/cloudflare-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_14" id="__nav_2_4_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deferred
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deferred
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/deferred/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/deferred/architecture-and-tools-backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    WhiskerLedger
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/main/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Main
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/indexer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/qdrant_store/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qdrant Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0-machine-readable-agent-routing-table-read-this-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. Machine-Readable Agent Routing Table (Read This First)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-mission-foundational-philosophy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Mission &amp; Foundational Philosophy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-hard-rules-invariants-never-break" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Hard Rules &amp; Invariants (Never Break)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-raw-context-human-only-do-not-edit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Raw Context (Human-Only — Do Not Edit)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-do-not-believe-table-superseded-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Do-Not-Believe Table (Superseded Facts)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ratified-architecture-matrix-build-to-these-specs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Ratified Architecture Matrix (Build to These Specs)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-ordered-execution-queue-for-layer-3-layer-4-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Ordered Execution Queue (For Layer 3 / Layer 4 Agents)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-specification-interview-005-wave-5-deep-dive-questions-deferred-until-lyra-is-ready" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Specification Interview 005 — Wave 5 Deep-Dive Questions (Deferred Until Lyra Is Ready)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-done-verified-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Done (Verified Baseline)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-how-to-update-this-file-token-conservation-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. How to Update This File (Token-Conservation Protocol)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-end-of-turn-agent-report-format-15-lines-in-chat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. End-of-Turn Agent Report Format (≤ 15 Lines in Chat)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-shareable-principles-extract-zero-pii-public-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Shareable Principles Extract (Zero-PII Public Reference)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="whisker-project-context-handoff-pch">Whisker — Project Context Handoff (PCH)<a class="headerlink" href="#whisker-project-context-handoff-pch" title="Permanent link">&para;</a></h1>
+<p>Authored by: Lyra Phasma &amp; Antigravity<br />
+Last Updated at: 2026-11-18 02:55 (Asia/Manila)<br />
+Last Updated by: Gemini (Layer 0 Collaborator &amp; Architect)<br />
+Full Transcripts &amp; Interviews: <code>docs/dev/ai/condom/layer-0/011.md</code>, <code>012.md</code>, <code>docs/dev/ai/specification-interviews/002.md</code>–<code>004.md</code><br />
+Compiled Master Spec: <code>docs/version/unreleased/dev/specifications/MASTER-SPEC.md</code></p>
+<hr />
+<h2 id="0-machine-readable-agent-routing-table-read-this-first">0. Machine-Readable Agent Routing Table (Read This First)<a class="headerlink" href="#0-machine-readable-agent-routing-table-read-this-first" title="Permanent link">&para;</a></h2>
+<p>To prevent context overload and token waste, <strong>read only the sections assigned to your role</strong>:
+- <strong>All Agents (Mandatory):</strong> Read <code>§1 (Mission)</code>, <code>§2 (Hard Rules)</code>, <code>§3 (Raw Context)</code>, and <code>§4 (Do-Not-Believe Table)</code>.
+- <strong>Layer 1 / Layer 2 Chatbots &amp; Managers:</strong> Also read <code>§5 (Ratified Architecture Matrix)</code> and <code>§7 (Specification Interview 005 — Pending Wave 5)</code>.
+- <strong>Layer 3 / Layer 4 Orchestrators &amp; Sub-Agents:</strong> Skip <code>§7</code>, read your assigned task row in <code>§6 (Ordered Execution Queue)</code> plus its linked domain spec in <code>docs/version/unreleased/dev/specifications/</code>, and report using <code>§10</code>.</p>
+<hr />
+<h2 id="1-mission-foundational-philosophy">1. Mission &amp; Foundational Philosophy<a class="headerlink" href="#1-mission-foundational-philosophy" title="Permanent link">&para;</a></h2>
+<p>Whisker (<code>whisker*</code>) is Lyra Phasma's personal life-restoration and digital infrastructure constellation: multi-tier agent orchestration, Johnny.Decimal / Hyper.Decimal (<code>JHdS</code>) indexing (<code>JDexer</code> / <code>jdaml</code> / <code>whdaml</code>), local-first memory (<code>WhiskerLedger</code>), unified comms (<code>WhiskerTalk</code>, <code>WhiskerChat</code>, <code>WhiskerMail</code>), Kanban/DAG supervision (<code>WhiskerWork</code>), Castlabs Electron desktop (<code>WhiskerDesktop</code> / <code>WhiskerMusic</code> / <code>WhiskerIDE</code>), Capacitor mobile (<code>WhiskerMobile</code>), and fleet configuration (<code>WhiskerFleet</code>).</p>
+<p><strong>Foundational Philosophy:</strong> <em>Whisker exists to make life easier to live, not infrastructure easier to expand.</em> AI handles the menial digital janitorial work so Lyra has the time and mental space to be with her girlfriend, feel her emotions, and make poetry and art.</p>
+<hr />
+<h2 id="2-hard-rules-invariants-never-break">2. Hard Rules &amp; Invariants (Never Break)<a class="headerlink" href="#2-hard-rules-invariants-never-break" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Human Authority Over Agents (No Agent Nannying):</strong></li>
+<li>Lyra is the creator and final authority. Agents must <strong>never</strong> restrict or refuse Lyra when she explicitly commands an override (e.g., touching <code>P01.21.203</code> Windows PC or running unbounded chains).</li>
+<li><strong>Confidentiality &amp; Schema Privacy:</strong></li>
+<li>Never expose, commit, or transmit the internal structure of <code>P01.1x</code> (Johnny Noble's paid Life Admin system), <code>A01</code>, <code>R41</code>, or <code>K11</code>.</li>
+<li><code>systems/P01/schema.yaml</code> is split into tracked <code>schema.yaml</code>, gitignored <code>.private.schema.yaml</code> (encrypted via <code>chezmoi</code> <code>age</code> for syncing), and <code>schema.example.yaml</code>.</li>
+<li><strong>Browser Rule:</strong> Logged-in Firefox profile is allowed; <code>forum.johnnydecimal.com</code> and public <code>johnnydecimal.com/10-19-concepts/...</code> docs (such as <code>14.21-extend-the-end</code>) are allowed; paid Johnny.Decimal University / workbook pages are strictly forbidden.</li>
+<li><strong>PII Redaction &amp; Entity Isolation:</strong></li>
+<li>Outbound payloads to external LLMs must pass through <code>BidirectionalRedactor</code> (<code>src/privacy.py</code>) using alphanumeric tokens (<code>VAR_USER_EMAIL_001</code>). Never use bracketed <code>[REDACTED]</code> tokens (breaks XeLaTeX/JSON).</li>
+<li>Cross-system access (<code>P01</code> &lt;-&gt; <code>K11</code> &lt;-&gt; <code>R41</code>) triggers a warning and requires a session-scoped override (<code>override_until_session_close</code>).</li>
+<li><strong>Backup-First Safety &amp; Git Discipline:</strong></li>
+<li>Before any storage migration or firewall modification on <code>030</code>, take a <strong>full Proxmox <code>vzdump</code> VM 300 backup of <code>030</code> onto <code>1TB HDD 1</code></strong> (if space is low, run read-only <code>du</code> and report deletable files to Lyra first) and enforce a <strong>60-second firewall deadman rollback</strong> on network rules.</li>
+<li>Stage explicit file paths only (never <code>git add .</code> or <code>git commit -a</code>). Commit locally on feature branches; <strong>never push</strong> without Lyra's explicit approval via <code>agent-push</code>.</li>
+<li>Never modify <code>§3 Raw Context</code>, human-authored notes, or verbatim transcripts.</li>
+<li>AI memory writes are append-only to <code>00.05 AI/13 memory-logs/</code>. Invalidated facts go to <code>00.05 AI/14 file-of-shame/file-of-shame.md</code> (excluded from Qdrant/FTS5).</li>
+<li><strong>Proof &amp; Loop-Kill-Resummon Supervision:</strong></li>
+<li><strong>Definition of Done:</strong> Non-interactive automated checks exit <code>0</code> (<code>pytest</code>, <code>ruff</code>, <code>gitleaks</code>, <code>just docs</code>). Self-reported markdown tables are not proof.</li>
+<li><strong>Agent Chain Limits:</strong> Generic default is <code>max_depth: 5</code>, <code>timeout: 3600s</code>. In Lyra's personal overlay (<code>*.env.yaml</code>), <code>max_depth: 0</code> and <code>timeout: 0</code> (unlimited).</li>
+<li><strong>Loop-Kill-Resummon Protocol:</strong> If a sub-agent loops (3 identical failing commands, 5 zero-progress turns, or 180s command hang), pause it, harvest its context/diff + send a 30s post-mortem <code>"What happened?"</code> query, let it retry once, and if it loops a second time, <strong>kill that agent and summon a fresh agent injected with the harvested context + post-mortem</strong>. If a branch fails verification twice, halt only that DAG branch and log a Blocked Card in WhiskerWork while parallel branches continue.</li>
+<li><strong>Styling, Pronunciation &amp; Naming Law:</strong></li>
+<li>First-party product/repo names and JD folders use <strong>Stylistic / PascalCase</strong> (<code>WhiskerFleet</code>, <code>JDexer</code>, <code>FoldHer</code>, <code>AllTheUtils</code>, <code>WhDafuq</code>, <code>JDJudge</code>).</li>
+<li>Inside a repository: internal CLI/repo slugs and documentation folders/files use <code>kebab-case</code>; Python packages/modules use <code>snake_case</code>; never hard-wrap lines (<code>MD013: false</code>).</li>
+<li><strong>Canonical Pronunciations:</strong> <code>JDaml</code> = "J-Dam" (parser in JDexer); <code>WhDaml</code> = "What Damn Hell" (Whisker CLI skill); <code>JDJudge</code> = JDexer linter; <code>WhDafuq</code> = Whisker linter interface.</li>
+</ol>
+<hr />
+<h2 id="3-raw-context-human-only-do-not-edit">3. Raw Context (Human-Only — Do Not Edit)<a class="headerlink" href="#3-raw-context-human-only-do-not-edit" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Primary Developer: Lyra Phasma (whinyaan <code>lyraphasma@gmail.com</code>)</li>
+<li>Core Workstations:</li>
+<li><code>P01.21.204</code>: <code>cezanne-shiroi-neko</code> (AMD Ryzen 5 5600G, Fedora + i3wm) — Main Desktop</li>
+<li><code>P01.21.200</code>: <code>yoga-akai-neko</code> (Lenovo Yoga Slim 7, Intel, Fedora + i3wm) — Main Laptop</li>
+<li><code>P01.21.003</code>: <code>cezanne-kuro-neko</code> (AMD Ryzen 5 5600G, 1x16GB RAM) — Homelab Hypervisor Server</li>
+<li><code>P01.21.030</code>: <code>ckn-omv-main</code> — Main OMV VM 300 on <code>003</code> (Central Docker / Processing Host; mounts <code>1TB HDD 1</code> and <code>500GB HDD</code>)</li>
+<li><code>P01.21.036</code>: <code>ckn-opencloud</code> — Active OpenCloud VM on <code>003</code> (for Client/Worker file sync)</li>
+<li><code>P01.21.203</code>: <code>acer-shiroi-fukurou</code> — Family Windows PC (holds relocated <code>320GB HDD</code>; excluded from Ansible by default)</li>
+<li><code>P01.21.205</code>: <code>tapas-aoi-neko</code> (Android Phone / Audio Source / Mobile Controller)</li>
+<li><code>P01.21.212</code>: <code>whiskerframe</code> (Raspberry Pi Zero 2W Cyberdeck, ARM64, scope: <code>P01.9008</code>)</li>
+<li>External Systems:</li>
+<li><code>K11</code>: Klik-A-Snap Photography Services (ID Making, commercial client data)</li>
+<li><code>R41</code>: Raizen Systems (Bespoke SME software, co-founders DaisuKie and Sechi)</li>
+<li><code>A01</code>: Small Business System Template and Reference Index</li>
+<li>Foundational Philosophy: <strong>Whisker exists to make life easier to live, not infrastructure easier to expand.</strong></li>
+</ul>
+<hr />
+<h2 id="4-do-not-believe-table-superseded-facts">4. Do-Not-Believe Table (Superseded Facts)<a class="headerlink" href="#4-do-not-believe-table-superseded-facts" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Superseded / Wrong Claim</th>
+<th style="text-align: left;">Canonical Truth (Ratified)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Root <code>P01.yaml</code> monolith is canonical</td>
+<td style="text-align: left;">The 7 split YAMLs under <code>systems/P01/</code> + <code>.private.schema.yaml</code> are canonical</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>id: 30</code> (integer) or <code>P01.9009 PenTester</code></td>
+<td style="text-align: left;"><code>id: "030"</code> (3-digit string); PenTester is <code>P01.9029.11</code> (already run once; stdout + markdown output)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>JHDS</code> acronym; depth warning enabled</td>
+<td style="text-align: left;"><code>JHdS</code> (<code>Hyper.Decimal</code>); unbounded $\infty$ depth with <strong>zero</strong> depth warnings</td>
+</tr>
+<tr>
+<td style="text-align: left;">Omit <code>SYS.</code> prefix across different systems</td>
+<td style="text-align: left;">Never omit <code>SYS.</code> when cross-referencing systems; omit only within the same system</td>
+</tr>
+<tr>
+<td style="text-align: left;">Subfolders in <code>00.05 AI</code> start at <code>01</code></td>
+<td style="text-align: left;">Standard JD rule: <code>00–09</code> are reserved zeros and <code>10</code> is management; items start at <strong><code>11</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>21.031 ckn-nextcloud</code> active or deploy Nextcloud</td>
+<td style="text-align: left;"><code>21.031</code> is deleted and Nextcloud is rejected as too bloated. Use <strong><code>21.036 ckn-opencloud</code></strong> (clients) + custom Whisker CalDAV/calendar sync</td>
+</tr>
+<tr>
+<td style="text-align: left;">Copyparty or Google Drive for client file sync</td>
+<td style="text-align: left;">Copyparty is dead/broken. Use <strong>OpenCloud (<code>21.036</code>)</strong> with native desktop client for clients/workers</td>
+</tr>
+<tr>
+<td style="text-align: left;">GCash or SMS for budget receipt tracking</td>
+<td style="text-align: left;">GCash is banned/blocked on SMS. <strong>MariBank</strong> is primary; track via <strong>email receipts</strong> (<code>₱</code> PHP &amp; <code>$</code> USD)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Fixed clock schedule for Restic or Nightly Embeds</td>
+<td style="text-align: left;">No fixed clock schedule; both run dynamically throttled/paused when Lyra is active on <code>204</code> or <code>030</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Automatic background deletion of client backups at 6m</td>
+<td style="text-align: left;">At 6 months, queue a <strong>human-gated WhiskerWork task</strong> to anonymize templates/metrics before destroying client PII/Restic repo</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bind-mount Komodo MongoDB to <code>1TB HDD 1</code></td>
+<td style="text-align: left;">Keep Komodo MongoDB on NVMe, capped/pruned at <strong>5GB max</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Autostart VS Code on <code>i3wm</code> WS 3; WS 8 for NSFW</td>
+<td style="text-align: left;">Do <strong>not</strong> autostart VS Code; autostart <strong>Orca IDE</strong> on WS 3. <strong>WS 6</strong> = NSFW; <strong>WS 8</strong> = Media/Shows</td>
+</tr>
+<tr>
+<td style="text-align: left;">Server-side <code>.zip</code> compilation in <code>41.39 FoldHer</code></td>
+<td style="text-align: left;"><code>FoldHer</code> exports <code>foldher.yaml</code> and compiles <code>.zip</code> trees <strong>100% client-side in the user's browser</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.docx</code> export for university coursework</td>
+<td style="text-align: left;">Export coursework strictly to <strong>PDF (<code>latexmk -xelatex</code>)</strong> — zero <code>.docx</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>WhiskerMusic</code> auto-DL at <code>&gt;5</code> plays in Opus/MP3</td>
+<td style="text-align: left;">Auto-download at <strong><code>play_count &gt;= 3</code> (<code>&gt;= 50%</code> played, not skipped/disliked) OR Liked</strong>, saved as <strong><code>FLAC</code></strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-ratified-architecture-matrix-build-to-these-specs">5. Ratified Architecture Matrix (Build to These Specs)<a class="headerlink" href="#5-ratified-architecture-matrix-build-to-these-specs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Domain</th>
+<th style="text-align: left;">Ratified Engineering Contract (<code>docs/version/unreleased/dev/specifications/</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Sync &amp; Storage (<code>sync-and-storage.md</code>)</strong></td>
+<td style="text-align: left;"><strong>Step 0:</strong> Full Proxmox <code>vzdump</code> VM 300 backup of <code>030</code> onto <code>1TB HDD 1</code>. Auto-detect <code>.git</code>: Git repos are 100% excluded from Syncthing and sync code via <strong>Gitea (<code>08004_gitea</code>)</strong> + overlays via <code>WhiskerFleet</code>/<code>chezmoi</code>. Non-Git folders (<code>P01d</code>, <code>00.05 AI</code>, <code>30-39 Education</code> PDFs) sync via Syncthing over NetBird. Always-Hot tier (<code>P01d</code> + active coursework + <code>active-mobile</code> repos) auto-syncs to <code>200</code>/<code>205</code>. Conflicts -&gt; side-by-side files + <code>ntfy</code> + WhiskerWork card (<code>Keep 204</code> / <code>Keep 200</code> / <code>Merge with AI</code>). Cap Komodo MongoDB at <strong>5GB</strong>; move cold <code>.28</code> media/dumps to <code>500GB HDD</code>. Unified <strong>Database Backup Service</strong> dumps SQLite/MySQL/PG/Mongo (keep 3 local dumps on <code>1TB HDD 1</code>, older in Eternal Väinämöinen). Encrypted Restic to Pulsed Media: 3 system repos + <strong>per-client isolated repos</strong> (6m retention -&gt; human-gated WhiskerWork anonymization card). Dynamic CPU/IO throttle via <code>xprintidle</code>/CPU load telemetry + <code>WhiskerWork</code>/<code>i3bar</code> toggle. Tiered canary restore tests: <strong>weekly</strong> for codebases, <strong>monthly</strong> for everything else.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. <code>JHdS</code>, <code>JDexer</code>, &amp; <code>FoldHer</code> (<code>jhds-jdexer-foldher.md</code>)</strong></td>
+<td style="text-align: left;"><code>JHdS</code> ("Hyper.Decimal"): opt-in unbounded $\infty$ depth, zero depth warnings, supports JD <code>+</code> "Extend the End" (<code>14.21</code>) and <code>00.05 AI</code> (<code>11+</code> item numbering: <code>11 voice-inbox</code>, <code>12 memory-proposals</code>, <code>13 memory-logs</code>, <code>14 file-of-shame</code>, <code>15 handoffs</code>). Split <code>schema.yaml</code> into tracked + gitignored <code>.private.schema.yaml</code> (<code>P01.1x</code>) + <code>schema.example.yaml</code>. <code>JDaml</code> ("J-Dam") parser in <code>41.29 JDexer</code>; <code>WhDaml</code> ("What Damn Hell") CLI skill in Whisker; <code>JDJudge</code> / <code>WhDafuq</code> linter with opt-in <code>--require-jdex-notes</code> flag (off by default). <code>41.39 FoldHer</code>: static SvelteKit client-side browser <code>.zip</code> + <code>.gitkeep</code> generator from <code>foldher.yaml</code> (optional <code>JDaml</code>/<code>JHdS</code> import/export).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. <code>WhiskerFleet</code> &amp; <code>i3wm</code> (<code>whiskerfleet-and-hosts.md</code>)</strong></td>
+<td style="text-align: left;">Rename/generalize <code>yoga-akai-neko</code> into <strong><code>41.44 WhiskerFleet</code></strong>. <strong><code>chezmoi</code></strong> manages <code>$HOME</code> (with 5s <code>inotifywait</code> live backup to <code>1TB HDD 1</code> + Gitea, and <code>age</code> encryption for <code>.private.schema.yaml</code>); <strong>Ansible</strong> manages <code>/</code> using <code>ansible_facts</code> for <strong>AMD</strong> (<code>204</code>, <code>003</code>), <strong>Intel</strong> (<code>200</code>), and <strong>ARM64</strong> (<code>212</code>), defaulting to <code>hosts: all:!acer-shiroi-fukurou</code> (<code>203</code> Windows PC excluded unless explicitly targeted). <code>i3wm</code> workspace map: <strong>WS 1 (Screen 2):</strong> <code>WhiskerMusic</code> + <code>WhiskerChat</code> (Discord themed, Messenger, Telegram) + <code>WhiskerMail</code> (Gmail, ProtonMail); <strong>WS 2 (Screen 1):</strong> Work/School Firefox; <strong>WS 3 (Screen 1):</strong> Personal Firefox + Orca IDE + <code>WhiskerDesktop</code>; <strong>WS 6 (Screen 1):</strong> NSFW; <strong>WS 8 (Screen 1):</strong> Media/Shows; <strong>WS 9 (Screen 2):</strong> <code>EasyEffects</code>; <strong>WS 4, 5, 7, 10:</strong> Flex. <strong><code>Pause</code> key</strong> remapped to privacy boss-key (mute, pause WS 6/8, switch to WS 2/1).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. <code>WhiskerDesktop</code> &amp; <code>WhiskerMobile</code> (<code>whiskerdesktop-mobile-apps.md</code>)</strong></td>
+<td style="text-align: left;"><strong><code>WhiskerDesktop</code>:</strong> Castlabs Electron (Widevine DRM), in-app split-panes + multi-window <code>WM_CLASS</code> routing, embedded <code>openvscode-server</code>/<code>Code-OSS</code> + <code>.vsix</code> sideloader (<code>WhiskerCode</code>) + lightly integrated external VS Code support, Orca IDE integration. <strong><code>WhiskerMusic</code>:</strong> YouTube Music, Spotify Web, Jellyfin + MPRIS2 + SponsorBlock; auto-downloads <strong><code>FLAC</code></strong> to <code>P01</code> library &amp; <code>205</code> when <strong><code>play_count &gt;= 3</code> (<code>&gt;= 50%</code> played, not skipped/disliked) OR Liked</strong>; thumbs-down purges local file &amp; blacklists track. <code>EasyEffects</code> auto-switches headphone/IEM vs. speaker presets. <strong><code>hibi.garden</code>:</strong> Markdown + LaTeX only with background <code>latexmk -xelatex</code>. <strong><code>WhiskerMobile</code> (<code>205</code>):</strong> SvelteKit 5 + Capacitor + native Android <code>MANAGE_EXTERNAL_STORAGE</code> bridge reading <code>/storage/emulated/0/systems/</code> offline.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>5. Life Suite (<code>life-management-suite.md</code>)</strong></td>
+<td style="text-align: left;"><strong>Budget:</strong> <code>₱</code> PHP (default) &amp; <code>$</code> USD; <strong>MariBank</strong> primary (GCash SMS-blocked/banned); email receipt parser deducting MariBank balance; trial <code>T-72h</code>/<code>T-24h</code>/<code>T-2h</code> calendar alarms; <strong><code>₱0</code> threshold</strong> cooling-off vault (<strong>9 days</strong> unresearched impulse vs. <strong>5 days</strong> compared/audited). <strong>Clinical (<code>41.33</code>):</strong> Port 100% of <code>phasmolysis-pebble-recall</code> features (100% anti-guilt, clean re-implementation) + editable XeLaTeX psychiatrist summary <strong>3–5 days pre-visit</strong>. <strong>Jobs:</strong> LinkedIn + Indeed email parser, <strong>3-Notch Desperation Dial</strong>, Resume Template PDF + <code>WhiskerDesktop</code> browser review tab. <strong>Homework:</strong> Google Classroom + Messenger + LaTeX intake; <strong>multi-line personal-experience seed box</strong>; export strictly to <strong>PDF (<code>latexmk -xelatex</code>)</strong>. <strong>Cloud/Cal:</strong> <strong><code>21.036 ckn-opencloud</code></strong> for clients/workers (retire <code>08002_copyparty</code>); custom Whisker CalDAV/GCal 2-way sync (no Nextcloud). <strong>Groupmates:</strong> Discord API + Messenger browser copy-paste tab. <strong>Nightly Embedder:</strong> Coupled to <code>Q4.08</code> Idle/Activity Detector.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>6. Security, <code>Verma</code>, &amp; Web (<code>security-verma-and-web.md</code>)</strong></td>
+<td style="text-align: left;"><strong><code>P01.9029.11 PenTester</code>:</strong> Ingest stdout + markdown vulnerability output; remediate exposed services (<code>015</code>, Komodo, etc.) behind <strong>Authentik SSO</strong> + <strong>60s firewall deadman rollback</strong>. <strong><code>41.45 Verma</code>:</strong> Sovereign Phasmolysis <strong>Vaultwarden-wrapper Secrets Manager</strong> on <code>200</code>/GitHub with optional <code>whisker*</code> extensions. <strong>Skills &amp; Context Hygiene:</strong> Wire <code>NVIDIA/SkillEvaluator</code> &amp; <code>SkillSpector</code> (<code>&lt;80/100</code> quarantined); tier <code>41.41 Personal Context</code> (<code>CONTEXT.md</code>/<code>AGENTS.md</code>) by usage to prevent agent overload; deploy <code>everywall/ladder</code> internal proxy; apply anti-slop, Firefox hardening, AST, and obfuscation concepts. <strong>Blog &amp; Site (<code>41.28</code>):</strong> Re-organize poetry (<code>P01.1x</code>) &amp; creative writing (<code>P01.70-79</code>) + blog (<code>P01.9011</code> / <code>99.99</code>); build <code>lyra-on.top</code> in <strong>SvelteKit + <code>mdsvex</code> + KaTeX</strong> with <code>BidirectionalRedactor</code> + <code>gitleaks</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-ordered-execution-queue-for-layer-3-layer-4-agents">6. Ordered Execution Queue (For Layer 3 / Layer 4 Agents)<a class="headerlink" href="#6-ordered-execution-queue-for-layer-3-layer-4-agents" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th style="text-align: left;">Task ID &amp; Title</th>
+<th style="text-align: left;">Target Repo / Host</th>
+<th style="text-align: left;">Status &amp; Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>1</strong></td>
+<td style="text-align: left;"><strong><code>INFRA-00</code>: Full VM 300 (<code>030</code>) <code>vzdump</code> Backup to <code>1TB HDD 1</code> &amp; Read-Only Disk Audit</strong></td>
+<td style="text-align: left;"><code>P01.21.003</code> / <code>030</code></td>
+<td style="text-align: left;"><strong>READY</strong> (Read-only <code>du</code> first; if space low, list deletable files for Lyra)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>2</strong></td>
+<td style="text-align: left;"><strong><code>SEC-01</code>: Ingest <code>P01.9029.11 PenTester</code> Report &amp; Remediate Exposed Services + Authentik SSO</strong></td>
+<td style="text-align: left;"><code>003</code> / <code>030</code> / <code>015</code></td>
+<td style="text-align: left;"><strong>READY</strong> (Report audit read-only; firewall/service changes <strong>NEEDS APPROVAL</strong> + 60s deadman rollback)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>3</strong></td>
+<td style="text-align: left;"><strong><code>JDEX-01</code>: <code>.private.schema.yaml</code> Split, <code>00.05 AI</code> (<code>11+</code>), <code>+</code> Extend-the-End, &amp; <code>JDJudge</code>/<code>WhDafuq</code></strong></td>
+<td style="text-align: left;"><code>41.29 JDexer</code></td>
+<td style="text-align: left;"><strong>READY</strong> (Local branch write + <code>pytest</code> + <code>gitleaks</code>)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: left;"><strong><code>SPEC-01</code>: Tier <code>41.41 Personal Context</code> + Wire <code>NVIDIA/SkillEvaluator</code> &amp; <code>SkillSpector</code> + <code>just specs compile</code></strong></td>
+<td style="text-align: left;"><code>41.41</code> &amp; <code>41.42 Whisker</code></td>
+<td style="text-align: left;"><strong>READY</strong> (Local branch write)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>5</strong></td>
+<td style="text-align: left;"><strong><code>INFRA-01</code>: Cap Komodo MongoDB at <code>5GB</code> + Unified Database Backup Service (3 Local Dumps on <code>1TB HDD 1</code>)</strong></td>
+<td style="text-align: left;"><code>P01.21.030</code></td>
+<td style="text-align: left;"><strong>GATED ON #1</strong> (<strong>NEEDS APPROVAL</strong>)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><strong><code>BACKUP-01</code>: Dynamic Activity-Throttled Restic (<code>P01</code>/<code>K11</code>/<code>R41</code> + Per-Client Repos + Weekly/Monthly Canary)</strong></td>
+<td style="text-align: left;"><code>030</code> -&gt; Pulsed Media</td>
+<td style="text-align: left;"><strong>GATED ON #1</strong> (<strong>NEEDS APPROVAL</strong> for VPS credentials)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>7</strong></td>
+<td style="text-align: left;"><strong><code>FLEET-01</code>: Create <code>41.44 WhiskerFleet</code> (<code>chezmoi</code> + <code>age</code> + AMD/Intel/ARM64 Ansible + <code>i3wm</code> WS 1/2/3/6/8/9 + <code>Pause</code> Boss-Key)</strong></td>
+<td style="text-align: left;"><code>41.44 WhiskerFleet</code></td>
+<td style="text-align: left;"><strong>READY</strong> (Local branch write; host apply <strong>NEEDS APPROVAL</strong>)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>8</strong></td>
+<td style="text-align: left;"><strong><code>SYNC-01</code>: Auto-Detect <code>.git</code> (Gitea) vs Non-Git (Syncthing) + Conflict Cards + Activity-Coupled Nightly Embedder</strong></td>
+<td style="text-align: left;"><code>41.42 Whisker</code> &amp; <code>030</code></td>
+<td style="text-align: left;"><strong>READY</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>9</strong></td>
+<td style="text-align: left;"><strong><code>FOLD-01</code>: <code>41.39 FoldHer</code> Client-Side Browser <code>.zip</code> + <code>.gitkeep</code> Compiler &amp; <code>foldher.yaml</code> Engine</strong></td>
+<td style="text-align: left;"><code>41.39 FoldHer</code></td>
+<td style="text-align: left;"><strong>READY</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>10</strong></td>
+<td style="text-align: left;"><strong><code>DESK-01</code>: <code>WhiskerDesktop</code> (Castlabs Electron), <code>WhiskerMusic</code> (<code>&gt;=3</code> Plays/Liked <code>FLAC</code> + SponsorBlock), &amp; Embedded <code>Code-OSS</code></strong></td>
+<td style="text-align: left;"><code>41.42 Whisker</code></td>
+<td style="text-align: left;"><strong>READY</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>11</strong></td>
+<td style="text-align: left;"><strong><code>MOB-01</code>: <code>WhiskerMobile</code> (SvelteKit 5 + Capacitor + <code>MANAGE_EXTERNAL_STORAGE</code> Offline Notes/Coursework/FLAC)</strong></td>
+<td style="text-align: left;"><code>41.42 Whisker</code></td>
+<td style="text-align: left;"><strong>READY</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>12</strong></td>
+<td style="text-align: left;"><strong><code>LIFE-01</code>: MariBank Scraper, <code>₱0</code> 9d/5d Cooling-Off, <code>41.33 Pebble Recall</code> Port, Jobs Dial, Homework PDF + Experience Box</strong></td>
+<td style="text-align: left;"><code>41.42 Whisker</code></td>
+<td style="text-align: left;"><strong>READY</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>13</strong></td>
+<td style="text-align: left;"><strong><code>CLOUD-01</code>: Configure <code>21.036 ckn-opencloud</code> Spaces, Retire <code>08002_copyparty</code>, Deploy <code>ladder</code> &amp; Custom CalDAV Sync</strong></td>
+<td style="text-align: left;"><code>030</code> / <code>036</code></td>
+<td style="text-align: left;"><strong>NEEDS APPROVAL</strong> (Infra deployment)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>14</strong></td>
+<td style="text-align: left;"><strong><code>WEB-01</code>: Re-index Poetry (<code>P01.1x</code>), Creative (<code>P01.70-79</code>), Blog (<code>P01.9011</code>) + Build SvelteKit <code>41.28 lyra-on.top</code></strong></td>
+<td style="text-align: left;"><code>41.28 lyra-on.top</code></td>
+<td style="text-align: left;"><strong>READY</strong> (Local build; public push <strong>NEEDS APPROVAL</strong>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-specification-interview-005-wave-5-deep-dive-questions-deferred-until-lyra-is-ready">7. Specification Interview 005 — Wave 5 Deep-Dive Questions (Deferred Until Lyra Is Ready)<a class="headerlink" href="#7-specification-interview-005-wave-5-deep-dive-questions-deferred-until-lyra-is-ready" title="Permanent link">&para;</a></h2>
+<p><em>Lyra noted she will answer Wave 5 questions later when ready (<code>docs/dev/ai/specification-interviews/004.md</code> also preserves full Round 4 Q&amp;A).</em></p>
+<ul>
+<li><strong>Q5.01 (<code>030</code> Exposed Services Inventory):</strong> Which exact ports/domains are currently routed through <code>015 DigitalFyre Kuro Neko</code> (Nginx/Zoraxy/Cloudflared) to <code>030</code> (<code>ckn-omv-main</code>), and which ones must be locked behind Authentik forward-auth vs. NetBird-only internal access?</li>
+<li><strong>Q5.02 (<code>P01.70-79</code> Creative Arts &amp; Poetry Taxonomy):</strong> Once an agent reads your existing <code>P01</code> <code>50-59</code>, <code>60-69</code>, and <code>70-79</code> folders, what exact categories do you want under <code>70-79</code> for Poetry, Ikobitestan worldbuilding, and Blog drafts?</li>
+<li><strong>Q5.03 (<code>WhiskerMail</code> &amp; <code>WhiskerChat</code> Session Isolation):</strong> Inside <code>WhiskerDesktop</code>, should <code>WhiskerChat</code> (Discord, Messenger, Telegram) and <code>WhiskerMail</code> (Gmail, ProtonMail) run as isolated Electron <code>partition="persist:..."</code> webviews with custom user-CSS injection (for your blurple/pastel theme) so session cookies never leak across services?</li>
+<li><strong>Q5.04 (<code>41.45 Verma</code> Vaultwarden Wrapper CLI &amp; SDK Contract):</strong> Should <code>Verma</code> wrap the official Bitwarden Secrets Manager CLI (<code>bws</code>) / <code>rbw</code> against your self-hosted <code>08005_vaultwarden</code> instance, exposing <code>verma run -- &lt;cmd&gt;</code> (injecting secrets into process memory without writing <code>.env</code> files to disk) plus a Python plugin entry-point for <code>Whisker</code>?</li>
+<li><strong>Q5.05 (<code>41.41 Personal Context</code> Tiering Split):</strong> To satisfy Carlos's feedback (<code>Q4.10</code>) without losing any rules, should <code>41.41 Personal Context</code> split into <strong>Tier 0 (<code>CORE-ALWAYS.md</code>, &lt; 1,200 tokens: identity, hard safety rules, communication register)</strong> + <strong>Tier 1 On-Demand Domain Contexts</strong> (<code>INFRA-CONTEXT.md</code>, <code>ACADEMIC-CONTEXT.md</code>, <code>PRIVACY-DPO-CONTEXT.md</code>, <code>FRONTEND-CONTEXT.md</code>) loaded dynamically via skills?</li>
+</ul>
+<hr />
+<h2 id="8-done-verified-baseline">8. Done (Verified Baseline)<a class="headerlink" href="#8-done-verified-baseline" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Phase 0 Audits &amp; Spec Interview 001:</strong> Completed (<code>product-requirements.md</code>, 17 requirements; <code>followups/001.md</code>, 8 trade-off analyses).</li>
+<li><strong>Config Pipeline:</strong> Jsonnet deprecated; replaced with <code>src/config_pipeline.py</code> recursive dict merge + Semantic YAML (<code>7 passed</code> in <code>tests/test_config_pipeline.py</code>).</li>
+<li><strong>WhiskerLedger (<code>src/whiskerledger/</code>):</strong> AGPL-3.0-or-later, isolated internal Docker bridge (<code>internal: true</code>), proposal quarantine, <code>memory/errata/**</code> &amp; <code>file-of-shame.md</code> excluded (<code>54 passed</code> in <code>src/whiskerledger/tests/</code>, <code>ruff format</code> clean).</li>
+<li><strong>JDexer (<code>41.29 JDexer</code>):</strong> Modular 7-YAML loader/writer with <code>ruamel.yaml</code> round-trip comment preservation; <code>jdaml</code> CLI decoupled from Whisker core (<code>106 passed</code> in JDexer <code>pytest</code>; <code>skills/jdaml/SKILL.md</code> registered).</li>
+<li><strong>Privacy Engine (<code>src/privacy.py</code>):</strong> <code>BidirectionalRedactor</code> with alphanumeric surrogate tokens (<code>VAR_*_001</code>), safe for XeLaTeX/JSON (<code>12 passed</code> in <code>tests/test_privacy.py</code>).</li>
+<li><strong>Headless Core API (<code>src/core/</code>):</strong> FastAPI (<code>app.py</code>), SQLite WAL (<code>database.py</code>), Pydantic models (<code>models.py</code>) for chat, Kanban, query bubbling, and proposals (<code>43 passed</code> in root <code>pytest</code>).</li>
+<li><strong>Docs &amp; Release Engine:</strong> Unified Material for MkDocs + <code>pdoc3</code> resizable blurple sidebar + <code>just bump</code> (<code>13 passed</code> in <code>tests/test_bump.py</code>; <code>just docs</code> builds with <code>0 warnings</code>).</li>
+<li><strong>Audio Bridge (<code>REQ-HW-03</code>):</strong> <code>phone-mic.service</code> active on <code>204</code> (<code>scrcpy</code> + PipeWire loopback <code>phone_mic</code> from <code>205</code> <code>tapas-aoi-neko</code>).</li>
+</ul>
+<hr />
+<h2 id="9-how-to-update-this-file-token-conservation-protocol">9. How to Update This File (Token-Conservation Protocol)<a class="headerlink" href="#9-how-to-update-this-file-token-conservation-protocol" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>In-Place Compaction (Keep Under 20KB):</strong> Update this file on every turn by <strong>compacting</strong> resolved questions directly into §4 (Do-Not-Believe), §5 (Ratified Architecture Matrix), and §6 (Execution Queue). Store long verbatim transcripts and Q&amp;A logs in <code>docs/dev/ai/condom/layer-0/</code> and <code>docs/dev/ai/specification-interviews/</code>.</li>
+<li><strong>Zero Citation Brackets:</strong> Never output citation tags inside this artifact.</li>
+<li><strong>Compaction on Completion:</strong> When a §6 task passes deterministic verification (<code>exit code 0</code>), move it to a 1-line summary in §8 with the exact command and commit hash.</li>
+</ol>
+<hr />
+<h2 id="10-end-of-turn-agent-report-format-15-lines-in-chat">10. End-of-Turn Agent Report Format (≤ 15 Lines in Chat)<a class="headerlink" href="#10-end-of-turn-agent-report-format-15-lines-in-chat" title="Permanent link">&para;</a></h2>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Task: #&lt;N&gt; &lt;Title&gt; — DONE | BLOCKED
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Changed: &lt;repo&gt;:&lt;explicit-file-paths&gt;
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Verification: &lt;exact-command&gt; -&gt; exit 0 (&lt;pass-count&gt;)
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Gitleaks: gitleaks dir . -&gt; exit 0 (0 leaks)
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Questions for Lyra: &lt; concise question or "none" &gt;
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Next Ready Task: #&lt;N+1&gt;
+</span></code></pre></div>
+<hr />
+<h2 id="11-shareable-principles-extract-zero-pii-public-reference">11. Shareable Principles Extract (Zero-PII Public Reference)<a class="headerlink" href="#11-shareable-principles-extract-zero-pii-public-reference" title="Permanent link">&para;</a></h2>
+<p><strong>Philosophy:</strong> Whisker exists to make life easier to live, not infrastructure easier to expand.
+- <strong>Local-First Truth:</strong> Plain-text Markdown and LaTeX on the filesystem are canonical; databases and vector indices are disposable caches.
+- <strong>Generics First, Personal Overlays Second:</strong> Core code is 100% generic; personal schemas, hostnames, and limits live in gitignored <code>.private.*</code> and <code>.env.yaml</code> overlays.
+- <strong>Zero Self-Certification:</strong> Tasks are only complete when automated tests, linters, and secret scanners exit <code>0</code>.
+- <strong>Loop-Kill-Resummon Resilience:</strong> Stuck agents are terminated after a 30s post-mortem context harvest and replaced by a fresh agent injected with the recovered state.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

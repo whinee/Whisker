@@ -1,0 +1,2104 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal life and automation management system for Lyra Phasma">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Repository Ground-Truth Investigation & Phase 1 Gate Audit (recon-001) - Whisker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#repository-ground-truth-investigation-phase-1-gate-audit-recon-001" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../.." title="Whisker" class="md-header__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Whisker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Repository Ground-Truth Investigation &amp; Phase 1 Gate Audit (recon-001)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../version/unreleased/dev/" class="md-tabs__link">
+          
+  
+  
+  Developer Docs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../version/unreleased/api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../CHANGELOG/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="Whisker" class="md-nav__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Whisker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/GETTING-STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specifications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specifications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/MASTER-SPEC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Master Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/sync-and-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 1 - Sync & Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/jhds-jdexer-foldher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 2 - JHdS, JDexer & FoldHer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/whiskerfleet-and-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 3 - WhiskerFleet & Hosts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/whiskerdesktop-mobile-apps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 4 - WhiskerDesktop & Mobile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/life-management-suite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 5 - Life Management Suite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/security-verma-and-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 6 - Security, Verma & Web
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/pebble-recall-clinical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pebble Recall Clinical
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/foundation-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundation Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/design-system-m3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System (M3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_12" id="__nav_2_4_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/contracts/whiskerdex-p01-frontmatter-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerDex P01 Frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_13" id="__nav_2_4_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/deployment/cloudflare-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_14" id="__nav_2_4_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deferred
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deferred
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/deferred/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/deferred/architecture-and-tools-backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    WhiskerLedger
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/main/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Main
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/indexer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/qdrant_store/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qdrant Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/api/whiskerledger/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-executive-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Executive Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-empirical-gate-results-gates-1-through-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Empirical Gate Results (Gates 1 Through 5)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-phase-0-vs-phase-1-gate-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Phase 0 vs Phase 1 Gate Review
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Phase 0 vs Phase 1 Gate Review">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lane-a-project-structure-copier-template-scaffolding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lane A: Project Structure &amp; Copier Template Scaffolding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lane-b-personal-context-audit-cleanup-4141" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lane B: Personal Context Audit &amp; Cleanup (41.41)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lane-c-whdaml-parser-whiskerdex-jdex-tooling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lane C: WhDaml Parser &amp; WhiskerDex / JDex Tooling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lane-d-sysadmin-notes-desktop-reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lane D: Sysadmin Notes &amp; Desktop Reliability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lane-e-parked-backlog-cataloguing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lane E: Parked Backlog Cataloguing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-out-of-band-deployment-reconciliations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Out-of-Band Deployment Reconciliations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Out-of-Band Deployment Reconciliations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-hw-03-mobile-audio-intake-bridge-phone-micservice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-HW-03: Mobile Audio Intake Bridge (phone-mic.service)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-phase-1-authorization-ballot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Phase 1 Authorization Ballot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-recommended-immediate-next-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Recommended Immediate Next Actions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="repository-ground-truth-investigation-phase-1-gate-audit-recon-001">Repository Ground-Truth Investigation &amp; Phase 1 Gate Audit (recon-001)<a class="headerlink" href="#repository-ground-truth-investigation-phase-1-gate-audit-recon-001" title="Permanent link">&para;</a></h1>
+<ul>
+<li><strong>Date:</strong> 2026-11-08</li>
+<li><strong>Auditor / Orchestrator:</strong> Lead Systems Architect and AI Orchestrator [150]</li>
+<li><strong>Target Repository:</strong> <code>41.42 Whisker</code> (<code>/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.42 Whisker</code>)</li>
+<li><strong>Governing Protocol:</strong> <code>docs/dev/ai/condom/layer-1/010/003.md</code></li>
+<li><strong>Specification Authority:</strong> <code>docs/version/unreleased/dev/specifications/product-requirements.md</code> &amp; <code>docs/dev/ai/specification-interviews/001/followups/001.md</code></li>
+<li><strong>Execution Mode:</strong> Strictly read-only empirical reconnaissance sweep; zero mutations to application source or personal context.</li>
+</ul>
+<hr />
+<h2 id="1-executive-summary">1. Executive Summary<a class="headerlink" href="#1-executive-summary" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Repository Health Score:</strong> 88 / 100 (Grade: B+).</li>
+<li><strong>Core Pipeline Health:</strong> Python test execution across repository root (<code>tests/test_config_pipeline.py</code>: 7/7 passed in 0.08s) and the WhiskerLedger subpackage (<code>src/whiskerledger/tests/</code>: 54/54 passed in 3.94s) is completely green. Ruff linting on root passes cleanly with zero violations. <code>uv.lock</code> dependency trees in both root (66 packages) and WhiskerLedger (40 packages) are synchronized and hermetic. Documentation pipeline (<code>just docs</code>) compiles successfully via MkDocs and pdoc3 in 2.37s.</li>
+<li><strong>Primary Blockers Identified:</strong></li>
+<li><strong>Working Tree In-Flight Migration:</strong> The working tree contains uncommitted state representing an in-flight migration from legacy Jsonnet templates (<code>dev/templates/config/*.jsonnet</code>, <code>dev/values/**/*.jsonnet</code>) to canonical Semantic YAML configurations (<code>.const.yaml</code>, <code>.schema.yaml</code>, <code>.env.yaml</code>) implemented in <code>src/config_pipeline.py</code>.</li>
+<li><strong>WhiskerLedger Formatting Drift:</strong> Code formatting check (<code>(cd src/whiskerledger &amp;&amp; uv run ruff format --check .)</code>) fails with exit code 1; 18 files require formatting adjustments (multiline function arguments and assertion strings).</li>
+<li><strong>Docker Compose Interpolation Requirement:</strong> <code>docker compose config</code> in <code>src/whiskerledger</code> requires <code>MEMORY_API_KEY</code> to be passed or declared in <code>.env</code> to prevent an interpolation exit code 1 error (<code>${MEMORY_API_KEY:?Set MEMORY_API_KEY in .env}</code>).</li>
+<li><strong>Documentation Link Drift:</strong> MkDocs reports 7 cross-link warnings during build, including references to unreleased version stubs and relative paths in imported subpackage READMEs.</li>
+<li><strong>Rules &amp; Journal Location Gaps:</strong> <code>docs/dev/ai/audit/rules-reconciliation.md</code> is absent on disk (its contents currently reside in <code>docs/dev/ai/suggestions/rules-and-skills.md</code> and historical audit logs); <code>docs/dev/ai/agent-handoff.md</code> was previously absent in favor of timestamped entries in <code>docs/dev/ai/handoff/</code>.</li>
+<li><strong>Immediate Operational Risks:</strong></li>
+<li>Accidental bulk git commands (<code>git add .</code>, <code>git commit -a</code>) could accidentally bundle the in-progress Semantic YAML migration before deliberate review.</li>
+<li>Host divergence between active user systemd unit <code>~/.config/systemd/user/phone-mic.service</code> and the deleted repo files in <code>scripts/audio/</code>.</li>
+</ul>
+<hr />
+<h2 id="2-empirical-gate-results-gates-1-through-5">2. Empirical Gate Results (Gates 1 Through 5)<a class="headerlink" href="#2-empirical-gate-results-gates-1-through-5" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Gate ID</th>
+<th style="text-align: left;">Target Component</th>
+<th style="text-align: left;">Empirical Shell Command Executed</th>
+<th style="text-align: center;">Exit Code</th>
+<th style="text-align: center;">Execution Duration</th>
+<th style="text-align: left;">Verified Empirical Observation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Gate 1.1</strong></td>
+<td style="text-align: left;">Git Status</td>
+<td style="text-align: left;"><code>git status --short</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">0.05s</td>
+<td style="text-align: left;">Working tree has modified <code>src/__init__.py</code>, 7 deleted legacy files (Jsonnet and audio scripts), and untracked Semantic YAML pipeline files. No stale backup files (<code>*.bak</code>, <code>*.tmp</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 1.2</strong></td>
+<td style="text-align: left;">Root Linting</td>
+<td style="text-align: left;"><code>uv run ruff check .</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">0.08s</td>
+<td style="text-align: left;">All checks passed cleanly across the entire root repository with zero diagnostic errors.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 1.3</strong></td>
+<td style="text-align: left;">Config Pipeline Tests</td>
+<td style="text-align: left;"><code>uv run pytest tests/test_config_pipeline.py -v</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">0.08s</td>
+<td style="text-align: left;">7 passed in 0.08s (validating deep merge, semantic YAML loading, and directory ingestion).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 1.4a</strong></td>
+<td style="text-align: left;">WhiskerLedger Formatting</td>
+<td style="text-align: left;"><code>(cd src/whiskerledger &amp;&amp; uv run ruff format --check .)</code></td>
+<td style="text-align: center;"><code>1</code></td>
+<td style="text-align: center;">0.12s</td>
+<td style="text-align: left;">Formatting failure: 18 files would be reformatted, 8 files already formatted. Requires <code>uv run ruff format .</code> remediation.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 1.4b</strong></td>
+<td style="text-align: left;">WhiskerLedger Lockfile</td>
+<td style="text-align: left;"><code>(cd src/whiskerledger &amp;&amp; uv lock --check)</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">0.01s</td>
+<td style="text-align: left;">Clean and synchronized (Resolved 40 packages in 1ms).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 1.4c</strong></td>
+<td style="text-align: left;">WhiskerLedger Test Suite</td>
+<td style="text-align: left;"><code>(cd src/whiskerledger &amp;&amp; uv run pytest -v)</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">3.94s</td>
+<td style="text-align: left;">54 passed, 3 warnings in 3.94s (verifying auth, chunking, endpoints, filter, indexer, policy, proposals, and storage).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 1.5</strong></td>
+<td style="text-align: left;">Root Lockfile</td>
+<td style="text-align: left;"><code>uv lock --check</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">0.01s</td>
+<td style="text-align: left;">Clean and synchronized (Resolved 66 packages in 1ms).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 3.1</strong></td>
+<td style="text-align: left;">Live Audio Bridge Files</td>
+<td style="text-align: left;"><code>ls -la ~/.local/bin/phone_mic_bridge.sh ~/.config/systemd/user/phone-mic.service</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">0.01s</td>
+<td style="text-align: left;">Both host deployment artifacts exist with correct permissions (<code>0755</code> for bridge script, <code>0644</code> for systemd unit).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 3.2</strong></td>
+<td style="text-align: left;">Live Audio Bridge Daemon</td>
+<td style="text-align: left;"><code>systemctl --user is-active phone-mic.service</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">0.02s</td>
+<td style="text-align: left;">Output: <code>active</code>. Service is running under Main PID 830066 (<code>scrcpy</code> over TCP/IP <code>10.0.0.206:5555</code>), maintaining persistent <code>pw-loopback</code> node <code>phone_mic</code> connected to Redmi 23021RAAEG (<code>tapas-aoi-neko</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 4.1a</strong></td>
+<td style="text-align: left;">Docker Compose Default</td>
+<td style="text-align: left;"><code>(cd src/whiskerledger &amp;&amp; docker compose config)</code></td>
+<td style="text-align: center;"><code>1</code></td>
+<td style="text-align: center;">0.15s</td>
+<td style="text-align: left;">Fails due to required variable interpolation: <code>MEMORY_API_KEY: Set MEMORY_API_KEY in .env</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 4.1b</strong></td>
+<td style="text-align: left;">Docker Compose Injected</td>
+<td style="text-align: left;"><code>MEMORY_API_KEY="validation_key" docker compose -f src/whiskerledger/compose.yaml config</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">0.18s</td>
+<td style="text-align: left;">Valid configuration. TEI (<code>cpu-1.9</code>) and Qdrant (<code>v1.20.0-unprivileged</code>) isolated on <code>internal: true</code> network <code>whiskerledger_backend</code>. Zero host port exposures.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 4.2</strong></td>
+<td style="text-align: left;">Licensing &amp; Notices</td>
+<td style="text-align: left;"><code>head -n 5 src/whiskerledger/NOTICE.md src/whiskerledger/LICENSE docs/LICENSE.md</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">0.02s</td>
+<td style="text-align: left;">Whisker core and WhiskerLedger licensed under GNU AGPLv3. All third-party dependencies (FastAPI, Pydantic, Qdrant, TEI, HTTPX, Uvicorn) documented in <code>NOTICE.md</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 5.1</strong></td>
+<td style="text-align: left;">Documentation Build</td>
+<td style="text-align: left;"><code>just docs</code> (<code>mkdocs build -d site/</code>)</td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">2.37s</td>
+<td style="text-align: left;">Documentation built successfully. 7 link warnings flagged (stale relative links in copied READMEs and unreleased placeholders).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gate 5.2</strong></td>
+<td style="text-align: left;">Triad &amp; Journal Paths</td>
+<td style="text-align: left;"><code>ls -la docs/dev/ai/audit/rules-reconciliation.md docs/dev/ai/agent-handoff.md</code></td>
+<td style="text-align: center;"><code>2</code></td>
+<td style="text-align: center;">0.01s</td>
+<td style="text-align: left;">Files absent on disk; rules logged in <code>docs/dev/ai/suggestions/rules-and-skills.md</code>, handoffs logged in <code>docs/dev/ai/handoff/</code>. Reconciled in this turn.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-phase-0-vs-phase-1-gate-review">3. Phase 0 vs Phase 1 Gate Review<a class="headerlink" href="#3-phase-0-vs-phase-1-gate-review" title="Permanent link">&para;</a></h2>
+<h3 id="lane-a-project-structure-copier-template-scaffolding">Lane A: Project Structure &amp; Copier Template Scaffolding<a class="headerlink" href="#lane-a-project-structure-copier-template-scaffolding" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Phase 0 Deliverables:</strong> <code>docs/dev/ai/audit/2026-10-30_18-50-00_spec-reconciliation-and-copier-plan.md</code>, <code>docs/dev/ai/audit/2026-11-03_21-59-32_whisker-structure-conformance.md</code>, and <code>docs/dev/ai/audit/2026-11-03_21-59-32_whisker-skeleton.patch</code>.</li>
+<li><strong>Status:</strong> <strong>Complete / Plan Ready</strong>.</li>
+<li><strong>Assessment &amp; Gap Analysis:</strong> The Copier template architecture for <code>project-template</code> (<code>41.43</code>) is fully defined. It specifies template questions, conditional interfaces (<code>cli</code>, <code>web</code>, <code>gui</code>), and dogfooding milestone M1 into <code>41.42 Whisker</code>. Structure conformance audit identified missing files (<code>LICENSE</code>, <code>docker-compose.yaml</code>, <code>docs/NOTICE.md</code>), which have since been largely fulfilled by recent commits (<code>52442da</code>, <code>b0325c5</code>, <code>37704e8</code>).</li>
+<li><strong>Unblocking Recommendation:</strong> Authorize Phase 1.A branch <code>feat/lane-a-copier-template</code> in <code>41.43 project-template</code> and apply skeleton alignment to <code>41.42 Whisker</code>.</li>
+</ul>
+<h3 id="lane-b-personal-context-audit-cleanup-4141">Lane B: Personal Context Audit &amp; Cleanup (<code>41.41</code>)<a class="headerlink" href="#lane-b-personal-context-audit-cleanup-4141" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Phase 0 Deliverables:</strong> <code>docs/dev/ai/audit/2026-10-30_18-50-00_personal-context-cleanup-plan.md</code> and <code>docs/dev/ai/audit/2026-11-03_21-59-32_personal-context-proposal.md</code>.</li>
+<li><strong>Status:</strong> <strong>Complete / Plan Ready</strong>.</li>
+<li><strong>Assessment &amp; Gap Analysis:</strong> Sync hold was properly maintained. The cleanup plan cleanly classifies files into Keep, Merge, and Archive (<code>DEVICES.draft.md</code>, <code>DECISIONS.draft.md</code>, <code>KOMODO.facts.md</code> to <code>docs/archive/</code>). Live <code>~/.config/lyra</code> has already integrated critical rules (Caveman mode chat rule, non-interactive execution, agent input safety).</li>
+<li><strong>Unblocking Recommendation:</strong> Authorize Phase 1.B branch <code>chore/202611-personal-context-cleanup</code> in <code>/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.41 Personal Context</code> to commit untracked scripts and archive draft files without modifying live <code>~/.config/lyra</code>.</li>
+</ul>
+<h3 id="lane-c-whdaml-parser-whiskerdex-jdex-tooling">Lane C: WhDaml Parser &amp; WhiskerDex / JDex Tooling<a class="headerlink" href="#lane-c-whdaml-parser-whiskerdex-jdex-tooling" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Phase 0 Deliverables:</strong> <code>docs/dev/ai/audit/2026-10-30_18-50-00_whdaml-and-whiskerdex-design.md</code> and <code>docs/version/unreleased/dev/specifications/contracts/whiskerdex-p01-frontmatter-v1.md</code>.</li>
+<li><strong>Status:</strong> <strong>Complete / Plan Ready</strong>.</li>
+<li><strong>Assessment &amp; Gap Analysis:</strong> The design integrates patterns from <code>41.29 JDexer</code> and <code>SnapID paths.yaml</code>. Source precedence is strictly ratified: <code>16.81 File Naming Conventions.md</code> &gt; filesystem reality &gt; canonical <code>P01.yaml</code> &gt; code. The canonical root <code>P01.yaml</code> resides at <code>/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.29 JDexer/P01.yaml</code>.</li>
+<li><strong>Unblocking Recommendation:</strong> Authorize Phase 1.C branch <code>feat/lane-c-whdaml-parser</code> to implement the YAML AST parser and frontmatter validator against the live <code>P01.yaml</code> model.</li>
+</ul>
+<h3 id="lane-d-sysadmin-notes-desktop-reliability">Lane D: Sysadmin Notes &amp; Desktop Reliability<a class="headerlink" href="#lane-d-sysadmin-notes-desktop-reliability" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Phase 0 Deliverables:</strong> <code>docs/dev/ai/audit/2026-10-30_18-50-00_sysadmin-notes-audit.md</code> and <code>docs/dev/ai/audit/2026-10-30_18-50-00_desktop-reliability-diagnostic.md</code>.</li>
+<li><strong>Status:</strong> <strong>Complete / Partially Deployed Out-of-Band</strong>.</li>
+<li><strong>Assessment &amp; Gap Analysis:</strong> D0 verified host IP <code>10.0.0.204</code>, active NetBird tunnel <code>100.86.0.204</code>, and active OMV host <code>10.0.0.30</code> (<code>ckn-omv-main</code>). D1 identified bubblewrap Flatpak sandbox stall on unreachable <code>/mnt</code> CIFS mounts as root cause of Obsidian freezes; fix is formulated as a user-level Flatpak override. D2 (Phone Mic as a Service) is already implemented and running in production out-of-band.</li>
+<li><strong>Unblocking Recommendation:</strong> Mark D0 and D2 verified. Present the Tier M Flatpak user override command for Lyra's manual execution.</li>
+</ul>
+<h3 id="lane-e-parked-backlog-cataloguing">Lane E: Parked Backlog Cataloguing<a class="headerlink" href="#lane-e-parked-backlog-cataloguing" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Phase 0 Deliverables:</strong> <code>docs/dev/ai/tasks.md</code> Parked Backlog.</li>
+<li><strong>Status:</strong> <strong>Complete</strong>.</li>
+<li><strong>Assessment &amp; Gap Analysis:</strong> Unfettered ideas are catalogued with dependency and risk triggers. Items 5 (Phone Mic) and 7 (Ansible Laptop Parity) were promoted to Phase 5.HW. Items 0, 1, 2, and 3 remain quarantined.</li>
+</ul>
+<hr />
+<h2 id="4-out-of-band-deployment-reconciliations">4. Out-of-Band Deployment Reconciliations<a class="headerlink" href="#4-out-of-band-deployment-reconciliations" title="Permanent link">&para;</a></h2>
+<h3 id="req-hw-03-mobile-audio-intake-bridge-phone-micservice">REQ-HW-03: Mobile Audio Intake Bridge (<code>phone-mic.service</code>)<a class="headerlink" href="#req-hw-03-mobile-audio-intake-bridge-phone-micservice" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Backlog Status Prior to Recon:</strong> Marked as "Pending Implementation (Settled in 001)" under <code>5.HW</code> in <code>docs/dev/ai/tasks.md</code>.</li>
+<li><strong>Repository Working Tree State:</strong> <code>scripts/audio/phone_mic_bridge.sh</code> and <code>scripts/audio/whisker-phone-mic.service</code> were deleted (<code>D</code>) from the working tree.</li>
+<li><strong>Live Host State:</strong></li>
+<li><code>~/.local/bin/phone_mic_bridge.sh</code> exists, is executable, and contains an enhanced multi-band probe script (probing 5GHz <code>10.0.0.206</code> and 2.4GHz <code>10.0.0.205</code>, reading <code>~/.config/phone-mic.env</code>, sending desktop notifications via <code>notify-send</code>, and binding to PipeWire loopback sink <code>phone_mic</code>).</li>
+<li><code>~/.config/systemd/user/phone-mic.service</code> exists, is enabled, and is actively running under systemd user instance PID 2764.</li>
+<li>Active execution: PID 830066 (<code>scrcpy -s 10.0.0.206:5555 --no-video --no-window --audio-source=mic</code>), PID 830131 (<code>pw-loopback</code>), connected to mobile node <code>tapas-aoi-neko</code> (Redmi 23021RAAEG, Android 15).</li>
+<li><strong>Reconciliation Action:</strong></li>
+<li>Updated <code>docs/dev/ai/tasks.md</code> to formally reconcile <code>REQ-HW-03</code> / <code>5.HW</code> phone mic intake bridge from "Pending Implementation" to <strong>"Deployed (Host Systemd / Out-of-Band)"</strong>.</li>
+<li>Recommended architecture: Preserve the production deployment at <code>~/.local/bin/phone_mic_bridge.sh</code> and add a generic, sanitized example template under <code>dev/templates/systemd/phone-mic.service.example</code> to avoid storing device IPs directly in project script paths.</li>
+</ul>
+<hr />
+<h2 id="5-phase-1-authorization-ballot">5. Phase 1 Authorization Ballot<a class="headerlink" href="#5-phase-1-authorization-ballot" title="Permanent link">&para;</a></h2>
+<p>This ballot presents the structured decision matrix for Lyra Phasma to formally authorize Phase 1 branch execution.</p>
+<div class="language-markdown highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gh"># Phase 1 Authorization Ballot (Lyra Signoff Required)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="gu">### [ ] Ballot Item 1.A: Authorize Phase 1.A (Copier Template Repository)</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Target Repository:**</span> <span class="sb">`/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.43 project-template`</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Branch Name:**</span> <span class="sb">`feat/lane-a-copier-template`</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Scope:**</span> Initialize Git repo, commit <span class="sb">`copier.yaml`</span>, template structure, and test generation into <span class="sb">`41.42 Whisker`</span> (Milestone M1).
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Safety Invariant:**</span> Zero direct commits to <span class="sb">`main`</span>; explicit file staging only.
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="gu">### [ ] Ballot Item 1.B: Authorize Phase 1.B (Personal Context Cleanup)</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Target Repository:**</span> <span class="sb">`/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.41 Personal Context`</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Branch Name:**</span> <span class="sb">`chore/202611-personal-context-cleanup`</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Scope:**</span> Commit untracked export scripts; move historical files (<span class="sb">`DEVICES.draft.md`</span>, <span class="sb">`DECISIONS.draft.md`</span>, <span class="sb">`KOMODO.facts.md`</span>) into <span class="sb">`docs/archive/`</span>; sync <span class="sb">`CHANGELOG.md`</span>.
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Safety Invariant:**</span> Zero writes to <span class="sb">`~/.config/lyra`</span> during branch execution. Gate G5 signoff required before any deployment to live context.
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="gu">### [ ] Ballot Item 1.C: Authorize Phase 1.C (WhDaml AST Parser &amp; WhiskerDex Model)</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Target Repository:**</span> <span class="sb">`41.42 Whisker`</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Branch Name:**</span> <span class="sb">`feat/lane-c-whdaml-parser`</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Scope:**</span> Implement Pydantic-based YAML AST parser supporting conditional flags, multi-variant Johnny Decimal ID formats, and frontmatter validation against <span class="sb">`/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.29 JDexer/P01.yaml`</span>.
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Safety Invariant:**</span> Read-only access to <span class="sb">`41.29 JDexer/P01.yaml`</span>; all parser implementation code contained in <span class="sb">`41.42 Whisker`</span> under <span class="sb">`src/whdaml/`</span>.
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="gu">### [ ] Ballot Item 1.D: Execute Tier M Desktop Reliability Remediation</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Target Machine:**</span> Primary Desktop Workstation (<span class="sb">`P01.21.204`</span> / <span class="sb">`cezanne-shiroi-neko`</span>)
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Execution Mechanism:**</span> Human operator execution of user-space Flatpak override:
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>  <span class="sb">`flatpak override --user --nofilesystem=/mnt md.obsidian.Obsidian`</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>  <span class="sb">`flatpak override --user --filesystem=/home/lyra md.obsidian.Obsidian`</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Rollback Command:**</span> <span class="sb">`flatpak override --user --reset md.obsidian.Obsidian`</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="k">-</span><span class="w"> </span><span class="gs">**Scope:**</span> Prevents Obsidian Flatpak bubblewrap sandbox from hanging on unreachable <span class="sb">`/mnt/ckn-omv-main-*`</span> CIFS network shares.
+</span></code></pre></div>
+<hr />
+<h2 id="6-recommended-immediate-next-actions">6. Recommended Immediate Next Actions<a class="headerlink" href="#6-recommended-immediate-next-actions" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Commit Working Tree Semantic YAML Migration:</strong> Review and commit the clean, passing <code>src/config_pipeline.py</code> and semantic YAML configurations on the active branch <code>feat/20261103-whisker-phase1-execution</code> to clear git working tree status.</li>
+<li><strong>Remediate WhiskerLedger Formatting:</strong> Execute <code>(cd src/whiskerledger &amp;&amp; uv run ruff format .)</code> to resolve formatting drift across 18 files.</li>
+<li><strong>Select Authorization Option:</strong> Operator selects Option A (Authorize Phase 1.A &amp; 1.C), Option B (Remediate WhiskerLedger), or custom prompt.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

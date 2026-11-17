@@ -1,0 +1,2373 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal life and automation management system for Lyra Phasma">
+      
+      
+      
+      
+        <link rel="prev" href="../security-verma-and-web/">
+      
+      
+        <link rel="next" href="../foundation-decisions/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Pebble Recall Clinical - Whisker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pebble-recall-clinical-specification" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../../.." title="Whisker" class="md-header__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Whisker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Pebble Recall Clinical
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  Developer Docs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../../CHANGELOG/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../.." title="Whisker" class="md-nav__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Whisker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../GETTING-STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specifications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specifications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../MASTER-SPEC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Master Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sync-and-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 1 - Sync & Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../jhds-jdexer-foldher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 2 - JHdS, JDexer & FoldHer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../whiskerfleet-and-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 3 - WhiskerFleet & Hosts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../whiskerdesktop-mobile-apps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 4 - WhiskerDesktop & Mobile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../life-management-suite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 5 - Life Management Suite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security-verma-and-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 6 - Security, Verma & Web
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pebble Recall Clinical
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pebble Recall Clinical
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Purpose
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users-and-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users and roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feature-inventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feature inventory
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Feature inventory">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#f1-mood-logging-valence-and-arousal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F1. Mood logging (valence and arousal)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f2-energy-and-sleep-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F2. Energy and sleep logging
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f3-medication-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F3. Medication definitions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f4-medication-adherence-yesno-check-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F4. Medication adherence (yes/no check-in)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f5-side-effects-journal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F5. Side-effects journal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f6-recall-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F6. Recall prompts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f7-calendar-and-history-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F7. Calendar and history view
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f8-exports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F8. Exports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f9-accounts-and-auth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F9. Accounts and auth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f10-anti-guilt-design-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F10. Anti-guilt design rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#round-4-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Round 4 requirements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Round 4 requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#r1-editable-source-cited-review-card-in-whiskerwork" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        R1. Editable, source-cited review card in WhiskerWork
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#r2-printable-xelatex-psychiatrist-packet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        R2. Printable XeLaTeX psychiatrist packet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#r3-source-cited-export-proposed-not-in-the-round-4-brief" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        R3. Source-cited export (proposed, not in the Round 4 brief)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-and-privacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data and privacy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open items
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../foundation-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundation Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design-system-m3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System (M3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_12" id="__nav_2_4_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/whiskerdex-p01-frontmatter-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerDex P01 Frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_13" id="__nav_2_4_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/cloudflare-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_14" id="__nav_2_4_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deferred
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deferred
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deferred/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deferred/architecture-and-tools-backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    WhiskerLedger
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/main/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Main
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/indexer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/qdrant_store/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qdrant Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Purpose
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users-and-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users and roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feature-inventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feature inventory
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Feature inventory">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#f1-mood-logging-valence-and-arousal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F1. Mood logging (valence and arousal)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f2-energy-and-sleep-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F2. Energy and sleep logging
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f3-medication-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F3. Medication definitions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f4-medication-adherence-yesno-check-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F4. Medication adherence (yes/no check-in)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f5-side-effects-journal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F5. Side-effects journal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f6-recall-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F6. Recall prompts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f7-calendar-and-history-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F7. Calendar and history view
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f8-exports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F8. Exports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f9-accounts-and-auth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F9. Accounts and auth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#f10-anti-guilt-design-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F10. Anti-guilt design rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#round-4-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Round 4 requirements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Round 4 requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#r1-editable-source-cited-review-card-in-whiskerwork" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        R1. Editable, source-cited review card in WhiskerWork
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#r2-printable-xelatex-psychiatrist-packet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        R2. Printable XeLaTeX psychiatrist packet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#r3-source-cited-export-proposed-not-in-the-round-4-brief" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        R3. Source-cited export (proposed, not in the Round 4 brief)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-and-privacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data and privacy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open items
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="pebble-recall-clinical-specification">Pebble Recall Clinical Specification<a class="headerlink" href="#pebble-recall-clinical-specification" title="Permanent link">&para;</a></h1>
+<p>Status: draft, unreleased. Source: the Pebble Recall project (41.33), read-only. Scope: features the app already has, plus planned clinical requirements for the WhiskerWork review card and the psychiatrist packet.</p>
+<h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
+<p>Pebble Recall is a low-friction daily logging tool for people under psychiatric care. It records mood, medication intake, and medication side effects at the time they happen, so a patient can bring an accurate summary to an appointment instead of recalling months from memory.</p>
+<p>The app supplements clinical care. It does not replace a clinician, and it does not give diagnoses or medication advice.</p>
+<h2 id="users-and-roles">Users and roles<a class="headerlink" href="#users-and-roles" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Patient.</strong> Logs their own data, views their own history, exports their own summary.</li>
+<li><strong>Professional.</strong> Role exists in the user model (<code>patient</code> or <code>professional</code>). Clinician dashboards and patient-clinician linked accounts are not built yet.</li>
+</ul>
+<p>Each account has an email, a contact number (Philippine region default), an optional username, an optional professional license ID, and a password. Passwords are hashed with a key derivation function. Auth uses encrypted cookies with signed JWTs.</p>
+<h2 id="feature-inventory">Feature inventory<a class="headerlink" href="#feature-inventory" title="Permanent link">&para;</a></h2>
+<h3 id="f1-mood-logging-valence-and-arousal">F1. Mood logging (valence and arousal)<a class="headerlink" href="#f1-mood-logging-valence-and-arousal" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Users place a point on a valence (unpleasant to pleasant) and arousal (low to high) pad. Backend stores <code>valence</code> and <code>arousal</code> as floats.</li>
+<li>The API maps the point to the nearest named emotion from a fixed table of about 40 emotion words with reference coordinates. Words within a distance threshold are returned as <code>found</code>. Otherwise the result is <code>fallback</code>. A bad input returns <code>error</code> with a neutral point (50, 50).</li>
+<li>The mood word list is a suggestion aid. The stored value is the coordinate pair.</li>
+<li>Endpoints: <code>GET /moods</code>, <code>GET /moods/latest</code>, <code>POST /moods</code>.</li>
+<li>Each mood entry's timestamp is decoded from the UUIDv7 <code>id</code>, so the time is when the entry was created.</li>
+</ul>
+<h3 id="f2-energy-and-sleep-logging">F2. Energy and sleep logging<a class="headerlink" href="#f2-energy-and-sleep-logging" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The energy bar in the HUD (<code>pebble_toss_hud</code>) is a vertical slider labelled "Energy Bar". It does not store a separate energy field. Treat it as an input control whose value is not yet persisted as its own record.</li>
+<li>Sleep is not stored as a field. A search of the backend and frontend found no sleep field or endpoint.</li>
+<li><strong>Gap:</strong> energy and sleep are not persisted as first-class data. Round 4 requires them. See R4 below.</li>
+</ul>
+<h3 id="f3-medication-definitions">F3. Medication definitions<a class="headerlink" href="#f3-medication-definitions" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Users define medications with a name, a frequency (<code>every</code>, <code>unit</code>, <code>times_per</code>), and a recommended dosage (<code>amount</code>, <code>unit</code>).</li>
+<li>Dosage units include mg, g, mcg, ml, l, tbsp, tsp, tablet, capsule, caplet, softgel, patch, suppository, meq, iu, drop, spray, and puff.</li>
+<li>Frequency units include hourly, daily, weekly, monthly, before/with/after meal, on an empty stomach, morning, afternoon, evening, bedtime, as needed, and during an episode.</li>
+<li>Endpoints: <code>GET /medications</code>, <code>POST /medications</code>.</li>
+</ul>
+<h3 id="f4-medication-adherence-yesno-check-in">F4. Medication adherence (yes/no check-in)<a class="headerlink" href="#f4-medication-adherence-yesno-check-in" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The "Have you taken your medication?" popup (<code>medication_yesno</code>) asks a single yes/no question per prompt. It is the low-friction adherence check.</li>
+<li>Recorded intake is a <code>medication_logs</code> row with a medication name or UUID, a free-text side-effects note, and a timestamp decoded from UUIDv7. Users may back-date with <code>custom_date</code>.</li>
+<li>Endpoints: <code>POST /medications/logs</code>, <code>GET /medications/logs</code>, <code>GET /medications/logs/latest</code>, <code>GET /medications/logs/{date}</code>.</li>
+<li>Filtering by date returns an empty list when the latest log is on the same calendar day. This is the current "already logged today" check.</li>
+</ul>
+<h3 id="f5-side-effects-journal">F5. Side-effects journal<a class="headerlink" href="#f5-side-effects-journal" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The side-effects journal is a popup with a medication selector (pre-filled list of common psychiatric medications), a date field, and a free-text note with placeholder "Write something...".</li>
+<li>Matrix logs let one entry cover several medications at once: <code>POST /side-effects/new</code> takes <code>medications[]</code>, <code>side_effects</code>, and <code>custom_date</code>. <code>POST /side-effects/retrieve</code> filters matrix entries by medication.</li>
+<li>The journal is the feature behind the README's "something changed on this date" record.</li>
+</ul>
+<h3 id="f6-recall-prompts">F6. Recall prompts<a class="headerlink" href="#f6-recall-prompts" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The app asks in the moment through popups. Current prompts are the medication yes/no question and the valence screen ("How are you feeling today?").</li>
+<li>The "live message" popup shows a short message. No scheduling rules exist in the code I read.</li>
+<li>Patient-specific daily questions, customized by a clinician, are listed in the README as not built.</li>
+</ul>
+<h3 id="f7-calendar-and-history-view">F7. Calendar and history view<a class="headerlink" href="#f7-calendar-and-history-view" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The calendar shows days with a color gradient keyed to a value, with month and year navigation.</li>
+<li>The log list shows entries by hour and by day.</li>
+<li>The pond view shows the user's rock/pebble composite.</li>
+</ul>
+<h3 id="f8-exports">F8. Exports<a class="headerlink" href="#f8-exports" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>POST /export/pdf</code> builds a PDF report through Typst (<code>main.typ</code>, <code>lib.typ</code>) with mood statistics and medication statistics.</li>
+<li>Mood statistics: entry count, mean, standard deviation, min, and max of valence and arousal. Trend is a linear regression on time, labelled increasing, decreasing, or stable (near-zero slope). Also Pearson correlations of valence and arousal against time, and valence against arousal.</li>
+<li>Medication statistics: entries per medication (top 10), share of entries, entries with side effects, and the most common side-effect notes (top 10).</li>
+<li><code>POST /export/csv/{kind}</code> exports CSV files.</li>
+<li>Known issue: the PDF export currently has no per-section source citation. Round 4 adds this. See R3.</li>
+</ul>
+<h3 id="f9-accounts-and-auth">F9. Accounts and auth<a class="headerlink" href="#f9-accounts-and-auth" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Register and login forms with username, email, contact number, and password.</li>
+<li>Logout and cookie decryption endpoints.</li>
+<li>Profile update (<code>PATCH /users/{id}</code>) triggers logout on sensitive changes.</li>
+<li>Delete user (<code>DELETE /users/{id}</code>) removes the record.</li>
+</ul>
+<h3 id="f10-anti-guilt-design-rules">F10. Anti-guilt design rules<a class="headerlink" href="#f10-anti-guilt-design-rules" title="Permanent link">&para;</a></h3>
+<p>These are design rules, not a feature list. Each new feature must follow them.</p>
+<ul>
+<li><strong>No streaks.</strong> No counter of consecutive days. A grep for "streak" across the frontend and backend found no streak feature.</li>
+<li><strong>No shaming copy.</strong> Missed entries produce no warning, no red state, and no "you missed" message.</li>
+<li><strong>One-tap default.</strong> Most actions are one tap or one choice. Long text is optional.</li>
+<li><strong>Back-dating allowed.</strong> A user can log a past event with <code>custom_date</code> without penalty.</li>
+<li><strong>Neutral empty states.</strong> An empty history is shown as empty, not as a failure.</li>
+</ul>
+<h2 id="round-4-requirements">Round 4 requirements<a class="headerlink" href="#round-4-requirements" title="Permanent link">&para;</a></h2>
+<p>These are requirements from the project owner. They are not built yet.</p>
+<h3 id="r1-editable-source-cited-review-card-in-whiskerwork">R1. Editable, source-cited review card in WhiskerWork<a class="headerlink" href="#r1-editable-source-cited-review-card-in-whiskerwork" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A review card shows a pre-visit summary of the patient's logs inside WhiskerWork.</li>
+<li>Every value on the card cites its source: the log type, the record date range, and the record count.</li>
+<li>The user can edit any value before it is used. Edits are recorded as changes, and the original source value is kept.</li>
+<li>Accessibility: WCAG AA contrast, keyboard operation, labelled form controls, and a text alternative for every chart.</li>
+</ul>
+<h3 id="r2-printable-xelatex-psychiatrist-packet">R2. Printable XeLaTeX psychiatrist packet<a class="headerlink" href="#r2-printable-xelatex-psychiatrist-packet" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A packet is generated 3 to 5 days before the scheduled visit. The window is configurable and defaults to 3 to 5 days.</li>
+<li>The packet is built with XeLaTeX through <code>latexmk -xelatex</code>. The project convention forbids pdfLaTeX.</li>
+<li>Contents: mood trend summary, medication adherence summary, side-effect entries, and the source citations from R1.</li>
+<li>The packet is printable on A4 and Letter, with a plain layout and no color-only meaning.</li>
+<li>The user reviews the packet before it is shared. Nothing is sent automatically.</li>
+</ul>
+<h3 id="r3-source-cited-export-proposed-not-in-the-round-4-brief">R3. Source-cited export (proposed, not in the Round 4 brief)<a class="headerlink" href="#r3-source-cited-export-proposed-not-in-the-round-4-brief" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Each section of the PDF and packet names its source table and date range. This reuses the citation model from R1.</li>
+<li>Status: proposed by this spec, not confirmed by the project owner.</li>
+</ul>
+<h2 id="data-and-privacy">Data and privacy<a class="headerlink" href="#data-and-privacy" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Health data is sensitive personal data. Treat it under the Philippine Data Privacy Act (RA 10173): minimize collection, get consent, and limit access to the owner.</li>
+<li>Only the owner can read their own records. Professional access is out of scope until linked accounts exist.</li>
+<li>The seed test credentials in the public repo are for testing only. Do not use real personal data in the demo.</li>
+<li>Logs and exports must not include passwords, cookie secrets, or JWT material.</li>
+<li>Export files are generated per request and must be deleted after download, or kept only with the owner's consent.</li>
+</ul>
+<h2 id="non-goals">Non-goals<a class="headerlink" href="#non-goals" title="Permanent link">&para;</a></h2>
+<ul>
+<li>No diagnosis, medication advice, or dosage recommendation.</li>
+<li>No streaks, scores, or guilt-based reminders (see F10).</li>
+<li>No automatic sharing with a clinician. The user sends the packet.</li>
+<li>No real-time clinician dashboard in this spec. It is listed in the project README as a future feature.</li>
+</ul>
+<h2 id="open-items">Open items<a class="headerlink" href="#open-items" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Energy and sleep are not persisted (F2, R3).</li>
+<li>Recall prompt scheduling is not implemented (F6, R4).</li>
+<li>The PDF export has no source citations (F8, R3).</li>
+<li>The visit date that drives the 3 to 5 day packet window (R2) has no defined input. Decide whether the user enters it per visit or the app stores it in a profile.</li>
+<li>R2 says the user reviews the packet before sharing. The brief asks for an editable packet. Decide which fields are editable in XeLaTeX output (for example, through a generated <code>.tex</code> the user edits and recompiles) and whether edits are logged like R1 edits.</li>
+<li>Energy and sleep (F2) have no fields. Round 4 does not define them, so they are not in the packet contents until specified.</li>
+<li>The XeLaTeX packet and review card do not exist (R1, R2).</li>
+<li>The project's <code>seed_credentials.json</code> contains test accounts with passwords. It is public and must stay test-only.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2151 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal life and automation management system for Lyra Phasma">
+      
+      
+      
+      
+        <link rel="prev" href="../life-management-suite/">
+      
+      
+        <link rel="next" href="../pebble-recall-clinical/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Domain 6 - Security, Verma & Web - Whisker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#domain-specification-6-security-pentester-verma-context-tiering-lyra-ontop" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../../.." title="Whisker" class="md-header__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Whisker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Domain 6 - Security, Verma & Web
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  Developer Docs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../../CHANGELOG/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../.." title="Whisker" class="md-nav__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Whisker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../GETTING-STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specifications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specifications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../MASTER-SPEC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Master Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sync-and-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 1 - Sync & Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../jhds-jdexer-foldher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 2 - JHdS, JDexer & FoldHer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../whiskerfleet-and-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 3 - WhiskerFleet & Hosts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../whiskerdesktop-mobile-apps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 4 - WhiskerDesktop & Mobile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../life-management-suite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 5 - Life Management Suite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 6 - Security, Verma & Web
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 6 - Security, Verma & Web
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-01-req-priv-02-req-priv-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Multi-Entity Privacy Boundaries &amp; Local PII Redaction (REQ-PRIV-01, REQ-PRIV-02, REQ-PRIV-03)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Multi-Entity Privacy Boundaries &amp; Local PII Redaction (REQ-PRIV-01, REQ-PRIV-02, REQ-PRIV-03)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-strict-entity-partitioning-req-priv-01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Strict Entity Partitioning (REQ-PRIV-01)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-pre-flight-alphanumeric-pii-redactor-req-priv-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Pre-Flight Alphanumeric PII Redactor (REQ-PRIV-02)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-cryptographic-purge-tombstone-erasure-req-priv-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Cryptographic Purge &amp; Tombstone Erasure (REQ-PRIV-03)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-infrastructure-hardening-egress-control-req-priv-04-pentester-authentik" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Infrastructure Hardening &amp; Egress Control (REQ-PRIV-04, PenTester, Authentik)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Infrastructure Hardening &amp; Egress Control (REQ-PRIV-04, PenTester, Authentik)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-network-egress-docker-isolation-req-priv-04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Network Egress &amp; Docker Isolation (REQ-PRIV-04)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-p01902911-pentester-remediation-authentik-sso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 P01.9029.11 PenTester Remediation &amp; Authentik SSO
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-4145-verma-secrets-manager-agent-ecosystem-hygiene" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 41.45 Verma Secrets Manager &amp; Agent Ecosystem Hygiene
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-static-web-hosting-cloudflare-pages-edge-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Static Web Hosting &amp; Cloudflare Pages Edge Deployment
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Static Web Hosting &amp; Cloudflare Pages Edge Deployment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-deployment-pipeline-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Deployment Pipeline Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-automated-cicd-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Automated CI/CD Pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Creative/Blog JD Re-Organization &amp; SvelteKit 41.28 lyra-on.top
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pebble-recall-clinical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pebble Recall Clinical
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../foundation-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundation Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design-system-m3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System (M3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_12" id="__nav_2_4_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/whiskerdex-p01-frontmatter-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerDex P01 Frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_13" id="__nav_2_4_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/cloudflare-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_14" id="__nav_2_4_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deferred
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deferred
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deferred/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deferred/architecture-and-tools-backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    WhiskerLedger
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/main/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Main
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/indexer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/qdrant_store/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qdrant Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-01-req-priv-02-req-priv-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Multi-Entity Privacy Boundaries &amp; Local PII Redaction (REQ-PRIV-01, REQ-PRIV-02, REQ-PRIV-03)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Multi-Entity Privacy Boundaries &amp; Local PII Redaction (REQ-PRIV-01, REQ-PRIV-02, REQ-PRIV-03)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-strict-entity-partitioning-req-priv-01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Strict Entity Partitioning (REQ-PRIV-01)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-pre-flight-alphanumeric-pii-redactor-req-priv-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Pre-Flight Alphanumeric PII Redactor (REQ-PRIV-02)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-cryptographic-purge-tombstone-erasure-req-priv-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Cryptographic Purge &amp; Tombstone Erasure (REQ-PRIV-03)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-infrastructure-hardening-egress-control-req-priv-04-pentester-authentik" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Infrastructure Hardening &amp; Egress Control (REQ-PRIV-04, PenTester, Authentik)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Infrastructure Hardening &amp; Egress Control (REQ-PRIV-04, PenTester, Authentik)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-network-egress-docker-isolation-req-priv-04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Network Egress &amp; Docker Isolation (REQ-PRIV-04)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-p01902911-pentester-remediation-authentik-sso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 P01.9029.11 PenTester Remediation &amp; Authentik SSO
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-4145-verma-secrets-manager-agent-ecosystem-hygiene" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 41.45 Verma Secrets Manager &amp; Agent Ecosystem Hygiene
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-static-web-hosting-cloudflare-pages-edge-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Static Web Hosting &amp; Cloudflare Pages Edge Deployment
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Static Web Hosting &amp; Cloudflare Pages Edge Deployment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-deployment-pipeline-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Deployment Pipeline Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-automated-cicd-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Automated CI/CD Pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Creative/Blog JD Re-Organization &amp; SvelteKit 41.28 lyra-on.top
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="domain-specification-6-security-pentester-verma-context-tiering-lyra-ontop">Domain Specification 6: Security (<code>PenTester</code> &amp; <code>Verma</code>), Context Tiering, &amp; <code>lyra-on.top</code><a class="headerlink" href="#domain-specification-6-security-pentester-verma-context-tiering-lyra-ontop" title="Permanent link">&para;</a></h1>
+<ul>
+<li><strong>Status:</strong> Ratified / Binding</li>
+<li><strong>Governing Interviews:</strong> Specification Interviews 002, 003, &amp; 004 (<code>Q2.4</code>, <code>Q3.32</code>–<code>Q3.35</code>, <code>Q4.01</code>–<code>Q4.05</code>, <code>Q4.36</code>–<code>Q4.44</code>), Product Requirements (<code>REQ-PRIV-01</code>–<code>REQ-PRIV-04</code>), System Architecture (<code>architecture.md</code> §5), and Deployment Specification (<code>deployment/cloudflare-pages.md</code>)</li>
+</ul>
+<hr />
+<h2 id="1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-01-req-priv-02-req-priv-03">1. Multi-Entity Privacy Boundaries &amp; Local PII Redaction (<code>REQ-PRIV-01</code>, <code>REQ-PRIV-02</code>, <code>REQ-PRIV-03</code>)<a class="headerlink" href="#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-01-req-priv-02-req-priv-03" title="Permanent link">&para;</a></h2>
+<h3 id="11-strict-entity-partitioning-req-priv-01">1.1 Strict Entity Partitioning (<code>REQ-PRIV-01</code>)<a class="headerlink" href="#11-strict-entity-partitioning-req-priv-01" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Tri-System Isolation:</strong> Strict physical and logical boundary enforcement between:</li>
+<li>Personal Life &amp; Automation (<code>P01</code>)</li>
+<li>Client Photography Infrastructure (<code>K11 Klik-A-Snap</code> / <code>SnapID</code>)</li>
+<li>Corporate Enterprise Systems (<code>R41 Raizen Systems</code>)</li>
+<li><strong>Isolation Rules:</strong> Separate Git author identities, distinct directory trees, independent Restic encryption keys, and isolated database namespaces. Cross-entity references require explicit <code>SYS.</code> prefixing.</li>
+</ul>
+<h3 id="12-pre-flight-alphanumeric-pii-redactor-req-priv-02">1.2 Pre-Flight Alphanumeric PII Redactor (<code>REQ-PRIV-02</code>)<a class="headerlink" href="#12-pre-flight-alphanumeric-pii-redactor-req-priv-02" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Local Interception:</strong> All prompts, context payloads, and tool arguments destined for external LLM APIs pass through <code>BidirectionalRedactor</code> (<code>src/privacy.py</code>).</li>
+<li><strong>Alphanumeric Token Dictionary:</strong> Redacts names, phone numbers, client IDs, and IP addresses into deterministic alphanumeric tokens (<code>VAR_NAME_001</code>, <code>VAR_PHONE_001</code>, <code>VAR_IP_001</code>).</li>
+<li><strong>Syntax Safety Invariant:</strong> Bracketed tokens (e.g. <code>[REDACTED_NAME]</code>) are strictly forbidden to prevent syntax errors in <code>XeLaTeX</code> templates and JSON parser failures. Responses are seamlessly detokenized in the local terminal/UI surface.</li>
+</ul>
+<h3 id="13-cryptographic-purge-tombstone-erasure-req-priv-03">1.3 Cryptographic Purge &amp; Tombstone Erasure (<code>REQ-PRIV-03</code>)<a class="headerlink" href="#13-cryptographic-purge-tombstone-erasure-req-priv-03" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>RA 10173 Section 16 Compliance:</strong> Client contracts and production photo sets enforce an automatic 6-month retention queue.</li>
+<li><strong>Cryptographic Shredding:</strong> Upon human approval in WhiskerWork, the system destroys the client's dedicated Restic repository encryption key and purges local storage, rendering all archived blocks permanently unrecoverable across local disks and Pulsed Media cold storage.</li>
+</ul>
+<hr />
+<h2 id="2-infrastructure-hardening-egress-control-req-priv-04-pentester-authentik">2. Infrastructure Hardening &amp; Egress Control (<code>REQ-PRIV-04</code>, <code>PenTester</code>, Authentik)<a class="headerlink" href="#2-infrastructure-hardening-egress-control-req-priv-04-pentester-authentik" title="Permanent link">&para;</a></h2>
+<h3 id="21-network-egress-docker-isolation-req-priv-04">2.1 Network Egress &amp; Docker Isolation (<code>REQ-PRIV-04</code>)<a class="headerlink" href="#21-network-egress-docker-isolation-req-priv-04" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Internal Bridges:</strong> Central vector databases (<code>Qdrant</code>), embedding servers (<code>TEI</code>), and backend relational stores (<code>PostgreSQL</code>) reside on isolated Docker networks with <code>internal: true</code>, blocking public inbound and outbound routing.</li>
+<li><strong>Forward Proxy Egress:</strong> External agent internet requests route through an allowlisted forward proxy (<code>whisker-net</code> on <code>030</code>), logging all third-party domain interactions.</li>
+</ul>
+<h3 id="22-p01902911-pentester-remediation-authentik-sso">2.2 <code>P01.9029.11 PenTester</code> Remediation &amp; Authentik SSO<a class="headerlink" href="#22-p01902911-pentester-remediation-authentik-sso" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Vulnerability Ingestion:</strong> Ingest and track automated scan reports from <code>P01.9029.11 PenTester</code> across <code>015</code> (<code>DigitalFyre Kuro Neko</code>), <code>003</code>, and <code>030</code>.</li>
+<li><strong>Authentik Protection:</strong> Administrative web surfaces (including Komodo) are locked behind <strong>Authentik SSO (<code>08012_authentik</code>)</strong> or restricted exclusively to NetBird mesh IP ranges (<code>100.86.0.0/16</code>).</li>
+<li><strong>60-Second Firewall Deadman Rollback:</strong> Any automated <code>ufw</code> or <code>nftables</code> rule changes must schedule an automatic 60-second rollback task that aborts only after verified SSH and NetBird health checks confirm ongoing reachability.</li>
+</ul>
+<hr />
+<h2 id="3-4145-verma-secrets-manager-agent-ecosystem-hygiene">3. <code>41.45 Verma</code> Secrets Manager &amp; Agent Ecosystem Hygiene<a class="headerlink" href="#3-4145-verma-secrets-manager-agent-ecosystem-hygiene" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>41.45 Verma</code>:</strong> Sovereign Phasmolysis <strong>Vaultwarden-wrapper Secrets Manager</strong> (<code>200</code> / GitHub <code>main</code>), following <code>41.38 lyra_dev_tools</code> conventions and exposing optional add-on entry points (<code>verma.extensions</code>) for <code>whiskerledger</code> and <code>jdaml</code>.</li>
+<li><strong>Skill Auditing Gate (<code>NVIDIA/SkillEvaluator</code> &amp; <code>SkillSpector</code>):</strong> All local and third-party (<code>aitmpl.com</code>) skills are scanned in CI/pre-commit; any skill scoring <code>&lt; 80/100</code> or flagging prompt-injection risks is quarantined in <code>docs/dev/ai/suggestions/</code>.</li>
+<li><strong>Tiered <code>41.41 Personal Context</code>:</strong> Split <code>CONTEXT.md</code> and <code>AGENTS.md</code> into <strong>Tier 0 (<code>CORE-ALWAYS.md</code>, &lt; 1,200 tokens)</strong> plus on-demand domain overlays (<code>INFRA</code>, <code>ACADEMIC</code>, <code>PRIVACY-DPO</code>, <code>FRONTEND</code>) to eliminate agent context overload.</li>
+<li><strong>Internal Research Proxy &amp; Tooling Concepts:</strong> Deploy <code>everywall/ladder</code> on <code>030</code> (<code>whisker-net</code>) for clean paywall/script-free documentation fetching, and apply anti-slop prose linting, Firefox telemetry hardening (<code>user.js</code>), AST static analysis, and traffic/file obfuscation patterns across Whisker.</li>
+</ul>
+<hr />
+<h2 id="4-static-web-hosting-cloudflare-pages-edge-deployment">4. Static Web Hosting &amp; Cloudflare Pages Edge Deployment<a class="headerlink" href="#4-static-web-hosting-cloudflare-pages-edge-deployment" title="Permanent link">&para;</a></h2>
+<h3 id="41-deployment-pipeline-architecture">4.1 Deployment Pipeline Architecture<a class="headerlink" href="#41-deployment-pipeline-architecture" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Build Target:</strong> Static documentation, guides, and API reference compiled to <code>site/</code> via <code>just docs</code>.</li>
+<li><strong>Edge CDN Hosting:</strong> Hosted on Cloudflare Pages (<code>whisker.lyra-on.top</code>) using official Cloudflare Wrangler CLI (<code>wrangler</code>), providing high-availability access with automated SSL/TLS even when local homelab servers are unreachable.</li>
+<li><strong>Direct Upload Execution:</strong>
+  <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Production direct deployment via Wrangler</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>npx<span class="w"> </span>wrangler<span class="w"> </span>pages<span class="w"> </span>deploy<span class="w"> </span>site<span class="w"> </span>--project-name<span class="o">=</span>whisker<span class="w"> </span>--branch<span class="o">=</span>main
+</span></code></pre></div></li>
+</ul>
+<h3 id="42-automated-cicd-pipeline">4.2 Automated CI/CD Pipeline<a class="headerlink" href="#42-automated-cicd-pipeline" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Automated GitHub Actions workflow (<code>.github/workflows/deploy-pages.yml</code>) builds MkDocs and pdoc3 markdown assets on push to <code>main</code> and deploys the artifact directory to Cloudflare Pages using <code>CLOUDFLARE_ACCOUNT_ID</code> and <code>CLOUDFLARE_API_TOKEN</code> secrets.</li>
+</ul>
+<hr />
+<h2 id="5-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop">5. Creative/Blog JD Re-Organization &amp; SvelteKit <code>41.28 lyra-on.top</code><a class="headerlink" href="#5-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Johnny.Decimal Re-Alignment:</strong></li>
+<li><strong>Poetry:</strong> Relocated to <code>P01.1x</code> (Life Admin personal archive).</li>
+<li><strong>Creative Writing &amp; Worldbuilding (<code>Ikobitestan</code>):</strong> Re-organized into <code>P01.70-79</code> (Creative Arts) following structured audit of existing creative directories.</li>
+<li><strong>Blog (<code>P01.9011</code> / <code>99.99</code>):</strong> Published public portfolio outputs indexed cleanly.</li>
+<li><strong><code>41.28 lyra-on.top</code> Stack:</strong> Authored with <strong>SvelteKit (<code>@sveltejs/adapter-static</code>) + <code>mdsvex</code> + KaTeX</strong>, styled with Lyra's Cute Level 10 blurple/pastel M3 tokens (<code>#191a28</code>, <code>#ae89ff</code>, <code>#fd7da6</code>, <code>#75beff</code>, <code>#f8e789</code>) and WCAG AAA contrast.</li>
+<li><strong>Zero-Leak Publishing Gate:</strong> Posts tagged <code>published: true</code> pass through <code>BidirectionalRedactor</code> (<code>src/privacy.py</code>) + <code>gitleaks</code> before deploying to Cloudflare Pages or edge host <code>015</code>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

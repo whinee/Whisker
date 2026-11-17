@@ -18,10 +18,18 @@ HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 FENCE = re.compile(r"^(```|~~~)")
 
 
-def slugify(title: str) -> str:
-    """Return a GitHub-style heading anchor for ``title``."""
-    slug = re.sub(r"[^\w\- ]", "", title.lower()).strip()
-    return slug.replace(" ", "-")
+try:
+    from markdown.extensions.toc import slugify as _md_slugify
+
+    def slugify(title: str) -> str:
+        """Return a heading anchor for ``title`` matching MkDocs / Python-Markdown."""
+        return _md_slugify(title, "-")
+except ImportError:
+    def slugify(title: str) -> str:
+        """Return a heading anchor for ``title`` matching MkDocs / Python-Markdown."""
+        slug = re.sub(r"[^\w\- ]", "", title.lower()).strip()
+        slug = re.sub(r"[\s\-_]+", "-", slug)
+        return slug.strip("-")
 
 
 def find_sections(lines: list[str]) -> list[tuple[int, int, str]]:

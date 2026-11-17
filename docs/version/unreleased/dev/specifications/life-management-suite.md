@@ -1,7 +1,7 @@
 # Domain Specification 5: Life-Management Suite, Clinical `Pebble Recall`, Jobs, & Homework
 
 - **Status:** Ratified / Binding
-- **Governing Interviews:** Specification Interviews 002, 003, & 004 (`Q5.1`–`Q5.5`, `Q3.26`–`Q3.31`, `Q4.21`–`Q4.35`)
+- **Governing Interviews:** Specification Interviews 002, 003, & 004 (`Q5.1`–`Q5.5`, `Q3.26`–`Q3.31`, `Q4.21`–`Q4.35`), Pebble Recall Clinical Specification (`pebble-recall-clinical.md`), Product Requirements, and System Architecture (`architecture.md`)
 
 ---
 

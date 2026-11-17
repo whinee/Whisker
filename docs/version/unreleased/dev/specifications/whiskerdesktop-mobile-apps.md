@@ -1,7 +1,7 @@
 # Domain Specification 4: `WhiskerDesktop`, `WhiskerMusic`, `WhiskerMobile`, & `hibi.garden`
 
 - **Status:** Ratified / Binding
-- **Governing Interviews:** Specification Interviews 002, 003, & 004 (`Q6.1`–`Q6.2`, `Q3.05`–`Q3.06`, `Q3.23`, `Q3.25`, `Q4.11`–`Q4.20`)
+- **Governing Interviews:** Specification Interviews 002, 003, & 004 (`Q6.1`–`Q6.2`, `Q3.05`–`Q3.06`, `Q3.23`, `Q3.25`, `Q4.11`–`Q4.20`), Product Requirements (`REQ-EXEC-01`, `REQ-EXEC-02`, `REQ-EXEC-04`, `REQ-MEM-03`, `REQ-MEM-04`), UI Specification (`ui-whiskertalk-whiskerwork.md`), and Design System M3 (`design-system-m3.md`)
 
 ---
 
@@ -14,7 +14,50 @@
 
 ---
 
-## 2. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)
+## 2. `WhiskerTalk`: Conversational Interaction Surface (`REQ-EXEC-01`, `REQ-EXEC-04`)
+
+### 2.1 Interface Architecture & Streaming Protocol
+- **Surface:** SvelteKit 5 web interface backed by FastAPI, running locally on `P01.21.204` or accessible over NetBird at `chat.lyra-on.top`.
+- **Real-Time Streaming:** Transports token deltas using Server-Sent Events (SSE) via `POST /api/v1/chat/stream`, exposing start/stop/pause controls and dynamic turn regeneration.
+- **Durable Storage & Search:** Persists conversation turns in SQLite `chat_history.db` with an FTS5 virtual table indexing conversational turns. Supports non-destructive branching from any historical turn.
+
+### 2.2 Resilient Model Routing & Transparent Failover (`REQ-EXEC-04`)
+- **Primary Tier (`lyra-claude-premium`):** Claude 3.5 Sonnet / Opus tier via Anthropic API for nuanced reasoning, code authoring, and complex planning.
+- **Secondary Tier (`lyra-gemini-premium`):** Google AI Studio Gemini 1.5 Pro/Flash for high-volume ingestion and transparent failover.
+- **Circuit Breaker:** Automatic failover triggers on HTTP 429 (rate-limit), 5xx server errors, or token quota exhaustion, maintaining conversational continuity without user interruption.
+
+---
+
+## 3. `WhiskerWork`: Operational Supervision Kanban & Triage (`REQ-EXEC-02`, `REQ-MEM-03`, `REQ-MEM-04`)
+
+### 3.1 5-Column Kanban Architecture
+WhiskerWork provides asynchronous fleet supervision across five operational columns:
+1. **Backlog:** Unscheduled tasks, pending feature epics, and parked ideas.
+2. **Blocked / Triage:** Tasks requiring human intervention or question bubbling.
+3. **Staged Proposals:** Quarantined memory proposals awaiting human review.
+4. **In Execution:** Real-time agent runs with live terminal output and progress meters.
+5. **Verified Done:** Completed tasks validated with automated test passes and audit proofs.
+
+### 3.2 Question Bubbling & Escalation Interface (`REQ-EXEC-02`)
+- **Ambiguity Escalation Gate:** When an executing agent detects decision ambiguity exceeding 25%, autonomous execution halts on that branch.
+- **Notification Tray Card:** The agent bubbles a structured question card to WhiskerWork containing:
+  - *Context & Impact:* Explicit files touched and architectural trade-offs.
+  - *Concrete Options:* 2 to 3 discrete choices with recommended default.
+  - *120-Second Micro-Action Timer:* Compact UI enabling instant single-tap resolution.
+
+### 3.3 Quarantined Memory Proposal Review Modal (`REQ-MEM-03`)
+- **Storage Location:** Quarantined proposals reside as Markdown files in `00.05 AI/12 memory-proposals/`.
+- **Review Modal:** Features a two-column modal:
+  - *Left Pane:* Structured proposal summary, extracted facts, confidence score, and source file citations.
+  - *Right Pane:* Interactive AI sparring chat where Lyra can converse, critique, and edit the memory draft before manual promotion to active status (`00.05 AI/13 memory-logs/`).
+
+### 3.4 5-Minute Triage Bulletin (`REQ-MEM-04`)
+- **Energy-Calibrated Backlog:** Splits parked triage items into low-cognitive (menial wins <= 5 min) and high-cognitive (architectural micro-decisions <= 5 min) cards.
+- **Inbox Sorting:** Presents unclassified items in `P01.01 Inbox` as single-tap categorization cards, preventing cognitive overwhelm.
+
+---
+
+## 4. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)
 
 - **Sources & Controls:** Wraps YouTube Music, Spotify Web (`open.spotify.com`), and Jellyfin with native **MPRIS2 / `playerctl`** bindings.
 - **Smart Offline Acquisition Rule:**
@@ -25,7 +68,7 @@
 
 ---
 
-## 3. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`
+## 5. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`
 
 - **`WhiskerMobile`:** Authored in **SvelteKit 5 + Ionic Capacitor** (sharing 100% of Svelte 5 runes and M3 blurple tokens) with a native Android **`MANAGE_EXTERNAL_STORAGE` / SAF bridge** reading `/storage/emulated/0/systems/` directly offline (`P01d` notes, active coursework/presentations/PDFs, and downloaded `FLAC` tracks).
 - **`hibi.garden` Integration:** Plain-text **Markdown and LaTeX only** (Typst rejected). Hooked to `WhDaml` indexing and background `latexmk -xelatex` compilation with live PDF preview.

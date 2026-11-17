@@ -44,12 +44,16 @@ nav:
     - WhiskerLedger: version/unreleased/dev/whiskerledger/README.md
     - Specifications:
       - Overview: version/unreleased/dev/specifications/README.md
-      - Product Requirements: version/unreleased/dev/specifications/product-requirements.md
-      - Architecture: version/unreleased/dev/specifications/architecture.md
+      - Master Specification: version/unreleased/dev/specifications/MASTER-SPEC.md
+      - Domain 1 - Sync & Storage: version/unreleased/dev/specifications/sync-and-storage.md
+      - Domain 2 - JHdS, JDexer & FoldHer: version/unreleased/dev/specifications/jhds-jdexer-foldher.md
+      - Domain 3 - WhiskerFleet & Hosts: version/unreleased/dev/specifications/whiskerfleet-and-hosts.md
+      - Domain 4 - WhiskerDesktop & Mobile: version/unreleased/dev/specifications/whiskerdesktop-mobile-apps.md
+      - Domain 5 - Life Management Suite: version/unreleased/dev/specifications/life-management-suite.md
+      - Domain 6 - Security, Verma & Web: version/unreleased/dev/specifications/security-verma-and-web.md
+      - Pebble Recall Clinical: version/unreleased/dev/specifications/pebble-recall-clinical.md
       - Foundation Decisions: version/unreleased/dev/specifications/foundation-decisions.md
       - Design System (M3): version/unreleased/dev/specifications/design-system-m3.md
-      - WhiskerTalk & WhiskerWork UI: version/unreleased/dev/specifications/ui-whiskertalk-whiskerwork.md
-      - FoldHer Template Engine: version/unreleased/dev/specifications/foldher-engine.md
       - Contracts:
         - Overview: version/unreleased/dev/specifications/contracts/README.md
         - WhiskerDex P01 Frontmatter: version/unreleased/dev/specifications/contracts/whiskerdex-p01-frontmatter-v1.md

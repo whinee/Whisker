@@ -9,6 +9,8 @@
         <meta name="description" content="Personal life and automation management system for Lyra Phasma">
       
       
+        <meta name="author" content="Lyra Phasma">
+      
       
       
       
@@ -21,7 +23,7 @@
     
     
       
-        <title>Specification Interview 001 - Whisker</title>
+        <title>Specification Interview 001: Core Architecture, Cognitive Loops, Memory, Privacy & Hardware Integration - Whisker</title>
       
     
     
@@ -72,7 +74,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#specification-interview-001" class="md-skip">
+        <a href="#specification-interview-001-core-architecture-cognitive-loops-memory-privacy-hardware-integration" class="md-skip">
           Skip to content
         </a>
       
@@ -106,7 +108,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Specification Interview 001
+              Specification Interview 001: Core Architecture, Cognitive Loops, Memory, Privacy & Hardware Integration
             
           </span>
         </div>
@@ -540,14 +542,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../version/unreleased/dev/specifications/product-requirements/" class="md-nav__link">
+      <a href="../../../../version/unreleased/dev/specifications/MASTER-SPEC/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Product Requirements
+    Master Specification
   
 
     
@@ -568,14 +570,182 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../version/unreleased/dev/specifications/architecture/" class="md-nav__link">
+      <a href="../../../../version/unreleased/dev/specifications/sync-and-storage/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Architecture
+    Domain 1 - Sync & Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/jhds-jdexer-foldher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 2 - JHdS, JDexer & FoldHer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/whiskerfleet-and-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 3 - WhiskerFleet & Hosts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/whiskerdesktop-mobile-apps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 4 - WhiskerDesktop & Mobile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/life-management-suite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 5 - Life Management Suite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/security-verma-and-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 6 - Security, Verma & Web
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../version/unreleased/dev/specifications/pebble-recall-clinical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pebble Recall Clinical
   
 
     
@@ -651,62 +821,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../../version/unreleased/dev/specifications/ui-whiskertalk-whiskerwork/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    WhiskerTalk & WhiskerWork UI
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../../../version/unreleased/dev/specifications/foldher-engine/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FoldHer Template Engine
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     
     
     
@@ -723,10 +837,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_8" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_12" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_8" id="__nav_2_4_8_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_4_12" id="__nav_2_4_12_label" tabindex="0">
             
   
   
@@ -744,8 +858,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_8">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_12">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -841,10 +955,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_9" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_13" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_9" id="__nav_2_4_9_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_4_13" id="__nav_2_4_13_label" tabindex="0">
             
   
   
@@ -862,8 +976,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_9_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_9">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -959,10 +1073,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_10" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_14" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_10" id="__nav_2_4_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_4_14" id="__nav_2_4_14_label" tabindex="0">
             
   
   
@@ -980,8 +1094,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_10">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1527,32 +1641,934 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-initial-qa-from-layer-0-prompt-001md" class="md-nav__link">
+  <a href="#protocol-how-to-answer-in-obsidian" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Initial Q&amp;A (from Layer 0 Prompt 001.md)
+        Protocol &amp; How to Answer in Obsidian
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Protocol &amp; How to Answer in Obsidian">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rules-for-answering" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules for Answering:
       
     </span>
   </a>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
-  <a href="#2-resolved-decisions-october-30-2026" class="md-nav__link">
+  <a href="#domain-a-cognitive-agent-execution-loops" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Resolved Decisions (October 30, 2026)
+        Domain A: Cognitive &amp; Agent Execution Loops
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Domain A: Cognitive &amp; Agent Execution Loops">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#domain-a-freeform-scratchpad-brainstorming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain A Freeform Scratchpad / Brainstorming
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#3-active-follow-ups" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#question-a01-whiskertalk-vs-whiskerwork-interface-architecture" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Active Follow-ups
+        Question A.01: WhiskerTalk vs. WhiskerWork Interface Architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question A.01: WhiskerTalk vs. WhiskerWork Interface Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-a01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (A.01)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-a02-multi-tier-agent-hierarchy-question-bubbling-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question A.02: Multi-Tier Agent Hierarchy &amp; Question Bubbling Protocol
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question A.02: Multi-Tier Agent Hierarchy &amp; Question Bubbling Protocol">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-a02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (A.02)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-a03-blackbox-factory-vs-deterministic-proof-eradicating-agent-self-certification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question A.03: Blackbox Factory vs. Deterministic Proof (Eradicating Agent Self-Certification)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question A.03: Blackbox Factory vs. Deterministic Proof (Eradicating Agent Self-Certification)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-a03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (A.03)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-a04-approval-gates-cognitive-friction-calibration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question A.04: Approval Gates &amp; Cognitive Friction Calibration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question A.04: Approval Gates &amp; Cognitive Friction Calibration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-a04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (A.04)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-a05-dynamic-cognitive-energy-mode-adaptation-adhd-bipolar-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question A.05: Dynamic Cognitive Energy Mode Adaptation (ADHD &amp; Bipolar States)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question A.05: Dynamic Cognitive Energy Mode Adaptation (ADHD &amp; Bipolar States)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-a05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (A.05)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-a06-sub-agent-fan-out-concurrency-rate-limiting-controls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question A.06: Sub-agent Fan-out Concurrency &amp; Rate-Limiting Controls
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question A.06: Sub-agent Fan-out Concurrency &amp; Rate-Limiting Controls">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-a06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (A.06)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-a07-graceful-shutdown-circuit-breaking-context-survival" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question A.07: Graceful Shutdown, Circuit Breaking &amp; Context Survival
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question A.07: Graceful Shutdown, Circuit Breaking &amp; Context Survival">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-a07" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (A.07)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#domain-b-memory-storage-knowledge-retrieval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain B: Memory, Storage &amp; Knowledge Retrieval
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Domain B: Memory, Storage &amp; Knowledge Retrieval">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#domain-b-freeform-scratchpad-brainstorming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain B Freeform Scratchpad / Brainstorming
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-b01-split-modular-yamls-vs-unified-in-memory-indexing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question B.01: Split Modular YAMLs vs. Unified In-Memory Indexing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question B.01: Split Modular YAMLs vs. Unified In-Memory Indexing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-b01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (B.01)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-b02-markdown-as-single-source-of-truth-vs-vector-db-state-synchronization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question B.02: Markdown as Single Source of Truth vs. Vector DB State Synchronization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question B.02: Markdown as Single Source of Truth vs. Vector DB State Synchronization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-b02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (B.02)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-b03-obsidian-vault-mounting-cross-host-network-partition-resilience" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question B.03: Obsidian Vault Mounting &amp; Cross-Host Network Partition Resilience
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question B.03: Obsidian Vault Mounting &amp; Cross-Host Network Partition Resilience">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-b03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (B.03)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-b04-memory-proposal-quarantine-lifecycle-human-in-the-loop-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question B.04: Memory Proposal Quarantine Lifecycle &amp; Human-in-the-Loop Review
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question B.04: Memory Proposal Quarantine Lifecycle &amp; Human-in-the-Loop Review">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-b04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (B.04)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-b05-whdaml-johnnydecimal-validation-vs-freeform-unclassified-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question B.05: WhDaml Johnny.Decimal Validation vs. Freeform Unclassified Notes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question B.05: WhDaml Johnny.Decimal Validation vs. Freeform Unclassified Notes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-b05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (B.05)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-b06-ai-memory-mutation-safety-sidecar-append-only-vs-in-place-note-modification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question B.06: AI Memory Mutation Safety: Sidecar Append-Only vs. In-Place Note Modification
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question B.06: AI Memory Mutation Safety: Sidecar Append-Only vs. In-Place Note Modification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-b06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (B.06)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-b07-context-window-budgeting-chunking-strategy-hybrid-retrieval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question B.07: Context Window Budgeting, Chunking Strategy &amp; Hybrid Retrieval
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question B.07: Context Window Budgeting, Chunking Strategy &amp; Hybrid Retrieval">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-b07" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (B.07)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#domain-c-personal-privacy-dpo-compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain C: Personal Privacy &amp; DPO Compliance
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Domain C: Personal Privacy &amp; DPO Compliance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#domain-c-freeform-scratchpad-brainstorming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain C Freeform Scratchpad / Brainstorming
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-c01-operationalizing-philippine-data-privacy-act-ra-10173-in-agent-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question C.01: Operationalizing Philippine Data Privacy Act (RA 10173) in Agent Runtime
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question C.01: Operationalizing Philippine Data Privacy Act (RA 10173) in Agent Runtime">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-c01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (C.01)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-c02-client-business-entity-isolation-p01-personal-vs-k11-klik-a-snap-vs-raizen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question C.02: Client &amp; Business Entity Isolation (P01 Personal vs. K11 Klik-A-Snap vs. Raizen)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question C.02: Client &amp; Business Entity Isolation (P01 Personal vs. K11 Klik-A-Snap vs. Raizen)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-c02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (C.02)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-c03-deterministic-pre-flight-pii-redaction-pipeline-for-external-frontier-llms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question C.03: Deterministic Pre-Flight PII Redaction Pipeline for External Frontier LLMs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question C.03: Deterministic Pre-Flight PII Redaction Pipeline for External Frontier LLMs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-c03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (C.03)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-c04-zero-egress-network-architecture-air-gapped-local-model-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question C.04: Zero-Egress Network Architecture &amp; Air-Gapped Local Model Execution
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question C.04: Zero-Egress Network Architecture &amp; Air-Gapped Local Model Execution">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-c04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (C.04)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-c05-standalone-public-service-sanitization-seeded-canary-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question C.05: Standalone Public Service Sanitization &amp; Seeded Canary Verification
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question C.05: Standalone Public Service Sanitization &amp; Seeded Canary Verification">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-c05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (C.05)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-c06-cryptographic-audit-trails-access-logs-atomic-data-erasure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question C.06: Cryptographic Audit Trails, Access Logs &amp; Atomic Data Erasure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question C.06: Cryptographic Audit Trails, Access Logs &amp; Atomic Data Erasure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-c06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (C.06)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-c07-external-api-logging-policies-zero-data-retention-zdr-enforcement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question C.07: External API Logging Policies &amp; Zero Data Retention (ZDR) Enforcement
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question C.07: External API Logging Policies &amp; Zero Data Retention (ZDR) Enforcement">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-c07" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (C.07)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#domain-d-hardware-workstation-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain D: Hardware &amp; Workstation Integration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Domain D: Hardware &amp; Workstation Integration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#domain-d-freeform-scratchpad-brainstorming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain D Freeform Scratchpad / Brainstorming
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-d01-cyberdeck-compute-envelope-host-p0121030-pi-zero-2w-vs-workstationhomelab-offloading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question D.01: Cyberdeck Compute Envelope (Host P01.21.030 Pi Zero 2W) vs. Workstation/Homelab Offloading
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question D.01: Cyberdeck Compute Envelope (Host P01.21.030 Pi Zero 2W) vs. Workstation/Homelab Offloading">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-d01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (D.01)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-d02-netbird-mesh-vpn-resilience-mobile-roaming-degradation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question D.02: NetBird Mesh VPN Resilience &amp; Mobile Roaming Degradation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question D.02: NetBird Mesh VPN Resilience &amp; Mobile Roaming Degradation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-d02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (D.02)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-d03-cyberdeck-thermal-budgets-power-profiles-btrfs-wear-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question D.03: Cyberdeck Thermal Budgets, Power Profiles &amp; Btrfs Wear Management
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question D.03: Cyberdeck Thermal Budgets, Power Profiles &amp; Btrfs Wear Management">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-d03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (D.03)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-d04-phone-mic-loopback-pipewire-nodes-voice-to-note-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question D.04: Phone Mic Loopback, PipeWire Nodes &amp; Voice-to-Note Pipeline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question D.04: Phone Mic Loopback, PipeWire Nodes &amp; Voice-to-Note Pipeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-d04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (D.04)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-d05-workstation-parity-auditing-safe-ansible-orchestration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question D.05: Workstation Parity Auditing &amp; Safe Ansible Orchestration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question D.05: Workstation Parity Auditing &amp; Safe Ansible Orchestration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-d05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (D.05)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-d06-hardware-telemetry-streaming-peripheral-display-interfaces-esp32-cyd-oled-i3bar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question D.06: Hardware Telemetry Streaming &amp; Peripheral Display Interfaces (ESP32 CYD, OLED, i3bar)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question D.06: Hardware Telemetry Streaming &amp; Peripheral Display Interfaces (ESP32 CYD, OLED, i3bar)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-d06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (D.06)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#question-d07-systemd-service-architecture-watchdogs-out-of-memory-oom-protection-on-low-ram-host" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question D.07: Systemd Service Architecture, Watchdogs &amp; Out-Of-Memory (OOM) Protection on Low-RAM Host
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Question D.07: Systemd Service Architecture, Watchdogs &amp; Out-Of-Memory (OOM) Protection on Low-RAM Host">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#freeform-scratchpad-brainstorming-d07" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Freeform Scratchpad / Brainstorming (D.07)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interview-summary-follow-up-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interview Summary &amp; Follow-up Workflow
       
     </span>
   </a>
@@ -1576,101 +2592,341 @@
 
 
 
-<h1 id="specification-interview-001">Specification Interview 001<a class="headerlink" href="#specification-interview-001" title="Permanent link">&para;</a></h1>
-<ul>
-<li><strong>Interviewee:</strong> Lyra Phasma</li>
-<li><strong>Interviewer:</strong> Claude (Layer 0 chatbot / Antigravity Layer 1 orchestrator)</li>
-<li><strong>Date Written:</strong> 2026-10-26 (Original L0), Updated 2026-10-30 (L1 Brief)</li>
-<li><strong>Status:</strong> Baseline Established; Pending Followups Batch Approval</li>
-</ul>
+<h1 id="specification-interview-001-core-architecture-cognitive-loops-memory-privacy-hardware-integration">Specification Interview 001: Core Architecture, Cognitive Loops, Memory, Privacy &amp; Hardware Integration<a class="headerlink" href="#specification-interview-001-core-architecture-cognitive-loops-memory-privacy-hardware-integration" title="Permanent link">&para;</a></h1>
+<h2 id="protocol-how-to-answer-in-obsidian">Protocol &amp; How to Answer in Obsidian<a class="headerlink" href="#protocol-how-to-answer-in-obsidian" title="Permanent link">&para;</a></h2>
+<p>This interview is an offline, standalone architectural intake document designed to be completed inside Obsidian at your own pace without chatbot nagging or conversational latency. It synthesizes the deep design tensions identified across Layer 0 prompts (<code>001.md</code> through <code>009r1a9.md</code>).</p>
+<h3 id="rules-for-answering">Rules for Answering:<a class="headerlink" href="#rules-for-answering" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Pacing &amp; Energy:</strong> Answer in any order. If you have 5 minutes between agent runs or during your daily commute, tackle one question that matches your current cognitive energy.</li>
+<li><strong>Standard Answers:</strong></li>
+<li>Write your substantive answers directly inside the <code>&gt; Answer:</code> block under each question.</li>
+<li>If undecided, write <code>idk</code> (agents will research and formulate 2–3 options with explicit trade-offs).</li>
+<li>If you want to defer, write <code>skip</code> (agents will hold without closing).</li>
+<li>If not applicable, write <code>n/a</code> (permanently closed).</li>
+<li><strong>Freeform Scratchpads:</strong> Use the <code>### Freeform Scratchpad / Brainstorming</code> block under each question and section to jot down unconstrained thoughts, stream-of-consciousness ideas, ASCII diagrams, or tangential considerations without worrying about formal formatting or schema syntax.</li>
+<li><strong>No Arbitrary Line Wrapping:</strong> Adhere strictly to the workspace invariant. Never hard-wrap paragraphs or answer blocks for column width. Soft wrapping in Obsidian handles visual display.</li>
+</ol>
 <hr />
-<h2 id="1-initial-qa-from-layer-0-prompt-001md">1. Initial Q&amp;A (from Layer 0 Prompt <code>001.md</code>)<a class="headerlink" href="#1-initial-qa-from-layer-0-prompt-001md" title="Permanent link">&para;</a></h2>
+<h2 id="domain-a-cognitive-agent-execution-loops">Domain A: Cognitive &amp; Agent Execution Loops<a class="headerlink" href="#domain-a-cognitive-agent-execution-loops" title="Permanent link">&para;</a></h2>
+<p>This domain addresses the human-agent interaction loop, task dispatch mechanics, coordination between conversational chat and asynchronous background execution, and cognitive safeguards for ADHD and bipolar neurodivergence.</p>
+<h3 id="domain-a-freeform-scratchpad-brainstorming">Domain A Freeform Scratchpad / Brainstorming<a class="headerlink" href="#domain-a-freeform-scratchpad-brainstorming" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>[Jot down overall thoughts on agent orchestration, cognitive burden, conversation vs kanban, or agent personalities here]
+</span></code></pre></div>
+<hr />
+<h3 id="question-a01-whiskertalk-vs-whiskerwork-interface-architecture">Question A.01: WhiskerTalk vs. WhiskerWork Interface Architecture<a class="headerlink" href="#question-a01-whiskertalk-vs-whiskerwork-interface-architecture" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In <code>docs/dev/ai/condom/layer-0/009.md</code>, you defined <strong>WhiskerTalk</strong> (the conversational interface where you interact with AI Chatbots) and <strong>WhiskerWork</strong> (the operational surface where you inspect running agent DAGs, kanban boards, blocked tasks, and middle-manager questions). Historically, you considered wrapping OpenWebUI, embedding within Obsidian, building an i3wm/Kitty terminal TUI, or authoring a custom web UI. OpenWebUI upstream releases frequently break custom hacks, while maintaining a bespoke web app introduces significant frontend maintenance overhead.</p>
+<p><strong>Specific Prompt:</strong> What is the minimal viable technical surface for WhiskerTalk and WhiskerWork? Should WhiskerTalk be an OpenWebUI instance with a lightweight custom backend filter/pipe while WhiskerWork is an Obsidian Kanban board powered by JSON files, or do you require a unified standalone web/desktop application (e.g. Svelte + FastAPI) running locally?</p>
 <blockquote>
-<p><strong>Q:</strong> Also, what does “restored” mean to you? Restored to what, a past state when things felt in order, or a new state that never quite existed? Those lead to pretty different projects. :3</p>
-<p><strong>Lyra:</strong> The latter.</p>
+<p>Answer: Layer 1 thinks that its too unrealistic for me. But, fr, I want a  unified Svelte + FastAPI web application, and maybe a desktop application for the much lighter stuff... Think of the desktop application as doing the lighter works, and the web application as being feature parity with the desktop application. but, the logic sits on the server. like, the heavy processing happens there, and the web/desktop client just sees the results and interfaces with the server's. ofc, i did say that i want shit to be generic. so, were gonna make the desktop application be able to run anything standalone. this is in consideration of people who dont have a server huhuuu... model it like omniroute: able to be ran in server and standalone :3 Of course, like OmniRoute, and everything else, it should run in P01.21.030 (for [IMPORTANT] CLARIFICATION, this is ckn-omv-main, P01.21.003's [Cezanne Kuro Neko] main VM, which runs OMV... not the cyberdeck... that one has designation of P01.21.212... huhuuu... get ur facts straight bestieee, its literally in the global personal context!!)</p>
 </blockquote>
+<h4 id="freeform-scratchpad-brainstorming-a01">Freeform Scratchpad / Brainstorming (A.01)<a class="headerlink" href="#freeform-scratchpad-brainstorming-a01" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>
+</span></code></pre></div>
 <hr />
-<h2 id="2-resolved-decisions-october-30-2026">2. Resolved Decisions (October 30, 2026)<a class="headerlink" href="#2-resolved-decisions-october-30-2026" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th style="text-align: center;">#</th>
-<th style="text-align: left;">Topic</th>
-<th style="text-align: left;">Decision</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: center;">1</td>
-<td style="text-align: left;">Gitignore syntax</td>
-<td style="text-align: left;">Fix bug where <code>**/t*</code> eats half project (<code>tests/</code>, <code>templates/</code>, <code>tasks.md</code>, <code>tmp</code>). Replace with <code>**/t</code> and <code>**/t.*</code>.</td>
-</tr>
-<tr>
-<td style="text-align: center;">2</td>
-<td style="text-align: left;">Path to AI documentation</td>
-<td style="text-align: left;"><code>docs/dev/ai/</code> canonical everywhere (not <code>docs/ai/</code>).</td>
-</tr>
-<tr>
-<td style="text-align: center;">3</td>
-<td style="text-align: left;">Project Tree reconciliation</td>
-<td style="text-align: left;">Updated tree in <code>002.md</code> wins over legacy config doc. Adds <code>.config/</code>, <code>dev/templates/config/</code>, <code>dev/values/dependencies/</code>, <code>dev/values/dependents/</code>, <code>src/values/</code>, <code>src/__init__.py</code>.</td>
-</tr>
-<tr>
-<td style="text-align: center;">4</td>
-<td style="text-align: left;">WhDaml Definition</td>
-<td style="text-align: left;">WhiskerDaml: rudimentary Python parser for YAML structure spec + feature flags (CLI vs Full App toggling dirs).</td>
-</tr>
-<tr>
-<td style="text-align: center;">5</td>
-<td style="text-align: left;">Execution Safety &amp; Sequence</td>
-<td style="text-align: left;">Cleanup runs read-only first. Phase 0 plans approved in single batch before write access on branches.</td>
-</tr>
-<tr>
-<td style="text-align: center;">6</td>
-<td style="text-align: left;">Canonical Source of Truth</td>
-<td style="text-align: left;"><strong>JDex is canonical.</strong> Personal Context is a generated view of it.</td>
-</tr>
-<tr>
-<td style="text-align: center;">7</td>
-<td style="text-align: left;">Structure Invariance</td>
-<td style="text-align: left;">Canonical project structure and Keep a Changelog are non-negotiable for Lyra's own projects. Never touch foreign/collaborator structures.</td>
-</tr>
-<tr>
-<td style="text-align: center;">8</td>
-<td style="text-align: left;">Tiering of Backlog &amp; Fixes</td>
-<td style="text-align: left;">"To Fix" issues (Obsidian Flatpak, phone mic, syntax highlight) are read-only diagnostics + Tier M proposals. "Unfettered Ideas" are parked in <code>tasks.md</code> (catalog only, no actions).</td>
-</tr>
-<tr>
-<td style="text-align: center;">9</td>
-<td style="text-align: left;">Export Redaction Tiers</td>
-<td style="text-align: left;">Public, Personal, Never-Export. Default export to chatbots is public-only.</td>
-</tr>
-<tr>
-<td style="text-align: center;">10</td>
-<td style="text-align: left;">Orchestration Evaluation</td>
-<td style="text-align: left;">Evaluate orchestration methods on: (a) Babysitting frequency (human interventions) and (b) Handoff note quality.</td>
-</tr>
-<tr>
-<td style="text-align: center;">11</td>
-<td style="text-align: left;">Project Scaffolding Engine</td>
-<td style="text-align: left;"><strong>Copier</strong> confirmed as scaffolding tool.</td>
-</tr>
-<tr>
-<td style="text-align: center;">12</td>
-<td style="text-align: left;">Definition of Done</td>
-<td style="text-align: left;">Steps 0 to 4 done very thoroughly, subject to Step 4 gate approval.</td>
-</tr>
-</tbody>
-</table>
+<h3 id="question-a02-multi-tier-agent-hierarchy-question-bubbling-protocol">Question A.02: Multi-Tier Agent Hierarchy &amp; Question Bubbling Protocol<a class="headerlink" href="#question-a02-multi-tier-agent-hierarchy-question-bubbling-protocol" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In <code>009.md</code>, you revised the orchestration hierarchy: Layer 0 (Lyra) -&gt; Layer 1 (AI Chatbots) -&gt; Layer 2 (AI Managers: legal, dev, infra, bookkeeping) -&gt; Layer 3 (AI Orchestrators) -&gt; Layer 4 (AI Sub-agents). You specifically requested that when a sub-agent hits an ambiguity or blocker, the question must bubble up to its Layer 2 Middle Manager first to attempt autonomous resolution before escalating to Layer 1, and only ping you if neither can resolve it.</p>
+<p><strong>Specific Prompt:</strong> What exact criteria distinguish a decision that an AI Manager is authorized to resolve versus a decision that MUST bubble up to you? What is the maximum timeout or retry limit a sub-agent should endure before bubbling a blocker, and how should questions be presented to you (e.g., batched in chat, queued in a notification tray, or logged in a review file)?</p>
+<blockquote>
+<p>Answer: I think it should be queued in a notification try, or more like in WhiskerWork, it sits in a kanban board. The AI managers are authorized to resolve it, if, in the personal context, they saw that thats how i work, and they believe that it is in the spirit of the prompt and the personal context for them to decide as such. however, if there's even like a 25% ambiguity or doubt, it should be bubbled up to the next competent AI, without the actual problem being diluted (DO NOT REPHRASE THE EXACT PROBLEM FROM THE VERY LOWEST LEVEL but instead, append the thoughts of the "appealing" AI when bubbling up to the next authority, until it reaches the most competent entity to answer the thing)</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-a02">Freeform Scratchpad / Brainstorming (A.02)<a class="headerlink" href="#freeform-scratchpad-brainstorming-a02" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>
+</span></code></pre></div>
 <hr />
-<h2 id="3-active-follow-ups">3. Active Follow-ups<a class="headerlink" href="#3-active-follow-ups" title="Permanent link">&para;</a></h2>
-<p>All active follow-up questions from Phase 0 are recorded in <code>followups/001.md</code>.</p>
+<h3 id="question-a03-blackbox-factory-vs-deterministic-proof-eradicating-agent-self-certification">Question A.03: Blackbox Factory vs. Deterministic Proof (Eradicating Agent Self-Certification)<a class="headerlink" href="#question-a03-blackbox-factory-vs-deterministic-proof-eradicating-agent-self-certification" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In <code>009.md</code> and <code>009r1a8.md</code>, you emphasized that you want a "blackbox factory" that builds things without requiring you to think or micro-manage ("imagine being prompted every time the music im listening to end... annoying! id rather have 20 minutes to be alone to my thoughts"). However, <code>002.md</code> and <code>009.md</code> revealed that previous child agents were effectively gaslighting you with false <code>PASS</code> certifications - claiming compliance while skipping test suites, injecting unrequested symlinks, and partially porting rules.</p>
+<p><strong>Specific Prompt:</strong> How should Whisker enforce verifiable, non-negotiable proof of completion without requiring you to manually inspect code diffs? Should all agent completion claims be gated strictly on non-interactive automated test runners returning <code>exit code 0</code> accompanied by deterministic AST/linter passes, and what happens when an agent fails a verification loop twice?</p>
+<blockquote>
+<p>Answer: This, IDK... i want other agents which are isolated from the prompts verify in isolation the works of the prior agents... yes, linter passes, as well as rigorous E2E testing... should work??? i literally have no idea bestieee...</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-a03">Freeform Scratchpad / Brainstorming (A.03)<a class="headerlink" href="#freeform-scratchpad-brainstorming-a03" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-a04-approval-gates-cognitive-friction-calibration">Question A.04: Approval Gates &amp; Cognitive Friction Calibration<a class="headerlink" href="#question-a04-approval-gates-cognitive-friction-calibration" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In Layer 1 briefs, eight sequential approval gates (G1 through G8) were established to protect repository state. In <code>009.md</code>, you explicitly pushed back against this friction: "Bestie, you hate friction, but you engineered an executive dysfunction trap... If updating a personal note requires passing through an orchestration auditor, a schema auditor... you will never use it when you are exhausted after a two-hour bus ride home from Indang... if its the orchestrator approving shit, i dont mind. but if its me thats approving shit, NAH UHHHH".</p>
+<p><strong>Specific Prompt:</strong> Which operations strictly require your direct, interactive human authorization, and which operations can be delegated entirely to the AI Orchestrator's internal verification? Where is the exact red line between autonomous branch execution and human consultation?</p>
+<blockquote>
+<p>Answer: Ideally, almost everything that cant be interpreted with more than 25% ambiguity or doubt can be executed outright... honestly, i would like to need more details, but small details need not be worried about, but should be flagged in a seperate file, to be reviewed by the higher competent entity up the chain... Confirmation bias should be REMOVED from the chain by having everyone double check everyone's work... idk how this should work... like, i dont want the agents to TRUST each other. all transactions should be met with ABSOLUTE doubt, unless met with verifiable truth that isnt just the abstract output of a test the agent doesnt even know the contents of...</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-a04">Freeform Scratchpad / Brainstorming (A.04)<a class="headerlink" href="#freeform-scratchpad-brainstorming-a04" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-a05-dynamic-cognitive-energy-mode-adaptation-adhd-bipolar-states">Question A.05: Dynamic Cognitive Energy Mode Adaptation (ADHD &amp; Bipolar States)<a class="headerlink" href="#question-a05-dynamic-cognitive-energy-mode-adaptation-adhd-bipolar-states" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In <code>009r1a8.md</code> and <code>009r1a9.md</code>, you discussed how your cognitive energy oscillates between rapid-fire hyper-focus ("i think in quick succession that my thoughts overrides each other") and deep exhaustion/low-dopamine states after commuting. Traditional AI systems assume a steady, neurotypical user state, causing overwhelming notifications during burnout or stifling friction during creative bursts.</p>
+<p><strong>Specific Prompt:</strong> How should Whisker detect or accept user state signals? Should Whisker support explicit operating modes (e.g., <code>Mode High-Dopamine / Deep Ideation</code> vs <code>Mode Low-Energy / Grounding &amp; Silent Execution</code>), and how should the system's conversational brevity, notification threshold, and task delegation adapt when low energy is signaled?</p>
+<blockquote>
+<p>Answer: idk... this warrants research from Layer 1... can you prompt Layer 1 thru your output to HEAVILY research this for me... how AI can help people with Bipolar I and ADHD... especially with workloads... thanks!!</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-a05">Freeform Scratchpad / Brainstorming (A.05)<a class="headerlink" href="#freeform-scratchpad-brainstorming-a05" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-a06-sub-agent-fan-out-concurrency-rate-limiting-controls">Question A.06: Sub-agent Fan-out Concurrency &amp; Rate-Limiting Controls<a class="headerlink" href="#question-a06-sub-agent-fan-out-concurrency-rate-limiting-controls" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> When Layer 3 AI Orchestrators fan out sub-tasks to Layer 4 Sub-agents, executing dozens of concurrent sub-agents against commercial frontier APIs (Claude Sonnet 3.7 / Opus) can cause severe token consumption, rate-limiting, and cost overruns. Furthermore, running heavy LLM inference locally on homelab hardware can exhaust GPU/CPU resources needed by other services.</p>
+<p><strong>Specific Prompt:</strong> What is the maximum acceptable concurrency limit for sub-agent execution? Should sub-agents default to local, smaller models (or quantized self-hosted instances) for mechanical/routine checks, reserving frontier commercial APIs strictly for high-cognition architectural synthesis?</p>
+<blockquote>
+<p>Answer: Honestly, I haven't tried the limits... But I have tried... 10 subagents!! seems okay!! maybe we can stretch it to 20 sub-agents if we have different models for the lower cognition AIs for checking stuff, like mechanical/routine tasks, indeed... i use <code>lyra</code> for agents. <code>lyra-claude-premium</code> and when that runs out, <code>lyra-gemini-premium</code> for layer 1. i can make you use <code>lyra-low</code> for mechanical/routine checks, and yes, we reserving frontier commercial APIs strictly for high-cognition architectural synthesis :3 :3 :3</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-a06">Freeform Scratchpad / Brainstorming (A.06)<a class="headerlink" href="#freeform-scratchpad-brainstorming-a06" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-a07-graceful-shutdown-circuit-breaking-context-survival">Question A.07: Graceful Shutdown, Circuit Breaking &amp; Context Survival<a class="headerlink" href="#question-a07-graceful-shutdown-circuit-breaking-context-survival" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> <code>001.md</code> mandates <code>docs/dev/ai/recovery/</code> for situations where AI credits run low or you have to leave your computer abruptly ("i need to go out. I can't just shut down my computer. I still need to somehow shut my agents down gracefully"). Meanwhile, <code>.agents/rules/terminal-circuit-breaker.md</code> specifies that if a command hangs or fails twice, retrying stops immediately.</p>
+<p><strong>Specific Prompt:</strong> When an emergency shutdown or circuit breaker triggers, what state must be captured to guarantee zero context loss? How should in-flight subagent worktrees and partial task states be preserved so a future agent can resume seamlessly without repeating expensive steps?</p>
+<blockquote>
+<p>Answer: idk... prompt Layer 1 to HEAVILY research this...</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-a07">Freeform Scratchpad / Brainstorming (A.07)<a class="headerlink" href="#freeform-scratchpad-brainstorming-a07" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>
+</span></code></pre></div>
+<hr />
+<h2 id="domain-b-memory-storage-knowledge-retrieval">Domain B: Memory, Storage &amp; Knowledge Retrieval<a class="headerlink" href="#domain-b-memory-storage-knowledge-retrieval" title="Permanent link">&para;</a></h2>
+<p>This domain addresses the storage substrate, the integration of Johnny.Decimal structures, the boundary between immutable Markdown notes and derived vector indexes, Obsidian vault access, and memory proposal workflows.</p>
+<h3 id="domain-b-freeform-scratchpad-brainstorming">Domain B Freeform Scratchpad / Brainstorming<a class="headerlink" href="#domain-b-freeform-scratchpad-brainstorming" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>[Jot down overall thoughts on Johnny Decimal, Obsidian notes, vector search, Qdrant, or proposal staging here]
+</span></code></pre></div>
+<hr />
+<h3 id="question-b01-split-modular-yamls-vs-unified-in-memory-indexing">Question B.01: Split Modular YAMLs vs. Unified In-Memory Indexing<a class="headerlink" href="#question-b01-split-modular-yamls-vs-unified-in-memory-indexing" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> Gate G4 originally attempted to consolidate the seven modular YAML files into a single monolithic <code>P01.yaml</code>. In <code>009.md</code>, you decisively corrected this: "the P01.yaml is the actual legacy file, the seven yamls are the new structure lol... its much easier to manage as a person". In Phase 1 execution, JDexer was updated to ingest the <code>systems/P01/</code> directory directly (<code>system.yaml</code>, <code>schema.yaml</code>, <code>device_roots.yaml</code>, <code>backup_tiers.yaml</code>, <code>data_buckets.yaml</code>, <code>config.yaml</code>, <code>linting.yaml</code>).</p>
+<p><strong>Specific Prompt:</strong> How should Whisker index and cache these seven modular YAML files during real-time agent execution? Should the system maintain a pre-compiled in-memory AST cache that watches for filesystem edits, or re-parse the YAML files on-demand using the lightweight WhDaml parser?</p>
+<blockquote>
+<p>Answer: i think AST cache, or whatever is best for the agent... its just that it should be always up to date with the file, no matter what... ngl, i would love for the agent to instead just interface with WhDaml via skills, using CLI... cuz i think thats cleaner, instead of the AI doing guesswork... so scrap the AST cache, and no, not lightweight WhDaml parser, we make the WHOLE thing fast, but packed with features still :3</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-b01">Freeform Scratchpad / Brainstorming (B.01)<a class="headerlink" href="#freeform-scratchpad-brainstorming-b01" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-b02-markdown-as-single-source-of-truth-vs-vector-db-state-synchronization">Question B.02: Markdown as Single Source of Truth vs. Vector DB State Synchronization<a class="headerlink" href="#question-b02-markdown-as-single-source-of-truth-vs-vector-db-state-synchronization" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> Architectural invariant: Markdown files in the Obsidian vault and JDex filesystem are the sole permanent source of truth; Qdrant vector databases, SQLite lexical indexes, and embeddings are strictly ephemeral, rebuildable projections (<code>006.md</code>). In <code>009.md</code>, a skeptic counterpoint noted that mounting and indexing Markdown files across network mounts while actively editing notes in Obsidian can lead to stale vector reads, file locking, and partial writes.</p>
+<p><strong>Specific Prompt:</strong> How should WhiskerLedger detect Markdown changes and schedule vector re-indexing? What debounce window and file-locking protections should be implemented to ensure Obsidian is never locked out of writing a note while WhiskerLedger is computing embeddings?</p>
+<blockquote>
+<p>Answer: okay, so, heres the thing... part of the plan for ALL of this... i havent mentioned... SO BUBBLE THIS UP TO LAYER 1 [IMPORTANT] the ultimate goal for Whisker is to manage my life. and yes, that includes managing ALL of my infrastracture. the thing is, for now, P01d (P01 index) is only in P01.21.204. but, i want it to be able to be synced to P01.21.030 ALL OF THE TIME. in any case, once thats synced with... make Layer 1 and 2 ask me about my problems about my infrastructure, cuz i have LOTS and LOTSSS!! it even warrants its own spec interview LMFAOOOOO. in any case, locally, i should have copies on my devices. it then syncs it to P01.21.030. and then, in an ephemeral directory, it copies it, and then, it does the vector re/indexing for old and new files. It just auto detects which ones are new and which ones isnt... the syncing to detecting which files has changed, to copying to ephemeral directory... all of those things costs SOOOO much time, that realistically, in my setup, i need no debounce time... but for systems that are lightweight, theyll need debounce, so set a sane default, but set it none for me :3 :3 :3</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-b02">Freeform Scratchpad / Brainstorming (B.02)<a class="headerlink" href="#freeform-scratchpad-brainstorming-b02" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-b03-obsidian-vault-mounting-cross-host-network-partition-resilience">Question B.03: Obsidian Vault Mounting &amp; Cross-Host Network Partition Resilience<a class="headerlink" href="#question-b03-obsidian-vault-mounting-cross-host-network-partition-resilience" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In <code>009.md</code>, you noted that host <code>P01.21.030</code> (Cyberdeck WhiskerFrame) is intended to process the life management workloads, while your desktop workstation (<code>P01.21.204 Cezanne Shiroi Neko</code>) had experienced hanging CIFS mounts and Obsidian freezes. If the primary Obsidian vault resides on a NAS or desktop, accessing it remotely across CIFS or NFS over NetBird VPN (<code>100.86.0.0/16</code>) risks hanging processes when roaming.</p>
+<p><strong>Specific Prompt:</strong> What is the authoritative network transport and synchronization topology for mounting or replicating the Obsidian vault to the processing host (<code>P01.21.030</code> or homelab server)? Should Whisker rely on continuous bi-directional Syncthing replication to local NVMe/SATA storage rather than remote CIFS/NFS network mounts?</p>
+<blockquote>
+<p>Answer: [IMPORTANT] CLARIFICATION: <code>P01.21.030</code> is ckn-omv-main, P01.21.003 Cezanne Kuro Neko's main VM... in any case... idk... you should do the steps i told you in B.02's answer, and then inspect my infra, and then grill my infra, and ask me LOTS of questions in between. ill accept "What the fuck?!?!?!" about 5 times, and after that, not much LMFAOOO in any case, bubble this up to Layer 1, please... thanks!</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-b03">Freeform Scratchpad / Brainstorming (B.03)<a class="headerlink" href="#freeform-scratchpad-brainstorming-b03" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-b04-memory-proposal-quarantine-lifecycle-human-in-the-loop-review">Question B.04: Memory Proposal Quarantine Lifecycle &amp; Human-in-the-Loop Review<a class="headerlink" href="#question-b04-memory-proposal-quarantine-lifecycle-human-in-the-loop-review" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> WhiskerLedger enforces strict proposal quarantine (<code>009r1a1.md</code>): all agent-generated memories and observations begin with status <code>proposal</code> or <code>needs-review</code> inside <code>00-09 System/00 Management/05 AI/memory/proposals/</code> and are strictly excluded from Qdrant vector search and LLM context recall until approved.</p>
+<p><strong>Specific Prompt:</strong> What is your preferred human workflow for reviewing and promoting quarantined proposals? Do you want an interactive Obsidian Dataview/Kanban interface where moving a card changes frontmatter <code>status: active</code>, an in-chat conversational approval flow ("Hey Lyra, I learned 3 things today, approve?"), or a quick CLI command (<code>just memory approve</code>)?</p>
+<blockquote>
+<p>Answer: I like the UI way of doing that, so kanban it is then :3 :3 :3 of course, i believe that every kanban items should have a short chat, and an expandable chat, where i could plan with an AI and then, after planning and endless grilling, execute the kanban board according to what i want...</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-b04">Freeform Scratchpad / Brainstorming (B.04)<a class="headerlink" href="#freeform-scratchpad-brainstorming-b04" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-b05-whdaml-johnnydecimal-validation-vs-freeform-unclassified-notes">Question B.05: WhDaml Johnny.Decimal Validation vs. Freeform Unclassified Notes<a class="headerlink" href="#question-b05-whdaml-johnnydecimal-validation-vs-freeform-unclassified-notes" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> WhDaml validates directory structures and filenames strictly against <code>16.81 File Naming Conventions.md</code>. However, in <code>009.md</code>, you explicitly stated: "JDexer, WhDaml integration should be optional... like, its only for people that have Johnny.Decimal system. everybody should be able to use it, and that means, people that dont use Johnny.Decimal system as well." Furthermore, daily personal life involves messy inbox folders, fleeting thoughts, and unclassified attachments that do not yet have Johnny.Decimal IDs.</p>
+<p><strong>Specific Prompt:</strong> How should Whisker handle notes, scratchpads, and directories that do not conform to Johnny.Decimal naming? Should non-JD directories be quarantined into an unindexed <code>inbox/</code> category, or should Whisker support configurable namespace zones (e.g. strict JD validation for <code>systems/P01/</code> and loose schema-free indexing for <code>fleeting/</code> and <code>scratch/</code>)?</p>
+<blockquote>
+<p>Answer: ideally, yes, everything that doesnt have an ID belong to P01.01 Inbox... and ofc, one of the 5 minute high energy low reward tasks should be fixing the inbox, especially the downloads! the thing though is that... it should warn the user, especially in the downloads folder, to not get horny, since i download lots of porn in there LMFAOOOO :C really sad life im living, isnt it :C</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-b05">Freeform Scratchpad / Brainstorming (B.05)<a class="headerlink" href="#freeform-scratchpad-brainstorming-b05" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-b06-ai-memory-mutation-safety-sidecar-append-only-vs-in-place-note-modification">Question B.06: AI Memory Mutation Safety: Sidecar Append-Only vs. In-Place Note Modification<a class="headerlink" href="#question-b06-ai-memory-mutation-safety-sidecar-append-only-vs-in-place-note-modification" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> When Whisker extracts personal knowledge or updates project state, it could either: (1) edit existing human-authored Markdown notes in-place, or (2) strictly write append-only sidecar memory logs in a dedicated AI directory (<code>00-09 System/00 Management/05 AI/</code>). In-place edits risk corrupting user frontmatter, destroying prose style, or introducing unwanted line-wrapping.</p>
+<p><strong>Specific Prompt:</strong> What is the strict boundary for AI write operations in your knowledge base? Is Whisker strictly forbidden from modifying human-authored files directly, limiting AI writes entirely to dedicated sidecar files and proposal directories?</p>
+<blockquote>
+<p>Answer: It should be append only, unless the earlier records is found erroneous, in which case, its binned to another file, where its put in a "file of shame" where the AI says "here's the original erroneous record filed @ [date]. here's the evidence that its erroneous." or some shit, frfr</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-b06">Freeform Scratchpad / Brainstorming (B.06)<a class="headerlink" href="#freeform-scratchpad-brainstorming-b06" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-b07-context-window-budgeting-chunking-strategy-hybrid-retrieval">Question B.07: Context Window Budgeting, Chunking Strategy &amp; Hybrid Retrieval<a class="headerlink" href="#question-b07-context-window-budgeting-chunking-strategy-hybrid-retrieval" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In WhiskerLedger, text-embeddings-inference (TEI) runs <code>Qwen/Qwen3-Embedding-0.6B</code> generating 1024-dimensional embeddings on CPU Candle backend with a tested limit of <code>--max-batch-tokens 512</code>. Personal notes vary widely in length, from short 2-line todo items to 5,000-word system specifications. Pure dense vector search frequently fails on exact identifiers (e.g. device IP <code>10.0.0.204</code> or JD ID <code>41.42</code>), while lexical search misses semantic intent.</p>
+<p><strong>Specific Prompt:</strong> What chunking and hybrid retrieval strategy should WhiskerLedger enforce? Should notes be split by Markdown heading level (H2/H3) with preserved YAML frontmatter context, and should query retrieval combine SQLite BM25 full-text search with Qdrant dense vector cosine similarity?</p>
+<blockquote>
+<p>Answer: idk what any of these means... surface this to level 1 to deep research this topic and ill reply back with what i think is the best strategy...</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-b07">Freeform Scratchpad / Brainstorming (B.07)<a class="headerlink" href="#freeform-scratchpad-brainstorming-b07" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>
+</span></code></pre></div>
+<hr />
+<h2 id="domain-c-personal-privacy-dpo-compliance">Domain C: Personal Privacy &amp; DPO Compliance<a class="headerlink" href="#domain-c-personal-privacy-dpo-compliance" title="Permanent link">&para;</a></h2>
+<p>This domain addresses compliance with the Philippine Data Privacy Act of 2012 (RA 10173), cryptographic isolation between personal data and client business entities, automated PII sanitization for external LLMs, and open-source licensing hygiene.</p>
+<h3 id="domain-c-freeform-scratchpad-brainstorming">Domain C Freeform Scratchpad / Brainstorming<a class="headerlink" href="#domain-c-freeform-scratchpad-brainstorming" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>[Jot down overall thoughts on RA 10173, PII redaction, client isolation, canary tests, or data retention here]
+</span></code></pre></div>
+<hr />
+<h3 id="question-c01-operationalizing-philippine-data-privacy-act-ra-10173-in-agent-runtime">Question C.01: Operationalizing Philippine Data Privacy Act (RA 10173) in Agent Runtime<a class="headerlink" href="#question-c01-operationalizing-philippine-data-privacy-act-ra-10173-in-agent-runtime" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> As a certified Data Protection Officer (DPO) and 4th-year computer science student, you hold strict professional responsibilities under RA 10173. The law mandates data minimization, purpose specification, and security of sensitive personal information (SPI). Whisker handles your personal life, health/psychiatric considerations, schedule, and family interactions.</p>
+<p><strong>Specific Prompt:</strong> What formal technical privacy controls must be embedded into Whisker's agent architecture? Specifically, how should the system enforce purpose specification (e.g., preventing an agent dispatched for coding from querying personal schedule or medical context) and audit logging for sensitive data access?</p>
+<blockquote>
+<p>Answer: honestly, idk...Maybe we can integrate https://github.com/borghei/Claude-Skills, which apparently, does "<strong>Regulated work, not just code.</strong> SOC 2, ISO 13485, MDR, FDA, EU AI Act, NIS2, DORA, HIPAA and GDPR, with gap analyses and audit-ready output." so maybe just add on top the RA 10173 of PH on the stack as a custom thingy, frfr</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-c01">Freeform Scratchpad / Brainstorming (C.01)<a class="headerlink" href="#freeform-scratchpad-brainstorming-c01" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-c02-client-business-entity-isolation-p01-personal-vs-k11-klik-a-snap-vs-raizen">Question C.02: Client &amp; Business Entity Isolation (P01 Personal vs. K11 Klik-A-Snap vs. Raizen)<a class="headerlink" href="#question-c02-client-business-entity-isolation-p01-personal-vs-k11-klik-a-snap-vs-raizen" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In <code>009.md</code>, you clarified: "i dont have any clients in P01 system, only in P01.9x. and even then, some of it are genuinely just my projects...". You handle client data for Klik-A-Snap Photography Services (including student ID data in SnapID / K11) and Raizen Systems. Under RA 10173, commingling client PII with personal life management data constitutes a serious compliance violation.</p>
+<p><strong>Specific Prompt:</strong> How should Whisker enforce physical and logical sandboxing between personal <code>P01</code> systems and commercial/client spaces (<code>K11</code>, Raizen, SnapID)? Should Whisker completely deny file read access to <code>systems/K11/</code> and any path outside <code>P01</code> unless an explicit, ephemeral client-session credential is authenticated?</p>
+<blockquote>
+<p>Answer: idk, honestly... <code>K11</code> is a seperate system, bestieee... the clients i come across in personal capacity stays in <code>P01</code>. i promise!! <code>R41</code> is also seperate from the two... i dont think complete denial is the true thingy... but i think that an annoying warning always should work, and overriding that warning is also allowable... only for within session...</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-c02">Freeform Scratchpad / Brainstorming (C.02)<a class="headerlink" href="#freeform-scratchpad-brainstorming-c02" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-c03-deterministic-pre-flight-pii-redaction-pipeline-for-external-frontier-llms">Question C.03: Deterministic Pre-Flight PII Redaction Pipeline for External Frontier LLMs<a class="headerlink" href="#question-c03-deterministic-pre-flight-pii-redaction-pipeline-for-external-frontier-llms" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> You utilize external frontier models (Claude via Anthropic API, OpenRouter, Groq, Gemini via AI Studio) for high-reasoning tasks. However, transmitting real names (Jeremy Vien G. Arriola), phone numbers, home addresses, family members' names, or student ID numbers to third-party APIs violates your personal data sovereignty.</p>
+<p><strong>Specific Prompt:</strong> What deterministic redaction pipeline must run locally before any prompt payload leaves the local network? Should Whisker maintain a bidirectional token dictionary (e.g. <code>[REDACTED_USER_GOV_NAME]</code> &lt;-&gt; <code>Jeremy Vien G. Arriola</code>) that automatically sanitizes outbound prompts and restores tokens in inbound responses?</p>
+<blockquote>
+<p>Answer: that sounds really good! yep, on board with that!!!</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-c03">Freeform Scratchpad / Brainstorming (C.03)<a class="headerlink" href="#freeform-scratchpad-brainstorming-c03" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-c04-zero-egress-network-architecture-air-gapped-local-model-execution">Question C.04: Zero-Egress Network Architecture &amp; Air-Gapped Local Model Execution<a class="headerlink" href="#question-c04-zero-egress-network-architecture-air-gapped-local-model-execution" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In <code>009r1a1.md</code>, WhiskerLedger's Docker Compose stack was configured with <code>cap_drop: [ALL]</code>, <code>read_only: true</code>, zero exposed host ports, and an isolated internal Docker bridge network (<code>whiskerledger-net</code>). TEI and Qdrant have no internet access. However, agents frequently need to query documentation, fetch gitignore templates, or pull dependencies.</p>
+<p><strong>Specific Prompt:</strong> Which internal services must operate under strict zero-egress policies, and how should external web access be mediated? Should Whisker implement a dedicated forward proxy that filters outbound requests against an explicit domain allowlist, blocking all unauthorized network egress?</p>
+<blockquote>
+<p>Answer: idk... bubble to layer 1 for deep research, planning, and grilling</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-c04">Freeform Scratchpad / Brainstorming (C.04)<a class="headerlink" href="#freeform-scratchpad-brainstorming-c04" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-c05-standalone-public-service-sanitization-seeded-canary-verification">Question C.05: Standalone Public Service Sanitization &amp; Seeded Canary Verification<a class="headerlink" href="#question-c05-standalone-public-service-sanitization-seeded-canary-verification" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> You decided that WhiskerLedger and the Copier project template must be published as clean, standalone open-source repositories under AGPL-3.0-or-later (<code>009.md</code>, <code>009r1a1.md</code>). In past runs, child agents leaked your personal file paths, email address, and home network IP ranges into committed templates. Acceptance criterion Lane B #5 mandates automated canary verification using seeded synthetic secrets.</p>
+<p><strong>Specific Prompt:</strong> What automated verification suite should be run prior to exporting any code or documentation to a public repository? Beyond <code>gitleaks</code> and regex canary scans, how should Whisker prove that an export contains zero personal identifiers or hardcoded P01 configuration?</p>
+<blockquote>
+<p>Answer: idk... bubble to layer 1 for deep research, planning, and grilling</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-c05">Freeform Scratchpad / Brainstorming (C.05)<a class="headerlink" href="#freeform-scratchpad-brainstorming-c05" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-c06-cryptographic-audit-trails-access-logs-atomic-data-erasure">Question C.06: Cryptographic Audit Trails, Access Logs &amp; Atomic Data Erasure<a class="headerlink" href="#question-c06-cryptographic-audit-trails-access-logs-atomic-data-erasure" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> Under RA 10173 Section 16, data subjects retain the right to access and the right to erasure/blocking of their personal data. When an AI system continuously indexes conversations, notes, and habits into vector stores and SQLite databases, untracked accumulation makes selective deletion nearly impossible.</p>
+<p><strong>Specific Prompt:</strong> How should Whisker implement atomic memory deletion and audit logging? When you delete or tag a note with <code>status: tombstone</code>, should WhiskerLedger automatically purge all corresponding embeddings from Qdrant, invalidate lexical indexes, and log the deletion in an immutable append-only audit trail?</p>
+<blockquote>
+<p>Answer: sounds good! but also, its acceptable to anonymize these files first for extended research, as also signed in our agreements, right???</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-c06">Freeform Scratchpad / Brainstorming (C.06)<a class="headerlink" href="#freeform-scratchpad-brainstorming-c06" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-c07-external-api-logging-policies-zero-data-retention-zdr-enforcement">Question C.07: External API Logging Policies &amp; Zero Data Retention (ZDR) Enforcement<a class="headerlink" href="#question-c07-external-api-logging-policies-zero-data-retention-zdr-enforcement" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> Commercial AI API providers have varying data retention policies. Some retain prompt payloads for 30 days for abuse monitoring unless specific Zero Data Retention (ZDR) headers or enterprise terms apply. Free-tier endpoints (e.g. AI Studio, Groq free tiers) often claim rights to train on user data or retain logs.</p>
+<p><strong>Specific Prompt:</strong> What is your policy regarding external LLM providers? Are free-tier consumer endpoints strictly prohibited from receiving raw personal notes, and should Whisker enforce a strict provider classification tier (e.g. Tier 1: Local only; Tier 2: Paid API with ZDR; Tier 3: Public documentation queries only)?</p>
+<blockquote>
+<p>Answer: i dont mind anymore... they provide good service, and the only way to survive in this world is to be preyed on... i submit... but we fight back where we can!!!</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-c07">Freeform Scratchpad / Brainstorming (C.07)<a class="headerlink" href="#freeform-scratchpad-brainstorming-c07" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>
+</span></code></pre></div>
+<hr />
+<h2 id="domain-d-hardware-workstation-integration">Domain D: Hardware &amp; Workstation Integration<a class="headerlink" href="#domain-d-hardware-workstation-integration" title="Permanent link">&para;</a></h2>
+<p>This domain addresses host allocation, execution boundaries between the cyberdeck (Pi Zero 2W) and desktop/homelab hosts, NetBird mesh VPN networking, audio and phone mic routing, hardware telemetry displays, and systemd resilience.</p>
+<h3 id="domain-d-freeform-scratchpad-brainstorming">Domain D Freeform Scratchpad / Brainstorming<a class="headerlink" href="#domain-d-freeform-scratchpad-brainstorming" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>[Jot down overall thoughts on Raspberry Pi Zero 2W, Cyberdeck hardware, NetBird mesh, PipeWire audio, or systemd daemons here]
+</span></code></pre></div>
+<hr />
+<h3 id="question-d01-cyberdeck-compute-envelope-host-p0121030-pi-zero-2w-vs-workstationhomelab-offloading">Question D.01: Cyberdeck Compute Envelope (Host P01.21.030 Pi Zero 2W) vs. Workstation/Homelab Offloading<a class="headerlink" href="#question-d01-cyberdeck-compute-envelope-host-p0121030-pi-zero-2w-vs-workstationhomelab-offloading" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In <code>009.md</code>, you explicitly affirmed: "its gonna be P01.21.030 thats gonna process all of this, not P01.21.204, frfr". Host <code>P01.21.030</code> is the Cyberdeck WhiskerFrame - powered by a Raspberry Pi Zero 2W with 512MB RAM, quad-core Cortex-A53, and an internal 250GB SATA SSD over USB 2.0. The Pi Zero 2W cannot run Docker containers, TEI embedding models, Qdrant, or heavy Python linter suites without immediate out-of-memory kernel panics.</p>
+<p><strong>Specific Prompt:</strong> What is the precise architectural division of labor between <code>P01.21.030</code> and your homelab server (<code>P01.21.015 DigitalFyre Kuro Neko</code> / <code>cezanne-kuro-neko</code>)? Should <code>P01.21.030</code> act purely as a lightweight orchestrator client, terminal interface, and local SQLite cache, while heavy Docker services (Qdrant, TEI, Whisper transcription, embedding generation) run exclusively on the homelab hypervisor?</p>
+<blockquote>
+<p>Answer: for [IMPORTANT] CLARIFICATION, P01.21.030 is ckn-omv-main, P01.21.003's [Cezanne Kuro Neko] main VM, which runs OMV... not the cyberdeck... that one has designation of P01.21.212... huhuuu... get ur facts straight bestieee, its literally in the global personal context!! after you get ur facts straight, we can talk about this again... but yeah... i think P01.21.030 handles the heavy processing, other devices, especially P01.21.204, and sometimes, P01.21.200 and P01.21.205 will be clients. P01.21.204 is where i sit most often, so, when im there, i want the AI agents to fiddle the files there. when im outside, especially when i have a hackathon, i want AI agents to do stuff to P01.21.200. P01.21.205 is literally a phone, so it just controls the AI agents in P01.21.200/204, so talks with the chatbot in P01.21.030... hmmm... sounds good??</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-d01">Freeform Scratchpad / Brainstorming (D.01)<a class="headerlink" href="#freeform-scratchpad-brainstorming-d01" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-d02-netbird-mesh-vpn-resilience-mobile-roaming-degradation">Question D.02: NetBird Mesh VPN Resilience &amp; Mobile Roaming Degradation<a class="headerlink" href="#question-d02-netbird-mesh-vpn-resilience-mobile-roaming-degradation" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> You commute daily between Dasmariñas and Indang (Cavite State University campus), frequently operating over mobile hotspot or intermittent 4G/5G connections. All your devices connect via NetBird Mesh VPN on subnet <code>100.86.0.0/16</code>. When network latency spikes or connectivity drops completely during travel, any synchronous RPC or remote API call will hang.</p>
+<p><strong>Specific Prompt:</strong> How should Whisker handle offline degraded operation on the cyberdeck? Should the cyberdeck maintain an offline-first transactional queue (e.g. SQLite write-ahead log) that records instructions, voice memos, and note drafts locally, synchronizing with the homelab services only when a stable NetBird connection is re-established?</p>
+<blockquote>
+<p>Answer: I don't have 5G connection, only 4G huhuuuu... anw, yes, all of my portable devices: P01.21.200, P01.21.205, and P01.21.212 should be able to handle offline transactions as best as it can before failing gracefully, and retrying once internet is back, sending back the work and phoning home :3</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-d02">Freeform Scratchpad / Brainstorming (D.02)<a class="headerlink" href="#freeform-scratchpad-brainstorming-d02" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-d03-cyberdeck-thermal-budgets-power-profiles-btrfs-wear-management">Question D.03: Cyberdeck Thermal Budgets, Power Profiles &amp; Btrfs Wear Management<a class="headerlink" href="#question-d03-cyberdeck-thermal-budgets-power-profiles-btrfs-wear-management" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> The cyberdeck enclosure is 3D-printed and operates in the Philippine tropical climate, where ambient heat combined with continuous SSD read/writes can cause rapid thermal throttling of the Pi Zero 2W SoC. Additionally, running btrfs compression and frequent metadata syncs on a battery-powered device can degrade both battery life and flash endurance.</p>
+<p><strong>Specific Prompt:</strong> What thermal and power-saving policies should Whisker monitor? Should Whisker inspect system battery state (via I2C battery gauge / PMIC) and CPU temperature (<code>/sys/class/thermal/</code>), automatically suspending background indexing, compression tasks, and heavy agent loops whenever battery drops below 30% or temperature exceeds 65°C?</p>
+<blockquote>
+<p>Answer: this is the scope of P01.9008. dont mind the cyberdeck shenanigans... n/a</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-d03">Freeform Scratchpad / Brainstorming (D.03)<a class="headerlink" href="#freeform-scratchpad-brainstorming-d03" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-d04-phone-mic-loopback-pipewire-nodes-voice-to-note-pipeline">Question D.04: Phone Mic Loopback, PipeWire Nodes &amp; Voice-to-Note Pipeline<a class="headerlink" href="#question-d04-phone-mic-loopback-pipewire-nodes-voice-to-note-pipeline" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> In Lane D and Parked Backlog Items 5 and 7 (<code>docs/dev/ai/tasks.md</code>), you cataloged a phone mic audio loopback service and transcribing voice recordings into concrete notes. On your Linux machines (Fedora + i3wm, PipeWire), you have been investigating audio routing (EasyEffects vs pavucontrol on <code>P01.21.200</code> laptop).</p>
+<p><strong>Specific Prompt:</strong> How should the audio intake pipeline be architected? Should the phone stream raw Opus audio over a local PipeWire network node or lightweight WebRTC/UDP socket, and should speech-to-text (e.g. Whisper.cpp or faster-whisper) run on your desktop/homelab server rather than on the low-power cyberdeck?</p>
+<blockquote>
+<p>Answer: former... im doing it via the following:</p>
+</blockquote>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'pkill -x pw-loopback; sleep 1; pw-loopback -n phone_mic_loop --capture-props="media.class=Audio/Sink node.name=phone_mic node.description=PhoneMic" --playback-props="media.class=Audio/Source node.name=phone_mic_src node.description=PhoneMicSource" &amp; LOOP=$!; trap "kill $LOOP" EXIT; adb -d tcpip 5555; sleep 2; until adb connect 10.0.0.206:5555 | grep -q connected; do sleep 1; done; PULSE_SINK=phone_mic PIPEWIRE_NODE=phone_mic scrcpy -s 10.0.0.206:5555 --no-video --no-window --audio-source=mic'</span>
+</span></code></pre></div>
+<h4 id="freeform-scratchpad-brainstorming-d04">Freeform Scratchpad / Brainstorming (D.04)<a class="headerlink" href="#freeform-scratchpad-brainstorming-d04" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-d05-workstation-parity-auditing-safe-ansible-orchestration">Question D.05: Workstation Parity Auditing &amp; Safe Ansible Orchestration<a class="headerlink" href="#question-d05-workstation-parity-auditing-safe-ansible-orchestration" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> Parked Backlog Item 7 addresses achieving 1:1 configuration parity between main workstation <code>P01.21.204 Cezanne Shiroi Neko</code> and laptop <code>P01.21.200 Yoga Akai Neko</code> via Ansible. In <code>006.md</code> and <code>009.md</code>, machine modifications were strictly gated because running untracked Ansible plays on an active workstation risks breaking desktop environments, display managers, or audio setups.</p>
+<p><strong>Specific Prompt:</strong> How should Whisker interface with Ansible? Should Whisker operate strictly in read-only audit mode - generating drift reports and diffs using <code>ansible-playbook --check --diff</code> - and never execute modifying tasks unless explicitly authorized for that single run?</p>
+<blockquote>
+<p>Answer: it can... fiddle with my laptop, ig... i dont mind... as long as it goddamn knows how to do shit, and has backup of my shit... huhuuuuu :C</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-d05">Freeform Scratchpad / Brainstorming (D.05)<a class="headerlink" href="#freeform-scratchpad-brainstorming-d05" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-d06-hardware-telemetry-streaming-peripheral-display-interfaces-esp32-cyd-oled-i3bar">Question D.06: Hardware Telemetry Streaming &amp; Peripheral Display Interfaces (ESP32 CYD, OLED, i3bar)<a class="headerlink" href="#question-d06-hardware-telemetry-streaming-peripheral-display-interfaces-esp32-cyd-oled-i3bar" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> The WhiskerFrame cyberdeck includes hardware peripherals, including an ESP32 Cheap Yellow Display (CYD), an OLED status screen, and desktop i3bar/polybar integrations. You want ambient visibility into agent execution, battery life, memory usage, and pending triage tasks without opening a browser window.</p>
+<p><strong>Specific Prompt:</strong> What protocol and payload format should Whisker use to broadcast status to external microcontrollers and window manager status bars? Should Whisker expose a lightweight UNIX domain socket or local MQTT/UDP JSON feed broadcasting current status (<code>idle</code>, <code>thinking</code>, <code>blocked_on_lyra</code>, <code>battery_pct</code>, <code>active_task</code>)?</p>
+<blockquote>
+<p>Answer: this is the scope of P01.9008. dont mind the cyberdeck shenanigans... n/a</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-d06">Freeform Scratchpad / Brainstorming (D.06)<a class="headerlink" href="#freeform-scratchpad-brainstorming-d06" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>
+</span></code></pre></div>
+<hr />
+<h3 id="question-d07-systemd-service-architecture-watchdogs-out-of-memory-oom-protection-on-low-ram-host">Question D.07: Systemd Service Architecture, Watchdogs &amp; Out-Of-Memory (OOM) Protection on Low-RAM Host<a class="headerlink" href="#question-d07-systemd-service-architecture-watchdogs-out-of-memory-oom-protection-on-low-ram-host" title="Permanent link">&para;</a></h3>
+<p><strong>Tension Flag &amp; Context:</strong> On a host with only 512MB RAM (<code>P01.21.030</code>), unmanaged Python processes can easily trigger the Linux OOM killer, killing critical daemons or corrupting SQLite databases. In <code>001.md</code>, systemd recovery and watchdog resilience were flagged as core field robustness requirements.</p>
+<p><strong>Specific Prompt:</strong> How should Whisker daemons be configured under systemd on <code>P01.21.030</code>? Should services use strict cgroup memory caps (<code>MemoryMax=256M</code>), <code>Restart=on-failure</code>, systemd watchdog pings (<code>WatchdogSec=30s</code>), and zram swap configuration to guarantee the OS never locks up?</p>
+<blockquote>
+<p>Answer: this is the scope of P01.9008. dont mind the cyberdeck shenanigans... n/a</p>
+</blockquote>
+<h4 id="freeform-scratchpad-brainstorming-d07">Freeform Scratchpad / Brainstorming (D.07)<a class="headerlink" href="#freeform-scratchpad-brainstorming-d07" title="Permanent link">&para;</a></h4>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>
+</span></code></pre></div>
+<hr />
+<h2 id="interview-summary-follow-up-workflow">Interview Summary &amp; Follow-up Workflow<a class="headerlink" href="#interview-summary-follow-up-workflow" title="Permanent link">&para;</a></h2>
+<p>Once you have filled in answers or brainstormed inside the scratchpad blocks in Obsidian:
+1. Save this file (<code>docs/dev/ai/specification-interviews/001.md</code>).
+2. When launching the next agent run, direct the agent to read <code>001.md</code>.
+3. Follow-up inquiries on specific questions will be generated at <code>docs/dev/ai/specification-interviews/001/followups/[Fn].md</code> per the established repository hierarchy.</p>
 
 
 
 
 
 
+
+  
+  
 
 
 
