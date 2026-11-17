@@ -21,11 +21,20 @@ nio:
 ruff:
     @ uv run ruff check --fix --exit-zero src tests 2>/dev/null || true
 
+[private]
+unslop:
+    @ uv run python scripts/ai/unslop_lint.py docs/version/unreleased docs/dev/specifications 2>/dev/null || true
+
+# Gate agent skills: SkillSpector scan + SkillEvaluator score >= 80 (exit 1 on flag, quarantine to docs/dev/ai/suggestions)
+audit-skills *args:
+    uv run python scripts/ai/audit_skills.py --skills-dir skills --check --quarantine {{args}}
+
 # Lint codebase
 lint:
     @ just black
     @ just nio
     @ just ruff
+    @ just unslop
 
 # Format codebase
 format:
@@ -44,6 +53,7 @@ docs:
     uv run mkdocs build -d site/
     @mkdir -p site/stylesheets
     cp dev/templates/mkdocs/stylesheets/extra.css site/stylesheets/extra.css
+    @ just unslop
 
 # Run development server / CLI
 dev:
