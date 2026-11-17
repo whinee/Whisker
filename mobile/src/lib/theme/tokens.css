@@ -1,0 +1,113 @@
+:root {
+  /* Cute Level 10 Blurple & Pastel Palette */
+  --bg-color: #191a28;
+  --accent-lavender: #ae89ff;
+  --accent-pink: #fd7da6;
+  --accent-blue: #75beff;
+  --accent-yellow: #f8e789;
+
+  /* Material Design 3 Dark Theme Semantic Roles */
+  --md-sys-color-primary: #ae89ff;
+  --md-sys-color-on-primary: #2a0068;
+  --md-sys-color-primary-container: #4f18a8;
+  --md-sys-color-on-primary-container: #eaddff;
+  --md-sys-color-inverse-primary: #6d3bd6;
+
+  --md-sys-color-secondary: #fd7da6;
+  --md-sys-color-on-secondary: #5c002f;
+  --md-sys-color-secondary-container: #7f1444;
+  --md-sys-color-on-secondary-container: #ffd9e2;
+
+  --md-sys-color-tertiary: #75beff;
+  --md-sys-color-on-tertiary: #003256;
+  --md-sys-color-tertiary-container: #004979;
+  --md-sys-color-on-tertiary-container: #cfe5ff;
+
+  --md-sys-color-warning: #f8e789;
+  --md-sys-color-on-warning: #3c2f00;
+  --md-sys-color-warning-container: #554400;
+  --md-sys-color-on-warning-container: #fff1b0;
+
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000a;
+  --md-sys-color-on-error-container: #ffdad6;
+
+  --md-sys-color-surface: #191a28;
+  --md-sys-color-on-surface: #e4e1ee;
+  --md-sys-color-surface-dim: #12131f;
+  --md-sys-color-surface-bright: #2f3042;
+  --md-sys-color-surface-container-lowest: #0e0f18;
+  --md-sys-color-surface-container-low: #161724;
+  --md-sys-color-surface-container: #1f2030;
+  --md-sys-color-surface-container-high: #2a2b3c;
+  --md-sys-color-surface-container-highest: #353648;
+  --md-sys-color-surface-variant: #2c2d3e;
+  --md-sys-color-on-surface-variant: #c7c4d5;
+  --md-sys-color-outline: #8f8c9d;
+  --md-sys-color-outline-variant: #474654;
+  --md-sys-color-scrim: #000000;
+  --md-sys-color-shadow: #000000;
+
+  /* Elevation Shadows */
+  --elevation-0: none;
+  --elevation-1: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+  --elevation-2: 0 2px 6px 1px rgba(0, 0, 0, 0.45);
+  --elevation-3: 0 4px 10px 3px rgba(0, 0, 0, 0.5);
+  --elevation-4: 0 6px 14px 4px rgba(0, 0, 0, 0.55);
+  --elevation-5: 0 8px 18px 6px rgba(0, 0, 0, 0.6);
+
+  /* Mobile Safe Area Insets */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+
+  /* Typography Scale */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Fira Code", "JetBrains Mono", Consolas, "Liberation Mono", Courier, monospace;
+
+  /* Touch Targets */
+  --min-touch-target: 44px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: text;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-lavender);
+  outline-offset: 2px;
+}
+
+button, a, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
