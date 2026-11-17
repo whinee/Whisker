@@ -8,6 +8,8 @@ ConditionPathExists=/etc/whisker-backup/backup.env
 [Service]
 Type=oneshot
 EnvironmentFile=/etc/whisker-backup/backup.env
+# Exit 1 from the gate skips the job without a failure when mode is paused.
+ExecCondition=/opt/whisker/deploy/backup/backup-gate.sh
 # Idle I/O class for the job (ionice -c 3).
 IOSchedulingClass=idle
 Nice=19
