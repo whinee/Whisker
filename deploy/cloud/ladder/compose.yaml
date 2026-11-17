@@ -2,8 +2,8 @@
 # Runs on 030 (ckn-omv-main). Deploy only after the image tag is pinned by digest.
 services:
   ladder:
-    # PLACEHOLDER tag. Pin to a reviewed digest before deploy.
-    image: ${LADDER_IMAGE:-ghcr.io/everywall/ladder:latest}
+    # Pinned by digest, pulled on 030 2026-11-18. Re-review and bump the digest deliberately.
+    image: ${LADDER_IMAGE:-ghcr.io/everywall/ladder@sha256:cf30c32ac046a5554a4e829f46546d68ed6056986ba5ba83c65a5a705828d5fe}
     container_name: whisker-ladder
     restart: unless-stopped
     init: true
