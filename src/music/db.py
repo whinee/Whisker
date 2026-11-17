@@ -36,6 +36,10 @@ CREATE TABLE IF NOT EXISTS sync_queue (
     file_path TEXT NOT NULL,
     queued_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS disliked_tracks (
+    track_id TEXT PRIMARY KEY REFERENCES tracks(track_id),
+    created_at TEXT NOT NULL
+);
 """
 
 
@@ -144,19 +148,42 @@ class PlayTracker:
         self._conn.commit()
 
     def blacklist(self, track_id: str, source: str = "unknown") -> str | None:
-        """Blacklist a track, clear its like and sync entry. Returns its old file path."""
+        """Blacklist a track, clear its like and sync entry, and record in disliked_tracks. Returns its old file path."""
         self.ensure_track(track_id, source)
         track = self.get_track(track_id)
         assert track is not None
         old_file = track["file_path"]
+        now = datetime.now(UTC).isoformat()
         self._conn.execute(
             "UPDATE tracks SET blacklisted = 1, liked = 0, file_path = NULL"
             " WHERE track_id = ?",
             (track_id,),
         )
         self._conn.execute("DELETE FROM sync_queue WHERE track_id = ?", (track_id,))
+        self._conn.execute(
+            "INSERT OR REPLACE INTO disliked_tracks (track_id, created_at) VALUES (?, ?)",
+            (track_id, now),
+        )
         self._conn.commit()
         return str(old_file) if old_file else None
+
+    def dislike(self, track_id: str, source: str = "unknown") -> str | None:
+        """Dislike a track: adds to permanent disliked_tracks blacklist and returns old file path to purge."""
+        return self.blacklist(track_id, source=source)
+
+    def is_disliked(self, track_id: str) -> bool:
+        """Check if a track is in the permanent disliked_tracks blacklist."""
+        row = self._conn.execute(
+            "SELECT 1 FROM disliked_tracks WHERE track_id = ?", (track_id,)
+        ).fetchone()
+        return row is not None
+
+    def disliked_tracks(self) -> list[str]:
+        """Return all track IDs in the disliked_tracks blacklist."""
+        rows = self._conn.execute(
+            "SELECT track_id FROM disliked_tracks ORDER BY created_at"
+        ).fetchall()
+        return [str(row["track_id"]) for row in rows]
 
     def pending_sync(self) -> list[str]:
         rows = self._conn.execute(

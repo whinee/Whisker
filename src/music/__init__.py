@@ -4,9 +4,16 @@ from .db import COUNT_THRESHOLD, DOWNLOAD_PLAY_COUNT, PlayTracker
 from .downloader import (
     AUDIO_FORMAT,
     SPONSORBLOCK_CATEGORIES,
+    TARGET_205_HOST,
+    TARGET_205_PATH,
+    WhiskerMusic,
     build_download_command,
+    build_purge_from_205_command,
+    build_sync_to_205_command,
     download_track,
     purge_file,
+    purge_from_205,
+    sync_to_205,
 )
 from .easyeffects import EffectsSwitcher, OutputKind, classify_sink
 from .player import NowPlaying, PlayerCtl
@@ -16,13 +23,20 @@ __all__ = [
     "COUNT_THRESHOLD",
     "DOWNLOAD_PLAY_COUNT",
     "SPONSORBLOCK_CATEGORIES",
+    "TARGET_205_HOST",
+    "TARGET_205_PATH",
     "EffectsSwitcher",
     "NowPlaying",
     "OutputKind",
     "PlayTracker",
     "PlayerCtl",
+    "WhiskerMusic",
     "build_download_command",
+    "build_purge_from_205_command",
+    "build_sync_to_205_command",
     "classify_sink",
     "download_track",
     "purge_file",
+    "purge_from_205",
+    "sync_to_205",
 ]

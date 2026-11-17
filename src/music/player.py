@@ -52,6 +52,15 @@ class PlayerCtl:
     def play_pause(self) -> bool:
         return self._text("play-pause") is not None
 
+    def play(self) -> bool:
+        return self._text("play") is not None
+
+    def pause(self) -> bool:
+        return self._text("pause") is not None
+
+    def stop(self) -> bool:
+        return self._text("stop") is not None
+
     def next(self) -> bool:
         return self._text("next") is not None
 
@@ -60,6 +69,45 @@ class PlayerCtl:
 
     def status(self) -> str | None:
         return self._text("status")
+
+    def volume(self, level: float | None = None) -> float | None:
+        """Get or set player volume (0.0 to 1.0)."""
+        if level is not None:
+            return level if self._text("volume", f"{level:.2f}") is not None else None
+        raw = self._text("volume")
+        if raw is not None:
+            try:
+                return float(raw)
+            except ValueError:
+                return None
+        return None
+
+    def volume_up(self, delta: float = 0.05) -> bool:
+        """Increase volume by delta."""
+        return self._text("volume", f"{delta:+}") is not None
+
+    def volume_down(self, delta: float = 0.05) -> bool:
+        """Decrease volume by delta."""
+        return self._text("volume", f"{-abs(delta):+}") is not None
+
+    def position(self, offset_s: float | None = None) -> float | None:
+        """Get current position in seconds, or seek to offset_s."""
+        if offset_s is not None:
+            return offset_s if self._text("position", str(offset_s)) is not None else None
+        raw = self._text("position")
+        if raw is not None:
+            try:
+                return float(raw)
+            except ValueError:
+                return None
+        return None
+
+    def list_players(self) -> list[str]:
+        """List active MPRIS players via playerctl -l."""
+        result = self._run(["playerctl", "-l"])
+        if result.returncode == 0 and result.stdout.strip():
+            return [p.strip() for p in result.stdout.strip().splitlines() if p.strip()]
+        return []
 
     def now_playing(self) -> NowPlaying | None:
         """Read metadata for the active player. Returns None when nothing plays."""

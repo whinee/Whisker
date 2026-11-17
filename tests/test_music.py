@@ -8,7 +8,16 @@ from pathlib import Path
 import pytest
 
 from whisker.music.db import PlayTracker
-from whisker.music.downloader import build_download_command, download_track, purge_file
+from whisker.music.downloader import (
+    WhiskerMusic,
+    build_download_command,
+    build_purge_from_205_command,
+    build_sync_to_205_command,
+    download_track,
+    purge_file,
+    purge_from_205,
+    sync_to_205,
+)
 from whisker.music.easyeffects import EffectsSwitcher, OutputKind, classify_sink
 from whisker.music.player import PlayerCtl
 
@@ -196,3 +205,206 @@ def test_manual_toggle_overrides_then_sink_change_resets() -> None:
     assert ["easyeffects", "-l", "phones"] in calls
     assert switcher.on_sink_changed() is True
     assert switcher.active_kind() is OutputKind.SPEAKERS
+
+
+def test_dislike_records_in_disliked_tracks_and_returns_file(tracker: PlayTracker) -> None:
+    tracker.set_liked("disliked_01", True)
+    tracker.mark_downloaded("disliked_01", "/lib/disliked_01.flac")
+    assert tracker.is_disliked("disliked_01") is False
+    old_file = tracker.dislike("disliked_01")
+    assert old_file == "/lib/disliked_01.flac"
+    assert tracker.is_disliked("disliked_01") is True
+    assert "disliked_01" in tracker.disliked_tracks()
+    track = tracker.get_track("disliked_01")
+    assert track is not None
+    assert track["blacklisted"] == 1
+    assert track["liked"] == 0
+    assert track["file_path"] is None
+
+
+def test_build_sync_to_205_command(tmp_path: Path) -> None:
+    flac_file = tmp_path / "song.flac"
+    flac_file.write_bytes(b"flac")
+    argv_rsync = build_sync_to_205_command(flac_file)
+    assert argv_rsync[0] == "rsync"
+    assert argv_rsync[1] == "-avz"
+    assert argv_rsync[2] == str(flac_file)
+    assert "tapas-aoi-neko.local:/storage/emulated/0/Music/" in argv_rsync[3]
+
+    argv_adb = build_sync_to_205_command(flac_file, method="adb")
+    assert argv_adb == ["adb", "push", str(flac_file), "/storage/emulated/0/Music/"]
+
+
+def test_sync_to_205_runner(tmp_path: Path) -> None:
+    flac_file = tmp_path / "song.flac"
+    flac_file.write_bytes(b"flac")
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        return _done()
+
+    assert sync_to_205(flac_file, runner=fake_runner) is True
+    assert len(calls) == 1
+    assert calls[0][0] == "rsync"
+
+
+def test_build_purge_from_205_command() -> None:
+    argv_ssh = build_purge_from_205_command("track123")
+    assert argv_ssh == ["ssh", "tapas-aoi-neko.local", "rm -f /storage/emulated/0/Music/track123.flac"]
+
+    argv_adb = build_purge_from_205_command("track123", method="adb")
+    assert argv_adb == ["adb", "shell", "rm", "-f", "/storage/emulated/0/Music/track123.flac"]
+
+
+def test_purge_from_205_runner() -> None:
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        return _done()
+
+    assert purge_from_205("track123", runner=fake_runner) is True
+    assert len(calls) == 1
+    assert calls[0][0] == "ssh"
+
+
+def test_whisker_music_third_listen_downloads_and_syncs(tracker: PlayTracker, tmp_path: Path) -> None:
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        if argv[0] == "yt-dlp":
+            (tmp_path / "hit_01.flac").write_bytes(b"fLaC")
+        return _done()
+
+    wm = WhiskerMusic(tracker, tmp_path, runner=fake_runner)
+    url = "https://youtube.com/watch?v=hit_01"
+
+    # 1st listen: counts, should not download
+    assert wm.on_listen("hit_01", "youtube_music", 200.0, 110.0, url=url) is True
+    assert tracker.should_download("hit_01") is False
+
+    # 2nd listen: counts, should not download
+    assert wm.on_listen("hit_01", "youtube_music", 200.0, 120.0, url=url) is True
+    assert tracker.should_download("hit_01") is False
+
+    # 3rd listen: counts, reaches threshold >= 3 -> triggers download & sync
+    assert wm.on_listen("hit_01", "youtube_music", 200.0, 105.0, url=url) is True
+    track = tracker.get_track("hit_01")
+    assert track is not None
+    assert track["play_count"] == 3
+    assert track["file_path"] == str(tmp_path / "hit_01.flac")
+    assert tracker.pending_sync() == []  # sync_to_205 succeeded so mark_synced called
+    # Verify yt-dlp was run
+    assert any(c[0] == "yt-dlp" and "hit_01" in " ".join(c) for c in calls)
+    # Verify sync to 205 was run
+    assert any(c[0] == "rsync" and str(tmp_path / "hit_01.flac") in c for c in calls)
+
+
+def test_whisker_music_like_triggers_download_and_sync(tracker: PlayTracker, tmp_path: Path) -> None:
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        if argv[0] == "yt-dlp":
+            (tmp_path / "liked_01.flac").write_bytes(b"fLaC")
+        return _done()
+
+    wm = WhiskerMusic(tracker, tmp_path, runner=fake_runner)
+    assert wm.on_like("liked_01", url="https://youtube.com/watch?v=liked_01", source="youtube_music") is True
+    track = tracker.get_track("liked_01")
+    assert track is not None
+    assert track["liked"] == 1
+    assert track["file_path"] == str(tmp_path / "liked_01.flac")
+    assert tracker.pending_sync() == []
+
+
+def test_whisker_music_dislike_purges_local_and_remote(tracker: PlayTracker, tmp_path: Path) -> None:
+    calls: list[list[str]] = []
+    local_file = tmp_path / "unwanted.flac"
+    local_file.write_bytes(b"fLaC")
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        return _done()
+
+    wm = WhiskerMusic(tracker, tmp_path, runner=fake_runner)
+    tracker.ensure_track("unwanted", "youtube_music")
+    tracker.mark_downloaded("unwanted", str(local_file))
+
+    # Dislike purges local file, purges from 205, and adds to disliked_tracks blacklist
+    assert wm.on_dislike("unwanted") is True
+    assert not local_file.exists()
+    assert tracker.is_disliked("unwanted") is True
+    assert "unwanted" in tracker.disliked_tracks()
+    track = tracker.get_track("unwanted")
+    assert track is not None
+    assert track["blacklisted"] == 1
+    assert track["file_path"] is None
+    # Verify remote purge on 205 was called
+    assert any(c[0] == "ssh" and "rm -f" in " ".join(c) and "unwanted.flac" in " ".join(c) for c in calls)
+
+
+def test_whisker_music_listen_thumbs_down_triggers_dislike(tracker: PlayTracker, tmp_path: Path) -> None:
+    calls: list[list[str]] = []
+    local_file = tmp_path / "thumbed_down.flac"
+    local_file.write_bytes(b"fLaC")
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        return _done()
+
+    wm = WhiskerMusic(tracker, tmp_path, runner=fake_runner)
+    tracker.mark_downloaded("thumbed_down", str(local_file))
+
+    # Listen with thumbs_down=True immediately triggers dislike and purge
+    assert wm.on_listen("thumbed_down", "youtube_music", 200.0, 180.0, thumbs_down=True) is False
+    assert not local_file.exists()
+    assert tracker.is_disliked("thumbed_down") is True
+
+
+def test_playerctl_mpris_extended_bindings() -> None:
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        if argv[-1] == "-l":
+            return _done(stdout="chromium\njellyfin\n")
+        if argv[-1] == "volume":
+            return _done(stdout="0.75\n")
+        if argv[-1] == "position":
+            return _done(stdout="42.5\n")
+        return _done()
+
+    player = PlayerCtl(runner=fake_runner, source="chromium")
+    assert player.play() is True
+    assert calls[-1] == ["playerctl", "--player", "chromium", "play"]
+
+    assert player.pause() is True
+    assert calls[-1] == ["playerctl", "--player", "chromium", "pause"]
+
+    assert player.stop() is True
+    assert calls[-1] == ["playerctl", "--player", "chromium", "stop"]
+
+    assert player.volume_up(0.05) is True
+    assert calls[-1] == ["playerctl", "--player", "chromium", "volume", "+0.05"]
+
+    assert player.volume_down(0.05) is True
+    assert calls[-1] == ["playerctl", "--player", "chromium", "volume", "-0.05"]
+
+    assert player.volume(0.8) == 0.8
+    assert calls[-1] == ["playerctl", "--player", "chromium", "volume", "0.80"]
+
+    assert player.volume() == 0.75
+    assert calls[-1] == ["playerctl", "--player", "chromium", "volume"]
+
+    assert player.position() == 42.5
+    assert calls[-1] == ["playerctl", "--player", "chromium", "position"]
+
+    assert player.position(100.0) == 100.0
+    assert calls[-1] == ["playerctl", "--player", "chromium", "position", "100.0"]
+
+    players = player.list_players()
+    assert players == ["chromium", "jellyfin"]
+    assert calls[-1] == ["playerctl", "-l"]
