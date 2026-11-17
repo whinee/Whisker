@@ -69,7 +69,7 @@ Each account has an email, a contact number (Philippine region default), an opti
 - Mood statistics: entry count, mean, standard deviation, min, and max of valence and arousal. Trend is a linear regression on time, labelled increasing, decreasing, or stable (near-zero slope). Also Pearson correlations of valence and arousal against time, and valence against arousal.
 - Medication statistics: entries per medication (top 10), share of entries, entries with side effects, and the most common side-effect notes (top 10).
 - `POST /export/csv/{kind}` exports CSV files.
-- Known issue: the PDF export currently has no per-section source citation. Round 4 adds this. See R5.
+- Known issue: the PDF export currently has no per-section source citation. Round 4 adds this. See R3.
 
 ### F9. Accounts and auth
 
@@ -131,6 +131,9 @@ These are requirements from the project owner. They are not built yet.
 
 1. Energy and sleep are not persisted (F2, R3).
 2. Recall prompt scheduling is not implemented (F6, R4).
-3. The PDF export has no source citations (F8, R5).
+3. The PDF export has no source citations (F8, R3).
+6. The visit date that drives the 3 to 5 day packet window (R2) has no defined input. Decide whether the user enters it per visit or the app stores it in a profile.
+7. R2 says the user reviews the packet before sharing. The brief asks for an editable packet. Decide which fields are editable in XeLaTeX output (for example, through a generated `.tex` the user edits and recompiles) and whether edits are logged like R1 edits.
+8. Energy and sleep (F2) have no fields. Round 4 does not define them, so they are not in the packet contents until specified.
 4. The XeLaTeX packet and review card do not exist (R1, R2).
 5. The project's `seed_credentials.json` contains test accounts with passwords. It is public and must stay test-only.
