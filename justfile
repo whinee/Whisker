@@ -57,4 +57,17 @@ specs:
 
 alias compile-specs := specs
 
+# Typecheck and validate WhiskerMobile
+mobile-check:
+    cd mobile && npm run check
+
+# Build WhiskerMobile static bundle
+mobile-build:
+    cd mobile && npm run build
+
+# Test WhiskerDesktop electron shell and IPC
+desktop-test:
+    node --test desktop/tests/test_desktop_config.js desktop/tests/test_desktop_ipc.js
+
+
 

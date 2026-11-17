@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhiskerDesktop</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/layout.css">
+</head>
+<body>
+  <!-- Top Navigation & Control Bar -->
+  <header class="top-bar">
+    <div class="brand-section">
+      <span class="brand-title">WhiskerDesktop</span>
+      <span id="wmClassTag" class="wm-class-tag">WhiskerDesktop</span>
+      <div class="telemetry-pills">
+        <span class="pill live"><span class="status-dot green"></span>WIDEVINE ACTIVE</span>
+        <span class="pill">WS 3</span>
+      </div>
+    </div>
+
+    <!-- Layout & Multi-window Spawner Controls -->
+    <div class="controls-section">
+      <div class="button-group">
+        <button class="btn active" data-layout-mode="split-horizontal" title="Split Screen Side-by-Side">Split H</button>
+        <button class="btn" data-layout-mode="split-vertical" title="Split Screen Stacked">Split V</button>
+        <button class="btn" data-layout-mode="single-work" title="WhiskerWork Fullscreen">Work</button>
+        <button class="btn" data-layout-mode="single-code" title="WhiskerCode Fullscreen">Code</button>
+        <button class="btn" data-layout-mode="single-chat" title="WhiskerChat Fullscreen">Chat</button>
+      </div>
+
+      <div style="display:flex; gap:6px;">
+        <button id="spawnWorkBtn" class="btn btn-secondary" title="Spawn native window with WM_CLASS=WhiskerWork for i3wm WS 3">+ Work (WS 3)</button>
+        <button id="spawnChatBtn" class="btn btn-secondary" title="Spawn native window with WM_CLASS=WhiskerChat for i3wm WS 1">+ Chat (WS 1)</button>
+        <button id="spawnCodeBtn" class="btn btn-secondary" title="Spawn native window with WM_CLASS=WhiskerCode for i3wm WS 3">+ Code (WS 3)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Work Area with In-App Split-Screen Panes -->
+  <main id="mainWorkspace" class="main-workspace split-horizontal">
+    <!-- Left Pane: WhiskerWork Operational Supervision & Orca IDE -->
+    <section id="leftPane" class="workspace-pane">
+      <div class="pane-header">
+        <div class="pane-tabs">
+          <span style="font-weight:700; font-size:12px; color:var(--accent-lavender); padding:6px 0;">WhiskerWork &amp; Orca Supervision</span>
+        </div>
+        <div class="telemetry-pills">
+          <span class="pill">5-Col Kanban</span>
+        </div>
+      </div>
+      <div class="pane-body">
+        <!-- WhiskerWork Kanban Summary -->
+        <div class="card">
+          <div class="card-title">
+            <span>Fleet Supervision Kanban</span>
+            <span class="pill" style="color:var(--accent-pink); border-color:rgba(253,125,166,0.3);">ACTIVE FLEET</span>
+          </div>
+          <div class="card-content" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px;">
+            <div style="background:var(--surface-lowest); padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); text-align:center;">
+              <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">Backlog</div>
+              <div style="font-size:16px; font-weight:700; color:var(--accent-blue); margin-top:4px;">12</div>
+            </div>
+            <div style="background:var(--surface-lowest); padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); text-align:center;">
+              <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">Blocked/Triage</div>
+              <div style="font-size:16px; font-weight:700; color:var(--accent-yellow); margin-top:4px;">0</div>
+            </div>
+            <div style="background:var(--surface-lowest); padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); text-align:center;">
+              <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">Staged</div>
+              <div style="font-size:16px; font-weight:700; color:var(--accent-lavender); margin-top:4px;">3</div>
+            </div>
+            <div style="background:var(--surface-lowest); padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); text-align:center;">
+              <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">In Execution</div>
+              <div style="font-size:16px; font-weight:700; color:var(--accent-pink); margin-top:4px;">1</div>
+            </div>
+            <div style="background:var(--surface-lowest); padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); text-align:center;">
+              <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase;">Done</div>
+              <div style="font-size:16px; font-weight:700; color:#5af78e; margin-top:4px;">24</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orca IDE Supervision Container -->
+        <div id="orcaSupervisorContainer"></div>
+      </div>
+    </section>
+
+    <!-- Resizable Splitter Handle -->
+    <div id="splitterHandle" class="splitter-handle"></div>
+
+    <!-- Right Pane: WhiskerCode (Embedded IDE) or WhiskerChat (Unified Comms) -->
+    <section id="rightPane" class="workspace-pane">
+      <div class="pane-header">
+        <div class="pane-tabs">
+          <button id="rightTabCode" class="pane-tab active">WhiskerCode (IDE)</button>
+          <button id="rightTabChat" class="pane-tab">WhiskerChat &amp; Mail</button>
+        </div>
+        <div id="commsTabsContainer" class="pane-tabs" style="display:none;"></div>
+      </div>
+      <div class="pane-body">
+        <div id="whiskerCodeContainer" style="display:flex; flex-direction:column; width:100%; height:100%;"></div>
+        <div id="whiskerChatContainer" class="comms-webview-container" style="display:none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="scripts/panes.js"></script>
+  <script src="scripts/orca-view.js"></script>
+  <script src="scripts/ide-view.js"></script>
+  <script src="scripts/comms-view.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>

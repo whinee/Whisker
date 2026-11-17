@@ -12,6 +12,9 @@ dependencies = [
     "pyyaml>=6.0.0",
 ]
 
+[project.scripts]
+whisker = "whisker.cli:main"
+
 [build-system]
 build-backend = "setuptools.build_meta"
 requires = ["setuptools>=64"]

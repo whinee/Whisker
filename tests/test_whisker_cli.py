@@ -1,0 +1,102 @@
+"""Unit tests for Whisker CLI and IDE VSIX Sideloader."""
+
+from __future__ import annotations
+
+import io
+import json
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from whisker.cli import build_parser, main
+from whisker.ide.sideloader import (
+    extract_vsix_package,
+    install_vsix,
+    parse_extension_id,
+    resolve_extensions_dir,
+    resolve_inherited_env,
+)
+
+
+def test_parse_extension_id_valid() -> None:
+    pub, name = parse_extension_id("ms-python.python")
+    assert pub == "ms-python"
+    assert name == "python"
+
+
+def test_parse_extension_id_invalid() -> None:
+    with pytest.raises(ValueError):
+        parse_extension_id("invalid-format")
+
+    with pytest.raises(ValueError):
+        parse_extension_id(".onlyname")
+
+
+def test_resolve_extensions_dir_custom(tmp_path: Path) -> None:
+    custom = tmp_path / "custom_exts"
+    resolved = resolve_extensions_dir(custom)
+    assert resolved == custom
+    assert resolved.is_dir()
+
+
+def test_resolve_inherited_env(tmp_path: Path) -> None:
+    # Create synthetic .venv
+    fake_venv = tmp_path / ".venv"
+    fake_bin = fake_venv / "bin"
+    fake_bin.mkdir(parents=True)
+
+    env = resolve_inherited_env(tmp_path)
+    assert env.get("VIRTUAL_ENV") == str(fake_venv)
+    assert str(fake_bin) in env.get("PATH", "")
+
+
+def test_extract_vsix_package(tmp_path: Path) -> None:
+    # Build synthetic .vsix archive in memory
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        manifest = {"name": "test-ext", "publisher": "whisker", "version": "1.0.0"}
+        zf.writestr("extension/package.json", json.dumps(manifest))
+        zf.writestr("extension/dist/main.js", "console.log('hello');")
+
+    target_dir = tmp_path / "installed_ext"
+    installed = extract_vsix_package(buf.getvalue(), target_dir)
+
+    assert installed == target_dir
+    assert (target_dir / "package.json").is_file()
+    assert (target_dir / "dist" / "main.js").is_file()
+
+    with open(target_dir / "package.json", "r") as f:
+        data = json.load(f)
+    assert data["name"] == "test-ext"
+
+
+def test_install_vsix_dry_run(tmp_path: Path) -> None:
+    target = install_vsix(
+        "charliermarsh.ruff",
+        extensions_dir=tmp_path,
+        dry_run=True,
+    )
+    assert target == tmp_path / "charliermarsh.ruff"
+
+
+def test_cli_parser_ide_install_ext() -> None:
+    parser = build_parser()
+    args = parser.parse_args(["ide", "install-ext", "ms-python.python", "--dry-run"])
+    assert args.command == "ide"
+    assert args.ide_action == "install-ext"
+    assert args.extension_id == "ms-python.python"
+    assert args.dry_run is True
+
+
+def test_cli_parser_desktop() -> None:
+    parser = build_parser()
+    args = parser.parse_args(["desktop", "--mode", "single-work", "--window-type", "WhiskerWork"])
+    assert args.command == "desktop"
+    assert args.mode == "single-work"
+    assert args.window_type == "WhiskerWork"
+
+
+def test_cli_main_dry_run(tmp_path: Path) -> None:
+    code = main(["ide", "install-ext", "charliermarsh.ruff", "--extensions-dir", str(tmp_path), "--dry-run"])
+    assert code == 0

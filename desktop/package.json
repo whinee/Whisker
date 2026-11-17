@@ -1,0 +1,25 @@
+{
+  "name": "whisker-desktop",
+  "version": "0.1.0",
+  "description": "Castlabs Electron Widevine Shell for Whisker Desktop Suite",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/test_desktop_config.js tests/test_desktop_ipc.js",
+    "validate": "node tests/test_desktop_config.js"
+  },
+  "keywords": [
+    "whisker",
+    "electron",
+    "castlabs",
+    "widevine",
+    "i3wm",
+    "cyberdeck"
+  ],
+  "author": "Lyra Phasma <whinyaan@disroot.org>",
+  "license": "AGPL-3.0-or-later",
+  "devDependencies": {
+    "electron": "^33.2.1"
+  }
+}
