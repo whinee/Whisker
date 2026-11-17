@@ -100,3 +100,21 @@ def test_cli_parser_desktop() -> None:
 def test_cli_main_dry_run(tmp_path: Path) -> None:
     code = main(["ide", "install-ext", "charliermarsh.ruff", "--extensions-dir", str(tmp_path), "--dry-run"])
     assert code == 0
+
+
+def test_cli_parser_backup_throttle() -> None:
+    parser = build_parser()
+    args = parser.parse_args(["backup", "throttle", "pause"])
+    assert args.command == "backup"
+    assert args.backup_action == "throttle"
+    assert args.mode == "pause"
+
+
+def test_cli_backup_throttle_execution(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("WHISKER_BACKUP_STATE_DIR", str(tmp_path))
+    code = main(["backup", "throttle", "pause"])
+    assert code == 0
+    assert (tmp_path / "mode").read_text(encoding="utf-8").strip() == "pause"
+    code = main(["backup", "throttle", "off"])
+    assert code == 0
+    assert (tmp_path / "mode").read_text(encoding="utf-8").strip() == "off"
