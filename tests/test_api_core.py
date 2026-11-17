@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+import sys
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,9 @@ from whisker.core import (
     TaskNode,
     create_app,
 )
+from whisker.core.purge import PurgeError, ResticPurgeShredder
+
+TEST_API_KEY = "test-api-key-for-unit-tests-only"  # gitleaks:allow
 
 
 @pytest.fixture
@@ -33,9 +37,18 @@ def db(temp_db_path: Path) -> Database:
 
 
 @pytest.fixture
-def client(temp_db_path: Path) -> TestClient:
-    app = create_app(temp_db_path)
-    return TestClient(app)
+def purge_root(tmp_path: Path) -> Path:
+    root = tmp_path / "restic-repos"
+    root.mkdir()
+    return root
+
+
+@pytest.fixture
+def client(temp_db_path: Path, purge_root: Path) -> TestClient:
+    # The key command is the Python interpreter, so no real Vaultwarden call runs.
+    shredder = ResticPurgeShredder(repo_root=purge_root, key_delete_argv=(sys.executable, "-c", "pass"))
+    app = create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=shredder)
+    return TestClient(app, headers={"Authorization": f"Bearer {TEST_API_KEY}"})
 
 
 def test_sqlite_schema_initialization_and_wal_mode(temp_db_path: Path) -> None:
@@ -427,11 +440,16 @@ def test_client_review_create_cannot_start_resolved_or_pick_id(client: TestClien
     assert body["resolved_at"] is None
 
 
-def test_client_review_purge_records_decision_only(client: TestClient) -> None:
+def test_client_review_purge_removes_temp_repo_and_records(
+    client: TestClient, purge_root: Path
+) -> None:
+    repo_dir = purge_root / "client-temp-purge"
+    repo_dir.mkdir()
+    (repo_dir / "config").write_text("restic repo marker", encoding="utf-8")
     created = client.post(
         "/api/v1/work/client-reviews",
         json={
-            "repo_name": "client-audit-only",
+            "repo_name": "client-temp-purge",
             "first_snapshot_at": "2025-01-01T00:00:00Z",
             "last_snapshot_at": "2025-07-01T00:00:00Z",
             "snapshot_count": 1,
@@ -440,15 +458,119 @@ def test_client_review_purge_records_decision_only(client: TestClient) -> None:
     review_id = created.json()["review_id"]
     res = client.post(
         f"/api/v1/work/client-reviews/{review_id}/action",
-        json={"action": "purge", "confirmed": True, "notes": "decision only"},
+        json={"action": "purge", "confirmed": True, "notes": "temp dir purge"},
     )
     assert res.status_code == 200
     body = res.json()
     assert body["last_action"] == "purge"
     assert body["status"] == "resolved"
+    assert not repo_dir.exists()
 
 
-def test_client_review_card_endpoints_and_purging_gate(client: TestClient) -> None:
+def test_auth_required_on_all_api_routes(client: TestClient, temp_db_path: Path, purge_root: Path) -> None:
+    anon = TestClient(create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=None))
+    assert anon.get("/api/v1/chat/sessions").status_code == 401
+    assert anon.get("/api/v1/backup/throttle").status_code == 401
+    assert anon.put("/api/v1/backup/throttle", json={"mode": "off"}).status_code == 401
+    assert (
+        anon.get("/api/v1/work/tasks", headers={"Authorization": "Bearer wrong"}).status_code
+        == 401
+    )
+    assert (
+        anon.get(
+            "/api/v1/work/tasks", headers={"Authorization": f"Bearer {TEST_API_KEY}"}
+        ).status_code
+        == 200
+    )
+
+
+def test_auth_fails_closed_when_no_key_configured(temp_db_path: Path) -> None:
+    unkeyed = TestClient(create_app(temp_db_path, api_key="", purge_shredder=None))
+    res = unkeyed.get("/api/v1/work/tasks", headers={"Authorization": "Bearer anything"})
+    assert res.status_code == 503
+
+
+def test_cors_allows_only_local_and_lyra_origins(client: TestClient) -> None:
+    def preflight(origin: str) -> str | None:
+        res = client.options(
+            "/api/v1/work/tasks",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "authorization",
+            },
+        )
+        return res.headers.get("access-control-allow-origin")
+
+    assert preflight("http://localhost:5173") == "http://localhost:5173"
+    assert preflight("http://127.0.0.1:8000") == "http://127.0.0.1:8000"
+    assert preflight("https://chat.lyra-on.top") == "https://chat.lyra-on.top"
+    assert preflight("https://evil.example.com") is None
+    assert preflight("https://lyra-on.top.evil.example") is None
+
+
+def test_purge_disabled_returns_503_and_keeps_card_open(temp_db_path: Path) -> None:
+    disabled = TestClient(create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=None))
+    headers = {"Authorization": f"Bearer {TEST_API_KEY}"}
+    card = disabled.post(
+        "/api/v1/work/client-reviews",
+        json={
+            "repo_name": "client-disabled",
+            "first_snapshot_at": "2025-01-01T00:00:00Z",
+            "last_snapshot_at": "2025-07-01T00:00:00Z",
+            "snapshot_count": 1,
+        },
+        headers=headers,
+    ).json()
+    res = disabled.post(
+        f"/api/v1/work/client-reviews/{card['review_id']}/action",
+        json={"action": "purge", "confirmed": True},
+        headers=headers,
+    )
+    assert res.status_code == 503
+    still = disabled.get(f"/api/v1/work/client-reviews/{card['review_id']}", headers=headers)
+    assert still.json()["status"] == "open"
+
+
+def test_purge_failure_writes_no_audit_row(temp_db_path: Path, tmp_path: Path) -> None:
+    missing_root = tmp_path / "no-such-root"
+    shredder = ResticPurgeShredder(repo_root=missing_root, key_delete_argv=(sys.executable, "-c", "pass"))
+    app = create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=shredder)
+    c = TestClient(app, headers={"Authorization": f"Bearer {TEST_API_KEY}"})
+    card = c.post(
+        "/api/v1/work/client-reviews",
+        json={
+            "repo_name": "client-missing-dir",
+            "first_snapshot_at": "2025-01-01T00:00:00Z",
+            "last_snapshot_at": "2025-07-01T00:00:00Z",
+            "snapshot_count": 1,
+        },
+    ).json()
+    res = c.post(
+        f"/api/v1/work/client-reviews/{card['review_id']}/action",
+        json={"action": "purge", "confirmed": True},
+    )
+    assert res.status_code == 500
+    after = c.get(f"/api/v1/work/client-reviews/{card['review_id']}").json()
+    assert after["status"] == "open"
+    assert after["last_action"] is None
+
+
+def test_resticpurge_shredder_rejects_traversal_and_symlinks(tmp_path: Path) -> None:
+    root = tmp_path / "repos"
+    root.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (root / "link").symlink_to(outside, target_is_directory=True)
+    shredder = ResticPurgeShredder(repo_root=root, key_delete_argv=(sys.executable, "-c", "pass"))
+    for bad in ("../outside", "a/b", "link", "..", ""):
+        with pytest.raises((ValueError, PurgeError)):
+            shredder.shred(bad)
+    assert outside.exists()
+
+
+def test_client_review_card_endpoints_and_purging_gate(client: TestClient, purge_root: Path) -> None:
+    (purge_root / "client-expired-2025").mkdir()
     # Create client review card (6-month mark)
     card_payload = {
         "repo_name": "client-snapid-cavite-2026",

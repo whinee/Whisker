@@ -4,8 +4,9 @@
  */
 
 class ApiBridgeClient {
-  constructor(baseUrl = process.env.WHISKER_API_URL || 'http://127.0.0.1:8000') {
+  constructor(baseUrl = process.env.WHISKER_API_URL || 'http://127.0.0.1:8000', apiKey = process.env.WHISKER_API_KEY || '') {
     this.baseUrl = baseUrl.replace(/\/+$/, '');
+    this.apiKey = apiKey.trim();
   }
 
   async request(endpoint, options = {}) {
@@ -13,6 +14,7 @@ class ApiBridgeClient {
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
+      ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}),
       ...(options.headers || {}),
     };
 

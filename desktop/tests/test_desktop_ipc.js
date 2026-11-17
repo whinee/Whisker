@@ -54,7 +54,7 @@ test('ApiBridgeClient routes requests to mock FastAPI server correctly', async (
     let body = '';
     req.on('data', (chunk) => { body += chunk; });
     req.on('end', () => {
-      requests.push({ method: req.method, url: req.url, body: body ? JSON.parse(body) : null });
+      requests.push({ method: req.method, url: req.url, auth: req.headers.authorization, body: body ? JSON.parse(body) : null });
       res.setHeader('Content-Type', 'application/json');
       if (req.url === '/api/v1/backup/throttle' && req.method === 'GET') {
         res.end(JSON.stringify({ mode: 'on' }));
@@ -72,10 +72,12 @@ test('ApiBridgeClient routes requests to mock FastAPI server correctly', async (
 
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const port = server.address().port;
-  const client = new ApiBridgeClient(`http://127.0.0.1:${port}`);
+  const client = new ApiBridgeClient(`http://127.0.0.1:${port}`, 'desktop-test-key');
 
   try {
     const throttle = await client.getBackupThrottle();
+    assert.ok(requests.length > 0);
+    assert.equal(requests[0].auth, 'Bearer desktop-test-key');
     assert.equal(throttle.mode, 'on');
 
     const updatedThrottle = await client.setBackupThrottle('off');

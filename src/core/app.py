@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import hmac
 import os
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, status
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -31,6 +32,7 @@ from .models import (
     MemoryProposalCreate,
     MemoryProposalReview,
 )
+from .purge import PurgeError, PurgeShredder, purge_shredder_from_env
 
 
 def get_db(request: Request) -> Database:
@@ -40,9 +42,33 @@ def get_db(request: Request) -> Database:
 
 DbDep = Annotated[Database, Depends(get_db)]
 
-chat_router = APIRouter(prefix="/api/v1/chat", tags=["chat"])
-work_router = APIRouter(prefix="/api/v1/work", tags=["work"])
-backup_router = APIRouter(prefix="/api/v1/backup", tags=["backup"])
+
+def require_api_key(
+    request: Request,
+    authorization: Annotated[str | None, Header()] = None,
+) -> None:
+    """Require ``Authorization: Bearer <WHISKER_API_KEY>``. Fails closed when no key is set."""
+    expected: str = request.app.state.api_key
+    if not expected:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="API key not configured (WHISKER_API_KEY)",
+        )
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing bearer token")
+    supplied = authorization.removeprefix("Bearer ").strip()
+    if not hmac.compare_digest(supplied, expected):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid bearer token")
+
+
+AuthDeps = [Depends(require_api_key)]
+
+chat_router = APIRouter(prefix="/api/v1/chat", tags=["chat"], dependencies=AuthDeps)
+work_router = APIRouter(prefix="/api/v1/work", tags=["work"], dependencies=AuthDeps)
+backup_router = APIRouter(prefix="/api/v1/backup", tags=["backup"], dependencies=AuthDeps)
+
+# Browser origins allowed by CORS: localhost, 127.0.0.1 (any port) and *.lyra-on.top over https.
+CORS_ORIGIN_REGEX = r"^(https?://(localhost|127\.0\.0\.1)(:\d+)?|https://([a-z0-9-]+\.)*lyra-on\.top)$"
 
 
 class ThrottleUpdate(BaseModel):
@@ -318,6 +344,7 @@ def get_client_review(review_id: str, db: DbDep) -> ClientReviewCard:
 
 @work_router.post("/client-reviews/{review_id}/action", response_model=ClientReviewCard)
 def action_client_review(
+    request: Request,
     review_id: str,
     payload: ClientReviewActionRequest,
     db: DbDep,
@@ -327,6 +354,27 @@ def action_client_review(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Purge action requires explicit confirmed=True second confirmation",
         )
+    if payload.action == "purge":
+        # Shred first. The audit row is written only after the shred succeeds.
+        shredder: PurgeShredder | None = request.app.state.purge_shredder
+        if shredder is None:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Purge is disabled. Set WHISKER_PURGE_ENABLED to enable it.",
+            )
+        card = db.get_client_review_card(review_id)
+        if card is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Client review card '{review_id}' not found",
+            )
+        try:
+            shredder.shred(card.repo_name)
+        except PurgeError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Purge failed; no audit row written: {exc}",
+            ) from exc
     updated = db.record_client_review_action(
         review_id,
         action=payload.action,
@@ -358,13 +406,21 @@ def set_backup_throttle(payload: ThrottleUpdate) -> dict[str, str]:
 # --- Application Factory ---
 
 
-def create_app(db_path: str | Path | None = None) -> FastAPI:
-    """Create and configure FastAPI application instance."""
+def create_app(
+    db_path: str | Path | None = None,
+    api_key: str | None = None,
+    purge_shredder: PurgeShredder | None = None,
+) -> FastAPI:
+    """Create and configure FastAPI application instance.
+
+    ``api_key`` defaults to ``WHISKER_API_KEY``. ``purge_shredder`` defaults to the
+    environment-configured shredder, which is None unless ``WHISKER_PURGE_ENABLED`` is set.
+    """
     app_instance = FastAPI(title="Whisker Core", version="0.1.0")
 
     app_instance.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origin_regex=CORS_ORIGIN_REGEX,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -372,6 +428,12 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     resolved_path = db_path or os.environ.get("WHISKER_DB_PATH", "whisker.db")
     app_instance.state.db = Database(resolved_path)
+    app_instance.state.api_key = (
+        api_key if api_key is not None else os.environ.get("WHISKER_API_KEY", "").strip()
+    )
+    app_instance.state.purge_shredder = (
+        purge_shredder if purge_shredder is not None else purge_shredder_from_env()
+    )
 
     @app_instance.exception_handler(ValueError)
     async def handle_value_error(request: Request, exc: ValueError) -> JSONResponse:
