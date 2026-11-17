@@ -1,0 +1,33 @@
+# everywall/ladder paywall and script-free scraping proxy for research.
+# Runs on 030 (ckn-omv-main). Deploy only after the image tag is pinned by digest.
+services:
+  ladder:
+    # PLACEHOLDER tag. Pin to a reviewed digest before deploy.
+    image: ${LADDER_IMAGE:-ghcr.io/everywall/ladder:latest}
+    container_name: whisker-ladder
+    restart: unless-stopped
+    init: true
+    # Bound to loopback only. Reach it through NetBird or the Authentik-protected proxy, never a public port.
+    ports:
+      - "127.0.0.1:8130:8080"
+    environment:
+      PORT: "8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - whisker-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  whisker-net:
+    name: whisker-net
+    external: true

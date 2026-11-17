@@ -1,0 +1,9 @@
+[Unit]
+Description=Whisker weekly canary restore (codebase repos)
+After=network-online.target
+ConditionPathExists=/etc/whisker-backup/backup.env
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/whisker-backup/backup.env
+ExecStart=/bin/bash -c 'for r in $CANARY_CODEBASE_REPOS; do /opt/whisker/deploy/backup/restic-canary.sh "$r" "$CANARY_SAMPLE" || exit 1; done'

@@ -1,0 +1,15 @@
+[Unit]
+Description=Whisker client-side encrypted restic backup job
+Documentation=file:///opt/whisker/docs/dev/ai/audit/backup-01-cloud-01-report.md
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/whisker-backup/backup.env
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/whisker-backup/backup.env
+# Idle I/O class for the job (ionice -c 3).
+IOSchedulingClass=idle
+Nice=19
+# Each BACKUP_SOURCES entry is "repo-name=/absolute/path".
+ExecStart=/bin/bash -c 'for pair in $BACKUP_SOURCES; do /opt/whisker/deploy/backup/restic-backup.sh "${pair%%=*}" "${pair#*=}" || exit 1; done'
