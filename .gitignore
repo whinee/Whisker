@@ -329,8 +329,15 @@ $RECYCLE.BIN/
 !**/tmp/.gitkeep
 !dev/values/config/*.test.yaml
 
-docs/dev/ai/**
-!docs/dev/ai/**/.gitkeep
+docs/dev/ai/*
+!docs/dev/ai/.gitkeep
+!docs/dev/ai/audit/
+!docs/dev/ai/audit/**
+docs/dev/ai/condom/
+docs/dev/ai/handoff/
+docs/dev/ai/recovery/
+docs/dev/ai/specification-interviews/
+docs/dev/ai/suggestions/
 
 ################################################################################
 #                            GITIGNORE.IO OVERRIDE                             #
