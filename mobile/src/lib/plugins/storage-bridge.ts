@@ -8,6 +8,17 @@ export interface FileEntry {
   lastModified: number;
   extension?: string;
   category: 'notes' | 'coursework' | 'music' | 'system' | 'other';
+  // Music-specific metadata
+  trackArtist?: string;
+  trackAlbum?: string;
+  playCount?: number;
+  isLiked?: boolean;
+  sponsorBlockClean?: boolean;
+  // Coursework-specific metadata
+  courseCode?: string;
+  thesisFlag?: boolean;
+  biberVerified?: boolean;
+  latexCompiled?: boolean;
 }
 
 export interface StoragePermissionStatus {
@@ -39,6 +50,25 @@ export interface StatOptions {
   path: string;
 }
 
+export interface OpenPdfOptions {
+  path: string;
+}
+
+export interface PlayAudioOptions {
+  path: string;
+}
+
+export interface CreateDirectoryOptions {
+  path: string;
+}
+
+export interface SystemsOverview {
+  notesCount: number;
+  courseworkCount: number;
+  musicCount: number;
+  rootPath: string;
+}
+
 export interface StorageBridgePlugin {
   checkPermissions(): Promise<StoragePermissionStatus>;
   requestPermissions(): Promise<StoragePermissionStatus>;
@@ -47,6 +77,10 @@ export interface StorageBridgePlugin {
   writeFile(options: WriteFileOptions): Promise<{ success: boolean; bytesWritten: number }>;
   deleteFile(options: DeleteFileOptions): Promise<{ success: boolean }>;
   stat(options: StatOptions): Promise<FileEntry>;
+  openPdf(options: OpenPdfOptions): Promise<{ opened: boolean; path: string }>;
+  playAudio(options: PlayAudioOptions): Promise<{ played: boolean; path: string }>;
+  createDirectory(options: CreateDirectoryOptions): Promise<{ success: boolean; path: string }>;
+  getSystemsOverview(): Promise<SystemsOverview>;
 }
 
 export const StorageBridge = registerPlugin<StorageBridgePlugin>('StorageBridge', {

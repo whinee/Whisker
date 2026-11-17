@@ -215,4 +215,128 @@ public class StorageBridgePlugin extends Plugin {
         item.put("lastModified", file.lastModified());
         call.resolve(item);
     }
+
+    @PluginMethod
+    public void openPdf(PluginCall call) {
+        String path = call.getString("path");
+        if (path == null) {
+            call.reject("File path must be provided");
+            return;
+        }
+
+        File file = new File(path);
+        if (!file.exists() || !file.isFile()) {
+            call.reject("PDF file not found: " + path);
+            return;
+        }
+
+        try {
+            android.content.Context ctx = getContext();
+            Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                ctx,
+                ctx.getPackageName() + ".fileprovider",
+                file
+            );
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/pdf");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+
+            JSObject ret = new JSObject();
+            ret.put("opened", true);
+            ret.put("path", path);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Failed opening PDF: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void playAudio(PluginCall call) {
+        String path = call.getString("path");
+        if (path == null) {
+            call.reject("File path must be provided");
+            return;
+        }
+
+        File file = new File(path);
+        if (!file.exists() || !file.isFile()) {
+            call.reject("Audio file not found: " + path);
+            return;
+        }
+
+        try {
+            android.content.Context ctx = getContext();
+            Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                ctx,
+                ctx.getPackageName() + ".fileprovider",
+                file
+            );
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "audio/flac");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+
+            JSObject ret = new JSObject();
+            ret.put("played", true);
+            ret.put("path", path);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Failed playing audio: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void createDirectory(PluginCall call) {
+        String path = call.getString("path");
+        if (path == null) {
+            call.reject("Path must be provided");
+            return;
+        }
+
+        File dir = new File(path);
+        boolean created = true;
+        if (!dir.exists()) {
+            created = dir.mkdirs();
+        }
+
+        JSObject ret = new JSObject();
+        ret.put("success", created);
+        ret.put("path", dir.getAbsolutePath());
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void getSystemsOverview(PluginCall call) {
+        File rootDir = new File(DEFAULT_SYSTEMS_ROOT);
+        File p01dDir = new File(rootDir, "P01d");
+        File eduDir = new File(rootDir, "30-39 Education");
+        File musicDir = new File(rootDir, "Music");
+
+        int notesCount = countFiles(p01dDir);
+        int courseworkCount = countFiles(eduDir);
+        int musicCount = countFiles(musicDir);
+
+        JSObject ret = new JSObject();
+        ret.put("notesCount", notesCount);
+        ret.put("courseworkCount", courseworkCount);
+        ret.put("musicCount", musicCount);
+        ret.put("rootPath", rootDir.getAbsolutePath());
+        call.resolve(ret);
+    }
+
+    private int countFiles(File dir) {
+        if (dir == null || !dir.exists() || !dir.isDirectory()) return 0;
+        File[] list = dir.listFiles();
+        if (list == null) return 0;
+        int count = 0;
+        for (File f : list) {
+            if (!f.isDirectory() && !f.getName().startsWith(".")) {
+                count++;
+            }
+        }
+        return count;
+    }
 }

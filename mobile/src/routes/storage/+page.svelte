@@ -71,6 +71,62 @@
     fileContent = '';
   }
 
+  let actionMessage = $state('');
+
+  function errorText(err: unknown): string {
+    return err instanceof Error ? err.message : String(err);
+  }
+
+  async function openPdfFile(entry: FileEntry) {
+    try {
+      await StorageBridge.openPdf({ path: entry.path });
+      actionMessage = 'Opened in the system PDF viewer.';
+    } catch (err: unknown) {
+      actionMessage = `Open failed: ${errorText(err)}`;
+    }
+  }
+
+  async function playTrack(entry: FileEntry) {
+    try {
+      await StorageBridge.playAudio({ path: entry.path });
+      actionMessage = 'Opened in the system audio player.';
+    } catch (err: unknown) {
+      actionMessage = `Playback failed: ${errorText(err)}`;
+    }
+  }
+
+  async function queueReview(entry: FileEntry) {
+    try {
+      await offlineWAL.enqueue('coursework_triage', entry.path, {
+        path: entry.path,
+        courseCode: entry.courseCode ?? null,
+        action: 'homework_review'
+      });
+      actionMessage = 'Queued for review. It syncs when 030 is reachable.';
+    } catch (err: unknown) {
+      actionMessage = `Queue failed: ${errorText(err)}`;
+    }
+  }
+
+  // Queue the blacklist first so the dislike survives if the delete fails.
+  async function dislikeAndPurge(entry: FileEntry) {
+    try {
+      await offlineWAL.enqueue('music_dislike', entry.name, {
+        path: entry.path,
+        trackArtist: entry.trackArtist ?? null,
+        trackAlbum: entry.trackAlbum ?? null,
+        action: 'blacklist_and_purge'
+      });
+      const res = await StorageBridge.deleteFile({ path: entry.path });
+      if (!res.success) throw new Error('file could not be deleted');
+      files = files.filter(f => f.path !== entry.path);
+      closeViewer();
+      actionMessage = 'Track purged from this device and blacklisted for 030.';
+    } catch (err: unknown) {
+      actionMessage = `Purge failed: ${errorText(err)}`;
+    }
+  }
+
   let filteredFiles = $derived(
     files.filter(f => {
       if (selectedCategory === 'all') return true;
@@ -97,6 +153,10 @@
       <button class="up-btn" onclick={navigateUp}>&larr; Up</button>
     {/if}
   </div>
+
+  {#if actionMessage}
+    <p class="action-message" role="status">{actionMessage}</p>
+  {/if}
 
   {#if permissionStatus && !permissionStatus.granted}
     <div class="perm-card">
@@ -221,11 +281,24 @@
             </div>
           {:else if selectedFile.category === 'music'}
             <div class="music-player-preview">
-              <div class="flac-badge">FLAC 24-bit Lossless</div>
-              <div class="track-title">{selectedFile.name.replace(/\.[^/.]+$/, '')}</div>
-              <div class="audio-controls-mock">
-                <button class="play-btn">&#9658; Play Track</button>
-                <span class="audio-rule-hint">Auto-downloaded from >=3 plays rule</span>
+              <div class="flac-badge">FLAC Lossless</div>
+              <div class="track-title">{selectedFile.trackArtist ?? 'Unknown artist'}: {selectedFile.name.replace(/\.[^/.]+$/, '')}</div>
+              <p class="audio-rule-hint">
+                {selectedFile.playCount ?? 0} plays{selectedFile.isLiked ? ', liked' : ''}{selectedFile.sponsorBlockClean ? ', SponsorBlock stripped' : ''}
+              </p>
+              <div class="modal-actions">
+                <button class="btn-primary" onclick={() => playTrack(selectedFile!)}>Play in system player</button>
+                <button class="btn-danger" onclick={() => dislikeAndPurge(selectedFile!)}>Dislike and purge</button>
+              </div>
+            </div>
+          {:else if selectedFile.category === 'coursework'}
+            <div class="generic-file-info">
+              <p>Course: {selectedFile.courseCode ?? 'unassigned'}</p>
+              <p>Size: {formatBytes(selectedFile.size)}</p>
+              <p>{selectedFile.latexCompiled ? 'Compiled with latexmk -xelatex' : 'Not compiled'}{selectedFile.biberVerified ? ', Biber references verified' : ''}</p>
+              <div class="modal-actions">
+                <button class="btn-primary" onclick={() => openPdfFile(selectedFile!)}>Open PDF</button>
+                <button class="btn-primary" onclick={() => queueReview(selectedFile!)}>Queue homework review</button>
               </div>
             </div>
           {:else}
@@ -262,6 +335,31 @@
     font-size: 1.35rem;
     font-weight: 700;
     color: var(--md-sys-color-on-surface);
+  }
+
+  .action-message {
+    font-size: 0.85rem;
+    color: var(--md-sys-color-on-surface);
+    background-color: var(--md-sys-color-surface-container);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+  }
+
+  .btn-danger {
+    padding: 10px 14px;
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--accent-pink);
+    color: #5c002f;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-danger:focus-visible,
+  .btn-primary:focus-visible {
+    outline: 2px solid var(--accent-lavender);
+    outline-offset: 2px;
   }
 
   .current-path {
