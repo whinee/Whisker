@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import urllib.request
 from collections.abc import Callable
@@ -72,12 +73,25 @@ class TriagePlan:
     merge_inputs: tuple[Path, ...]
 
 
+def side_by_side_diff(original: Path, conflict: Path) -> list[str]:
+    """Return a unified diff of the two copies, or [] when either is not readable text."""
+    try:
+        old = original.read_text(encoding="utf-8").splitlines(keepends=True)
+        new = conflict.read_text(encoding="utf-8").splitlines(keepends=True)
+    except (OSError, UnicodeDecodeError):
+        return []
+    return list(
+        difflib.unified_diff(old, new, fromfile=original.name, tofile=conflict.name)
+    )
+
+
 def build_triage_card(
-    original: Path, conflict: Path, hosts: tuple[str, str]
+    original: Path, conflict: Path, hosts: tuple[str, str] = ("204", "200")
 ) -> dict[str, Any]:
     """Build a WhiskerWork triage card for one conflict pair.
 
     `hosts` is (host that owns `original`, host that produced `conflict`).
+    The card carries the diff so the side-by-side view needs no second read.
     """
     digest = hashlib.sha256(conflict.name.encode("utf-8")).hexdigest()[:12]
     first, second = hosts
@@ -86,12 +100,41 @@ def build_triage_card(
         "original": str(original),
         "conflict": str(conflict),
         "hosts": list(hosts),
+        "diff": side_by_side_diff(original, conflict),
         "actions": [
             {"id": f"{KEEP_PREFIX}{first}", "label": f"Keep {first}"},
             {"id": f"{KEEP_PREFIX}{second}", "label": f"Keep {second}"},
             {"id": MERGE_AI_ACTION, "label": "Merge with AI"},
         ],
     }
+
+
+def handle_conflict(
+    original: Path,
+    copy: Path,
+    host: str,
+    now: datetime,
+    *,
+    hosts: tuple[str, str] = ("204", "200"),
+    ntfy_base_url: str | None = None,
+    ntfy_topic: str = "whisker-sync",
+    opener: Callable[..., Any] = urllib.request.urlopen,
+) -> dict[str, Any]:
+    """Rename the conflicting copy, alert ntfy, and return the triage card.
+
+    Never overwrites: rename_conflict raises FileExistsError on a name collision.
+    The ntfy alert is sent only when `ntfy_base_url` is set.
+    """
+    renamed = rename_conflict(copy, host, now)
+    if ntfy_base_url:
+        send_ntfy(
+            ntfy_base_url,
+            ntfy_topic,
+            title=f"Sync conflict: {original.name}",
+            message=f"{original.name} conflicted. Kept both copies; triage in WhiskerWork.",
+            opener=opener,
+        )
+    return build_triage_card(original, renamed, hosts)
 
 
 def resolve_triage(card: dict[str, Any], action_id: str) -> TriagePlan:

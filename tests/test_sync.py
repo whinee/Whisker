@@ -15,6 +15,7 @@ from whisker.sync import (
     build_triage_card,
     conflict_path,
     find_git_repos,
+    handle_conflict,
     plan_devices,
     rename_conflict,
     resolve_triage,
@@ -251,6 +252,87 @@ def test_resolve_merge_with_ai_keeps_both_inputs(tmp_path: Path) -> None:
     assert plan.keep is None
     assert plan.discard is None
     assert len(plan.merge_inputs) == 2
+
+
+def test_triage_card_defaults_to_204_200_actions(tmp_path: Path) -> None:
+    card = build_triage_card(tmp_path / "plan.md", tmp_path / "plan.conflict-200-x.md")
+
+    labels = [a["label"] for a in card["actions"]]  # type: ignore[index, union-attr]
+    assert labels == ["Keep 204", "Keep 200", "Merge with AI"]
+
+
+def test_triage_card_carries_unified_diff(tmp_path: Path) -> None:
+    original = tmp_path / "plan.md"
+    conflict = tmp_path / "plan.conflict-200-x.md"
+    original.write_text("alpha\n", encoding="utf-8")
+    conflict.write_text("beta\n", encoding="utf-8")
+
+    diff = build_triage_card(original, conflict)["diff"]
+
+    assert any(line == "-alpha\n" for line in diff)  # type: ignore[union-attr]
+    assert any(line == "+beta\n" for line in diff)  # type: ignore[union-attr]
+
+
+def test_triage_card_diff_empty_for_binary_copy(tmp_path: Path) -> None:
+    original = tmp_path / "pic.bin"
+    conflict = tmp_path / "pic.conflict-200-x.bin"
+    original.write_bytes(b"\xff\xfe\x00")
+    conflict.write_bytes(b"\xff\xfe\x01")
+
+    assert build_triage_card(original, conflict)["diff"] == []
+
+
+def test_handle_conflict_renames_copy_and_alerts_ntfy(tmp_path: Path) -> None:
+    original = tmp_path / "plan.md"
+    original.write_text("204 version", encoding="utf-8")
+    copy = tmp_path / "plan.md.sync"
+    copy.write_text("200 version", encoding="utf-8")
+    calls: list[str] = []
+
+    class _Ctx:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *exc: object) -> None:
+            return None
+
+    def fake_open(request: object, timeout: int) -> _Ctx:
+        calls.append(request.full_url)  # type: ignore[attr-defined]
+        return _Ctx()
+
+    card = handle_conflict(
+        original,
+        copy,
+        "200",
+        NOW,
+        ntfy_base_url="https://ntfy.example",
+        opener=fake_open,
+    )
+
+    renamed = tmp_path / "plan.md.conflict-200-20261117T123005Z.sync"
+    assert card["conflict"] == str(renamed)
+    assert original.read_text(encoding="utf-8") == "204 version"
+    assert renamed.read_text(encoding="utf-8") == "200 version"
+    assert calls == ["https://ntfy.example/whisker-sync"]
+    assert [a["label"] for a in card["actions"]] == [  # type: ignore[union-attr, index]
+        "Keep 204",
+        "Keep 200",
+        "Merge with AI",
+    ]
+
+
+def test_handle_conflict_never_overwrites_existing_conflict(tmp_path: Path) -> None:
+    original = tmp_path / "plan.md"
+    original.write_text("204 version", encoding="utf-8")
+    copy = tmp_path / "plan.md.sync"
+    copy.write_text("new 200 version", encoding="utf-8")
+    existing = tmp_path / "plan.md.conflict-200-20261117T123005Z.sync"
+    existing.write_text("earlier conflict", encoding="utf-8")
+
+    with pytest.raises(FileExistsError):
+        handle_conflict(original, copy, "200", NOW)
+    assert existing.read_text(encoding="utf-8") == "earlier conflict"
+    assert copy.read_text(encoding="utf-8") == "new 200 version"
 
 
 def test_resolve_rejects_unknown_action_and_host(tmp_path: Path) -> None:
