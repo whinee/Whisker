@@ -42,6 +42,8 @@ docs:
     @if [ -f docs/version/unreleased/api/whiskerledger/index.md ]; then mv -f docs/version/unreleased/api/whiskerledger/index.md docs/version/unreleased/api/whiskerledger/README.md; fi
     cp src/whiskerledger/README.md docs/version/unreleased/dev/whiskerledger/README.md
     uv run mkdocs build -d site/
+    @mkdir -p site/stylesheets
+    cp dev/templates/mkdocs/stylesheets/extra.css site/stylesheets/extra.css
 
 # Run development server / CLI
 dev:

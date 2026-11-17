@@ -9,908 +9,804 @@ Read only the line range for your domain. Machine-readable block:
 {
   "routes": [
     {
+      "domain": "backup-review-card",
+      "title": "Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge",
+      "anchor": "specification-6-month-human-gated-client-review-card-before-cryptographic-purge",
+      "source": "backup-review-card.md",
+      "start_line": 921,
+      "end_line": 945
+    },
+    {
+      "domain": "backup-review-card",
+      "title": "1. Purpose",
+      "anchor": "1-purpose",
+      "source": "backup-review-card.md",
+      "start_line": 929,
+      "end_line": 934
+    },
+    {
+      "domain": "backup-review-card",
+      "title": "2. Operational Rules",
+      "anchor": "2-operational-rules",
+      "source": "backup-review-card.md",
+      "start_line": 935,
+      "end_line": 945
+    },
+    {
       "domain": "design-system-m3",
       "title": "Design System Specification: Material Design 3 & Lyra Aesthetic Tokens",
       "anchor": "design-system-specification-material-design-3-lyra-aesthetic-tokens",
       "source": "design-system-m3.md",
-      "start_line": 1038,
-      "end_line": 1192
+      "start_line": 949,
+      "end_line": 1103
     },
     {
       "domain": "design-system-m3",
       "title": "1. Overview and Core Philosophy",
       "anchor": "1-overview-and-core-philosophy",
       "source": "design-system-m3.md",
-      "start_line": 1047,
-      "end_line": 1057
+      "start_line": 958,
+      "end_line": 968
     },
     {
       "domain": "design-system-m3",
       "title": "2. Lyra Aesthetic Core Tokens",
       "anchor": "2-lyra-aesthetic-core-tokens",
       "source": "design-system-m3.md",
-      "start_line": 1058,
-      "end_line": 1071
+      "start_line": 969,
+      "end_line": 982
     },
     {
       "domain": "design-system-m3",
       "title": "3. Material Design 3 Color Roles Mapping",
       "anchor": "3-material-design-3-color-roles-mapping",
       "source": "design-system-m3.md",
-      "start_line": 1072,
-      "end_line": 1124
+      "start_line": 983,
+      "end_line": 1035
     },
     {
       "domain": "design-system-m3",
       "title": "3.1. Primary Color Group",
       "anchor": "31-primary-color-group",
       "source": "design-system-m3.md",
-      "start_line": 1076,
-      "end_line": 1083
+      "start_line": 987,
+      "end_line": 994
     },
     {
       "domain": "design-system-m3",
       "title": "3.2. Secondary Color Group",
       "anchor": "32-secondary-color-group",
       "source": "design-system-m3.md",
-      "start_line": 1084,
-      "end_line": 1090
+      "start_line": 995,
+      "end_line": 1001
     },
     {
       "domain": "design-system-m3",
       "title": "3.3. Tertiary Color Group",
       "anchor": "33-tertiary-color-group",
       "source": "design-system-m3.md",
-      "start_line": 1091,
-      "end_line": 1097
+      "start_line": 1002,
+      "end_line": 1008
     },
     {
       "domain": "design-system-m3",
       "title": "3.4. Error and Status Group",
       "anchor": "34-error-and-status-group",
       "source": "design-system-m3.md",
-      "start_line": 1098,
-      "end_line": 1104
+      "start_line": 1009,
+      "end_line": 1015
     },
     {
       "domain": "design-system-m3",
       "title": "3.5. Surface and Neutral Group (Dark Theme Default)",
       "anchor": "35-surface-and-neutral-group-dark-theme-default",
       "source": "design-system-m3.md",
-      "start_line": 1105,
-      "end_line": 1124
+      "start_line": 1016,
+      "end_line": 1035
     },
     {
       "domain": "design-system-m3",
       "title": "4. Elevation and Depth Tokens",
       "anchor": "4-elevation-and-depth-tokens",
       "source": "design-system-m3.md",
-      "start_line": 1125,
-      "end_line": 1139
+      "start_line": 1036,
+      "end_line": 1050
     },
     {
       "domain": "design-system-m3",
       "title": "5. Typography Scale Tokens",
       "anchor": "5-typography-scale-tokens",
       "source": "design-system-m3.md",
-      "start_line": 1140,
-      "end_line": 1165
+      "start_line": 1051,
+      "end_line": 1076
     },
     {
       "domain": "design-system-m3",
       "title": "6. Implementation Specifications for Whisker Interfaces",
       "anchor": "6-implementation-specifications-for-whisker-interfaces",
       "source": "design-system-m3.md",
-      "start_line": 1166,
-      "end_line": 1185
+      "start_line": 1077,
+      "end_line": 1096
     },
     {
       "domain": "design-system-m3",
       "title": "6.1. WhiskerTalk (Conversational Chat Interface)",
       "anchor": "61-whiskertalk-conversational-chat-interface",
       "source": "design-system-m3.md",
-      "start_line": 1168,
-      "end_line": 1175
+      "start_line": 1079,
+      "end_line": 1086
     },
     {
       "domain": "design-system-m3",
       "title": "6.2. WhiskerWork (Agent Fleet Supervision and Telemetry Board)",
       "anchor": "62-whiskerwork-agent-fleet-supervision-and-telemetry-board",
       "source": "design-system-m3.md",
-      "start_line": 1176,
-      "end_line": 1185
+      "start_line": 1087,
+      "end_line": 1096
     },
     {
       "domain": "design-system-m3",
       "title": "7. Accessibility and Component Safety Rules",
       "anchor": "7-accessibility-and-component-safety-rules",
       "source": "design-system-m3.md",
-      "start_line": 1186,
-      "end_line": 1192
+      "start_line": 1097,
+      "end_line": 1103
     },
     {
       "domain": "foundation-decisions",
       "title": "Foundation Decisions: Architectural Foundations and Invariants",
       "anchor": "foundation-decisions-architectural-foundations-and-invariants",
       "source": "foundation-decisions.md",
-      "start_line": 1196,
-      "end_line": 1303
+      "start_line": 1107,
+      "end_line": 1214
     },
     {
       "domain": "foundation-decisions",
       "title": "1. Context and Foundational Philosophy",
       "anchor": "1-context-and-foundational-philosophy",
       "source": "foundation-decisions.md",
-      "start_line": 1205,
-      "end_line": 1212
+      "start_line": 1116,
+      "end_line": 1123
     },
     {
       "domain": "foundation-decisions",
       "title": "2. Decision 1: Local-First Physical Cyberdeck Architecture (Raspberry Pi Zero 2W + SSD)",
       "anchor": "2-decision-1-local-first-physical-cyberdeck-architecture-raspberry-pi-zero-2w-ssd",
       "source": "foundation-decisions.md",
-      "start_line": 1213,
-      "end_line": 1229
+      "start_line": 1124,
+      "end_line": 1140
     },
     {
       "domain": "foundation-decisions",
       "title": "Context",
       "anchor": "context",
       "source": "foundation-decisions.md",
-      "start_line": 1215,
-      "end_line": 1218
+      "start_line": 1126,
+      "end_line": 1129
     },
     {
       "domain": "foundation-decisions",
       "title": "Decision",
       "anchor": "decision",
       "source": "foundation-decisions.md",
-      "start_line": 1219,
-      "end_line": 1229
+      "start_line": 1130,
+      "end_line": 1140
     },
     {
       "domain": "foundation-decisions",
       "title": "3. Decision 2: Johnny Decimal (JDex) as Canonical Knowledge Store",
       "anchor": "3-decision-2-johnny-decimal-jdex-as-canonical-knowledge-store",
       "source": "foundation-decisions.md",
-      "start_line": 1230,
-      "end_line": 1245
+      "start_line": 1141,
+      "end_line": 1156
     },
     {
       "domain": "foundation-decisions",
       "title": "Context",
       "anchor": "context",
       "source": "foundation-decisions.md",
-      "start_line": 1232,
-      "end_line": 1235
+      "start_line": 1143,
+      "end_line": 1146
     },
     {
       "domain": "foundation-decisions",
       "title": "Decision",
       "anchor": "decision",
       "source": "foundation-decisions.md",
-      "start_line": 1236,
-      "end_line": 1245
+      "start_line": 1147,
+      "end_line": 1156
     },
     {
       "domain": "foundation-decisions",
       "title": "4. Decision 3: Decoupled Microservices Split (WhiskerChat and WhiskerLedger)",
       "anchor": "4-decision-3-decoupled-microservices-split-whiskerchat-and-whiskerledger",
       "source": "foundation-decisions.md",
-      "start_line": 1246,
-      "end_line": 1269
+      "start_line": 1157,
+      "end_line": 1180
     },
     {
       "domain": "foundation-decisions",
       "title": "Context",
       "anchor": "context",
       "source": "foundation-decisions.md",
-      "start_line": 1248,
-      "end_line": 1251
+      "start_line": 1159,
+      "end_line": 1162
     },
     {
       "domain": "foundation-decisions",
       "title": "Decision",
       "anchor": "decision",
       "source": "foundation-decisions.md",
-      "start_line": 1252,
-      "end_line": 1255
+      "start_line": 1163,
+      "end_line": 1166
     },
     {
       "domain": "foundation-decisions",
       "title": "4.1. WhiskerChat (Conversational Interface Tier)",
       "anchor": "41-whiskerchat-conversational-interface-tier",
       "source": "foundation-decisions.md",
-      "start_line": 1256,
-      "end_line": 1261
+      "start_line": 1167,
+      "end_line": 1172
     },
     {
       "domain": "foundation-decisions",
       "title": "4.2. WhiskerLedger (Personal AI Memory Service Tier)",
       "anchor": "42-whiskerledger-personal-ai-memory-service-tier",
       "source": "foundation-decisions.md",
-      "start_line": 1262,
-      "end_line": 1269
+      "start_line": 1173,
+      "end_line": 1180
     },
     {
       "domain": "foundation-decisions",
       "title": "5. Decision 4: Privacy-First Data Isolation and Governance (RA 10173)",
       "anchor": "5-decision-4-privacy-first-data-isolation-and-governance-ra-10173",
       "source": "foundation-decisions.md",
-      "start_line": 1270,
-      "end_line": 1288
+      "start_line": 1181,
+      "end_line": 1199
     },
     {
       "domain": "foundation-decisions",
       "title": "Context",
       "anchor": "context",
       "source": "foundation-decisions.md",
-      "start_line": 1272,
-      "end_line": 1275
+      "start_line": 1183,
+      "end_line": 1186
     },
     {
       "domain": "foundation-decisions",
       "title": "Decision",
       "anchor": "decision",
       "source": "foundation-decisions.md",
-      "start_line": 1276,
-      "end_line": 1288
+      "start_line": 1187,
+      "end_line": 1199
     },
     {
       "domain": "foundation-decisions",
       "title": "6. Decision 5: Operational and Repository Invariants",
       "anchor": "6-decision-5-operational-and-repository-invariants",
       "source": "foundation-decisions.md",
-      "start_line": 1289,
-      "end_line": 1303
+      "start_line": 1200,
+      "end_line": 1214
     },
     {
       "domain": "foundation-decisions",
       "title": "Context",
       "anchor": "context",
       "source": "foundation-decisions.md",
-      "start_line": 1291,
-      "end_line": 1294
+      "start_line": 1202,
+      "end_line": 1205
     },
     {
       "domain": "foundation-decisions",
       "title": "Decision",
       "anchor": "decision",
       "source": "foundation-decisions.md",
-      "start_line": 1295,
-      "end_line": 1303
+      "start_line": 1206,
+      "end_line": 1214
     },
     {
       "domain": "jhds-jdexer-foldher",
-      "title": "Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), & `FoldHer`",
-      "anchor": "domain-specification-2-hyperdecimal-jhds-jdexer-jdamljdjudge-foldher",
+      "title": "Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), `FoldHer`, & Pure-Markdown Docs Pipeline",
+      "anchor": "domain-specification-2-hyperdecimal-jhds-jdexer-jdamljdjudge-foldher-pure-markdown-docs-pipeline",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 1307,
-      "end_line": 1532
+      "start_line": 1218,
+      "end_line": 1271
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "1. Canonical Nomenclature & Pronunciations",
       "anchor": "1-canonical-nomenclature-pronunciations",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 1314,
-      "end_line": 1323
+      "start_line": 1225,
+      "end_line": 1234
     },
     {
       "domain": "jhds-jdexer-foldher",
-      "title": "2. `JHdS` Grammar & Johnny.Decimal Rules",
-      "anchor": "2-jhds-grammar-johnnydecimal-rules",
+      "title": "2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment",
+      "anchor": "2-jhds-grammar-reserved-zeros-creative-area-alignment",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 1324,
-      "end_line": 1340
+      "start_line": 1235,
+      "end_line": 1252
     },
     {
       "domain": "jhds-jdexer-foldher",
-      "title": "3. Schema Privacy Overlays & Browser Guardrails",
-      "anchor": "3-schema-privacy-overlays-browser-guardrails",
+      "title": "3. Schema Privacy Overlays & Pure-Markdown `docs/` Invariant",
+      "anchor": "3-schema-privacy-overlays-pure-markdown-docs-invariant",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 1341,
-      "end_line": 1351
+      "start_line": 1253,
+      "end_line": 1266
     },
     {
       "domain": "jhds-jdexer-foldher",
-      "title": "4. `41.39 FoldHer` Folder Templating Service & Declarative Hierarchy Engine",
-      "anchor": "4-4139-foldher-folder-templating-service-declarative-hierarchy-engine",
+      "title": "4. `41.39 FoldHer` Client-Side Folder Templating Service",
+      "anchor": "4-4139-foldher-client-side-folder-templating-service",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 1352,
-      "end_line": 1522
-    },
-    {
-      "domain": "jhds-jdexer-foldher",
-      "title": "4.1 Architecture and Strategic Purpose",
-      "anchor": "41-architecture-and-strategic-purpose",
-      "source": "jhds-jdexer-foldher.md",
-      "start_line": 1354,
-      "end_line": 1365
-    },
-    {
-      "domain": "jhds-jdexer-foldher",
-      "title": "4.2 JSON Schema Specification: `foldher-v1` (`foldher.schema.json`)",
-      "anchor": "42-json-schema-specification-foldher-v1-foldherschemajson",
-      "source": "jhds-jdexer-foldher.md",
-      "start_line": 1366,
-      "end_line": 1476
-    },
-    {
-      "domain": "jhds-jdexer-foldher",
-      "title": "4.3 Dynamic Feature-Flag Matrix & AST Condition Evaluator",
-      "anchor": "43-dynamic-feature-flag-matrix-ast-condition-evaluator",
-      "source": "jhds-jdexer-foldher.md",
-      "start_line": 1477,
-      "end_line": 1497
-    },
-    {
-      "domain": "jhds-jdexer-foldher",
-      "title": "4.4 Headless Execution Contract for `lyra project init`",
-      "anchor": "44-headless-execution-contract-for-lyra-project-init",
-      "source": "jhds-jdexer-foldher.md",
-      "start_line": 1498,
-      "end_line": 1512
-    },
-    {
-      "domain": "jhds-jdexer-foldher",
-      "title": "4.5 Bounded Verification Test Cases",
-      "anchor": "45-bounded-verification-test-cases",
-      "source": "jhds-jdexer-foldher.md",
-      "start_line": 1513,
-      "end_line": 1522
-    },
-    {
-      "domain": "jhds-jdexer-foldher",
-      "title": "5. Obsidian Markdown Source of Truth & Memory Invariants (`REQ-MEM-01`, `REQ-MEM-05`)",
-      "anchor": "5-obsidian-markdown-source-of-truth-memory-invariants-req-mem-01-req-mem-05",
-      "source": "jhds-jdexer-foldher.md",
-      "start_line": 1523,
-      "end_line": 1532
+      "start_line": 1267,
+      "end_line": 1271
     },
     {
       "domain": "life-management-suite",
       "title": "Domain Specification 5: Life-Management Suite, Clinical `Pebble Recall`, Jobs, & Homework",
       "anchor": "domain-specification-5-life-management-suite-clinical-pebble-recall-jobs-homework",
       "source": "life-management-suite.md",
-      "start_line": 1536,
-      "end_line": 1579
+      "start_line": 1275,
+      "end_line": 1318
     },
     {
       "domain": "life-management-suite",
       "title": "1. Financial Guardrails (`MariBank` & `₱0` Proportional Cooling-Off Vault)",
       "anchor": "1-financial-guardrails-maribank-0-proportional-cooling-off-vault",
       "source": "life-management-suite.md",
-      "start_line": 1543,
-      "end_line": 1553
+      "start_line": 1282,
+      "end_line": 1292
     },
     {
       "domain": "life-management-suite",
       "title": "2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet",
       "anchor": "2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet",
       "source": "life-management-suite.md",
-      "start_line": 1554,
-      "end_line": 1560
+      "start_line": 1293,
+      "end_line": 1299
     },
     {
       "domain": "life-management-suite",
       "title": "3. LinkedIn/Indeed Job Queue & PDF-Only Homework Assistant",
       "anchor": "3-linkedinindeed-job-queue-pdf-only-homework-assistant",
       "source": "life-management-suite.md",
-      "start_line": 1561,
-      "end_line": 1573
+      "start_line": 1300,
+      "end_line": 1312
     },
     {
       "domain": "life-management-suite",
       "title": "4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders",
       "anchor": "4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders",
       "source": "life-management-suite.md",
-      "start_line": 1574,
-      "end_line": 1579
+      "start_line": 1313,
+      "end_line": 1318
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Pebble Recall Clinical Specification",
       "anchor": "pebble-recall-clinical-specification",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1583,
-      "end_line": 1721
+      "start_line": 1322,
+      "end_line": 1460
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Purpose",
       "anchor": "purpose",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1587,
-      "end_line": 1592
+      "start_line": 1326,
+      "end_line": 1331
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Users and roles",
       "anchor": "users-and-roles",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1593,
-      "end_line": 1599
+      "start_line": 1332,
+      "end_line": 1338
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Feature inventory",
       "anchor": "feature-inventory",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1600,
-      "end_line": 1672
+      "start_line": 1339,
+      "end_line": 1411
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F1. Mood logging (valence and arousal)",
       "anchor": "f1-mood-logging-valence-and-arousal",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1602,
-      "end_line": 1609
+      "start_line": 1341,
+      "end_line": 1348
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F2. Energy and sleep logging",
       "anchor": "f2-energy-and-sleep-logging",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1610,
-      "end_line": 1615
+      "start_line": 1349,
+      "end_line": 1354
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F3. Medication definitions",
       "anchor": "f3-medication-definitions",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1616,
-      "end_line": 1622
+      "start_line": 1355,
+      "end_line": 1361
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F4. Medication adherence (yes/no check-in)",
       "anchor": "f4-medication-adherence-yesno-check-in",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1623,
-      "end_line": 1629
+      "start_line": 1362,
+      "end_line": 1368
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F5. Side-effects journal",
       "anchor": "f5-side-effects-journal",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1630,
-      "end_line": 1635
+      "start_line": 1369,
+      "end_line": 1374
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F6. Recall prompts",
       "anchor": "f6-recall-prompts",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1636,
-      "end_line": 1641
+      "start_line": 1375,
+      "end_line": 1380
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F7. Calendar and history view",
       "anchor": "f7-calendar-and-history-view",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1642,
-      "end_line": 1647
+      "start_line": 1381,
+      "end_line": 1386
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F8. Exports",
       "anchor": "f8-exports",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1648,
-      "end_line": 1655
+      "start_line": 1387,
+      "end_line": 1394
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F9. Accounts and auth",
       "anchor": "f9-accounts-and-auth",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1656,
-      "end_line": 1662
+      "start_line": 1395,
+      "end_line": 1401
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F10. Anti-guilt design rules",
       "anchor": "f10-anti-guilt-design-rules",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1663,
-      "end_line": 1672
+      "start_line": 1402,
+      "end_line": 1411
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Round 4 requirements",
       "anchor": "round-4-requirements",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1673,
-      "end_line": 1696
+      "start_line": 1412,
+      "end_line": 1435
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "R1. Editable, source-cited review card in WhiskerWork",
       "anchor": "r1-editable-source-cited-review-card-in-whiskerwork",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1677,
-      "end_line": 1683
+      "start_line": 1416,
+      "end_line": 1422
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "R2. Printable XeLaTeX psychiatrist packet",
       "anchor": "r2-printable-xelatex-psychiatrist-packet",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1684,
-      "end_line": 1691
+      "start_line": 1423,
+      "end_line": 1430
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "R3. Source-cited export (proposed, not in the Round 4 brief)",
       "anchor": "r3-source-cited-export-proposed-not-in-the-round-4-brief",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1692,
-      "end_line": 1696
+      "start_line": 1431,
+      "end_line": 1435
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Data and privacy",
       "anchor": "data-and-privacy",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1697,
-      "end_line": 1704
+      "start_line": 1436,
+      "end_line": 1443
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Non-goals",
       "anchor": "non-goals",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1705,
-      "end_line": 1711
+      "start_line": 1444,
+      "end_line": 1450
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Open items",
       "anchor": "open-items",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1712,
-      "end_line": 1721
+      "start_line": 1451,
+      "end_line": 1460
     },
     {
       "domain": "security-verma-and-web",
-      "title": "Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, & `lyra-on.top`",
-      "anchor": "domain-specification-6-security-pentester-verma-context-tiering-lyra-ontop",
+      "title": "Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, Anti-Slop & `lyra-on.top`",
+      "anchor": "domain-specification-6-security-pentester-verma-context-tiering-anti-slop-lyra-ontop",
       "source": "security-verma-and-web.md",
-      "start_line": 1725,
-      "end_line": 1797
+      "start_line": 1464,
+      "end_line": 1506
     },
     {
       "domain": "security-verma-and-web",
-      "title": "1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`, `REQ-PRIV-02`, `REQ-PRIV-03`)",
-      "anchor": "1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-01-req-priv-02-req-priv-03",
+      "title": "1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)",
+      "anchor": "1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103",
       "source": "security-verma-and-web.md",
-      "start_line": 1732,
-      "end_line": 1751
+      "start_line": 1471,
+      "end_line": 1478
     },
     {
       "domain": "security-verma-and-web",
-      "title": "1.1 Strict Entity Partitioning (`REQ-PRIV-01`)",
-      "anchor": "11-strict-entity-partitioning-req-priv-01",
+      "title": "2. `P01.9029.11 PenTester` Remediation & 60-Second Deadman Firewall",
+      "anchor": "2-p01902911-pentester-remediation-60-second-deadman-firewall",
       "source": "security-verma-and-web.md",
-      "start_line": 1734,
-      "end_line": 1740
-    },
-    {
-      "domain": "security-verma-and-web",
-      "title": "1.2 Pre-Flight Alphanumeric PII Redactor (`REQ-PRIV-02`)",
-      "anchor": "12-pre-flight-alphanumeric-pii-redactor-req-priv-02",
-      "source": "security-verma-and-web.md",
-      "start_line": 1741,
-      "end_line": 1745
-    },
-    {
-      "domain": "security-verma-and-web",
-      "title": "1.3 Cryptographic Purge & Tombstone Erasure (`REQ-PRIV-03`)",
-      "anchor": "13-cryptographic-purge-tombstone-erasure-req-priv-03",
-      "source": "security-verma-and-web.md",
-      "start_line": 1746,
-      "end_line": 1751
-    },
-    {
-      "domain": "security-verma-and-web",
-      "title": "2. Infrastructure Hardening & Egress Control (`REQ-PRIV-04`, `PenTester`, Authentik)",
-      "anchor": "2-infrastructure-hardening-egress-control-req-priv-04-pentester-authentik",
-      "source": "security-verma-and-web.md",
-      "start_line": 1752,
-      "end_line": 1764
-    },
-    {
-      "domain": "security-verma-and-web",
-      "title": "2.1 Network Egress & Docker Isolation (`REQ-PRIV-04`)",
-      "anchor": "21-network-egress-docker-isolation-req-priv-04",
-      "source": "security-verma-and-web.md",
-      "start_line": 1754,
-      "end_line": 1757
-    },
-    {
-      "domain": "security-verma-and-web",
-      "title": "2.2 `P01.9029.11 PenTester` Remediation & Authentik SSO",
-      "anchor": "22-p01902911-pentester-remediation-authentik-sso",
-      "source": "security-verma-and-web.md",
-      "start_line": 1758,
-      "end_line": 1764
+      "start_line": 1479,
+      "end_line": 1488
     },
     {
       "domain": "security-verma-and-web",
       "title": "3. `41.45 Verma` Secrets Manager & Agent Ecosystem Hygiene",
       "anchor": "3-4145-verma-secrets-manager-agent-ecosystem-hygiene",
       "source": "security-verma-and-web.md",
-      "start_line": 1765,
-      "end_line": 1773
+      "start_line": 1489,
+      "end_line": 1498
     },
     {
       "domain": "security-verma-and-web",
-      "title": "4. Static Web Hosting & Cloudflare Pages Edge Deployment",
-      "anchor": "4-static-web-hosting-cloudflare-pages-edge-deployment",
+      "title": "4. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`",
+      "anchor": "4-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop",
       "source": "security-verma-and-web.md",
-      "start_line": 1774,
-      "end_line": 1789
-    },
-    {
-      "domain": "security-verma-and-web",
-      "title": "4.1 Deployment Pipeline Architecture",
-      "anchor": "41-deployment-pipeline-architecture",
-      "source": "security-verma-and-web.md",
-      "start_line": 1776,
-      "end_line": 1784
-    },
-    {
-      "domain": "security-verma-and-web",
-      "title": "4.2 Automated CI/CD Pipeline",
-      "anchor": "42-automated-cicd-pipeline",
-      "source": "security-verma-and-web.md",
-      "start_line": 1785,
-      "end_line": 1789
-    },
-    {
-      "domain": "security-verma-and-web",
-      "title": "5. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`",
-      "anchor": "5-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop",
-      "source": "security-verma-and-web.md",
-      "start_line": 1790,
-      "end_line": 1797
+      "start_line": 1499,
+      "end_line": 1506
     },
     {
       "domain": "sync-and-storage",
-      "title": "Domain Specification 1: Deterministic Sync, `030` Storage, Database Backups & Cold Replication",
-      "anchor": "domain-specification-1-deterministic-sync-030-storage-database-backups-cold-replication",
+      "title": "Domain Specification 1: Deterministic Sync, `030` Storage, PostgreSQL/Alembic Persistence & Cold Replication",
+      "anchor": "domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication",
       "source": "sync-and-storage.md",
-      "start_line": 1801,
-      "end_line": 1874
+      "start_line": 1510,
+      "end_line": 1568
     },
     {
       "domain": "sync-and-storage",
-      "title": "1. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003` & `P01.21.030`)",
-      "anchor": "1-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-p0121030",
+      "title": "1. Relational Database & Schema Migration Standard (`PostgreSQL` + `Alembic` + `psycopg`)",
+      "anchor": "1-relational-database-schema-migration-standard-postgresql-alembic-psycopg",
       "source": "sync-and-storage.md",
-      "start_line": 1808,
-      "end_line": 1825
+      "start_line": 1517,
+      "end_line": 1524
     },
     {
       "domain": "sync-and-storage",
-      "title": "1.1 Host Role Topology",
-      "anchor": "11-host-role-topology",
+      "title": "2. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003`, `030`, `036`)",
+      "anchor": "2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036",
       "source": "sync-and-storage.md",
-      "start_line": 1810,
-      "end_line": 1817
-    },
-    {
-      "domain": "sync-and-storage",
-      "title": "1.2 Storage Drive Allocation on `030`",
-      "anchor": "12-storage-drive-allocation-on-030",
-      "source": "sync-and-storage.md",
-      "start_line": 1818,
-      "end_line": 1825
-    },
-    {
-      "domain": "sync-and-storage",
-      "title": "2. Step-0 Mandatory VM Backup (`INFRA-00`)",
-      "anchor": "2-step-0-mandatory-vm-backup-infra-00",
-      "source": "sync-and-storage.md",
-      "start_line": 1826,
-      "end_line": 1833
+      "start_line": 1525,
+      "end_line": 1536
     },
     {
       "domain": "sync-and-storage",
       "title": "3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)",
       "anchor": "3-directory-level-deterministic-sync-204-030-200",
       "source": "sync-and-storage.md",
-      "start_line": 1834,
-      "end_line": 1848
+      "start_line": 1537,
+      "end_line": 1550
     },
     {
       "domain": "sync-and-storage",
       "title": "4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)",
       "anchor": "4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02",
       "source": "sync-and-storage.md",
-      "start_line": 1849,
-      "end_line": 1862
+      "start_line": 1551,
+      "end_line": 1558
     },
     {
       "domain": "sync-and-storage",
       "title": "5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups",
       "anchor": "5-unified-database-backup-service-dynamic-compute-throttled-cold-backups",
       "source": "sync-and-storage.md",
-      "start_line": 1863,
-      "end_line": 1874
+      "start_line": 1559,
+      "end_line": 1568
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "Domain Specification 4: `WhiskerDesktop`, `WhiskerMusic`, `WhiskerMobile`, & `hibi.garden`",
       "anchor": "domain-specification-4-whiskerdesktop-whiskermusic-whiskermobile-hibigarden",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1878,
-      "end_line": 1951
+      "start_line": 1572,
+      "end_line": 1645
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "1. `WhiskerDesktop` (Castlabs Electron Widevine Shell)",
       "anchor": "1-whiskerdesktop-castlabs-electron-widevine-shell",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1885,
-      "end_line": 1893
+      "start_line": 1579,
+      "end_line": 1587
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "2. `WhiskerTalk`: Conversational Interaction Surface (`REQ-EXEC-01`, `REQ-EXEC-04`)",
       "anchor": "2-whiskertalk-conversational-interaction-surface-req-exec-01-req-exec-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1894,
-      "end_line": 1907
+      "start_line": 1588,
+      "end_line": 1601
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "2.1 Interface Architecture & Streaming Protocol",
       "anchor": "21-interface-architecture-streaming-protocol",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1896,
-      "end_line": 1900
+      "start_line": 1590,
+      "end_line": 1594
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "2.2 Resilient Model Routing & Transparent Failover (`REQ-EXEC-04`)",
       "anchor": "22-resilient-model-routing-transparent-failover-req-exec-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1901,
-      "end_line": 1907
+      "start_line": 1595,
+      "end_line": 1601
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3. `WhiskerWork`: Operational Supervision Kanban & Triage (`REQ-EXEC-02`, `REQ-MEM-03`, `REQ-MEM-04`)",
       "anchor": "3-whiskerwork-operational-supervision-kanban-triage-req-exec-02-req-mem-03-req-mem-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1908,
-      "end_line": 1936
+      "start_line": 1602,
+      "end_line": 1630
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.1 5-Column Kanban Architecture",
       "anchor": "31-5-column-kanban-architecture",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1910,
-      "end_line": 1917
+      "start_line": 1604,
+      "end_line": 1611
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.2 Question Bubbling & Escalation Interface (`REQ-EXEC-02`)",
       "anchor": "32-question-bubbling-escalation-interface-req-exec-02",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1918,
-      "end_line": 1924
+      "start_line": 1612,
+      "end_line": 1618
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.3 Quarantined Memory Proposal Review Modal (`REQ-MEM-03`)",
       "anchor": "33-quarantined-memory-proposal-review-modal-req-mem-03",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1925,
-      "end_line": 1930
+      "start_line": 1619,
+      "end_line": 1624
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.4 5-Minute Triage Bulletin (`REQ-MEM-04`)",
       "anchor": "34-5-minute-triage-bulletin-req-mem-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1931,
-      "end_line": 1936
+      "start_line": 1625,
+      "end_line": 1630
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "4. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)",
       "anchor": "4-whiskermusic-3-plays-or-liked-flac-auto-downloader",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1937,
-      "end_line": 1947
+      "start_line": 1631,
+      "end_line": 1641
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "5. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`",
       "anchor": "5-whiskermobile-p0121205-tapas-aoi-neko-hibigarden",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1948,
-      "end_line": 1951
+      "start_line": 1642,
+      "end_line": 1645
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "Domain Specification 3: `41.44 WhiskerFleet` (Ansible + `chezmoi`) & `i3wm` Workspace Topology",
       "anchor": "domain-specification-3-4144-whiskerfleet-ansible-chezmoi-i3wm-workspace-topology",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1955,
-      "end_line": 2018
+      "start_line": 1649,
+      "end_line": 1712
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "1. Repository Identity & `$HOME` vs. `/` Division of Labor",
       "anchor": "1-repository-identity-home-vs-division-of-labor",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1962,
-      "end_line": 1974
+      "start_line": 1656,
+      "end_line": 1668
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "2. Canonical `i3wm` Dual-Monitor Workspace Map (`P01.21.204`)",
       "anchor": "2-canonical-i3wm-dual-monitor-workspace-map-p0121204",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1975,
-      "end_line": 1989
+      "start_line": 1669,
+      "end_line": 1683
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "3. Mobile Audio Hardware Bridge & Laptop Parity Management (`REQ-HW-03`, `REQ-HW-04`)",
       "anchor": "3-mobile-audio-hardware-bridge-laptop-parity-management-req-hw-03-req-hw-04",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1990,
-      "end_line": 2003
+      "start_line": 1684,
+      "end_line": 1697
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "3.1 PipeWire-scrcpy Mobile Audio Bridge (`REQ-HW-03`)",
       "anchor": "31-pipewire-scrcpy-mobile-audio-bridge-req-hw-03",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1992,
-      "end_line": 1997
+      "start_line": 1686,
+      "end_line": 1691
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "3.2 Ansible Workstation & Laptop Parity (`REQ-HW-04`)",
       "anchor": "32-ansible-workstation-laptop-parity-req-hw-04",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1998,
-      "end_line": 2003
+      "start_line": 1692,
+      "end_line": 1697
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "4. Multi-Tier Agent Execution Hierarchy & Concurrency Governance (`REQ-EXEC-03`)",
       "anchor": "4-multi-tier-agent-execution-hierarchy-concurrency-governance-req-exec-03",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 2004,
-      "end_line": 2018
+      "start_line": 1698,
+      "end_line": 1712
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "4.1 5-Layer Operational Supervision Loop",
       "anchor": "41-5-layer-operational-supervision-loop",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 2006,
-      "end_line": 2012
+      "start_line": 1700,
+      "end_line": 1706
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "4.2 Sub-Agent Concurrency Limits & Blackbox Verification",
       "anchor": "42-sub-agent-concurrency-limits-blackbox-verification",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 2013,
-      "end_line": 2018
+      "start_line": 1707,
+      "end_line": 1712
     }
   ]
 }
@@ -918,121 +814,136 @@ Read only the line range for your domain. Machine-readable block:
 
 ## Table of Contents
 
-- [Design System Specification: Material Design 3 & Lyra Aesthetic Tokens](#design-system-specification-material-design-3-lyra-aesthetic-tokens) (design-system-m3, lines 1038-1192)
-- [1. Overview and Core Philosophy](#1-overview-and-core-philosophy) (design-system-m3, lines 1047-1057)
-- [2. Lyra Aesthetic Core Tokens](#2-lyra-aesthetic-core-tokens) (design-system-m3, lines 1058-1071)
-- [3. Material Design 3 Color Roles Mapping](#3-material-design-3-color-roles-mapping) (design-system-m3, lines 1072-1124)
-  - [3.1. Primary Color Group](#31-primary-color-group) (design-system-m3, lines 1076-1083)
-  - [3.2. Secondary Color Group](#32-secondary-color-group) (design-system-m3, lines 1084-1090)
-  - [3.3. Tertiary Color Group](#33-tertiary-color-group) (design-system-m3, lines 1091-1097)
-  - [3.4. Error and Status Group](#34-error-and-status-group) (design-system-m3, lines 1098-1104)
-  - [3.5. Surface and Neutral Group (Dark Theme Default)](#35-surface-and-neutral-group-dark-theme-default) (design-system-m3, lines 1105-1124)
-- [4. Elevation and Depth Tokens](#4-elevation-and-depth-tokens) (design-system-m3, lines 1125-1139)
-- [5. Typography Scale Tokens](#5-typography-scale-tokens) (design-system-m3, lines 1140-1165)
-- [6. Implementation Specifications for Whisker Interfaces](#6-implementation-specifications-for-whisker-interfaces) (design-system-m3, lines 1166-1185)
-  - [6.1. WhiskerTalk (Conversational Chat Interface)](#61-whiskertalk-conversational-chat-interface) (design-system-m3, lines 1168-1175)
-  - [6.2. WhiskerWork (Agent Fleet Supervision and Telemetry Board)](#62-whiskerwork-agent-fleet-supervision-and-telemetry-board) (design-system-m3, lines 1176-1185)
-- [7. Accessibility and Component Safety Rules](#7-accessibility-and-component-safety-rules) (design-system-m3, lines 1186-1192)
-- [Foundation Decisions: Architectural Foundations and Invariants](#foundation-decisions-architectural-foundations-and-invariants) (foundation-decisions, lines 1196-1303)
-- [1. Context and Foundational Philosophy](#1-context-and-foundational-philosophy) (foundation-decisions, lines 1205-1212)
-- [2. Decision 1: Local-First Physical Cyberdeck Architecture (Raspberry Pi Zero 2W + SSD)](#2-decision-1-local-first-physical-cyberdeck-architecture-raspberry-pi-zero-2w-ssd) (foundation-decisions, lines 1213-1229)
-  - [Context](#context) (foundation-decisions, lines 1215-1218)
-  - [Decision](#decision) (foundation-decisions, lines 1219-1229)
-- [3. Decision 2: Johnny Decimal (JDex) as Canonical Knowledge Store](#3-decision-2-johnny-decimal-jdex-as-canonical-knowledge-store) (foundation-decisions, lines 1230-1245)
-  - [Context](#context) (foundation-decisions, lines 1232-1235)
-  - [Decision](#decision) (foundation-decisions, lines 1236-1245)
-- [4. Decision 3: Decoupled Microservices Split (WhiskerChat and WhiskerLedger)](#4-decision-3-decoupled-microservices-split-whiskerchat-and-whiskerledger) (foundation-decisions, lines 1246-1269)
-  - [Context](#context) (foundation-decisions, lines 1248-1251)
-  - [Decision](#decision) (foundation-decisions, lines 1252-1255)
-  - [4.1. WhiskerChat (Conversational Interface Tier)](#41-whiskerchat-conversational-interface-tier) (foundation-decisions, lines 1256-1261)
-  - [4.2. WhiskerLedger (Personal AI Memory Service Tier)](#42-whiskerledger-personal-ai-memory-service-tier) (foundation-decisions, lines 1262-1269)
-- [5. Decision 4: Privacy-First Data Isolation and Governance (RA 10173)](#5-decision-4-privacy-first-data-isolation-and-governance-ra-10173) (foundation-decisions, lines 1270-1288)
-  - [Context](#context) (foundation-decisions, lines 1272-1275)
-  - [Decision](#decision) (foundation-decisions, lines 1276-1288)
-- [6. Decision 5: Operational and Repository Invariants](#6-decision-5-operational-and-repository-invariants) (foundation-decisions, lines 1289-1303)
-  - [Context](#context) (foundation-decisions, lines 1291-1294)
-  - [Decision](#decision) (foundation-decisions, lines 1295-1303)
-- [Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), & `FoldHer`](#domain-specification-2-hyperdecimal-jhds-jdexer-jdamljdjudge-foldher) (jhds-jdexer-foldher, lines 1307-1532)
-- [1. Canonical Nomenclature & Pronunciations](#1-canonical-nomenclature-pronunciations) (jhds-jdexer-foldher, lines 1314-1323)
-- [2. `JHdS` Grammar & Johnny.Decimal Rules](#2-jhds-grammar-johnnydecimal-rules) (jhds-jdexer-foldher, lines 1324-1340)
-- [3. Schema Privacy Overlays & Browser Guardrails](#3-schema-privacy-overlays-browser-guardrails) (jhds-jdexer-foldher, lines 1341-1351)
-- [4. `41.39 FoldHer` Folder Templating Service & Declarative Hierarchy Engine](#4-4139-foldher-folder-templating-service-declarative-hierarchy-engine) (jhds-jdexer-foldher, lines 1352-1522)
-  - [4.1 Architecture and Strategic Purpose](#41-architecture-and-strategic-purpose) (jhds-jdexer-foldher, lines 1354-1365)
-  - [4.2 JSON Schema Specification: `foldher-v1` (`foldher.schema.json`)](#42-json-schema-specification-foldher-v1-foldherschemajson) (jhds-jdexer-foldher, lines 1366-1476)
-  - [4.3 Dynamic Feature-Flag Matrix & AST Condition Evaluator](#43-dynamic-feature-flag-matrix-ast-condition-evaluator) (jhds-jdexer-foldher, lines 1477-1497)
-  - [4.4 Headless Execution Contract for `lyra project init`](#44-headless-execution-contract-for-lyra-project-init) (jhds-jdexer-foldher, lines 1498-1512)
-  - [4.5 Bounded Verification Test Cases](#45-bounded-verification-test-cases) (jhds-jdexer-foldher, lines 1513-1522)
-- [5. Obsidian Markdown Source of Truth & Memory Invariants (`REQ-MEM-01`, `REQ-MEM-05`)](#5-obsidian-markdown-source-of-truth-memory-invariants-req-mem-01-req-mem-05) (jhds-jdexer-foldher, lines 1523-1532)
-- [Domain Specification 5: Life-Management Suite, Clinical `Pebble Recall`, Jobs, & Homework](#domain-specification-5-life-management-suite-clinical-pebble-recall-jobs-homework) (life-management-suite, lines 1536-1579)
-- [1. Financial Guardrails (`MariBank` & `₱0` Proportional Cooling-Off Vault)](#1-financial-guardrails-maribank-0-proportional-cooling-off-vault) (life-management-suite, lines 1543-1553)
-- [2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet](#2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet) (life-management-suite, lines 1554-1560)
-- [3. LinkedIn/Indeed Job Queue & PDF-Only Homework Assistant](#3-linkedinindeed-job-queue-pdf-only-homework-assistant) (life-management-suite, lines 1561-1573)
-- [4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders](#4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders) (life-management-suite, lines 1574-1579)
-- [Pebble Recall Clinical Specification](#pebble-recall-clinical-specification) (pebble-recall-clinical, lines 1583-1721)
-- [Purpose](#purpose) (pebble-recall-clinical, lines 1587-1592)
-- [Users and roles](#users-and-roles) (pebble-recall-clinical, lines 1593-1599)
-- [Feature inventory](#feature-inventory) (pebble-recall-clinical, lines 1600-1672)
-  - [F1. Mood logging (valence and arousal)](#f1-mood-logging-valence-and-arousal) (pebble-recall-clinical, lines 1602-1609)
-  - [F2. Energy and sleep logging](#f2-energy-and-sleep-logging) (pebble-recall-clinical, lines 1610-1615)
-  - [F3. Medication definitions](#f3-medication-definitions) (pebble-recall-clinical, lines 1616-1622)
-  - [F4. Medication adherence (yes/no check-in)](#f4-medication-adherence-yesno-check-in) (pebble-recall-clinical, lines 1623-1629)
-  - [F5. Side-effects journal](#f5-side-effects-journal) (pebble-recall-clinical, lines 1630-1635)
-  - [F6. Recall prompts](#f6-recall-prompts) (pebble-recall-clinical, lines 1636-1641)
-  - [F7. Calendar and history view](#f7-calendar-and-history-view) (pebble-recall-clinical, lines 1642-1647)
-  - [F8. Exports](#f8-exports) (pebble-recall-clinical, lines 1648-1655)
-  - [F9. Accounts and auth](#f9-accounts-and-auth) (pebble-recall-clinical, lines 1656-1662)
-  - [F10. Anti-guilt design rules](#f10-anti-guilt-design-rules) (pebble-recall-clinical, lines 1663-1672)
-- [Round 4 requirements](#round-4-requirements) (pebble-recall-clinical, lines 1673-1696)
-  - [R1. Editable, source-cited review card in WhiskerWork](#r1-editable-source-cited-review-card-in-whiskerwork) (pebble-recall-clinical, lines 1677-1683)
-  - [R2. Printable XeLaTeX psychiatrist packet](#r2-printable-xelatex-psychiatrist-packet) (pebble-recall-clinical, lines 1684-1691)
-  - [R3. Source-cited export (proposed, not in the Round 4 brief)](#r3-source-cited-export-proposed-not-in-the-round-4-brief) (pebble-recall-clinical, lines 1692-1696)
-- [Data and privacy](#data-and-privacy) (pebble-recall-clinical, lines 1697-1704)
-- [Non-goals](#non-goals) (pebble-recall-clinical, lines 1705-1711)
-- [Open items](#open-items) (pebble-recall-clinical, lines 1712-1721)
-- [Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, & `lyra-on.top`](#domain-specification-6-security-pentester-verma-context-tiering-lyra-ontop) (security-verma-and-web, lines 1725-1797)
-- [1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`, `REQ-PRIV-02`, `REQ-PRIV-03`)](#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-01-req-priv-02-req-priv-03) (security-verma-and-web, lines 1732-1751)
-  - [1.1 Strict Entity Partitioning (`REQ-PRIV-01`)](#11-strict-entity-partitioning-req-priv-01) (security-verma-and-web, lines 1734-1740)
-  - [1.2 Pre-Flight Alphanumeric PII Redactor (`REQ-PRIV-02`)](#12-pre-flight-alphanumeric-pii-redactor-req-priv-02) (security-verma-and-web, lines 1741-1745)
-  - [1.3 Cryptographic Purge & Tombstone Erasure (`REQ-PRIV-03`)](#13-cryptographic-purge-tombstone-erasure-req-priv-03) (security-verma-and-web, lines 1746-1751)
-- [2. Infrastructure Hardening & Egress Control (`REQ-PRIV-04`, `PenTester`, Authentik)](#2-infrastructure-hardening-egress-control-req-priv-04-pentester-authentik) (security-verma-and-web, lines 1752-1764)
-  - [2.1 Network Egress & Docker Isolation (`REQ-PRIV-04`)](#21-network-egress-docker-isolation-req-priv-04) (security-verma-and-web, lines 1754-1757)
-  - [2.2 `P01.9029.11 PenTester` Remediation & Authentik SSO](#22-p01902911-pentester-remediation-authentik-sso) (security-verma-and-web, lines 1758-1764)
-- [3. `41.45 Verma` Secrets Manager & Agent Ecosystem Hygiene](#3-4145-verma-secrets-manager-agent-ecosystem-hygiene) (security-verma-and-web, lines 1765-1773)
-- [4. Static Web Hosting & Cloudflare Pages Edge Deployment](#4-static-web-hosting-cloudflare-pages-edge-deployment) (security-verma-and-web, lines 1774-1789)
-  - [4.1 Deployment Pipeline Architecture](#41-deployment-pipeline-architecture) (security-verma-and-web, lines 1776-1784)
-  - [4.2 Automated CI/CD Pipeline](#42-automated-cicd-pipeline) (security-verma-and-web, lines 1785-1789)
-- [5. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`](#5-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop) (security-verma-and-web, lines 1790-1797)
-- [Domain Specification 1: Deterministic Sync, `030` Storage, Database Backups & Cold Replication](#domain-specification-1-deterministic-sync-030-storage-database-backups-cold-replication) (sync-and-storage, lines 1801-1874)
-- [1. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003` & `P01.21.030`)](#1-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-p0121030) (sync-and-storage, lines 1808-1825)
-  - [1.1 Host Role Topology](#11-host-role-topology) (sync-and-storage, lines 1810-1817)
-  - [1.2 Storage Drive Allocation on `030`](#12-storage-drive-allocation-on-030) (sync-and-storage, lines 1818-1825)
-- [2. Step-0 Mandatory VM Backup (`INFRA-00`)](#2-step-0-mandatory-vm-backup-infra-00) (sync-and-storage, lines 1826-1833)
-- [3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)](#3-directory-level-deterministic-sync-204-030-200) (sync-and-storage, lines 1834-1848)
-- [4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)](#4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02) (sync-and-storage, lines 1849-1862)
-- [5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups](#5-unified-database-backup-service-dynamic-compute-throttled-cold-backups) (sync-and-storage, lines 1863-1874)
-- [Domain Specification 4: `WhiskerDesktop`, `WhiskerMusic`, `WhiskerMobile`, & `hibi.garden`](#domain-specification-4-whiskerdesktop-whiskermusic-whiskermobile-hibigarden) (whiskerdesktop-mobile-apps, lines 1878-1951)
-- [1. `WhiskerDesktop` (Castlabs Electron Widevine Shell)](#1-whiskerdesktop-castlabs-electron-widevine-shell) (whiskerdesktop-mobile-apps, lines 1885-1893)
-- [2. `WhiskerTalk`: Conversational Interaction Surface (`REQ-EXEC-01`, `REQ-EXEC-04`)](#2-whiskertalk-conversational-interaction-surface-req-exec-01-req-exec-04) (whiskerdesktop-mobile-apps, lines 1894-1907)
-  - [2.1 Interface Architecture & Streaming Protocol](#21-interface-architecture-streaming-protocol) (whiskerdesktop-mobile-apps, lines 1896-1900)
-  - [2.2 Resilient Model Routing & Transparent Failover (`REQ-EXEC-04`)](#22-resilient-model-routing-transparent-failover-req-exec-04) (whiskerdesktop-mobile-apps, lines 1901-1907)
-- [3. `WhiskerWork`: Operational Supervision Kanban & Triage (`REQ-EXEC-02`, `REQ-MEM-03`, `REQ-MEM-04`)](#3-whiskerwork-operational-supervision-kanban-triage-req-exec-02-req-mem-03-req-mem-04) (whiskerdesktop-mobile-apps, lines 1908-1936)
-  - [3.1 5-Column Kanban Architecture](#31-5-column-kanban-architecture) (whiskerdesktop-mobile-apps, lines 1910-1917)
-  - [3.2 Question Bubbling & Escalation Interface (`REQ-EXEC-02`)](#32-question-bubbling-escalation-interface-req-exec-02) (whiskerdesktop-mobile-apps, lines 1918-1924)
-  - [3.3 Quarantined Memory Proposal Review Modal (`REQ-MEM-03`)](#33-quarantined-memory-proposal-review-modal-req-mem-03) (whiskerdesktop-mobile-apps, lines 1925-1930)
-  - [3.4 5-Minute Triage Bulletin (`REQ-MEM-04`)](#34-5-minute-triage-bulletin-req-mem-04) (whiskerdesktop-mobile-apps, lines 1931-1936)
-- [4. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)](#4-whiskermusic-3-plays-or-liked-flac-auto-downloader) (whiskerdesktop-mobile-apps, lines 1937-1947)
-- [5. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`](#5-whiskermobile-p0121205-tapas-aoi-neko-hibigarden) (whiskerdesktop-mobile-apps, lines 1948-1951)
-- [Domain Specification 3: `41.44 WhiskerFleet` (Ansible + `chezmoi`) & `i3wm` Workspace Topology](#domain-specification-3-4144-whiskerfleet-ansible-chezmoi-i3wm-workspace-topology) (whiskerfleet-and-hosts, lines 1955-2018)
-- [1. Repository Identity & `$HOME` vs. `/` Division of Labor](#1-repository-identity-home-vs-division-of-labor) (whiskerfleet-and-hosts, lines 1962-1974)
-- [2. Canonical `i3wm` Dual-Monitor Workspace Map (`P01.21.204`)](#2-canonical-i3wm-dual-monitor-workspace-map-p0121204) (whiskerfleet-and-hosts, lines 1975-1989)
-- [3. Mobile Audio Hardware Bridge & Laptop Parity Management (`REQ-HW-03`, `REQ-HW-04`)](#3-mobile-audio-hardware-bridge-laptop-parity-management-req-hw-03-req-hw-04) (whiskerfleet-and-hosts, lines 1990-2003)
-  - [3.1 PipeWire-scrcpy Mobile Audio Bridge (`REQ-HW-03`)](#31-pipewire-scrcpy-mobile-audio-bridge-req-hw-03) (whiskerfleet-and-hosts, lines 1992-1997)
-  - [3.2 Ansible Workstation & Laptop Parity (`REQ-HW-04`)](#32-ansible-workstation-laptop-parity-req-hw-04) (whiskerfleet-and-hosts, lines 1998-2003)
-- [4. Multi-Tier Agent Execution Hierarchy & Concurrency Governance (`REQ-EXEC-03`)](#4-multi-tier-agent-execution-hierarchy-concurrency-governance-req-exec-03) (whiskerfleet-and-hosts, lines 2004-2018)
-  - [4.1 5-Layer Operational Supervision Loop](#41-5-layer-operational-supervision-loop) (whiskerfleet-and-hosts, lines 2006-2012)
-  - [4.2 Sub-Agent Concurrency Limits & Blackbox Verification](#42-sub-agent-concurrency-limits-blackbox-verification) (whiskerfleet-and-hosts, lines 2013-2018)
+- [Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge](#specification-6-month-human-gated-client-review-card-before-cryptographic-purge) (backup-review-card, lines 921-945)
+- [1. Purpose](#1-purpose) (backup-review-card, lines 929-934)
+- [2. Operational Rules](#2-operational-rules) (backup-review-card, lines 935-945)
+- [Design System Specification: Material Design 3 & Lyra Aesthetic Tokens](#design-system-specification-material-design-3-lyra-aesthetic-tokens) (design-system-m3, lines 949-1103)
+- [1. Overview and Core Philosophy](#1-overview-and-core-philosophy) (design-system-m3, lines 958-968)
+- [2. Lyra Aesthetic Core Tokens](#2-lyra-aesthetic-core-tokens) (design-system-m3, lines 969-982)
+- [3. Material Design 3 Color Roles Mapping](#3-material-design-3-color-roles-mapping) (design-system-m3, lines 983-1035)
+  - [3.1. Primary Color Group](#31-primary-color-group) (design-system-m3, lines 987-994)
+  - [3.2. Secondary Color Group](#32-secondary-color-group) (design-system-m3, lines 995-1001)
+  - [3.3. Tertiary Color Group](#33-tertiary-color-group) (design-system-m3, lines 1002-1008)
+  - [3.4. Error and Status Group](#34-error-and-status-group) (design-system-m3, lines 1009-1015)
+  - [3.5. Surface and Neutral Group (Dark Theme Default)](#35-surface-and-neutral-group-dark-theme-default) (design-system-m3, lines 1016-1035)
+- [4. Elevation and Depth Tokens](#4-elevation-and-depth-tokens) (design-system-m3, lines 1036-1050)
+- [5. Typography Scale Tokens](#5-typography-scale-tokens) (design-system-m3, lines 1051-1076)
+- [6. Implementation Specifications for Whisker Interfaces](#6-implementation-specifications-for-whisker-interfaces) (design-system-m3, lines 1077-1096)
+  - [6.1. WhiskerTalk (Conversational Chat Interface)](#61-whiskertalk-conversational-chat-interface) (design-system-m3, lines 1079-1086)
+  - [6.2. WhiskerWork (Agent Fleet Supervision and Telemetry Board)](#62-whiskerwork-agent-fleet-supervision-and-telemetry-board) (design-system-m3, lines 1087-1096)
+- [7. Accessibility and Component Safety Rules](#7-accessibility-and-component-safety-rules) (design-system-m3, lines 1097-1103)
+- [Foundation Decisions: Architectural Foundations and Invariants](#foundation-decisions-architectural-foundations-and-invariants) (foundation-decisions, lines 1107-1214)
+- [1. Context and Foundational Philosophy](#1-context-and-foundational-philosophy) (foundation-decisions, lines 1116-1123)
+- [2. Decision 1: Local-First Physical Cyberdeck Architecture (Raspberry Pi Zero 2W + SSD)](#2-decision-1-local-first-physical-cyberdeck-architecture-raspberry-pi-zero-2w-ssd) (foundation-decisions, lines 1124-1140)
+  - [Context](#context) (foundation-decisions, lines 1126-1129)
+  - [Decision](#decision) (foundation-decisions, lines 1130-1140)
+- [3. Decision 2: Johnny Decimal (JDex) as Canonical Knowledge Store](#3-decision-2-johnny-decimal-jdex-as-canonical-knowledge-store) (foundation-decisions, lines 1141-1156)
+  - [Context](#context) (foundation-decisions, lines 1143-1146)
+  - [Decision](#decision) (foundation-decisions, lines 1147-1156)
+- [4. Decision 3: Decoupled Microservices Split (WhiskerChat and WhiskerLedger)](#4-decision-3-decoupled-microservices-split-whiskerchat-and-whiskerledger) (foundation-decisions, lines 1157-1180)
+  - [Context](#context) (foundation-decisions, lines 1159-1162)
+  - [Decision](#decision) (foundation-decisions, lines 1163-1166)
+  - [4.1. WhiskerChat (Conversational Interface Tier)](#41-whiskerchat-conversational-interface-tier) (foundation-decisions, lines 1167-1172)
+  - [4.2. WhiskerLedger (Personal AI Memory Service Tier)](#42-whiskerledger-personal-ai-memory-service-tier) (foundation-decisions, lines 1173-1180)
+- [5. Decision 4: Privacy-First Data Isolation and Governance (RA 10173)](#5-decision-4-privacy-first-data-isolation-and-governance-ra-10173) (foundation-decisions, lines 1181-1199)
+  - [Context](#context) (foundation-decisions, lines 1183-1186)
+  - [Decision](#decision) (foundation-decisions, lines 1187-1199)
+- [6. Decision 5: Operational and Repository Invariants](#6-decision-5-operational-and-repository-invariants) (foundation-decisions, lines 1200-1214)
+  - [Context](#context) (foundation-decisions, lines 1202-1205)
+  - [Decision](#decision) (foundation-decisions, lines 1206-1214)
+- [Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), `FoldHer`, & Pure-Markdown Docs Pipeline](#domain-specification-2-hyperdecimal-jhds-jdexer-jdamljdjudge-foldher-pure-markdown-docs-pipeline) (jhds-jdexer-foldher, lines 1218-1271)
+- [1. Canonical Nomenclature & Pronunciations](#1-canonical-nomenclature-pronunciations) (jhds-jdexer-foldher, lines 1225-1234)
+- [2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment](#2-jhds-grammar-reserved-zeros-creative-area-alignment) (jhds-jdexer-foldher, lines 1235-1252)
+- [3. Schema Privacy Overlays & Pure-Markdown `docs/` Invariant](#3-schema-privacy-overlays-pure-markdown-docs-invariant) (jhds-jdexer-foldher, lines 1253-1266)
+- [4. `41.39 FoldHer` Client-Side Folder Templating Service](#4-4139-foldher-client-side-folder-templating-service) (jhds-jdexer-foldher, lines 1267-1271)
+- [Domain Specification 5: Life-Management Suite, Clinical `Pebble Recall`, Jobs, & Homework](#domain-specification-5-life-management-suite-clinical-pebble-recall-jobs-homework) (life-management-suite, lines 1275-1318)
+- [1. Financial Guardrails (`MariBank` & `₱0` Proportional Cooling-Off Vault)](#1-financial-guardrails-maribank-0-proportional-cooling-off-vault) (life-management-suite, lines 1282-1292)
+- [2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet](#2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet) (life-management-suite, lines 1293-1299)
+- [3. LinkedIn/Indeed Job Queue & PDF-Only Homework Assistant](#3-linkedinindeed-job-queue-pdf-only-homework-assistant) (life-management-suite, lines 1300-1312)
+- [4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders](#4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders) (life-management-suite, lines 1313-1318)
+- [Pebble Recall Clinical Specification](#pebble-recall-clinical-specification) (pebble-recall-clinical, lines 1322-1460)
+- [Purpose](#purpose) (pebble-recall-clinical, lines 1326-1331)
+- [Users and roles](#users-and-roles) (pebble-recall-clinical, lines 1332-1338)
+- [Feature inventory](#feature-inventory) (pebble-recall-clinical, lines 1339-1411)
+  - [F1. Mood logging (valence and arousal)](#f1-mood-logging-valence-and-arousal) (pebble-recall-clinical, lines 1341-1348)
+  - [F2. Energy and sleep logging](#f2-energy-and-sleep-logging) (pebble-recall-clinical, lines 1349-1354)
+  - [F3. Medication definitions](#f3-medication-definitions) (pebble-recall-clinical, lines 1355-1361)
+  - [F4. Medication adherence (yes/no check-in)](#f4-medication-adherence-yesno-check-in) (pebble-recall-clinical, lines 1362-1368)
+  - [F5. Side-effects journal](#f5-side-effects-journal) (pebble-recall-clinical, lines 1369-1374)
+  - [F6. Recall prompts](#f6-recall-prompts) (pebble-recall-clinical, lines 1375-1380)
+  - [F7. Calendar and history view](#f7-calendar-and-history-view) (pebble-recall-clinical, lines 1381-1386)
+  - [F8. Exports](#f8-exports) (pebble-recall-clinical, lines 1387-1394)
+  - [F9. Accounts and auth](#f9-accounts-and-auth) (pebble-recall-clinical, lines 1395-1401)
+  - [F10. Anti-guilt design rules](#f10-anti-guilt-design-rules) (pebble-recall-clinical, lines 1402-1411)
+- [Round 4 requirements](#round-4-requirements) (pebble-recall-clinical, lines 1412-1435)
+  - [R1. Editable, source-cited review card in WhiskerWork](#r1-editable-source-cited-review-card-in-whiskerwork) (pebble-recall-clinical, lines 1416-1422)
+  - [R2. Printable XeLaTeX psychiatrist packet](#r2-printable-xelatex-psychiatrist-packet) (pebble-recall-clinical, lines 1423-1430)
+  - [R3. Source-cited export (proposed, not in the Round 4 brief)](#r3-source-cited-export-proposed-not-in-the-round-4-brief) (pebble-recall-clinical, lines 1431-1435)
+- [Data and privacy](#data-and-privacy) (pebble-recall-clinical, lines 1436-1443)
+- [Non-goals](#non-goals) (pebble-recall-clinical, lines 1444-1450)
+- [Open items](#open-items) (pebble-recall-clinical, lines 1451-1460)
+- [Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, Anti-Slop & `lyra-on.top`](#domain-specification-6-security-pentester-verma-context-tiering-anti-slop-lyra-ontop) (security-verma-and-web, lines 1464-1506)
+- [1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)](#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103) (security-verma-and-web, lines 1471-1478)
+- [2. `P01.9029.11 PenTester` Remediation & 60-Second Deadman Firewall](#2-p01902911-pentester-remediation-60-second-deadman-firewall) (security-verma-and-web, lines 1479-1488)
+- [3. `41.45 Verma` Secrets Manager & Agent Ecosystem Hygiene](#3-4145-verma-secrets-manager-agent-ecosystem-hygiene) (security-verma-and-web, lines 1489-1498)
+- [4. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`](#4-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop) (security-verma-and-web, lines 1499-1506)
+- [Domain Specification 1: Deterministic Sync, `030` Storage, PostgreSQL/Alembic Persistence & Cold Replication](#domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication) (sync-and-storage, lines 1510-1568)
+- [1. Relational Database & Schema Migration Standard (`PostgreSQL` + `Alembic` + `psycopg`)](#1-relational-database-schema-migration-standard-postgresql-alembic-psycopg) (sync-and-storage, lines 1517-1524)
+- [2. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003`, `030`, `036`)](#2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036) (sync-and-storage, lines 1525-1536)
+- [3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)](#3-directory-level-deterministic-sync-204-030-200) (sync-and-storage, lines 1537-1550)
+- [4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)](#4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02) (sync-and-storage, lines 1551-1558)
+- [5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups](#5-unified-database-backup-service-dynamic-compute-throttled-cold-backups) (sync-and-storage, lines 1559-1568)
+- [Domain Specification 4: `WhiskerDesktop`, `WhiskerMusic`, `WhiskerMobile`, & `hibi.garden`](#domain-specification-4-whiskerdesktop-whiskermusic-whiskermobile-hibigarden) (whiskerdesktop-mobile-apps, lines 1572-1645)
+- [1. `WhiskerDesktop` (Castlabs Electron Widevine Shell)](#1-whiskerdesktop-castlabs-electron-widevine-shell) (whiskerdesktop-mobile-apps, lines 1579-1587)
+- [2. `WhiskerTalk`: Conversational Interaction Surface (`REQ-EXEC-01`, `REQ-EXEC-04`)](#2-whiskertalk-conversational-interaction-surface-req-exec-01-req-exec-04) (whiskerdesktop-mobile-apps, lines 1588-1601)
+  - [2.1 Interface Architecture & Streaming Protocol](#21-interface-architecture-streaming-protocol) (whiskerdesktop-mobile-apps, lines 1590-1594)
+  - [2.2 Resilient Model Routing & Transparent Failover (`REQ-EXEC-04`)](#22-resilient-model-routing-transparent-failover-req-exec-04) (whiskerdesktop-mobile-apps, lines 1595-1601)
+- [3. `WhiskerWork`: Operational Supervision Kanban & Triage (`REQ-EXEC-02`, `REQ-MEM-03`, `REQ-MEM-04`)](#3-whiskerwork-operational-supervision-kanban-triage-req-exec-02-req-mem-03-req-mem-04) (whiskerdesktop-mobile-apps, lines 1602-1630)
+  - [3.1 5-Column Kanban Architecture](#31-5-column-kanban-architecture) (whiskerdesktop-mobile-apps, lines 1604-1611)
+  - [3.2 Question Bubbling & Escalation Interface (`REQ-EXEC-02`)](#32-question-bubbling-escalation-interface-req-exec-02) (whiskerdesktop-mobile-apps, lines 1612-1618)
+  - [3.3 Quarantined Memory Proposal Review Modal (`REQ-MEM-03`)](#33-quarantined-memory-proposal-review-modal-req-mem-03) (whiskerdesktop-mobile-apps, lines 1619-1624)
+  - [3.4 5-Minute Triage Bulletin (`REQ-MEM-04`)](#34-5-minute-triage-bulletin-req-mem-04) (whiskerdesktop-mobile-apps, lines 1625-1630)
+- [4. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)](#4-whiskermusic-3-plays-or-liked-flac-auto-downloader) (whiskerdesktop-mobile-apps, lines 1631-1641)
+- [5. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`](#5-whiskermobile-p0121205-tapas-aoi-neko-hibigarden) (whiskerdesktop-mobile-apps, lines 1642-1645)
+- [Domain Specification 3: `41.44 WhiskerFleet` (Ansible + `chezmoi`) & `i3wm` Workspace Topology](#domain-specification-3-4144-whiskerfleet-ansible-chezmoi-i3wm-workspace-topology) (whiskerfleet-and-hosts, lines 1649-1712)
+- [1. Repository Identity & `$HOME` vs. `/` Division of Labor](#1-repository-identity-home-vs-division-of-labor) (whiskerfleet-and-hosts, lines 1656-1668)
+- [2. Canonical `i3wm` Dual-Monitor Workspace Map (`P01.21.204`)](#2-canonical-i3wm-dual-monitor-workspace-map-p0121204) (whiskerfleet-and-hosts, lines 1669-1683)
+- [3. Mobile Audio Hardware Bridge & Laptop Parity Management (`REQ-HW-03`, `REQ-HW-04`)](#3-mobile-audio-hardware-bridge-laptop-parity-management-req-hw-03-req-hw-04) (whiskerfleet-and-hosts, lines 1684-1697)
+  - [3.1 PipeWire-scrcpy Mobile Audio Bridge (`REQ-HW-03`)](#31-pipewire-scrcpy-mobile-audio-bridge-req-hw-03) (whiskerfleet-and-hosts, lines 1686-1691)
+  - [3.2 Ansible Workstation & Laptop Parity (`REQ-HW-04`)](#32-ansible-workstation-laptop-parity-req-hw-04) (whiskerfleet-and-hosts, lines 1692-1697)
+- [4. Multi-Tier Agent Execution Hierarchy & Concurrency Governance (`REQ-EXEC-03`)](#4-multi-tier-agent-execution-hierarchy-concurrency-governance-req-exec-03) (whiskerfleet-and-hosts, lines 1698-1712)
+  - [4.1 5-Layer Operational Supervision Loop](#41-5-layer-operational-supervision-loop) (whiskerfleet-and-hosts, lines 1700-1706)
+  - [4.2 Sub-Agent Concurrency Limits & Blackbox Verification](#42-sub-agent-concurrency-limits-blackbox-verification) (whiskerfleet-and-hosts, lines 1707-1712)
 
 ---
+
+<!-- BEGIN SOURCE: backup-review-card.md -->
+# Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge
+
+- **Status:** Ratified / Binding
+- **Applies To:** Per-client encrypted Restic repositories (`P01.9x`, `K11.9x`)
+- **Governing Law:** Philippine Data Privacy Act of 2012 (RA 10173), Section 16 (Right to Erasure and Blocking)
+
+---
+
+## 1. Purpose
+
+Client engagement data is backed up in isolated, per-client encrypted Restic repositories on Pulsed Media (`Eternal Väinämöinen`). When a client engagement reaches **6 months (180 days)** post-delivery, data must **never** be deleted silently by a background cron job. Instead, the system surfaces a human-gated triage card in **WhiskerWork** so Lyra can verify contract extensions, anonymize reusable templates/metrics, and explicitly confirm cryptographic shredding.
+
+---
+
+## 2. Operational Rules
+
+1. **Daily Expiration Scan:** A daily check inspects every per-client Restic repository whose newest snapshot or engagement completion timestamp is at least **180 days** old.
+2. **WhiskerWork Triage Card Creation:** For each match, the backend (`POST /api/v1/work/tasks`, persisted in PostgreSQL via SQLModel + Alembic) creates one high-priority card in WhiskerWork with title `Review client repo <repo-name> (6-month mark)`.
+3. **Card Metadata (Zero Client PII):** Displays only repository slug, first/last snapshot dates, snapshot count, and an editable contract-status note field. Never inject student names, IDs, or photos into the card body.
+4. **Four Explicit Operator Actions (Logged with Timestamp):**
+   - `extend`: Contract renewed; snooze next review for 180 days.
+   - `anonymize`: Extract and sanitize reusable ID layout templates, dummy CSV schemas, and aggregate batch metrics (e.g., card count and render duration) before returning to the card for purge confirmation.
+   - `purge`: Cryptographically shred the repository after a **second confirmation prompt** on the same card—destroying the client's dedicated 32-byte encryption key in Vaultwarden (`08005_vaultwarden`) and deleting the remote Restic repository directory (`rm -rf`) on Eternal Väinämöinen.
+   - `hold`: Defer decision; re-surface weekly in WhiskerWork.
+5. **Immutable Audit Entry:** Append a sanitized audit row (`repo-name`, `action`, `timestamp`, `operator`) to the PostgreSQL audit log and `00.05 AI/13 memory-logs/`.
+<!-- END SOURCE: backup-review-card.md -->
 
 <!-- BEGIN SOURCE: design-system-m3.md -->
 # Design System Specification: Material Design 3 & Lyra Aesthetic Tokens
@@ -1304,10 +1215,10 @@ Enforce non-negotiable operational invariants across all tooling, human develope
 <!-- END SOURCE: foundation-decisions.md -->
 
 <!-- BEGIN SOURCE: jhds-jdexer-foldher.md -->
-# Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), & `FoldHer`
+# Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), `FoldHer`, & Pure-Markdown Docs Pipeline
 
 - **Status:** Ratified / Binding
-- **Governing Interviews:** Specification Interviews 002, 003, & 004 (`1a`–`1c`, `Q4.1`–`Q4.3`, `Q3.10`–`Q3.14`, `Q4.35`, `Q4.38`–`Q4.39`), Product Requirements (`REQ-MEM-01`, `REQ-MEM-05`), and System Architecture (`architecture.md`)
+- **Governing Interviews:** Specification Interviews 002, 003, & 004 + Round 5 Overrules (`014.md`–`016.md`)
 
 ---
 
@@ -1321,215 +1232,43 @@ Enforce non-negotiable operational invariants across all tooling, human develope
 
 ---
 
-## 2. `JHdS` Grammar & Johnny.Decimal Rules
+## 2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment
 
-1. **Unbounded Nesting:** `SYS.AC.ID[.SUB1.SUB2...]` with arbitrary depth ($\infty$) and arbitrary numeric segment widths, inheriting the Reserved Zeroes (`00–09`) and Management (`10`) grid at every level.
-2. **Explicit Cross-System Prefix Rule:**
-   - Inside a known single-system context (`P01`), bare relative IDs (e.g., `21.030`) resolve to the enclosing system (`P01`).
-   - Whenever cross-referencing between different systems (`P01` <-> `K11` <-> `R41` <-> `A01`), the explicit `SYS.` prefix is **mandatory** and never omitted.
+1. **Unbounded Nesting:** `SYS.AC.ID[.SUB1.SUB2...]` with arbitrary depth ($\infty$) and arbitrary numeric segment widths, inheriting Reserved Zeroes (`00–09`) and Management (`10`) at every level.
+2. **Explicit Cross-System Prefix Rule:** Bare relative IDs (`21.030`) resolve to the enclosing system (`P01`); cross-system links (`P01` <-> `K11` <-> `R41` <-> `A01`) **must** include the explicit `SYS.` prefix.
 3. **`+` Prefix ("Extend the End" — JD `14.21`):** Folders prefixed with `+` (e.g., `+ITEC50 Web Systems and Technologies`) follow Johnny.Decimal's official *Extend the End* specification (`johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/`), hosting a full `00–99` sub-grid inside an unnumbered domain/course container.
 4. **`00.05 AI` Subfolder Numbering Law:** Per the Johnny.Decimal Handbook, items inside `00.05 AI` start at **`11`** (reserving `00–09` for standard zeros and `10` for management):
-   - `11 voice-inbox` (raw & transcribed audio memos)
-   - `12 memory-proposals` (quarantined WhiskerLedger proposals)
-   - `13 memory-logs` (approved append-only AI memories)
-   - `14 file-of-shame` (excluded errata archive)
-   - `15 handoffs` (PCH & session archives)
-5. **Opt-In JDex Note Pairing (`--require-jdex-notes`):** Storage-only folders without a corresponding `P01d` Markdown note are permitted by default; `JDJudge` / `WhDafuq` exposes `--require-jdex-notes` to flag unindexed storage folders when auditing.
+   - `11 voice-inbox`
+   - `12 memory-proposals`
+   - `13 memory-logs`
+   - `14 file-of-shame`
+   - `15 handoffs`
+5. **Creative Arts & Writing Area (`P01.70-79`):**
+   - `P01.70-79` is designated as the general **Creative Arts, Writing & Design** area (covering creative writing drafts, visual art/design explorations, audio/music compositions, and archived/historical fiction projects), without over-indexing on any single legacy story world.
+   - Personal poetry resides in `P01.1x` (Life Admin), while published portfolio outputs reside in `P01.90-99`.
+6. **Opt-In JDex Note Pairing (`--require-jdex-notes`):** Storage-only folders without a corresponding `P01d` Markdown note are permitted by default; `JDJudge` / `WhDafuq` exposes `--require-jdex-notes` to flag unindexed storage folders during audits.
 
 ---
 
-## 3. Schema Privacy Overlays & Browser Guardrails
+## 3. Schema Privacy Overlays & Pure-Markdown `docs/` Invariant
 
 1. **Three-File Schema Split:**
    - `systems/P01/schema.yaml`: Publicly shareable non-sensitive structure.
-   - `systems/P01/.private.schema.yaml`: Gitignored overlay concealing `P01.1x` (`10-19 Life Admin`, derived from Johnny Noble's paid Life Admin system), encrypted via `chezmoi` `age` when synced.
+   - `systems/P01/.private.schema.yaml`: Gitignored overlay concealing `P01.1x` (`10-19 Life Admin`), encrypted via `chezmoi` `age` when synced.
    - `systems/P01/schema.example.yaml`: Sanitized starter template for public users.
-   - `JDaml` automatically deep-merges `schema.yaml` + `.private.schema.yaml` locally; `gitleaks` and pre-commit hooks block any commit containing `P01.1x`, `A01`, `K11`, or `R41` structure strings.
-2. **Browser Access Policy:** Agents may use Lyra's logged-in Firefox profile and read `forum.johnnydecimal.com` plus public concept pages (`johnnydecimal.com/10-19-concepts/...`), but are strictly forbidden from accessing paid Johnny.Decimal University / workbook pages.
+   - Proprietary system schemas (`K11`, `R41`, `A01`, `P01.1x`) are **never** stored inside `docs/` or tracked repositories.
+2. **Pure-Markdown `docs/` Invariant (No CSS/JS Assets in `docs/`):**
+   - `docs/` contains strictly human-authored Markdown documentation and generated pdoc3 API Markdown (`docs/version/unreleased/api/`).
+   - Custom MkDocs theme stylesheets live in **`dev/templates/mkdocs/stylesheets/extra.css`** (never `docs/stylesheets/extra.css`), and `just docs` copies `dev/templates/mkdocs/stylesheets/extra.css` into `site/stylesheets/extra.css` right after `mkdocs build -d site/`.
+3. **Browser Access Policy:** Agents may use Lyra's logged-in Firefox profile and read `forum.johnnydecimal.com` plus public concept pages (`johnnydecimal.com/10-19-concepts/...`), but are strictly forbidden from accessing paid Johnny.Decimal University / workbook pages.
 
 ---
 
-## 4. `41.39 FoldHer` Folder Templating Service & Declarative Hierarchy Engine
+## 4. `41.39 FoldHer` Client-Side Folder Templating Service
 
-### 4.1 Architecture and Strategic Purpose
-- **Dual-Surface Execution:**
-  - **Static Web Service (`41.39 FoldHer`):** 100% static SvelteKit 5 web application hosted on Cloudflare Pages (`foldher.lyra-on.top`) with zero backend server CPU cost. Compiles folder templates into downloadable `.zip` archives **100% client-side inside the user's browser** (`fflate` / `JSZip` WebWorker), automatically placing `.gitkeep` inside empty leaf directories so OS/Git extractors preserve the tree.
-  - **Headless CLI (`lyra project init`):** Non-interactive automation interface integrated with the Copier templating engine, executing atomic project scaffolding with zero-hanging terminals and transactional rollback guarantees.
+- **Architecture:** 100% static SvelteKit 5 web application hosted on Cloudflare Pages (`foldher.lyra-on.top`) with zero backend server CPU cost, paired with non-interactive `lyra project init` CLI support.
 - **Canonical Format:** `foldher.yaml` / `foldher.schema.json` (with optional bidirectional import/export for `JDaml` / `JHdS` schemas).
-- **Core Architectural Axioms:**
-  - **Axiom 1: Declarative Invariance.** Directory layout and standard boilerplate must be expressed as pure declarative data (JSON/YAML), never opaque procedural scripts. Any consumer can inspect, validate, and simulate the tree without executing arbitrary code.
-  - **Axiom 2: Generics First, Specifics Second.** All schemas, templates, and presets must be generic by default. System identifiers (`P01`, `K11`, `R41`), personal network ranges (`100.86.0.0/16`), specific user paths, and credentials belong strictly in local answers, parameter overlays, or environment files.
-  - **Axiom 3: Zero-Babysitting & Zero-Hanging Terminals.** In headless environments or AI agent loops, `lyra project init` must never hang waiting on interactive stdin readline prompts. Missing parameters trigger immediate structured validation failures.
-  - **Axiom 4: Atomic Transactions & Zero Partial Writes.** Scaffolding is transactional. If template rendering fails, permissions are rejected, or post-init hooks fail, the rollback engine restores the filesystem to its pristine pre-execution state.
-  - **Axiom 5: Absolute Separation of Concerns.** Schema defines *what* the directory structure and files are; Copier/Jinja2 define *how* file content is interpolated; and the FoldHer runtime governs *when* nodes are included, validated, and materialized.
-
-### 4.2 JSON Schema Specification: `foldher-v1` (`foldher.schema.json`)
-
-```json
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.lyra.personal/foldher/v1/foldher.schema.json",
-  "title": "FoldHerProjectTemplate",
-  "description": "Declarative, portable folder hierarchy and file templating specification for FoldHer and lyra project init.",
-  "type": "object",
-  "required": ["schema_version", "metadata", "variables", "features", "tree"],
-  "properties": {
-    "schema_version": {
-      "type": "string",
-      "enum": ["1.0.0"],
-      "description": "FoldHer schema specification version."
-    },
-    "metadata": {
-      "type": "object",
-      "required": ["name", "slug", "description", "version"],
-      "properties": {
-        "name": { "type": "string", "description": "Human-readable name of the project template." },
-        "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Kebab-case identifier for the template." },
-        "description": { "type": "string", "description": "Detailed explanation of template scope and application." },
-        "version": { "type": "string", "description": "SemVer 2.0.0 version of this template." },
-        "author": { "type": "string", "description": "Author or maintainer entity." },
-        "tags": { "type": "array", "items": { "type": "string" }, "description": "Categorization tags for filtering in FoldHer UI." }
-      }
-    },
-    "variables": {
-      "type": "object",
-      "description": "Dictionary of configurable template variables.",
-      "additionalProperties": {
-        "type": "object",
-        "required": ["type", "description"],
-        "properties": {
-          "type": { "type": "string", "enum": ["string", "boolean", "integer", "number", "choice"] },
-          "description": { "type": "string" },
-          "default": { "type": ["string", "boolean", "number", "integer", "null"] },
-          "choices": { "type": "array", "items": { "type": "string" } },
-          "pattern": { "type": "string", "description": "Validation regular expression for string variables." },
-          "secret": { "type": "boolean", "default": false, "description": "Marks sensitive values hidden from logs." }
-        }
-      }
-    },
-    "features": {
-      "type": "object",
-      "description": "Dynamic feature flag definitions used to toggle subtrees.",
-      "additionalProperties": {
-        "type": "object",
-        "required": ["name", "description", "default"],
-        "properties": {
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "default": { "type": "boolean" },
-          "category": { "type": "string", "enum": ["core", "tooling", "docs", "infra", "testing", "embedded"] }
-        }
-      }
-    },
-    "presets": {
-      "type": "object",
-      "description": "Preconfigured bundles of feature flags and default variable values.",
-      "additionalProperties": {
-        "type": "object",
-        "required": ["name", "description", "feature_overrides"],
-        "properties": {
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "feature_overrides": { "type": "object", "additionalProperties": { "type": "boolean" } },
-          "variable_defaults": { "type": "object", "additionalProperties": { "type": ["string", "boolean", "number"] } }
-        }
-      }
-    },
-    "tree": {
-      "type": "array",
-      "description": "Top-level array of filesystem nodes forming the root project directory.",
-      "items": { "$ref": "#/$defs/node" }
-    },
-    "hooks": {
-      "type": "object",
-      "properties": {
-        "pre_init": { "type": "array", "items": { "type": "string" } },
-        "post_init": { "type": "array", "items": { "type": "string" } }
-      }
-    }
-  },
-  "$defs": {
-    "node": {
-      "type": "object",
-      "required": ["name", "type"],
-      "properties": {
-        "name": { "type": "string", "description": "Filename or directory name. Supports Jinja2 parameter interpolation." },
-        "type": { "type": "string", "enum": ["directory", "file", "symlink"], "description": "Filesystem node entity type." },
-        "when": { "type": "string", "description": "Boolean expression evaluated against feature flags and variables." },
-        "permissions": { "type": "string", "pattern": "^0[0-7]{3}$", "description": "POSIX mode octal string (e.g. '0755', '0644')." },
-        "description": { "type": "string" },
-        "children": { "type": "array", "items": { "$ref": "#/$defs/node" } },
-        "git_keep": { "type": "boolean", "default": false, "description": "Injects .gitkeep if directory has no active files." },
-        "clean_empty": { "type": "boolean", "default": false, "description": "Prunes directory if all children are toggled off." },
-        "template_type": { "type": "string", "enum": ["raw", "jinja2", "mustache"], "default": "raw" },
-        "source": { "type": "string", "description": "Relative path to external template asset in template repository." },
-        "content": { "type": "string", "description": "Inline text content for the file." },
-        "executable": { "type": "boolean", "default": false, "description": "Enforces POSIX 0755 permissions." },
-        "overwrite_behavior": { "type": "string", "enum": ["overwrite", "skip", "error"], "default": "error" },
-        "target": { "type": "string", "description": "Link destination path. Required when type is 'symlink'." },
-        "metadata": { "type": "object" }
-      }
-    }
-  }
-}
-```
-
-### 4.3 Dynamic Feature-Flag Matrix & AST Condition Evaluator
-FoldHer standardizes project subtrees around modular capability flags:
-
-| Feature Flag Key | Category | Default | Target Path Scaffolding | Purpose & System Invariant |
-| :--- | :--- | :--- | :--- | :--- |
-| `features.docs` | `docs` | `true` | `docs/`, `mkdocs.yml`, `docs/version/` | Lyra Versioned Documentation Pipeline: unreleased dev specs, pdoc3 markdown, and versioned snapshots. |
-| `features.api` | `core` | `false` | `src/api/` or `backend/`, OpenAPI spec | FastAPI + Pydantic backend scaffolding, routing tables, and API data models. |
-| `features.frontend` | `core` | `false` | `frontend/`, `src/routes/`, `vite.config` | SvelteKit 5 + Tailwind CSS web client scaffolding. |
-| `features.tests` | `testing` | `true` | `tests/unit/`, `tests/integration/`, `e2e/` | Automated testing harness with `pytest`, `pytest-asyncio`, and test coverage configuration. |
-| `features.docker` | `infra` | `false` | `Dockerfile`, `docker-compose.yml` | Containerization definitions adhering to Komodo naming conventions (`[server]_[port]_[service]`). |
-| `features.ci` | `infra` | `true` | `.github/workflows/`, Cloudflare Pages | CI/CD automation pipelines for linting (`ruff`, `mypy`), testing, and static documentation publishing. |
-| `features.hardware` | `embedded` | `false` | `hardware/`, `platformio.ini`, `cad/` | Cyberdeck / Maker hardware builds: PlatformIO configuration, wiring pinouts, and 3D model Python reproduction logs. |
-| `features.agent` | `tooling` | `true` | `.agents/`, `scripts/ai/`, `AGENTS.md` | AI Agent workspace hygiene: persistent scripts in `scripts/ai/`, git-ignored `scripts/ai/tmp/`, and agent interaction rules. |
-| `features.just` | `tooling` | `true` | `justfile`, `dev/scripts/` | Task automation runner commands (`just lint`, `just test`, `just docs`, `just bump`). |
-
-- **Condition AST Evaluator:** Evaluates `when` expressions strictly using an Abstract Syntax Tree (AST) evaluator restricted to boolean logic (`and`, `or`, `not`), comparisons (`==`, `!=`, `<`, `>`), and membership tests (`in`). Arbitrary Python/JS `eval()` is strictly prohibited.
-- **Subtree Pruning Rules:**
-  1. *Inherited Discard:* If a parent directory evaluates `when: false`, the entire subtree is pruned immediately.
-  2. *Dynamic Pruning (`clean_empty: true`):* If all child nodes are pruned, the parent directory is pruned.
-  3. *Git Hygiene (`git_keep: true`):* Retained empty directories receive an empty `.gitkeep` with mode `0644`.
-
-### 4.4 Headless Execution Contract for `lyra project init`
-The CLI command `lyra project init` provides deterministic, non-interactive execution for humans and AI agents:
-
-1. **Phase 1: Pre-flight Audit:** Inspect stdin (non-interactive `/dev/null` redirection). Validate answers against `foldher.schema.json`. Verify target write permissions and clean status. Audit external dependencies (`git`, `uv`, `copier`). Fail fast with exit code 2 if validation fails.
-2. **Phase 2: Virtual Generation & Staging:** Evaluate feature flags and prune inactive subtrees. Render Jinja2 file templates into temporary scratchpad (`temp/foldher-<uuid>/`). Compute cryptographic checksums of all rendered files.
-3. **Phase 3: Atomic Commitment & Journaling:** Open transaction journal (`transaction.journal`). Move staged files to target path (atomic rename `os.replace` on POSIX, or journaled copy). Enforce explicit POSIX permissions (`chmod 0755` executable, `0644` standard) and symlinks.
-4. **Phase 4: Non-Interactive Post-Hooks:** Run `git init` (if requested). Run `uv sync` (with strict timeout). Stage explicit initial paths (NEVER `git add -A` or `git add .`).
-5. **Atomic Rollback Protocol:** Any error in Phase 3 or Phase 4 halts execution, reads `transaction.journal` in reverse, unlinks all created files and directories, restores backed-up originals, and purges scratchpads. Zero partial writes remain.
-6. **Standard Exit Code Matrix:**
-   - `0`: `SUCCESS` (Scaffolding complete).
-   - `1`: `INTERNAL_ERROR` (Engine failure; rollback executed cleanly).
-   - `2`: `VALIDATION_FAILED` (Missing required variables or regex mismatch in batch mode).
-   - `3`: `TARGET_CONFLICT` (Target directory exists and is non-empty without `--overwrite`).
-   - `4`: `HOOK_FAILED` (Pre-init or post-init hook failed; rollback executed cleanly).
-
-### 4.5 Bounded Verification Test Cases
-- **TC-SCHEMA-01 (Strict Schema Compliance):** Validates valid and malformed templates against `foldher.schema.json`. Malformed permissions, missing fields, or cyclic links must fail deterministically.
-- **TC-PRUNE-02 (Deterministic Feature Flag Pruning):** Validates matrix of feature flags (`docs`, `hardware`, `api`). Confirms disabled feature subtrees leave zero orphaned files or empty untracked folders.
-- **TC-GITKEEP-03 (Git Hygiene Automation):** Verifies that empty directories retained after pruning automatically receive `.gitkeep` with mode `0644`.
-- **TC-BATCH-04 (Zero-Babysitting Non-Interactive CLI):** Invokes `lyra project init --batch` with `/dev/null` redirected into stdin. Verifies missing variables immediately exit with code 2 without hanging.
-- **TC-ROLLBACK-05 (Atomic Transaction Reversibility):** Injects synthetic failure during file rendering. Verifies atomic rollback cleanly removes all staged files and returns directory to initial state.
-- **TC-PERM-06 (POSIX Permission Preservation):** Verifies executable scripts retain `0755` permissions and standard files retain `0644`.
-
----
-
-## 5. Obsidian Markdown Source of Truth & Memory Invariants (`REQ-MEM-01`, `REQ-MEM-05`)
-
-1. **Markdown Local-First Source of Truth (`REQ-MEM-01`):**
-   - The authoritative knowledge base consists strictly of human-readable Markdown files stored in the local Obsidian vault (`P01d` / `P01 Lyra Personal Index`).
-   - All relational tables, full-text virtual indices (SQLite FTS5), and vector embeddings (Qdrant) are strictly ephemeral, downstream read-only caches. Any cache corruption or data loss must be 100% repairable by replaying the Markdown source files from disk.
-   - Frontmatter metadata adheres to the canonical Johnny.Decimal device-keyed schema (`contracts/whiskerdex-p01-frontmatter-v1.md`).
-2. **Immutable Append-Only Memory Logs & Errata Quarantine (`REQ-MEM-05`):**
-   - Approved AI memories are stored as immutable, timestamped append-only Markdown logs in `00.05 AI/13 memory-logs/`.
-   - Notes invalidated by human operators or identified as hallucinations must never be permanently deleted silently; instead, they are relocated to `00.05 AI/14 file-of-shame/` (or `memory/errata/file-of-shame.md`) with explicit tombstones documenting why they were superseded.
-   - The indexing pipeline strictly excludes `14 file-of-shame` from vector embedding and lexical search indexing to prevent recurrence of discarded beliefs.
+- **Client-Side `.zip` Engine:** Compiles folder templates into downloadable `.zip` archives **100% client-side inside the user's browser** (`fflate` / `JSZip` WebWorker), automatically placing `.gitkeep` inside empty leaf directories so OS/Git extractors preserve the tree.
 <!-- END SOURCE: jhds-jdexer-foldher.md -->
 
 <!-- BEGIN SOURCE: life-management-suite.md -->
@@ -1722,43 +1461,28 @@ These are requirements from the project owner. They are not built yet.
 <!-- END SOURCE: pebble-recall-clinical.md -->
 
 <!-- BEGIN SOURCE: security-verma-and-web.md -->
-# Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, & `lyra-on.top`
+# Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, Anti-Slop & `lyra-on.top`
 
 - **Status:** Ratified / Binding
-- **Governing Interviews:** Specification Interviews 002, 003, & 004 (`Q2.4`, `Q3.32`–`Q3.35`, `Q4.01`–`Q4.05`, `Q4.36`–`Q4.44`), Product Requirements (`REQ-PRIV-01`–`REQ-PRIV-04`), System Architecture (`architecture.md` §5), and Deployment Specification (`deployment/cloudflare-pages.md`)
+- **Governing Interviews:** Specification Interviews 002, 003, & 004 + Round 5 Overrules (`013.md`–`016.md`)
 
 ---
 
-## 1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`, `REQ-PRIV-02`, `REQ-PRIV-03`)
+## 1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)
 
-### 1.1 Strict Entity Partitioning (`REQ-PRIV-01`)
-- **Tri-System Isolation:** Strict physical and logical boundary enforcement between:
-  - Personal Life & Automation (`P01`)
-  - Client Photography Infrastructure (`K11 Klik-A-Snap` / `SnapID`)
-  - Corporate Enterprise Systems (`R41 Raizen Systems`)
-- **Isolation Rules:** Separate Git author identities, distinct directory trees, independent Restic encryption keys, and isolated database namespaces. Cross-entity references require explicit `SYS.` prefixing.
-
-### 1.2 Pre-Flight Alphanumeric PII Redactor (`REQ-PRIV-02`)
-- **Local Interception:** All prompts, context payloads, and tool arguments destined for external LLM APIs pass through `BidirectionalRedactor` (`src/privacy.py`).
-- **Alphanumeric Token Dictionary:** Redacts names, phone numbers, client IDs, and IP addresses into deterministic alphanumeric tokens (`VAR_NAME_001`, `VAR_PHONE_001`, `VAR_IP_001`).
-- **Syntax Safety Invariant:** Bracketed tokens (e.g. `[REDACTED_NAME]`) are strictly forbidden to prevent syntax errors in `XeLaTeX` templates and JSON parser failures. Responses are seamlessly detokenized in the local terminal/UI surface.
-
-### 1.3 Cryptographic Purge & Tombstone Erasure (`REQ-PRIV-03`)
-- **RA 10173 Section 16 Compliance:** Client contracts and production photo sets enforce an automatic 6-month retention queue.
-- **Cryptographic Shredding:** Upon human approval in WhiskerWork, the system destroys the client's dedicated Restic repository encryption key and purges local storage, rendering all archived blocks permanently unrecoverable across local disks and Pulsed Media cold storage.
+- **Tri-System Isolation:** Strict physical and logical isolation between `P01` (personal), `K11` (client photography/IDs), and `R41` (corporate SME software). Cross-entity access triggers an insistent boundary warning requiring a session-scoped override (`override_until_session_close`).
+- **Pre-Flight Alphanumeric PII Redactor (`src/privacy.py`):** Outbound payloads to external LLM APIs pass through `BidirectionalRedactor` using pure alphanumeric tokens (`VAR_USER_GOV_NAME_001`, `VAR_USER_EMAIL_001`, `VAR_LAN_IP_001`). Bracketed tokens (`[REDACTED]`) are strictly banned to preserve XeLaTeX and JSON syntax.
+- **RA 10173 Section 16 Cryptographic Erasure:** Managed via the 6-month human-gated WhiskerWork review card (`backup-review-card.md`), destroying the client's dedicated Restic key in Vaultwarden and purging remote storage blocks upon operator confirmation.
 
 ---
 
-## 2. Infrastructure Hardening & Egress Control (`REQ-PRIV-04`, `PenTester`, Authentik)
+## 2. `P01.9029.11 PenTester` Remediation & 60-Second Deadman Firewall
 
-### 2.1 Network Egress & Docker Isolation (`REQ-PRIV-04`)
-- **Internal Bridges:** Central vector databases (`Qdrant`), embedding servers (`TEI`), and backend relational stores (`PostgreSQL`) reside on isolated Docker networks with `internal: true`, blocking public inbound and outbound routing.
-- **Forward Proxy Egress:** External agent internet requests route through an allowlisted forward proxy (`whisker-net` on `030`), logging all third-party domain interactions.
-
-### 2.2 `P01.9029.11 PenTester` Remediation & Authentik SSO
-- **Vulnerability Ingestion:** Ingest and track automated scan reports from `P01.9029.11 PenTester` across `015` (`DigitalFyre Kuro Neko`), `003`, and `030`.
-- **Authentik Protection:** Administrative web surfaces (including Komodo) are locked behind **Authentik SSO (`08012_authentik`)** or restricted exclusively to NetBird mesh IP ranges (`100.86.0.0/16`).
-- **60-Second Firewall Deadman Rollback:** Any automated `ufw` or `nftables` rule changes must schedule an automatic 60-second rollback task that aborts only after verified SSH and NetBird health checks confirm ongoing reachability.
+- **Vulnerability Ingestion:** Parses `P01.9029.11 PenTester` stdout and Markdown reports across `015` (`DigitalFyre Kuro Neko`), `003`, and `030`.
+- **Authentik SSO & NetBird Allowlists:**
+  - Fronts all administrative web UIs (including Komodo) behind **Authentik SSO (`08012_authentik`)**.
+  - Restricts non-HTTP services (`22` SSH, `8120` Komodo Periphery, SMB/NFS, `2222` Gitea SSH) strictly to NetBird (`100.86.0.0/16`) and LAN (`10.0.0.0/24`), keeping only public web ingress (`80`, `443`) and NetBird relay (`33073`) open on `015`.
+  - **60-Second Firewall Deadman Rollback:** Every `nftables` change saves `/root/fw-good.nft` and arms `systemd-run --on-active=60 --unit=fw-rollback /usr/sbin/nft -f /root/fw-good.nft`, canceling the rollback timer only after verified NetBird/LAN health checks pass.
 
 ---
 
@@ -1766,74 +1490,53 @@ These are requirements from the project owner. They are not built yet.
 
 - **`41.45 Verma`:** Sovereign Phasmolysis **Vaultwarden-wrapper Secrets Manager** (`200` / GitHub `main`), following `41.38 lyra_dev_tools` conventions and exposing optional add-on entry points (`verma.extensions`) for `whiskerledger` and `jdaml`.
 - **Skill Auditing Gate (`NVIDIA/SkillEvaluator` & `SkillSpector`):** All local and third-party (`aitmpl.com`) skills are scanned in CI/pre-commit; any skill scoring `< 80/100` or flagging prompt-injection risks is quarantined in `docs/dev/ai/suggestions/`.
-- **Tiered `41.41 Personal Context`:** Split `CONTEXT.md` and `AGENTS.md` into **Tier 0 (`CORE-ALWAYS.md`, < 1,200 tokens)** plus on-demand domain overlays (`INFRA`, `ACADEMIC`, `PRIVACY-DPO`, `FRONTEND`) to eliminate agent context overload.
-- **Internal Research Proxy & Tooling Concepts:** Deploy `everywall/ladder` on `030` (`whisker-net`) for clean paywall/script-free documentation fetching, and apply anti-slop prose linting, Firefox telemetry hardening (`user.js`), AST static analysis, and traffic/file obfuscation patterns across Whisker.
+- **Anti-Slop Prose & Code Hygiene (`erkamyaman/unslopovich`):** Integrate anti-AI-slop prose/documentation linting (`unslopovich` concepts) into `just lint` / `just docs` alongside Firefox telemetry hardening (`user.js`), AST static analysis, and traffic/file obfuscation patterns.
+- **Tiered `41.41 Personal Context`:** Split `CONTEXT.md` and `AGENTS.md` into **Tier 0 (`CORE-ALWAYS.md`, < 1,200 tokens)** plus on-demand domain overlays (`INFRA`, `ACADEMIC`, `PRIVACY-DPO`, `FRONTEND`) to prevent agent context overload.
+- **Internal Research Proxy:** Deploy `everywall/ladder` (`127.0.0.1:8130` on `whisker-net`) for paywall/script-free documentation retrieval.
 
 ---
 
-## 4. Static Web Hosting & Cloudflare Pages Edge Deployment
+## 4. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`
 
-### 4.1 Deployment Pipeline Architecture
-- **Build Target:** Static documentation, guides, and API reference compiled to `site/` via `just docs`.
-- **Edge CDN Hosting:** Hosted on Cloudflare Pages (`whisker.lyra-on.top`) using official Cloudflare Wrangler CLI (`wrangler`), providing high-availability access with automated SSL/TLS even when local homelab servers are unreachable.
-- **Direct Upload Execution:**
-  ```bash
-  # Production direct deployment via Wrangler
-  npx wrangler pages deploy site --project-name=whisker --branch=main
-  ```
-
-### 4.2 Automated CI/CD Pipeline
-- Automated GitHub Actions workflow (`.github/workflows/deploy-pages.yml`) builds MkDocs and pdoc3 markdown assets on push to `main` and deploys the artifact directory to Cloudflare Pages using `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets.
-
----
-
-## 5. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`
-
-- **Johnny.Decimal Re-Alignment:**
-  - **Poetry:** Relocated to `P01.1x` (Life Admin personal archive).
-  - **Creative Writing & Worldbuilding (`Ikobitestan`):** Re-organized into `P01.70-79` (Creative Arts) following structured audit of existing creative directories.
-  - **Blog (`P01.9011` / `99.99`):** Published public portfolio outputs indexed cleanly.
-- **`41.28 lyra-on.top` Stack:** Authored with **SvelteKit (`@sveltejs/adapter-static`) + `mdsvex` + KaTeX**, styled with Lyra's Cute Level 10 blurple/pastel M3 tokens (`#191a28`, `#ae89ff`, `#fd7da6`, `#75beff`, `#f8e789`) and WCAG AAA contrast.
-- **Zero-Leak Publishing Gate:** Posts tagged `published: true` pass through `BidirectionalRedactor` (`src/privacy.py`) + `gitleaks` before deploying to Cloudflare Pages or edge host `015`.
+- **Johnny.Decimal Alignment:**
+  - **Poetry:** Resides in `P01.1x` (Life Admin personal archive).
+  - **Creative Arts, Writing & Design:** Resides in `P01.70-79` (covering creative writing, visual art/design drafts, audio compositions, and historical fiction projects).
+  - **Blog & Portfolio Outputs:** Resides in `P01.90-99` (`P01.9011` / `99.99`).
+- **`41.28 lyra-on.top` Stack:** Built with **SvelteKit (`@sveltejs/adapter-static`) + `mdsvex` + KaTeX**, styled with Lyra's Cute Level 10 blurple/pastel M3 tokens (`#191a28`, `#ae89ff`, `#fd7da6`, `#75beff`, `#f8e789`) and WCAG AAA contrast.
+- **Zero-Leak Publishing Gate:** Posts tagged `published: true` pass through `BidirectionalRedactor` (`src/privacy.py`) + `gitleaks` before deploying to Cloudflare Pages (`whisker.lyra-on.top`) or `015`.
 <!-- END SOURCE: security-verma-and-web.md -->
 
 <!-- BEGIN SOURCE: sync-and-storage.md -->
-# Domain Specification 1: Deterministic Sync, `030` Storage, Database Backups & Cold Replication
+# Domain Specification 1: Deterministic Sync, `030` Storage, PostgreSQL/Alembic Persistence & Cold Replication
 
 - **Status:** Ratified / Binding
-- **Governing Interviews:** Specification Interviews 002, 003, & 004 (`Q1.1`–`Q2.3`, `Q3.01`–`Q3.04`, `Q3.15`–`Q3.18`, `Q4.03`–`Q4.10`), Product Requirements (`REQ-MEM-02`, `REQ-HW-01`, `REQ-HW-02`, `REQ-PRIV-03`), and System Architecture (`architecture.md` §3 & §4)
+- **Governing Interviews:** Specification Interviews 002, 003, & 004 + Round 5 Overrules (`014.md`–`016.md`)
 
 ---
 
-## 1. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003` & `P01.21.030`)
+## 1. Relational Database & Schema Migration Standard (`PostgreSQL` + `Alembic` + `psycopg`)
 
-### 1.1 Host Role Topology
-- **`P01.21.003` (`cezanne-kuro-neko`):** AMD Ryzen 5 5600G hypervisor hosting Proxmox VE 9.
-- **`P01.21.030` (`ckn-omv-main`, VM 300):** Central Docker and processing host.
-- **Asymmetric Compute Split (`REQ-HW-01`):**
-  - Centralized heavy processing (Qdrant vector databases, Text Embeddings Inference [TEI], indexing pipelines, and centralized scheduled backups) executes exclusively on homelab server `P01.21.030`.
-  - Agent workspace manipulations, code linting, compiler tooling, and interactive UI surfaces execute directly on local client workstations (`P01.21.204` desktop or `P01.21.200` laptop).
-  - Client workstations mount zero remote CIFS/NFS shares for code execution or agent workspaces, eliminating network filesystem latency and deadlocks.
-
-### 1.2 Storage Drive Allocation on `030`
-- **Root OS Virtual Disk (on `512GB NVMe SSD`):** Hosts OS, `.78` Docker Compose/config files, and high-IOPS hot databases (`SQLite` `.db`/WAL files, active `Qdrant` vector indices, and **Komodo MongoDB capped/pruned to 5GB max**). Enforces Docker JSON log rotation (`max-size: 10m`, `max-file: 3`), weekly `docker image/builder prune`, and `journald` `SystemMaxUse=500M`.
-- **`1TB HDD 1`:** Stores canonical `P01`, `R41`, and `K11` data trees, live `chezmoi` dotfile backups, full `vzdump 300` VM backup images (`P01.21.003.49.13`), and the **last 3 rolling daily database dumps** from the Unified Database Backup Service.
-- **`500GB HDD`:** Stores cold/bulk `.28` service runtime blobs, media files, and heavy archives.
-- **Decommissioned Drives:** `320GB HDD` moved to `P01.21.203` (`acer-shiroi-fukurou`); `2TB HDD` dead and removed.
+1. **Primary Database Engine:** All stateful Whisker backend services (`src/core/`, `src/music/`, `src/finance/`, `src/clinical/`, `src/life/`, `src/sync/`, and `WhiskerLedger` metadata) standardize on **PostgreSQL** (`postgresql+psycopg://`) accessed via **SQLModel / SQLAlchemy (async)** and **`psycopg[binary]` (`psycopg` v3)**.
+2. **Mandatory Alembic Migrations:** Ad-hoc `CREATE TABLE IF NOT EXISTS` DDL statements in application startup code are banned. Every schema change must be authored and applied via versioned **Alembic** migrations (`alembic/versions/`, `alembic revision --autogenerate`, `alembic upgrade head`).
+3. **Standalone Offline Fallback (`REQ-EXEC-01`):** For single-machine offline users running without a PostgreSQL server, setting `DATABASE_URL=sqlite+aiosqlite:///...` runs the exact same SQLModel models and Alembic migration history against local SQLite.
 
 ---
 
-## 2. Step-0 Mandatory VM Backup (`INFRA-00`)
+## 2. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003`, `030`, `036`)
 
-Before any storage migration, Komodo database pruning, or firewall change on `030`:
-1. Run read-only `df -hT` and `du -h --max-depth=3` on `1TB HDD 1`. If free space is insufficient for VM 300's compressed image, report deletable files to Lyra first.
-2. Execute Proxmox `vzdump 300 --mode snapshot --compress zstd` writing to `1TB HDD 1`, then replicate the snapshot archive to Pulsed Media (Eternal Väinämöinen).
+- **`P01.21.003` (`cezanne-kuro-neko`, `10.0.0.3`):** AMD Ryzen 5 5600G hypervisor hosting Proxmox VE 9.
+- **`P01.21.030` (`ckn-omv-main`, `10.0.0.30`, VM 300):** Central Docker, PostgreSQL, Qdrant, TEI, and storage processing host.
+  - **Root OS Virtual Disk (on `512GB NVMe SSD`):** Hosts OS, `.78` Docker Compose/config files, PostgreSQL data volumes, active Qdrant vector indices, and **Komodo MongoDB capped/pruned to `<= 5GB`** (verified at `559 MB` after `INFRA-01` prune, backed by `04:46` `vzdump-qemu-300` snapshot on `003`). Enforces Docker JSON log rotation (`max-size: 10m`, `max-file: 3`), weekly `docker builder prune`, and `journald` `SystemMaxUse=500M`.
+  - **`1TB HDD 1` (`/export/1tb-hdd-1`):** Stores canonical `P01`, `R41`, and `K11` data trees, live `chezmoi` dotfile backups, full `vzdump 300` VM backup images (`P01.21.003.49.13`), NFS exports to `036`, and the **last 3 rolling daily database dumps** from `whisker-db-backup.timer`.
+  - **`500GB HDD`:** Stores cold/bulk `.28` service runtime blobs, media files, and heavy archives.
+  - **Decommissioned Drives:** `320GB HDD` moved to `P01.21.203` (`acer-shiroi-fukurou`); `2TB HDD` dead and removed.
+- **`P01.21.036` (`ckn-opencloud`, `10.0.0.36`):** Separate active Proxmox VM on `003` running OpenCloud for client/worker native desktop file sync, mounting `/export/Data` via NFS from `030`'s `1TB HDD 1`.
 
 ---
 
 ## 3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)
 
-1. **Auto-Detection Engine Split:**
+1. **Auto-Detection Engine Split (`src/sync/`):**
    - **Git Repositories (`.git` present):** 100% excluded from Syncthing via auto-generated `.stignore`. Code syncs via self-hosted **Gitea (`08004_gitea`)** (`whisker-git-sync`), while untracked local overlays (`.env`, `.private.schema.yaml`) sync via `WhiskerFleet` (`chezmoi` with `age` encryption).
    - **Non-Git Trees:** Sync hub-and-spoke (`204 <-> 030 <-> 200`) via Syncthing over NetBird (`100.86.0.0/16`), excluding `.venv/`, `node_modules/`, `__pycache__/`, and `.pytest_cache/`.
 2. **Always-Hot Mobile/Laptop Tier (`200` & `205`):**
@@ -1841,36 +1544,27 @@ Before any storage migration, Komodo database pruning, or firewall change on `03
 3. **Deterministic Conflict Resolution:**
    - Never overwrite or erase conflicting edits. Rename conflicting copies (`<name>.conflict-<host>-<timestamp>.<ext>`), emit an `ntfy` (`08003_ntfy`) alert, and surface a **5-Minute Triage Card in WhiskerWork** with side-by-side diffs and 3 actions: **`Keep 204`**, **`Keep 200`**, or **`Merge with AI`**.
 4. **Offline Queue & Resilient Reconnection (`REQ-HW-02`):**
-   - Mobile and laptop clients support fully autonomous offline operation. Local mutation events (task status updates, note creation, triage decisions) queue in a local SQLite write-ahead log.
-   - When NetBird mesh connectivity (`100.86.0.0/16`) is re-established, the sync governor drains the offline queue through idempotent replay against `030`, resolving collisions via the deterministic conflict pipeline.
+   - Portable nodes (`200`, `205`, `212`) buffer offline mutations in a local SQLite WAL queue and drain idempotently into `030`'s PostgreSQL API upon NetBird reconnection.
 
 ---
 
 ## 4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)
 
-1. **Dual-Engine Hybrid Retrieval Architecture:**
-   - Combines lexical precision via SQLite FTS5 (BM25 ranking) with semantic conceptual similarity via Qdrant dense vector search (cosine distance metric).
-   - Scoring unification executes via Reciprocal Rank Fusion (RRF, $k=60$):
-     $$RRF\_Score(d) = \sum_{m \in \{FTS5, Qdrant\}} \frac{1}{k + rank_m(d)}$$
-2. **Heading-Aware AST Markdown Chunking:**
-   - Chunks markdown notes strictly along Markdown heading boundaries (`H2`, `H3`) with an upper bound of 400 tokens per chunk. Heading context hierarchy is prepended to each chunk payload to ensure semantic grounding.
-3. **Ephemeral Staging & Invalidation:**
-   - All vector embeddings and SQLite FTS indices are strictly ephemeral caches rebuildable from the raw markdown source of truth.
-   - Filesystem change events (detected via inotify or Syncthing completion events) invalidate chunk hashes, queuing modified notes for asynchronous re-indexing on `030`.
+1. **Dual-Engine Hybrid Retrieval:** Combines SQLite FTS5 / PostgreSQL full-text lexical precision (BM25) with Qdrant dense vector search (`Qwen/Qwen3-Embedding-0.6B` via TEI), unified via Reciprocal Rank Fusion ($k=60$).
+2. **Heading-Aware AST Markdown Chunking:** Splits notes on `H2`/`H3` boundaries ($\le 400$ tokens) with inherited frontmatter context.
+3. **Ephemeral Cache Invariant:** Vector indices and search tables are strictly rebuildable projections of the local-first Markdown source of truth.
 
 ---
 
 ## 5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups
 
-1. **Unified Database Backup Service (`whisker-db-backup`):**
-   - Executes atomic hot dumps across all active services on `030`: `sqlite3 .backup` (Whisker, Vaultwarden, OpenWebUI), `pg_dump` (Authentik/Postgres), `mysqldump`/`mariadump` (MariaDB), and `mongodump --archive --gzip` (Komodo).
-   - Retains the **last 3 daily dump sets** locally on `1TB HDD 1`; older dumps replicate exclusively to Eternal Väinämöinen.
+1. **Unified Database Backup Service (`whisker-db-backup.timer` on `030`):**
+   - Executes atomic hot dumps across PostgreSQL (`pg_dump` for Whisker, Authentik, Gitea), SQLite (`sqlite3 .backup` for Vaultwarden, OpenWebUI), MariaDB (`mariadb-dump`), and MongoDB (`mongodump` for Komodo), retaining the **last 3 daily dump sets** with `SHA256SUMS` on `1TB HDD 1`.
 2. **Client-Side Encrypted Restic to Pulsed Media (`Eternal Väinämöinen` 2TB VPS):**
-   - **3 System Repositories:** `repo-p01`, `repo-k11`, `repo-r41` (separate AES-256-GCM encryption keys stored in Vaultwarden).
-   - **Per-Client Isolated Repositories:** Automated Python orchestrator provisions a dedicated Restic repository and unique encryption key for each client (`P01.9x` and `K11.9x`).
-   - **6-Month Client Expiration Queue (`REQ-PRIV-03`):** At 6 months post-delivery, WhiskerWork queues a **human-gated review card** (never silent background deletion) allowing Lyra to confirm contract status, anonymize layout templates and aggregate metrics, and then trigger cryptographic key destruction + repo purge under RA 10173 Section 16.
+   - **3 System Repositories:** `repo-p01`, `repo-k11`, `repo-r41` (separate AES-256-GCM keys in Vaultwarden).
+   - **Per-Client Isolated Repositories:** Dedicated Restic repository and unique encryption key per client (`P01.9x` and `K11.9x`), governed by the **6-Month Human-Gated Review Card** (`backup-review-card.md`) before cryptographic erasure under RA 10173 Section 16.
 3. **Dynamic Compute-Throttle & Canary Restores:**
-   - No fixed clock schedule. `whisker-backup-governor` throttles Restic and nightly `P01d` embedding jobs (`CPUQuota=15%`, `ionice -c 3`) whenever `xprintidle` on `204`/`200` indicates active use or `030` CPU load exceeds `40%`, plus a manual CLI/WhiskerWork/i3bar toggle (`whisker backup throttle <on|off|pause>`).
+   - `whisker-backup-governor.service` throttles Restic and nightly `P01d` embedding jobs (`CPUQuota=15%`, `ionice -c 3`) whenever `xprintidle` on `204`/`200` is active or `030` CPU load exceeds `40%`, alongside `whisker backup throttle <on|off|pause>` CLI and `i3bar` status telemetry.
    - **Tiered Canary Restores:** Automated **weekly** canary restore + SHA-256 verification for codebase repositories; **monthly** canary restore verification for all other backup buckets.
 <!-- END SOURCE: sync-and-storage.md -->
 
