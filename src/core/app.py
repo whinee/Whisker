@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
+from ..backup import throttle
 from .database import Database
 from .models import (
     BubbledQuery,
@@ -19,6 +21,9 @@ from .models import (
     ChatMessageCreate,
     ChatSession,
     ChatSessionCreate,
+    ClientReviewActionRequest,
+    ClientReviewCard,
+    ClientReviewCreate,
     KanbanCard,
     KanbanCardCreate,
     KanbanCardUpdate,
@@ -37,6 +42,13 @@ DbDep = Annotated[Database, Depends(get_db)]
 
 chat_router = APIRouter(prefix="/api/v1/chat", tags=["chat"])
 work_router = APIRouter(prefix="/api/v1/work", tags=["work"])
+backup_router = APIRouter(prefix="/api/v1/backup", tags=["backup"])
+
+
+class ThrottleUpdate(BaseModel):
+    """Payload to set the backup throttle mode."""
+
+    mode: Literal["on", "off", "pause"]
 
 
 # --- Chat Session Endpoints ---
@@ -270,6 +282,79 @@ def review_memory_proposal(
     return updated
 
 
+# --- 6-Month Client Review Endpoints (Purge Gate) ---
+
+
+@work_router.get("/client-reviews", response_model=list[ClientReviewCard])
+def list_client_reviews(
+    db: DbDep, status_filter: str | None = None
+) -> list[ClientReviewCard]:
+    return db.list_client_review_cards(status=status_filter)
+
+
+@work_router.post(
+    "/client-reviews",
+    response_model=ClientReviewCard,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_client_review(
+    payload: ClientReviewCreate,
+    db: DbDep,
+) -> ClientReviewCard:
+    card = ClientReviewCard(**payload.model_dump())
+    return db.create_client_review_card(card)
+
+
+@work_router.get("/client-reviews/{review_id}", response_model=ClientReviewCard)
+def get_client_review(review_id: str, db: DbDep) -> ClientReviewCard:
+    card = db.get_client_review_card(review_id)
+    if card is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Client review card '{review_id}' not found",
+        )
+    return card
+
+
+@work_router.post("/client-reviews/{review_id}/action", response_model=ClientReviewCard)
+def action_client_review(
+    review_id: str,
+    payload: ClientReviewActionRequest,
+    db: DbDep,
+) -> ClientReviewCard:
+    if payload.action == "purge" and not payload.confirmed:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Purge action requires explicit confirmed=True second confirmation",
+        )
+    updated = db.record_client_review_action(
+        review_id,
+        action=payload.action,
+        operator=payload.operator,
+        notes=payload.notes,
+    )
+    if updated is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Client review card '{review_id}' not found",
+        )
+    return updated
+
+
+# --- Backup Throttle Endpoints ---
+
+
+@backup_router.get("/throttle")
+def get_backup_throttle() -> dict[str, str]:
+    return {"mode": throttle.read_mode()}
+
+
+@backup_router.put("/throttle")
+def set_backup_throttle(payload: ThrottleUpdate) -> dict[str, str]:
+    throttle.write_mode(payload.mode)
+    return {"mode": payload.mode}
+
+
 # --- Application Factory ---
 
 
@@ -296,6 +381,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
     app_instance.include_router(chat_router)
     app_instance.include_router(work_router)
+    app_instance.include_router(backup_router)
 
     return app_instance
 

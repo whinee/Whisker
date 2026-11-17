@@ -58,3 +58,40 @@ test('window-manager.js defines distinct WM_CLASS hints for i3wm', () => {
   assert.equal(configs.WhiskerCode.wmClass, 'WhiskerCode');
   assert.equal(configs.WhiskerCode.defaultWorkspace, 'WS 3');
 });
+
+test('index.html references all required view controllers and containers', () => {
+  const indexPath = path.join(DESKTOP_DIR, 'src', 'renderer', 'index.html');
+  assert.ok(fs.existsSync(indexPath), 'index.html must exist');
+  const html = fs.readFileSync(indexPath, 'utf-8');
+
+  // Verify scripts
+  assert.ok(html.includes('scripts/work-view.js'), 'Must include work-view.js');
+  assert.ok(html.includes('scripts/chat-view.js'), 'Must include chat-view.js');
+  assert.ok(html.includes('scripts/orca-view.js'), 'Must include orca-view.js');
+  assert.ok(html.includes('scripts/ide-view.js'), 'Must include ide-view.js');
+  assert.ok(html.includes('scripts/comms-view.js'), 'Must include comms-view.js');
+  assert.ok(html.includes('scripts/app.js'), 'Must include app.js');
+
+  // Verify DOM containers
+  assert.ok(html.includes('id="whiskerWorkContainer"'), 'Must define whiskerWorkContainer');
+  assert.ok(html.includes('id="whiskerTalkContainer"'), 'Must define whiskerTalkContainer');
+  assert.ok(html.includes('id="whiskerCodeContainer"'), 'Must define whiskerCodeContainer');
+  assert.ok(html.includes('id="whiskerChatContainer"'), 'Must define whiskerChatContainer');
+});
+
+test('preload.js and api-bridge.js export complete API bridge contract', () => {
+  const preloadPath = path.join(DESKTOP_DIR, 'src', 'preload', 'preload.js');
+  const content = fs.readFileSync(preloadPath, 'utf-8');
+  assert.ok(content.includes('whisker:api:chat:sessions:list'));
+  assert.ok(content.includes('whisker:api:work:tasks:list'));
+  assert.ok(content.includes('whisker:api:work:bubbled:list'));
+  assert.ok(content.includes('whisker:api:work:proposals:list'));
+  assert.ok(content.includes('whisker:api:work:client-reviews:list'));
+  assert.ok(content.includes('whisker:api:backup:throttle:get'));
+  assert.ok(content.includes('whisker:api:backup:throttle:set'));
+
+  const { ApiBridgeClient, registerApiIpc } = require('../src/main/api-bridge');
+  assert.equal(typeof ApiBridgeClient, 'function');
+  assert.equal(typeof registerApiIpc, 'function');
+});
+

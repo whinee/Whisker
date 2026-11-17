@@ -383,3 +383,131 @@ def test_package_exports_parity() -> None:
     assert set(whisker.core.ChatSession.model_fields.keys()) == set(
         SrcChatSession.model_fields.keys()
     )
+
+
+def test_backup_throttle_endpoints(client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("WHISKER_BACKUP_STATE_DIR", str(tmp_path))
+
+    # GET default
+    res = client.get("/api/v1/backup/throttle")
+    assert res.status_code == 200
+    assert res.json()["mode"] in {"on", "off", "pause"}
+
+    # PUT valid mode
+    res_put = client.put("/api/v1/backup/throttle", json={"mode": "off"})
+    assert res_put.status_code == 200
+    assert res_put.json() == {"mode": "off"}
+
+    res_get2 = client.get("/api/v1/backup/throttle")
+    assert res_get2.status_code == 200
+    assert res_get2.json() == {"mode": "off"}
+
+    # PUT invalid mode
+    res_invalid = client.put("/api/v1/backup/throttle", json={"mode": "invalid_mode"})
+    assert res_invalid.status_code == 422
+
+
+def test_client_review_create_cannot_start_resolved_or_pick_id(client: TestClient) -> None:
+    base = {
+        "repo_name": "client-create-guard",
+        "first_snapshot_at": "2026-01-01T00:00:00Z",
+        "last_snapshot_at": "2026-06-01T00:00:00Z",
+        "snapshot_count": 3,
+    }
+    # Client-supplied status and review_id are rejected, so a card cannot start resolved.
+    for extra in ({"status": "resolved"}, {"review_id": "chosen-id"}):
+        res = client.post("/api/v1/work/client-reviews", json={**base, **extra})
+        assert res.status_code == 422
+
+    created = client.post("/api/v1/work/client-reviews", json=base)
+    assert created.status_code == 201
+    body = created.json()
+    assert body["status"] == "open"
+    assert body["review_id"] != "chosen-id"
+    assert body["resolved_at"] is None
+
+
+def test_client_review_purge_records_decision_only(client: TestClient) -> None:
+    created = client.post(
+        "/api/v1/work/client-reviews",
+        json={
+            "repo_name": "client-audit-only",
+            "first_snapshot_at": "2025-01-01T00:00:00Z",
+            "last_snapshot_at": "2025-07-01T00:00:00Z",
+            "snapshot_count": 1,
+        },
+    )
+    review_id = created.json()["review_id"]
+    res = client.post(
+        f"/api/v1/work/client-reviews/{review_id}/action",
+        json={"action": "purge", "confirmed": True, "notes": "decision only"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["last_action"] == "purge"
+    assert body["status"] == "resolved"
+
+
+def test_client_review_card_endpoints_and_purging_gate(client: TestClient) -> None:
+    # Create client review card (6-month mark)
+    card_payload = {
+        "repo_name": "client-snapid-cavite-2026",
+        "first_snapshot_at": "2026-05-18T00:00:00Z",
+        "last_snapshot_at": "2026-11-18T00:00:00Z",
+        "snapshot_count": 42,
+        "contract_notes": "Completed student ID batch 2026",
+    }
+    create_res = client.post("/api/v1/work/client-reviews", json=card_payload)
+    assert create_res.status_code == 201
+    card = create_res.json()
+    review_id = card["review_id"]
+    assert card["status"] == "open"
+    assert card["repo_name"] == "client-snapid-cavite-2026"
+
+    # List client review cards
+    list_res = client.get("/api/v1/work/client-reviews")
+    assert list_res.status_code == 200
+    assert len(list_res.json()) >= 1
+
+    # Single card fetch
+    get_res = client.get(f"/api/v1/work/client-reviews/{review_id}")
+    assert get_res.status_code == 200
+    assert get_res.json()["review_id"] == review_id
+
+    # Extend action
+    extend_res = client.post(
+        f"/api/v1/work/client-reviews/{review_id}/action",
+        json={"action": "extend", "operator": "Lyra", "notes": "Contract extended 6 months"},
+    )
+    assert extend_res.status_code == 200
+    assert extend_res.json()["status"] == "resolved"
+    assert extend_res.json()["last_action"] == "extend"
+
+    # Purge without explicit confirmation must fail with HTTP 400
+    card2_res = client.post(
+        "/api/v1/work/client-reviews",
+        json={
+            "repo_name": "client-expired-2025",
+            "first_snapshot_at": "2025-01-01T00:00:00Z",
+            "last_snapshot_at": "2025-07-01T00:00:00Z",
+            "snapshot_count": 12,
+            "contract_notes": "Expired engagement",
+        },
+    )
+    card2_id = card2_res.json()["review_id"]
+    unconfirmed_purge = client.post(
+        f"/api/v1/work/client-reviews/{card2_id}/action",
+        json={"action": "purge", "confirmed": False},
+    )
+    assert unconfirmed_purge.status_code == 400
+    assert "second confirmation" in unconfirmed_purge.json()["detail"]
+
+    # Purge with confirmed=True succeeds
+    confirmed_purge = client.post(
+        f"/api/v1/work/client-reviews/{card2_id}/action",
+        json={"action": "purge", "confirmed": True, "notes": "Confirmed cryptographic purge"},
+    )
+    assert confirmed_purge.status_code == 200
+    assert confirmed_purge.json()["status"] == "resolved"
+    assert confirmed_purge.json()["last_action"] == "purge"
+

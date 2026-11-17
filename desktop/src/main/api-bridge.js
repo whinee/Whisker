@@ -1,0 +1,235 @@
+/**
+ * WhiskerDesktop FastAPI API Bridge Client & IPC Handlers.
+ * Connects the Castlabs Electron main process to the local or remote Whisker core API (/api/v1/).
+ */
+
+class ApiBridgeClient {
+  constructor(baseUrl = process.env.WHISKER_API_URL || 'http://127.0.0.1:8000') {
+    this.baseUrl = baseUrl.replace(/\/+$/, '');
+  }
+
+  async request(endpoint, options = {}) {
+    const url = `${this.baseUrl}${endpoint}`;
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      ...(options.headers || {}),
+    };
+
+    const config = {
+      ...options,
+      headers,
+    };
+
+    if (config.body && typeof config.body === 'object') {
+      config.body = JSON.stringify(config.body);
+    }
+
+    const response = await fetch(url, config);
+    if (!response.ok) {
+      let errorDetail = `HTTP ${response.status} ${response.statusText}`;
+      try {
+        const errorJson = await response.json();
+        if (errorJson && errorJson.detail) {
+          errorDetail = typeof errorJson.detail === 'string' ? errorJson.detail : JSON.stringify(errorJson.detail);
+        }
+      } catch (_) {}
+      throw new Error(errorDetail);
+    }
+
+    return await response.json();
+  }
+
+  // --- Chat Endpoints ---
+
+  async listChatSessions() {
+    return await this.request('/api/v1/chat/sessions');
+  }
+
+  async createChatSession(payload = {}) {
+    return await this.request('/api/v1/chat/sessions', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async getChatSession(sessionId) {
+    return await this.request(`/api/v1/chat/sessions/${encodeURIComponent(sessionId)}`);
+  }
+
+  async deleteChatSession(sessionId) {
+    return await this.request(`/api/v1/chat/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async listChatMessages(sessionId) {
+    return await this.request(`/api/v1/chat/sessions/${encodeURIComponent(sessionId)}/messages`);
+  }
+
+  async appendChatMessage(sessionId, payload) {
+    return await this.request(`/api/v1/chat/sessions/${encodeURIComponent(sessionId)}/messages`, {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  // --- Work & Kanban Endpoints ---
+
+  async listTasks(statusFilter = null) {
+    const query = statusFilter ? `?status_filter=${encodeURIComponent(statusFilter)}` : '';
+    return await this.request(`/api/v1/work/tasks${query}`);
+  }
+
+  async createTask(payload) {
+    return await this.request('/api/v1/work/tasks', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async getTask(taskId) {
+    return await this.request(`/api/v1/work/tasks/${encodeURIComponent(taskId)}`);
+  }
+
+  async updateTask(taskId, updates) {
+    return await this.request(`/api/v1/work/tasks/${encodeURIComponent(taskId)}`, {
+      method: 'PATCH',
+      body: updates,
+    });
+  }
+
+  // --- Bubbled Escalations Endpoints ---
+
+  async listBubbled(statusFilter = null) {
+    const query = statusFilter ? `?status_filter=${encodeURIComponent(statusFilter)}` : '';
+    return await this.request(`/api/v1/work/bubbled${query}`);
+  }
+
+  async escalateBubbled(payload) {
+    return await this.request('/api/v1/work/bubbled', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async appealBubbled(queryId, payload) {
+    return await this.request(`/api/v1/work/bubbled/${encodeURIComponent(queryId)}/appeal`, {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async resolveBubbled(queryId, payload) {
+    return await this.request(`/api/v1/work/bubbled/${encodeURIComponent(queryId)}/resolve`, {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  // --- Memory Proposals Endpoints ---
+
+  async listProposals(statusFilter = 'quarantined') {
+    const query = statusFilter ? `?status_filter=${encodeURIComponent(statusFilter)}` : '';
+    return await this.request(`/api/v1/work/proposals${query}`);
+  }
+
+  async createProposal(payload) {
+    return await this.request('/api/v1/work/proposals', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async reviewProposal(proposalId, payload) {
+    return await this.request(`/api/v1/work/proposals/${encodeURIComponent(proposalId)}/review`, {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  // --- 6-Month Client Review Endpoints (Purge Gate) ---
+
+  async listClientReviews(statusFilter = null) {
+    const query = statusFilter ? `?status_filter=${encodeURIComponent(statusFilter)}` : '';
+    return await this.request(`/api/v1/work/client-reviews${query}`);
+  }
+
+  async createClientReview(payload) {
+    return await this.request('/api/v1/work/client-reviews', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async getClientReview(reviewId) {
+    return await this.request(`/api/v1/work/client-reviews/${encodeURIComponent(reviewId)}`);
+  }
+
+  async actionClientReview(reviewId, payload) {
+    return await this.request(`/api/v1/work/client-reviews/${encodeURIComponent(reviewId)}/action`, {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  // --- Backup Throttle Endpoints ---
+
+  async getBackupThrottle() {
+    return await this.request('/api/v1/backup/throttle');
+  }
+
+  async setBackupThrottle(mode) {
+    return await this.request('/api/v1/backup/throttle', {
+      method: 'PUT',
+      body: { mode },
+    });
+  }
+}
+
+/**
+ * Registers all API bridge IPC handlers on ipcMain.
+ */
+function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
+  // Chat IPC
+  ipcMain.handle('whisker:api:chat:sessions:list', () => client.listChatSessions());
+  ipcMain.handle('whisker:api:chat:sessions:create', (_, payload) => client.createChatSession(payload));
+  ipcMain.handle('whisker:api:chat:sessions:get', (_, sessionId) => client.getChatSession(sessionId));
+  ipcMain.handle('whisker:api:chat:sessions:delete', (_, sessionId) => client.deleteChatSession(sessionId));
+  ipcMain.handle('whisker:api:chat:messages:list', (_, sessionId) => client.listChatMessages(sessionId));
+  ipcMain.handle('whisker:api:chat:messages:append', (_, sessionId, payload) => client.appendChatMessage(sessionId, payload));
+
+  // Work & Tasks IPC
+  ipcMain.handle('whisker:api:work:tasks:list', (_, statusFilter) => client.listTasks(statusFilter));
+  ipcMain.handle('whisker:api:work:tasks:create', (_, payload) => client.createTask(payload));
+  ipcMain.handle('whisker:api:work:tasks:get', (_, taskId) => client.getTask(taskId));
+  ipcMain.handle('whisker:api:work:tasks:update', (_, taskId, payload) => client.updateTask(taskId, payload));
+
+  // Bubbled Escalations IPC
+  ipcMain.handle('whisker:api:work:bubbled:list', (_, statusFilter) => client.listBubbled(statusFilter));
+  ipcMain.handle('whisker:api:work:bubbled:create', (_, payload) => client.escalateBubbled(payload));
+  ipcMain.handle('whisker:api:work:bubbled:appeal', (_, queryId, payload) => client.appealBubbled(queryId, payload));
+  ipcMain.handle('whisker:api:work:bubbled:resolve', (_, queryId, payload) => client.resolveBubbled(queryId, payload));
+
+  // Memory Proposals IPC
+  ipcMain.handle('whisker:api:work:proposals:list', (_, statusFilter) => client.listProposals(statusFilter));
+  ipcMain.handle('whisker:api:work:proposals:create', (_, payload) => client.createProposal(payload));
+  ipcMain.handle('whisker:api:work:proposals:review', (_, proposalId, payload) => client.reviewProposal(proposalId, payload));
+
+  // 6-Month Client Review Cards IPC
+  ipcMain.handle('whisker:api:work:client-reviews:list', (_, statusFilter) => client.listClientReviews(statusFilter));
+  ipcMain.handle('whisker:api:work:client-reviews:create', (_, payload) => client.createClientReview(payload));
+  ipcMain.handle('whisker:api:work:client-reviews:get', (_, reviewId) => client.getClientReview(reviewId));
+  ipcMain.handle('whisker:api:work:client-reviews:action', (_, reviewId, payload) => client.actionClientReview(reviewId, payload));
+
+  // Backup Throttle IPC
+  ipcMain.handle('whisker:api:backup:throttle:get', () => client.getBackupThrottle());
+  ipcMain.handle('whisker:api:backup:throttle:set', (_, mode) => client.setBackupThrottle(mode));
+
+  return client;
+}
+
+module.exports = {
+  ApiBridgeClient,
+  registerApiIpc,
+};

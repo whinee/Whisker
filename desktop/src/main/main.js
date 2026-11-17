@@ -4,6 +4,7 @@ const { WindowManager } = require('./window-manager');
 const { setupCommsPartitions, getCommsServices, getDiscordCustomCss } = require('./comms-partition');
 const { IdeServerManager } = require('./ide-server');
 const { OrcaSupervisor } = require('./orca-supervisor');
+const { registerApiIpc } = require('./api-bridge');
 
 // Configure Castlabs Electron Widevine DRM switches before app ready
 app.commandLine.appendSwitch('no-verify-widevine-cdm');
@@ -115,3 +116,7 @@ ipcMain.handle('whisker:comms:services', () => {
 ipcMain.handle('whisker:comms:custom-css', () => {
   return getDiscordCustomCss();
 });
+
+// Register FastAPI Core API (/api/v1/) Bridge IPC Handlers
+registerApiIpc(ipcMain);
+

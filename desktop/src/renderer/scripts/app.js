@@ -14,14 +14,57 @@ document.addEventListener('DOMContentLoaded', async () => {
   const panes = new window.PanesController();
   panes.setMode(params.mode);
 
+  const workView = new window.WorkViewController('whiskerWorkContainer');
+  await workView.init();
+
   const orcaView = new window.OrcaViewController('orcaSupervisorContainer');
   await orcaView.init();
+
+  const chatView = new window.ChatViewController('whiskerTalkContainer');
+  await chatView.init();
 
   const ideView = new window.IdeViewController('whiskerCodeContainer');
   await ideView.init();
 
   const commsView = new window.CommsViewController('whiskerChatContainer');
   await commsView.init();
+
+  // Left pane tab switcher (WhiskerWork vs Orca vs WhiskerTalk)
+  const leftWorkTab = document.getElementById('leftTabWork');
+  const leftOrcaTab = document.getElementById('leftTabOrca');
+  const leftTalkTab = document.getElementById('leftTabTalk');
+  const workContainer = document.getElementById('whiskerWorkContainer');
+  const orcaContainer = document.getElementById('orcaSupervisorContainer');
+  const talkContainer = document.getElementById('whiskerTalkContainer');
+
+  if (leftWorkTab && leftOrcaTab && leftTalkTab) {
+    leftWorkTab.addEventListener('click', () => {
+      leftWorkTab.classList.add('active');
+      leftOrcaTab.classList.remove('active');
+      leftTalkTab.classList.remove('active');
+      workContainer.style.display = 'block';
+      orcaContainer.style.display = 'none';
+      talkContainer.style.display = 'none';
+    });
+
+    leftOrcaTab.addEventListener('click', () => {
+      leftOrcaTab.classList.add('active');
+      leftWorkTab.classList.remove('active');
+      leftTalkTab.classList.remove('active');
+      workContainer.style.display = 'none';
+      orcaContainer.style.display = 'block';
+      talkContainer.style.display = 'none';
+    });
+
+    leftTalkTab.addEventListener('click', () => {
+      leftTalkTab.classList.add('active');
+      leftWorkTab.classList.remove('active');
+      leftOrcaTab.classList.remove('active');
+      workContainer.style.display = 'none';
+      orcaContainer.style.display = 'none';
+      talkContainer.style.display = 'block';
+    });
+  }
 
   // Layout switcher buttons
   document.querySelectorAll('[data-layout-mode]').forEach((btn) => {

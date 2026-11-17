@@ -15,6 +15,9 @@ VALID_BUBBLED_STATUSES: frozenset[str] = frozenset({"pending", "resolved", "dism
 VALID_PROPOSAL_STATUSES: frozenset[str] = frozenset(
     {"quarantined", "approved", "rejected"}
 )
+VALID_CLIENT_REVIEW_ACTIONS: frozenset[str] = frozenset(
+    {"extend", "anonymize", "purge", "hold"}
+)
 
 
 class ChatSession(BaseModel):
@@ -229,3 +232,48 @@ class MemoryProposalReview(BaseModel):
         raise ValueError(
             f"Invalid review decision '{raw}'. Allowed: 'approve' or 'reject'"
         )
+
+
+class ClientReviewCard(BaseModel):
+    """6-month human-gated client review card for Restic repos (zero PII)."""
+
+    review_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    repo_name: str
+    first_snapshot_at: datetime
+    last_snapshot_at: datetime
+    snapshot_count: int
+    contract_notes: str = ""
+    status: str = "open"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    resolved_at: datetime | None = None
+    last_action: str | None = None
+
+
+class ClientReviewCreate(BaseModel):
+    """Client payload to open a 6-month review card. Server sets id and status."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    repo_name: str
+    first_snapshot_at: datetime
+    last_snapshot_at: datetime
+    snapshot_count: int
+    contract_notes: str = ""
+
+
+class ClientReviewActionRequest(BaseModel):
+    """Operator action payload on a 6-month client review card."""
+
+    action: str
+    operator: str = "Lyra"
+    confirmed: bool = False
+    notes: str = ""
+
+    @field_validator("action")
+    @classmethod
+    def validate_action(cls, v: str) -> str:
+        if v not in VALID_CLIENT_REVIEW_ACTIONS:
+            raise ValueError(
+                f"Invalid action '{v}'. Allowed: {sorted(VALID_CLIENT_REVIEW_ACTIONS)}"
+            )
+        return v

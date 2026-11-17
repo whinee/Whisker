@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from types import TracebackType
@@ -14,6 +15,7 @@ from .models import (
     BubbledQuery,
     ChatMessage,
     ChatSession,
+    ClientReviewCard,
     KanbanCard,
     MemoryProposal,
     TaskNode,
@@ -89,6 +91,32 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
     );
     """,
     "CREATE INDEX IF NOT EXISTS idx_memory_proposals_status ON memory_proposals(status);",
+    """
+    CREATE TABLE IF NOT EXISTS client_review_cards (
+        review_id TEXT PRIMARY KEY,
+        repo_name TEXT NOT NULL,
+        first_snapshot_at TEXT NOT NULL,
+        last_snapshot_at TEXT NOT NULL,
+        snapshot_count INTEGER NOT NULL,
+        contract_notes TEXT NOT NULL,
+        status TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        resolved_at TEXT,
+        last_action TEXT
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_client_review_cards_status ON client_review_cards(status);",
+    """
+    CREATE TABLE IF NOT EXISTS client_review_audit (
+        audit_id TEXT PRIMARY KEY,
+        repo_name TEXT NOT NULL,
+        action TEXT NOT NULL,
+        timestamp TEXT NOT NULL,
+        operator TEXT NOT NULL,
+        notes TEXT NOT NULL
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_client_review_audit_repo ON client_review_audit(repo_name);",
 )
 
 
@@ -592,3 +620,125 @@ class Database:
                 (new_status, reviewed_at.isoformat(), proposal_id),
             )
         return self.get_memory_proposal(proposal_id)
+
+    # --- Client Review Card Operations (6-Month Purge Gate) ---
+
+    def create_client_review_card(self, card: ClientReviewCard) -> ClientReviewCard:
+        with self._lock, self._conn:
+            self._conn.execute(
+                """
+                INSERT INTO client_review_cards (
+                    review_id, repo_name, first_snapshot_at, last_snapshot_at,
+                    snapshot_count, contract_notes, status, created_at, resolved_at, last_action
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                """,
+                (
+                    card.review_id,
+                    card.repo_name,
+                    card.first_snapshot_at.isoformat(),
+                    card.last_snapshot_at.isoformat(),
+                    card.snapshot_count,
+                    card.contract_notes,
+                    card.status,
+                    card.created_at.isoformat(),
+                    card.resolved_at.isoformat() if card.resolved_at else None,
+                    card.last_action,
+                ),
+            )
+        return card
+
+    def get_client_review_card(self, review_id: str) -> ClientReviewCard | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM client_review_cards WHERE review_id = ?;", (review_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        return ClientReviewCard(
+            review_id=row["review_id"],
+            repo_name=row["repo_name"],
+            first_snapshot_at=datetime.fromisoformat(row["first_snapshot_at"]),
+            last_snapshot_at=datetime.fromisoformat(row["last_snapshot_at"]),
+            snapshot_count=row["snapshot_count"],
+            contract_notes=row["contract_notes"],
+            status=row["status"],
+            created_at=datetime.fromisoformat(row["created_at"]),
+            resolved_at=(
+                datetime.fromisoformat(row["resolved_at"])
+                if row["resolved_at"]
+                else None
+            ),
+            last_action=row["last_action"],
+        )
+
+    def list_client_review_cards(
+        self, status: str | None = None
+    ) -> list[ClientReviewCard]:
+        query = "SELECT * FROM client_review_cards"
+        params: list[Any] = []
+        if status:
+            query += " WHERE status = ?"
+            params.append(status)
+        query += " ORDER BY created_at DESC;"
+        with self._lock:
+            rows = self._conn.execute(query, params).fetchall()
+        return [
+            ClientReviewCard(
+                review_id=row["review_id"],
+                repo_name=row["repo_name"],
+                first_snapshot_at=datetime.fromisoformat(row["first_snapshot_at"]),
+                last_snapshot_at=datetime.fromisoformat(row["last_snapshot_at"]),
+                snapshot_count=row["snapshot_count"],
+                contract_notes=row["contract_notes"],
+                status=row["status"],
+                created_at=datetime.fromisoformat(row["created_at"]),
+                resolved_at=(
+                    datetime.fromisoformat(row["resolved_at"])
+                    if row["resolved_at"]
+                    else None
+                ),
+                last_action=row["last_action"],
+            )
+            for row in rows
+        ]
+
+    def record_client_review_action(
+        self,
+        review_id: str,
+        action: str,
+        operator: str,
+        notes: str = "",
+    ) -> ClientReviewCard | None:
+        card = self.get_client_review_card(review_id)
+        if card is None:
+            return None
+
+        now_iso = datetime.now(UTC).isoformat()
+        audit_id = str(uuid.uuid4())
+        new_status = "resolved" if action in {"extend", "purge"} else "open"
+
+        with self._lock, self._conn:
+            self._conn.execute(
+                """
+                UPDATE client_review_cards
+                SET status = ?, last_action = ?, resolved_at = ?
+                WHERE review_id = ?;
+                """,
+                (
+                    new_status,
+                    action,
+                    now_iso if new_status == "resolved" else None,
+                    review_id,
+                ),
+            )
+            self._conn.execute(
+                """
+                INSERT INTO client_review_audit (
+                    audit_id, repo_name, action, timestamp, operator, notes
+                ) VALUES (?, ?, ?, ?, ?, ?);
+                """,
+                (audit_id, card.repo_name, action, now_iso, operator, notes),
+            )
+
+        return self.get_client_review_card(review_id)
+

@@ -4,6 +4,7 @@ from .app import app, create_app
 from .database import Database
 from .models import (
     VALID_BUBBLED_STATUSES,
+    VALID_CLIENT_REVIEW_ACTIONS,
     VALID_KANBAN_STATUSES,
     VALID_PROPOSAL_STATUSES,
     AppealThoughtCreate,
@@ -14,6 +15,9 @@ from .models import (
     ChatMessageCreate,
     ChatSession,
     ChatSessionCreate,
+    ClientReviewActionRequest,
+    ClientReviewCard,
+    ClientReviewCreate,
     KanbanCard,
     KanbanCardCreate,
     KanbanCardUpdate,
@@ -25,6 +29,7 @@ from .models import (
 
 __all__ = [
     "VALID_BUBBLED_STATUSES",
+    "VALID_CLIENT_REVIEW_ACTIONS",
     "VALID_KANBAN_STATUSES",
     "VALID_PROPOSAL_STATUSES",
     "AppealThoughtCreate",
@@ -35,6 +40,9 @@ __all__ = [
     "ChatMessageCreate",
     "ChatSession",
     "ChatSessionCreate",
+    "ClientReviewActionRequest",
+    "ClientReviewCard",
+    "ClientReviewCreate",
     "Database",
     "KanbanCard",
     "KanbanCardCreate",

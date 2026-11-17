@@ -7,6 +7,8 @@ const { WindowManager } = require('../src/main/window-manager');
 const { IdeServerManager } = require('../src/main/ide-server');
 const { OrcaSupervisor } = require('../src/main/orca-supervisor');
 const { getCommsServices, getDiscordCustomCss } = require('../src/main/comms-partition');
+const { ApiBridgeClient, registerApiIpc } = require('../src/main/api-bridge');
+const http = require('node:http');
 
 test('WindowManager lists windows correctly', () => {
   const wm = new WindowManager();
@@ -45,3 +47,83 @@ test('Comms partitions service registry and CSS accessor', () => {
   const css = getDiscordCustomCss();
   assert.ok(css.length > 50);
 });
+
+test('ApiBridgeClient routes requests to mock FastAPI server correctly', async () => {
+  const requests = [];
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      requests.push({ method: req.method, url: req.url, body: body ? JSON.parse(body) : null });
+      res.setHeader('Content-Type', 'application/json');
+      if (req.url === '/api/v1/backup/throttle' && req.method === 'GET') {
+        res.end(JSON.stringify({ mode: 'on' }));
+      } else if (req.url === '/api/v1/backup/throttle' && req.method === 'PUT') {
+        res.end(JSON.stringify({ mode: 'off' }));
+      } else if (req.url === '/api/v1/work/client-reviews' && req.method === 'GET') {
+        res.end(JSON.stringify([{ review_id: 'rev-01', repo_name: 'test-repo', status: 'pending' }]));
+      } else if (req.url === '/api/v1/work/client-reviews/rev-01/action' && req.method === 'POST') {
+        res.end(JSON.stringify({ review_id: 'rev-01', status: 'resolved', last_action: 'extend' }));
+      } else {
+        res.end(JSON.stringify({ status: 'ok' }));
+      }
+    });
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const client = new ApiBridgeClient(`http://127.0.0.1:${port}`);
+
+  try {
+    const throttle = await client.getBackupThrottle();
+    assert.equal(throttle.mode, 'on');
+
+    const updatedThrottle = await client.setBackupThrottle('off');
+    assert.equal(updatedThrottle.mode, 'off');
+
+    const reviews = await client.listClientReviews();
+    assert.equal(reviews.length, 1);
+    assert.equal(reviews[0].repo_name, 'test-repo');
+
+    const actionResult = await client.actionClientReview('rev-01', { action: 'extend', operator: 'Lyra' });
+    assert.equal(actionResult.status, 'resolved');
+    assert.equal(actionResult.last_action, 'extend');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('registerApiIpc registers all required IPC channels', () => {
+  const registeredChannels = new Set();
+  const mockIpcMain = {
+    handle: (channel) => {
+      registeredChannels.add(channel);
+    },
+  };
+
+  registerApiIpc(mockIpcMain);
+
+  const requiredChannels = [
+    'whisker:api:chat:sessions:list',
+    'whisker:api:chat:sessions:create',
+    'whisker:api:chat:messages:list',
+    'whisker:api:chat:messages:append',
+    'whisker:api:work:tasks:list',
+    'whisker:api:work:tasks:create',
+    'whisker:api:work:tasks:update',
+    'whisker:api:work:bubbled:list',
+    'whisker:api:work:bubbled:create',
+    'whisker:api:work:bubbled:resolve',
+    'whisker:api:work:proposals:list',
+    'whisker:api:work:proposals:review',
+    'whisker:api:work:client-reviews:list',
+    'whisker:api:work:client-reviews:action',
+    'whisker:api:backup:throttle:get',
+    'whisker:api:backup:throttle:set',
+  ];
+
+  for (const channel of requiredChannels) {
+    assert.ok(registeredChannels.has(channel), `Channel ${channel} must be registered`);
+  }
+});
+
