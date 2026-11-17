@@ -28,15 +28,15 @@ from alembic import context
 
 config = context.config
 
-# Load the table modules by file path. Importing them as packages runs
-# ``src/__init__.py``, which imports ``core/app.py``, which calls ``create_app()``
-# and re-enters this migration. Loading by path registers the tables on
-# ``SQLModel.metadata`` without that cycle.
+# Register the table modules on ``SQLModel.metadata`` exactly once. Reuse the module
+# under its normal dotted name when it is already imported, so that src.clinical and
+# this env.py share one definition. Load by path only when it is missing. Importing
+# the package instead would run ``src/__init__.py`` -> ``core/app.py`` -> ``create_app()``,
+# which re-enters this migration.
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 for _rel in ("src/db/tables.py", "src/finance/models.py"):
-    _name = "_whisker_schema_" + _rel.replace("/", "_").removesuffix(".py")
+    _name = _rel.removesuffix(".py").replace("/", ".")
     if _name in sys.modules:
-        # Already registered on SQLModel.metadata. Re-executing it would redefine tables.
         continue
     _spec = importlib.util.spec_from_file_location(_name, _REPO_ROOT / _rel)
     assert _spec is not None and _spec.loader is not None

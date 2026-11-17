@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -41,6 +42,22 @@ def test_upgrade_head_is_idempotent(tmp_path: Path) -> None:
     url = sqlite_url(tmp_path / "idem.db")
     upgrade_head(url)
     upgrade_head(url)
+
+
+def test_env_reuses_already_imported_tables_module(tmp_path: Path) -> None:
+    """Importing src.db.tables first, then running env.py, must not redefine tables."""
+    from sqlmodel import SQLModel
+
+    import src.db.tables as tables_module
+
+    before = {name: id(table) for name, table in SQLModel.metadata.tables.items()}
+    assert "chat_sessions" in before
+
+    upgrade_head(sqlite_url(tmp_path / "shared.db"))
+
+    after = {name: id(table) for name, table in SQLModel.metadata.tables.items()}
+    assert after == before
+    assert sys.modules["src.db.tables"] is tables_module
 
 
 @pytest.mark.skipif(
