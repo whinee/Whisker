@@ -200,7 +200,7 @@ class WorkViewController {
         <!-- 6-Month Client Review Cards (Purge Gate) Section -->
         <div class="card" style="margin:0;">
           <div class="card-title">
-            <span>6-Month Client Review Cards (Audit-Only Gate)</span>
+            <span>6-Month Client Review Cards (Purge Gate)</span>
             <span class="pill" style="color:var(--accent-pink);">${this.clientReviews.filter((r) => r.status === 'open').length} Action Required</span>
           </div>
           <div class="card-content" style="display:flex; flex-direction:column; gap:8px;">
@@ -223,10 +223,10 @@ class WorkViewController {
                     rev.status === 'open'
                       ? `
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      <button class="btn btn-secondary client-action-btn" data-review-id="${escapeHtml(rev.review_id)}" data-action="extend" style="padding:2px 8px; font-size:10px;">Record Extend</button>
+                      <button class="btn btn-secondary client-action-btn" data-review-id="${escapeHtml(rev.review_id)}" data-action="extend" style="padding:2px 8px; font-size:10px;">Extend (+180d)</button>
                       <button class="btn btn-secondary client-action-btn" data-review-id="${escapeHtml(rev.review_id)}" data-action="anonymize" style="padding:2px 8px; font-size:10px;">Anonymize</button>
                       <button class="btn btn-secondary client-action-btn" data-review-id="${escapeHtml(rev.review_id)}" data-action="hold" style="padding:2px 8px; font-size:10px;">Hold (Weekly)</button>
-                      <button class="btn btn-secondary client-purge-btn" data-review-id="${escapeHtml(rev.review_id)}" data-repo-name="${escapeHtml(rev.repo_name)}" style="padding:2px 8px; font-size:10px; color:var(--accent-pink); border-color:var(--accent-pink);">Record Purge Decision</button>
+                      <button class="btn btn-secondary client-purge-btn" data-review-id="${escapeHtml(rev.review_id)}" data-repo-name="${escapeHtml(rev.repo_name)}" style="padding:2px 8px; font-size:10px; color:var(--accent-pink); border-color:var(--accent-pink);">Purge (Permanent)</button>
                     </div>
                   `
                       : '<div style="font-size:10px; color:#5af78e;">Resolved. Action logged to audit trail.</div>'
@@ -299,7 +299,7 @@ class WorkViewController {
         const reviewId = btn.getAttribute('data-review-id');
         const repoName = btn.getAttribute('data-repo-name');
     const confirmed = confirm(
-          `Record purge decision for '${repoName}'?\n\nThis only records the decision in the audit log. It does not delete data, destroy keys, or remove the remote repo. Shredding is not implemented yet.\n\nProceed?`
+          `PERMANENTLY PURGE '${repoName}'?\n\nThis deletes the client's Restic key from Vaultwarden and removes the remote repository directory. It cannot be undone.\n\nProceed?`
         );
         if (confirmed && this.api) {
           try {
@@ -307,7 +307,7 @@ class WorkViewController {
               action: 'purge',
               confirmed: true,
               operator: 'Lyra',
-              notes: 'Confirmed 2nd-gate cryptographic shred',
+              notes: 'Operator confirmed purge in WhiskerDesktop',
             });
             await this.refreshAll();
           } catch (err) {
