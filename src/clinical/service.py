@@ -1,0 +1,362 @@
+"""Clinical service engine coordinating anti-guilt UX, pre-visit review cards, and privacy redaction."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from ..privacy import BidirectionalRedactor
+from .database import ClinicalDatabase
+from .models import (
+    Appointment,
+    EnergySleepLog,
+    Medication,
+    MedicationAdherenceLog,
+    MoodLog,
+    ReviewCardField,
+    SideEffectLog,
+    SourceCitation,
+    WhiskerWorkReviewCard,
+    assert_anti_guilt,
+    get_closest_emotions,
+)
+
+
+class ClinicalService:
+    """Core service managing Pebble Clinical domain interactions and WhiskerWork card workflows."""
+
+    def __init__(self, db: ClinicalDatabase | None = None) -> None:
+        self.db = db if db is not None else ClinicalDatabase()
+
+    # -------------------------------------------------------------------------
+    # Anti-Guilt Logging Operations
+    # -------------------------------------------------------------------------
+    def log_mood(
+        self,
+        valence: float,
+        arousal: float,
+        note: str = "",
+        energy: float | None = None,
+        sleep_hours: float | None = None,
+        custom_date: str | None = None,
+        timestamp: datetime | None = None,
+    ) -> MoodLog:
+        """Log a 2D mood coordinate point with automatic circumplex emotion matching and anti-guilt checks."""
+        assert_anti_guilt(note)
+        mapping = get_closest_emotions(valence, arousal)
+        matched_label = mapping.closest_emotions[0] if mapping.closest_emotions else None
+
+        log = MoodLog(
+            timestamp=timestamp or datetime.now(UTC),
+            valence=mapping.valence,
+            arousal=mapping.arousal,
+            emotion_label=matched_label,
+            note=note,
+            energy=energy,
+            sleep_hours=sleep_hours,
+            custom_date=custom_date,
+        )
+        self.db.log_mood(log)
+        return log
+
+    def register_medication(
+        self,
+        name: str,
+        dosage_amount: float,
+        dosage_unit: str,
+        frequency_every: int = 1,
+        frequency_unit: str = "daily",
+        frequency_times_per: int = 1,
+        notes: str = "",
+    ) -> Medication:
+        """Register a medication with defined dosage and scheduling metadata."""
+        from .models import Dosage, Frequency
+
+        med = Medication(
+            name=name,
+            dosage=Dosage(amount=dosage_amount, unit=dosage_unit),
+            frequency=Frequency(every=frequency_every, unit=frequency_unit, times_per=frequency_times_per),
+            notes=notes,
+        )
+        self.db.create_medication(med)
+        return med
+
+    def checkin_medication(
+        self,
+        medication_name: str,
+        taken: bool,
+        side_effects_note: str = "",
+        medication_id: str | None = None,
+        custom_date: str | None = None,
+        timestamp: datetime | None = None,
+    ) -> MedicationAdherenceLog:
+        """Record low-friction yes/no adherence check-in without streak punishment."""
+        assert_anti_guilt(side_effects_note)
+        log = MedicationAdherenceLog(
+            medication_id=medication_id,
+            medication_name=medication_name,
+            taken=taken,
+            side_effects_note=side_effects_note,
+            timestamp=timestamp or datetime.now(UTC),
+            custom_date=custom_date,
+        )
+        self.db.log_adherence(log)
+        return log
+
+    def log_side_effect(
+        self,
+        medications: list[str],
+        side_effects_text: str,
+        severity: str | None = None,
+        custom_date: str | None = None,
+        timestamp: datetime | None = None,
+    ) -> SideEffectLog:
+        """Record somatic or psychological side effects associated with one or more medications."""
+        assert_anti_guilt(side_effects_text)
+        log = SideEffectLog(
+            timestamp=timestamp or datetime.now(UTC),
+            medications=medications,
+            side_effects_text=side_effects_text,
+            severity=severity,
+            custom_date=custom_date,
+        )
+        self.db.log_side_effect(log)
+        return log
+
+    def log_energy_and_sleep(
+        self,
+        energy_level: float = 0.5,
+        sleep_hours: float = 8.0,
+        notes: str = "",
+        custom_date: str | None = None,
+        timestamp: datetime | None = None,
+    ) -> EnergySleepLog:
+        """Persist energy bar value and sleep duration fulfilling Pebble Recall gap requirements."""
+        assert_anti_guilt(notes)
+        log = EnergySleepLog(
+            timestamp=timestamp or datetime.now(UTC),
+            energy_level=energy_level,
+            sleep_hours=sleep_hours,
+            notes=notes,
+            custom_date=custom_date,
+        )
+        self.db.log_energy_sleep(log)
+        return log
+
+    # -------------------------------------------------------------------------
+    # 3-5 Day Pre-Visit Review Window & WhiskerWork Review Card
+    # -------------------------------------------------------------------------
+    def is_in_pre_visit_window(
+        self,
+        appointment: Appointment,
+        as_of: datetime | None = None,
+    ) -> bool:
+        """Evaluate whether current time falls within the 3-5 day pre-visit review window."""
+        now = as_of or datetime.now(UTC)
+        if appointment.visit_date.tzinfo is None:
+            appt_date = appointment.visit_date.replace(tzinfo=UTC)
+        else:
+            appt_date = appointment.visit_date
+
+        delta = appt_date - now
+        delta_days = delta.total_seconds() / 86400.0
+        return appointment.reminder_window_min_days <= delta_days <= appointment.reminder_window_max_days
+
+    def generate_pre_visit_review_card(
+        self,
+        appointment_id: str,
+        lookback_days: int = 30,
+        as_of: datetime | None = None,
+    ) -> WhiskerWorkReviewCard:
+        """Compile source-cited clinical summary into an editable WhiskerWork review card."""
+        appt = self.db.get_appointment(appointment_id)
+        if not appt:
+            raise ValueError(f"Appointment '{appointment_id}' not found in database")
+
+        now = as_of or datetime.now(UTC)
+        start_date = now - timedelta(days=lookback_days)
+        end_date = now
+
+        mood_stats = self.db.compute_mood_statistics(start_date=start_date, end_date=end_date)
+        adh_stats = self.db.compute_adherence_statistics(start_date=start_date, end_date=end_date)
+        se_summary = self.db.compute_side_effects_summary(start_date=start_date, end_date=end_date)
+        energy_logs = self.db.list_energy_sleep_logs(start_date=start_date, end_date=end_date)
+
+        avg_energy = round(sum(e.energy_level for e in energy_logs) / len(energy_logs), 2) if energy_logs else 0.5
+        avg_sleep = round(sum(e.sleep_hours for e in energy_logs) / len(energy_logs), 1) if energy_logs else 8.0
+        energy_citation = SourceCitation(
+            section_name="Energy & Sleep Telemetry",
+            table_source="energy_sleep_logs",
+            date_range_start=start_date.strftime("%Y-%m-%d"),
+            date_range_end=end_date.strftime("%Y-%m-%d"),
+            record_count=len(energy_logs),
+            query_description="SELECT energy_level, sleep_hours FROM energy_sleep_logs WHERE timestamp BETWEEN ...",
+        )
+
+        fields: list[ReviewCardField] = [
+            ReviewCardField(
+                field_id="field_mood_valence_mean",
+                section="Mood Analysis",
+                label="Mean Mood Valence",
+                original_value=mood_stats.mean_valence,
+                edited_value=mood_stats.mean_valence,
+                source_citation=mood_stats.source_citation,
+                wcag_accessible_label=f"Mean Valence: {mood_stats.mean_valence} on a -1.0 to +1.0 circumplex scale",
+            ),
+            ReviewCardField(
+                field_id="field_mood_arousal_mean",
+                section="Mood Analysis",
+                label="Mean Mood Arousal",
+                original_value=mood_stats.mean_arousal,
+                edited_value=mood_stats.mean_arousal,
+                source_citation=mood_stats.source_citation,
+                wcag_accessible_label=f"Mean Arousal: {mood_stats.mean_arousal} on a -1.0 to +1.0 circumplex scale",
+            ),
+            ReviewCardField(
+                field_id="field_mood_trend",
+                section="Mood Analysis",
+                label="Longitudinal Mood Trend",
+                original_value=mood_stats.regression_trend,
+                edited_value=mood_stats.regression_trend,
+                source_citation=mood_stats.source_citation,
+                wcag_accessible_label=f"Linear regression valence trend over time: {mood_stats.regression_trend}",
+            ),
+            ReviewCardField(
+                field_id="field_adherence_summary",
+                section="Medication Regimen",
+                label="Reported Medication Intakes",
+                original_value=f"{adh_stats.taken_count} taken of {adh_stats.total_logged} logged check-ins",
+                edited_value=f"{adh_stats.taken_count} taken of {adh_stats.total_logged} logged check-ins",
+                source_citation=adh_stats.source_citation,
+                wcag_accessible_label=f"Adherence check-in tally: {adh_stats.taken_count} of {adh_stats.total_logged} reported taken",
+            ),
+            ReviewCardField(
+                field_id="field_side_effects_observations",
+                section="Side Effects",
+                label="Reported Side Effect Observations",
+                original_value=", ".join(f"{note} ({cnt}x)" for note, cnt in se_summary.common_notes) or "No adverse side effects logged",
+                edited_value=", ".join(f"{note} ({cnt}x)" for note, cnt in se_summary.common_notes) or "No adverse side effects logged",
+                source_citation=se_summary.source_citation,
+                wcag_accessible_label=f"Side effects summary: {se_summary.total_entries} entries recorded across the evaluation window",
+            ),
+            ReviewCardField(
+                field_id="field_energy_sleep_summary",
+                section="Energy and Sleep",
+                label="Average Energy and Sleep",
+                original_value=f"Energy: {avg_energy * 100:.0f}%, Sleep: {avg_sleep:.1f} hrs/night",
+                edited_value=f"Energy: {avg_energy * 100:.0f}%, Sleep: {avg_sleep:.1f} hrs/night",
+                source_citation=energy_citation,
+                wcag_accessible_label=f"Mean sleep {avg_sleep} hours per night, mean subjective energy {avg_energy * 100:.0f} percent",
+            ),
+        ]
+
+        citations = [
+            mood_stats.source_citation,
+            adh_stats.source_citation,
+            se_summary.source_citation,
+            energy_citation,
+        ]
+
+        card = WhiskerWorkReviewCard(
+            appointment_id=appointment_id,
+            title=f"Pre-Visit Review Card: {appt.clinician_name} ({appt.visit_date.strftime('%Y-%m-%d')})",
+            status="review_ready",
+            fields=fields,
+            general_annotations="",
+            source_citations=citations,
+        )
+        self.db.save_review_card(card)
+        return card
+
+    def edit_review_card_field(
+        self,
+        card_id: str,
+        field_id: str,
+        new_value: Any,
+        annotation: str = "",
+    ) -> WhiskerWorkReviewCard:
+        """Edit an observation in WhiskerWork, preserving original source value for clinical audit integrity."""
+        card = self.db.get_review_card(card_id)
+        if not card:
+            raise ValueError(f"Review card '{card_id}' not found")
+
+        assert_anti_guilt(annotation)
+        assert_anti_guilt(str(new_value))
+
+        matched = False
+        for f in card.fields:
+            if f.field_id == field_id:
+                f.edited_value = new_value
+                f.is_edited = True
+                if annotation:
+                    f.annotation = annotation
+                matched = True
+                break
+
+        if not matched:
+            raise ValueError(f"Field '{field_id}' not found in review card '{card_id}'")
+
+        card.updated_at = datetime.now(UTC)
+        self.db.save_review_card(card)
+        return card
+
+    def redact_review_card_field(
+        self,
+        card_id: str,
+        field_id: str,
+        redact: bool = True,
+    ) -> WhiskerWorkReviewCard:
+        """Mark a field as redacted so it is excluded from exported psychiatrist packets."""
+        card = self.db.get_review_card(card_id)
+        if not card:
+            raise ValueError(f"Review card '{card_id}' not found")
+
+        for f in card.fields:
+            if f.field_id == field_id:
+                f.is_redacted = redact
+                break
+
+        card.updated_at = datetime.now(UTC)
+        self.db.save_review_card(card)
+        return card
+
+    def annotate_review_card(
+        self,
+        card_id: str,
+        annotations: str,
+    ) -> WhiskerWorkReviewCard:
+        """Add general personal notes or annotations to the pre-visit review card."""
+        assert_anti_guilt(annotations)
+        card = self.db.get_review_card(card_id)
+        if not card:
+            raise ValueError(f"Review card '{card_id}' not found")
+
+        card.general_annotations = annotations
+        card.updated_at = datetime.now(UTC)
+        self.db.save_review_card(card)
+        return card
+
+    # -------------------------------------------------------------------------
+    # Pre-Flight LLM Redaction & Privacy Restoration
+    # -------------------------------------------------------------------------
+    def redact_for_llm_summary(
+        self,
+        text: str,
+        custom_entities: dict[str, Any] | list[Any] | None = None,
+    ) -> tuple[str, dict[str, str]]:
+        """
+        Redact sensitive patient PII and clinical terms using BidirectionalRedactor before external LLM queries.
+
+        Replaces PII with alphanumeric surrogate tokens (`VAR_..._001`), ensuring XeLaTeX and JSON safety.
+        """
+        redactor = BidirectionalRedactor(custom_entities=custom_entities)
+        return redactor.redact(text)
+
+    def restore_from_llm_summary(
+        self,
+        redacted_text: str,
+        context: dict[str, str],
+    ) -> str:
+        """Reconstitute alphanumeric surrogate tokens in LLM output back to original sensitive entities."""
+        redactor = BidirectionalRedactor()
+        return redactor.restore(redacted_text, context=context)

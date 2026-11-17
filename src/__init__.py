@@ -1,6 +1,6 @@
 """Whisker? I barely know 'er!"""
 
-from . import music
+from . import finance, life, music
 from .clinical import (
     ClinicalDatabase,
     ClinicalService,
@@ -39,8 +39,10 @@ __all__ = [
     "TaskNode",
     "create_app",
     "deep_merge",
+    "finance",
     "ide",
     "ingest_directory",
+    "life",
     "load_semantic_yaml",
     "merge_semantic_configs",
     "music",
