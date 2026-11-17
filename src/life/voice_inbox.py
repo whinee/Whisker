@@ -1,0 +1,251 @@
+"""00.05 AI/11 voice-inbox Faster-Whisper pipeline: Audio ingestion, glossary normalization, and memory proposal generation."""
+
+from __future__ import annotations
+
+import re
+import shutil
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+SUPPORTED_AUDIO_EXTENSIONS: tuple[str, ...] = (
+    ".wav",
+    ".mp3",
+    ".m4a",
+    ".ogg",
+    ".flac",
+    ".opus",
+)
+
+DEFAULT_GLOSSARY: dict[str, str] = {
+    r"\bwhin\s*yaan\b": "whinyaan",
+    r"\bwin\s*yaan\b": "whinyaan",
+    r"\blyra\s*plasma\b": "Lyra Phasma",
+    r"\blyra\s*fasma\b": "Lyra Phasma",
+    r"\bsezanne\b": "Cezanne",
+    r"\bsays\s*anne\b": "Cezanne",
+    r"\bnet\s*bird\b": "NetBird",
+    r"\bcomodo\b": "Komodo",
+    r"\bprox\s*mox\b": "Proxmox",
+    r"\bprocks\s*mox\b": "Proxmox",
+    r"\bcv\s*su\b": "CvSU",
+    r"\bc\s*v\s*s\s*u\b": "CvSU",
+    r"\bopen\s*media\s*vault\b": "OMV",
+    r"\bwhisker\s*frame\b": "WhiskerFrame",
+    r"\bwhisker\s*deck\b": "WhiskerFrame",
+    r"\bpebble\s*recall\b": "Pebble Recall",
+    r"\bklik\s*a\s*snap\b": "Klik-A-Snap",
+    r"\braizen\b": "Raizen Systems",
+}
+
+FILLER_WORDS_PATTERN = re.compile(
+    r"\b(um|uh|er|ah|you know|basically|actually)\b",
+    re.IGNORECASE,
+)
+
+
+@dataclass
+class PersonalGlossary:
+    """Glossary and phonetic normalizer for cleaning voice transcriptions."""
+
+    mappings: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_GLOSSARY))
+
+    def clean(self, raw_text: str) -> str:
+        """Strip conversational filler words and apply domain vocabulary corrections."""
+        cleaned = FILLER_WORDS_PATTERN.sub("", raw_text)
+        for pattern, replacement in self.mappings.items():
+            cleaned = re.sub(pattern, replacement, cleaned, flags=re.IGNORECASE)
+
+        cleaned = re.sub(r"[ \t]+", " ", cleaned)
+        cleaned = re.sub(r"([.!?])\s*", r"\1 ", cleaned).strip()
+        return cleaned
+
+
+@dataclass
+class TranscriptionResult:
+    """Result of audio speech-to-text processing."""
+
+    text: str
+    language: str = "en"
+    duration: float = 0.0
+
+
+class FasterWhisperTranscriber:
+    """Wrapper around faster-whisper WhisperModel with dynamic loading and test fallback."""
+
+    def __init__(
+        self,
+        model_size: str = "base",
+        device: str = "cpu",
+        compute_type: str = "int8",
+        transcribe_fn: Callable[[Path], TranscriptionResult] | None = None,
+    ) -> None:
+        self.model_size = model_size
+        self.device = device
+        self.compute_type = compute_type
+        self.transcribe_fn = transcribe_fn
+        self._model: Any = None
+
+    def _load_model(self) -> Any:
+        if self._model is None:
+            try:
+                from faster_whisper import WhisperModel
+                self._model = WhisperModel(
+                    self.model_size,
+                    device=self.device,
+                    compute_type=self.compute_type,
+                )
+            except ImportError as err:
+                raise ImportError(
+                    "faster-whisper is not installed in the active environment. Provide a custom transcribe_fn for testing."
+                ) from err
+        return self._model
+
+    def transcribe(self, audio_path: Path) -> TranscriptionResult:
+        """Transcribe an audio file into text."""
+        if self.transcribe_fn is not None:
+            return self.transcribe_fn(audio_path)
+
+        model = self._load_model()
+        segments, info = model.transcribe(str(audio_path), beam_size=5)
+        text = " ".join(seg.text for seg in segments).strip()
+        return TranscriptionResult(
+            text=text,
+            language=getattr(info, "language", "en"),
+            duration=getattr(info, "duration", 0.0),
+        )
+
+
+@dataclass
+class VoiceMemoProposal:
+    """Structured proposal generated from an audio thought memo."""
+
+    id: str
+    title: str
+    date: datetime
+    source_audio: str
+    cleaned_text: str
+    raw_transcript: str
+    proposal_file_path: Path | None = None
+    whiskerwork_card: dict[str, Any] = field(default_factory=dict)
+
+
+class VoiceInboxProcessor:
+    """
+    Watches 00.05 AI/11 voice-inbox/ and transforms audio notes into
+    structured markdown memory proposals stored in 00.05 AI/12 memory-proposals/.
+    """
+
+    def __init__(
+        self,
+        transcriber: FasterWhisperTranscriber | None = None,
+        glossary: PersonalGlossary | None = None,
+    ) -> None:
+        self.transcriber = transcriber or FasterWhisperTranscriber()
+        self.glossary = glossary or PersonalGlossary()
+
+    @staticmethod
+    def _generate_title(text: str) -> str:
+        """Derive a short, meaningful title from the initial sentence."""
+        first_line = text.split("\n")[0].strip()
+        first_sentence = re.split(r"[.!?]", first_line)[0].strip()
+        if not first_sentence:
+            return "Voice Thought"
+        words = first_sentence.split()[:7]
+        return " ".join(words)
+
+    def process_audio(
+        self,
+        audio_path: Path | str,
+        proposals_dir: Path | str,
+        archive_dir: Path | str | None = None,
+    ) -> VoiceMemoProposal:
+        """
+        Transcribe audio, normalize text, write structured note to proposals_dir,
+        and optionally archive the source audio file.
+        """
+        audio_file = Path(audio_path).resolve()
+        if not audio_file.exists():
+            raise FileNotFoundError(f"Audio file not found: {audio_file}")
+
+        proposals_path = Path(proposals_dir).resolve()
+        proposals_path.mkdir(parents=True, exist_ok=True)
+
+        res = self.transcriber.transcribe(audio_file)
+        raw_text = res.text
+        cleaned_text = self.glossary.clean(raw_text)
+
+        title = self._generate_title(cleaned_text or raw_text)
+        timestamp = datetime.now(UTC)
+        slug = re.sub(r"[^\w-]", "-", title.lower()).strip("-")[:40] or "note"
+        filename = f"{timestamp.strftime('%Y%m%d_%H%M%S')}_{slug}.md"
+        output_file = proposals_path / filename
+
+        markdown_content = (
+            f"---\n"
+            f'title: "{title}"\n'
+            f'date: "{timestamp.isoformat()}"\n'
+            f'source_audio: "{audio_file.name}"\n'
+            f'status: "pending_review"\n'
+            f"tags:\n"
+            f'  - "voice-memo"\n'
+            f'  - "proposal"\n'
+            f"---\n\n"
+            f"# {title}\n\n"
+            f"## Cleaned Notes\n\n"
+            f"{cleaned_text}\n\n"
+            f"<details>\n"
+            f"<summary>Raw Transcript</summary>\n\n"
+            f"{raw_text}\n"
+            f"</details>\n"
+        )
+
+        output_file.write_text(markdown_content, encoding="utf-8")
+
+        whiskerwork_card = {
+            "title": title,
+            "category": "ideas_bin",
+            "status": "unread",
+            "pinned": True,
+            "source_file": str(output_file),
+            "timestamp": timestamp.isoformat(),
+        }
+
+        if archive_dir:
+            archive_path = Path(archive_dir).resolve()
+            archive_path.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(audio_file), str(archive_path / audio_file.name))
+
+        return VoiceMemoProposal(
+            id=slug,
+            title=title,
+            date=timestamp,
+            source_audio=audio_file.name,
+            cleaned_text=cleaned_text,
+            raw_transcript=raw_text,
+            proposal_file_path=output_file,
+            whiskerwork_card=whiskerwork_card,
+        )
+
+    def scan_inbox(
+        self,
+        inbox_dir: Path | str,
+        proposals_dir: Path | str,
+        archive_dir: Path | str | None = None,
+    ) -> list[VoiceMemoProposal]:
+        """
+        Scan inbox_dir for audio recordings and process all pending audio files into proposals.
+        """
+        inbox_path = Path(inbox_dir).resolve()
+        if not inbox_path.exists():
+            return []
+
+        proposals: list[VoiceMemoProposal] = []
+        for file in sorted(inbox_path.iterdir()):
+            if file.is_file() and file.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
+                proposal = self.process_audio(file, proposals_dir, archive_dir)
+                proposals.append(proposal)
+
+        return proposals
