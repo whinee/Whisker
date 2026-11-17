@@ -6,50 +6,19 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
+from ..db import sqlite_url, upgrade_head
+
 COUNT_THRESHOLD = 0.5
 DOWNLOAD_PLAY_COUNT = 3
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS tracks (
-    track_id TEXT PRIMARY KEY,
-    source TEXT NOT NULL,
-    title TEXT NOT NULL DEFAULT '',
-    artist TEXT NOT NULL DEFAULT '',
-    duration_s REAL NOT NULL DEFAULT 0,
-    play_count INTEGER NOT NULL DEFAULT 0,
-    liked INTEGER NOT NULL DEFAULT 0,
-    blacklisted INTEGER NOT NULL DEFAULT 0,
-    file_path TEXT
-);
-CREATE TABLE IF NOT EXISTS listens (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    track_id TEXT NOT NULL REFERENCES tracks(track_id),
-    listened_s REAL NOT NULL,
-    duration_s REAL NOT NULL,
-    skipped INTEGER NOT NULL,
-    thumbs_down INTEGER NOT NULL,
-    counted INTEGER NOT NULL,
-    created_at TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS sync_queue (
-    track_id TEXT PRIMARY KEY REFERENCES tracks(track_id),
-    file_path TEXT NOT NULL,
-    queued_at TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS disliked_tracks (
-    track_id TEXT PRIMARY KEY REFERENCES tracks(track_id),
-    created_at TEXT NOT NULL
-);
-"""
 
 
 class PlayTracker:
     """Stores listens, play counts, likes, blacklist and the sync queue."""
 
     def __init__(self, path: str | Path) -> None:
+        upgrade_head(sqlite_url(path))
         self._conn = sqlite3.connect(str(path))
         self._conn.row_factory = sqlite3.Row
-        self._conn.executescript(SCHEMA)
 
     def close(self) -> None:
         self._conn.close()

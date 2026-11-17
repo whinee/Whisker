@@ -1,6 +1,6 @@
 """SQLModel tables for the finance module (MariBank, subscriptions, cooling-off vault).
 
-Schema changes go through the Alembic tree in ``src/finance/migrations``. Never
+Schema changes go through the unified Alembic tree in ``alembic/``. Never
 create these tables with ad-hoc DDL.
 """
 

@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from alembic import command
 from alembic.config import Config
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.pool import StaticPool
 
-MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
+from alembic import command
+
+from ..db import ALEMBIC_DIR
 
 
 def make_engine(db_path: str | Path | None) -> Engine:
@@ -29,7 +30,7 @@ def make_engine(db_path: str | Path | None) -> Engine:
 def migrate(engine: Engine) -> None:
     """Upgrades the finance schema to head on the given engine."""
     cfg = Config()
-    cfg.set_main_option("script_location", str(MIGRATIONS_DIR))
+    cfg.set_main_option("script_location", str(ALEMBIC_DIR))
     with engine.begin() as connection:
         cfg.attributes["connection"] = connection
         command.upgrade(cfg, "head")

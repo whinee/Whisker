@@ -11,6 +11,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 
+from ..db import sqlite_url, upgrade_head
 from .models import (
     BubbledQuery,
     ChatMessage,
@@ -19,104 +20,6 @@ from .models import (
     KanbanCard,
     MemoryProposal,
     TaskNode,
-)
-
-SCHEMA_STATEMENTS: tuple[str, ...] = (
-    """
-    CREATE TABLE IF NOT EXISTS chat_sessions (
-        session_id TEXT PRIMARY KEY,
-        title TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        model TEXT NOT NULL,
-        metadata TEXT NOT NULL
-    );
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS chat_messages (
-        message_id TEXT PRIMARY KEY,
-        session_id TEXT NOT NULL REFERENCES chat_sessions(session_id) ON DELETE CASCADE,
-        role TEXT NOT NULL,
-        content TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        tokens INTEGER NOT NULL DEFAULT 0,
-        redacted INTEGER NOT NULL DEFAULT 0
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_chat_messages_session_id ON chat_messages(session_id);",
-    """
-    CREATE TABLE IF NOT EXISTS kanban_cards (
-        card_id TEXT PRIMARY KEY,
-        title TEXT NOT NULL,
-        description TEXT NOT NULL,
-        status TEXT NOT NULL,
-        priority TEXT NOT NULL,
-        assigned_tier TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        dependencies TEXT NOT NULL
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_kanban_cards_status ON kanban_cards(status);",
-    """
-    CREATE TABLE IF NOT EXISTS task_nodes (
-        node_id TEXT PRIMARY KEY,
-        card_id TEXT NOT NULL REFERENCES kanban_cards(card_id) ON DELETE CASCADE,
-        name TEXT NOT NULL,
-        status TEXT NOT NULL,
-        agent_assigned TEXT
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_task_nodes_card_id ON task_nodes(card_id);",
-    """
-    CREATE TABLE IF NOT EXISTS bubbled_queries (
-        query_id TEXT PRIMARY KEY,
-        root_problem TEXT NOT NULL,
-        status TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        resolved_at TEXT,
-        appeal_thoughts TEXT NOT NULL,
-        resolution TEXT
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_bubbled_queries_status ON bubbled_queries(status);",
-    """
-    CREATE TABLE IF NOT EXISTS memory_proposals (
-        proposal_id TEXT PRIMARY KEY,
-        source_chunk TEXT NOT NULL,
-        proposed_fact TEXT NOT NULL,
-        status TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        reviewed_at TEXT
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_memory_proposals_status ON memory_proposals(status);",
-    """
-    CREATE TABLE IF NOT EXISTS client_review_cards (
-        review_id TEXT PRIMARY KEY,
-        repo_name TEXT NOT NULL,
-        first_snapshot_at TEXT NOT NULL,
-        last_snapshot_at TEXT NOT NULL,
-        snapshot_count INTEGER NOT NULL,
-        contract_notes TEXT NOT NULL,
-        status TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        resolved_at TEXT,
-        last_action TEXT
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_client_review_cards_status ON client_review_cards(status);",
-    """
-    CREATE TABLE IF NOT EXISTS client_review_audit (
-        audit_id TEXT PRIMARY KEY,
-        repo_name TEXT NOT NULL,
-        action TEXT NOT NULL,
-        timestamp TEXT NOT NULL,
-        operator TEXT NOT NULL,
-        notes TEXT NOT NULL
-    );
-    """,
-    "CREATE INDEX IF NOT EXISTS idx_client_review_audit_repo ON client_review_audit(repo_name);",
 )
 
 
@@ -143,10 +46,8 @@ class Database:
             self._conn.execute("PRAGMA busy_timeout = 5000;")
 
     def init_db(self) -> None:
-        """Initialize database schema tables and indexes deterministically."""
-        with self._lock, self._conn:
-            for stmt in SCHEMA_STATEMENTS:
-                self._conn.execute(stmt)
+        """Upgrade the schema to Alembic head. Schema changes live in ``alembic/versions``."""
+        upgrade_head(sqlite_url(self.db_path))
 
     def close(self) -> None:
         """Close SQLite database connection."""

@@ -1,0 +1,119 @@
+"""Alembic environment for Whisker.
+
+Database URL comes from the ``DATABASE_URL`` environment variable, or from
+``sqlalchemy.url`` in ``alembic.ini`` when the variable is unset. Two drivers are
+supported:
+
+- ``postgresql+psycopg://...`` (primary, sync engine via psycopg v3)
+- ``sqlite+aiosqlite:///...`` (offline fallback, run through an async engine)
+
+A caller that already holds a connection can pass it through
+``config.attributes["connection"]``. The in-memory SQLite stores use this.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import importlib.util
+import os
+import sys
+from logging.config import fileConfig
+from pathlib import Path
+
+from sqlalchemy import Connection, create_engine, pool
+from sqlalchemy.ext.asyncio import create_async_engine
+from sqlmodel import SQLModel
+
+from alembic import context
+
+config = context.config
+
+# Load the table modules by file path. Importing them as packages runs
+# ``src/__init__.py``, which imports ``core/app.py``, which calls ``create_app()``
+# and re-enters this migration. Loading by path registers the tables on
+# ``SQLModel.metadata`` without that cycle.
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+for _rel in ("src/db/tables.py", "src/finance/models.py"):
+    _name = "_whisker_schema_" + _rel.replace("/", "_").removesuffix(".py")
+    if _name in sys.modules:
+        # Already registered on SQLModel.metadata. Re-executing it would redefine tables.
+        continue
+    _spec = importlib.util.spec_from_file_location(_name, _REPO_ROOT / _rel)
+    assert _spec is not None and _spec.loader is not None
+    _module = importlib.util.module_from_spec(_spec)
+    sys.modules[_name] = _module
+    _spec.loader.exec_module(_module)
+
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
+
+env_url = config.attributes.get("url") or os.environ.get("DATABASE_URL")
+if env_url:
+    # Escape "%" for configparser interpolation, so percent-encoded passwords survive.
+    config.set_main_option("sqlalchemy.url", str(env_url).replace("%", "%%"))
+
+target_metadata = SQLModel.metadata
+
+
+def _database_url() -> str:
+    url = config.get_main_option("sqlalchemy.url") or ""
+    if not url or url.startswith("driver://"):
+        raise RuntimeError(
+            "No database URL. Set DATABASE_URL to postgresql+psycopg://... "
+            "or sqlite+aiosqlite:///..."
+        )
+    return url
+
+
+def run_migrations_offline() -> None:
+    """Emit SQL for the migration chain without connecting."""
+    url = _database_url()
+    context.configure(
+        url=url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        render_as_batch=url.startswith("sqlite"),
+        dialect_opts={"paramstyle": "named"},
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def _do_run_migrations(connection: Connection) -> None:
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        render_as_batch=connection.dialect.name == "sqlite",
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+async def _run_async_migrations() -> None:
+    engine = create_async_engine(_database_url(), poolclass=pool.NullPool)
+    async with engine.connect() as connection:
+        await connection.run_sync(_do_run_migrations)
+    await engine.dispose()
+
+
+def run_migrations_online() -> None:
+    """Apply migrations to a live database."""
+    existing = config.attributes.get("connection")
+    if existing is not None:
+        _do_run_migrations(existing)
+        return
+
+    if _database_url().startswith("sqlite+aiosqlite"):
+        asyncio.run(_run_async_migrations())
+        return
+
+    engine = create_engine(_database_url(), poolclass=pool.NullPool)
+    with engine.connect() as connection:
+        _do_run_migrations(connection)
+    engine.dispose()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    run_migrations_online()
