@@ -1,0 +1,33 @@
+"""Deterministic sync engine: Git detection, Syncthing plan, conflicts, re-indexing."""
+
+from __future__ import annotations
+
+from .conflicts import (
+    TriagePlan,
+    build_triage_card,
+    conflict_path,
+    rename_conflict,
+    resolve_triage,
+    send_ntfy,
+)
+from .gitdetect import build_stignore_rules, find_git_repos, write_stignore
+from .hub import FolderSpec, Topology, plan_devices
+from .reindex import ReindexTracker, chunk_hash, split_chunks
+
+__all__ = [
+    "FolderSpec",
+    "ReindexTracker",
+    "Topology",
+    "TriagePlan",
+    "build_stignore_rules",
+    "build_triage_card",
+    "chunk_hash",
+    "conflict_path",
+    "find_git_repos",
+    "plan_devices",
+    "rename_conflict",
+    "resolve_triage",
+    "send_ntfy",
+    "split_chunks",
+    "write_stignore",
+]
