@@ -2,6 +2,9 @@
 # SEC-01 host 030 (ckn-omv-main VM). Filter prerouting priority -150 to catch traffic before DNAT.
 # Allowlist: NetBird 100.86.0.0/16 and LAN 10.0.0.0/24.
 
+table inet whisker
+delete table inet whisker
+
 table inet whisker {
 	set allowlist_v4 {
 		type ipv4_addr
