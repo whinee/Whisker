@@ -1,0 +1,13 @@
+[Unit]
+Description=Docker Builder Weekly Prune Service
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker builder prune -f --reserved-space 5GB
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

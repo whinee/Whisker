@@ -1,0 +1,10 @@
+# Komodo Docker Compose Override
+# Enforces WiredTiger cache constraints and memory limits
+
+services:
+  mongo:
+    command: --quiet --wiredTigerCacheSizeGB 1
+    deploy:
+      resources:
+        limits:
+          memory: 4G

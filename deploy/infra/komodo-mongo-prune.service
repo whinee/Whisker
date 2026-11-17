@@ -1,0 +1,15 @@
+[Unit]
+Description=Komodo MongoDB Storage Pruning, Capping, and Maintenance Service
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/komodo-mongo-prune.sh
+StandardOutput=journal
+StandardError=journal
+Nice=15
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

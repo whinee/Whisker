@@ -1,0 +1,9 @@
+{
+  "data-root": "/var/lib/docker",
+  "bip": "172.100.0.1/24",
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "10m",
+    "max-file": "3"
+  }
+}

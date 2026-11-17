@@ -1,0 +1,11 @@
+[Unit]
+Description=Docker Builder Weekly Prune Timer
+Requires=docker-builder-prune.service
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00
+RandomizedDelaySec=300
+Persistent=true
+
+[Install]
+WantedBy=timers.target
