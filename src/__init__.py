@@ -1,5 +1,11 @@
 """Whisker? I barely know 'er!"""
 
+from . import music
+from .clinical import (
+    ClinicalDatabase,
+    ClinicalService,
+    PsychiatristPacketGenerator,
+)
 from .config_pipeline import (
     deep_merge,
     ingest_directory,
@@ -24,13 +30,18 @@ __all__ = [
     "BubbledQuery",
     "ChatMessage",
     "ChatSession",
+    "ClinicalDatabase",
+    "ClinicalService",
     "Database",
     "KanbanCard",
     "MemoryProposal",
+    "PsychiatristPacketGenerator",
     "TaskNode",
     "create_app",
     "deep_merge",
+    "ide",
     "ingest_directory",
     "load_semantic_yaml",
     "merge_semantic_configs",
+    "music",
 ]
