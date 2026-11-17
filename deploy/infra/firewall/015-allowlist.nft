@@ -24,7 +24,7 @@ table inet whisker {
 
 		ip saddr @allowlist_v4 tcp dport { 22, 2222, 8000, 8120, 9120 } accept
 
-		tcp dport { 22, 2222, 8000, 8120, 9120, 139, 445, 2049, 111 } drop
-		udp dport { 111, 2049 } drop
+		iifname "eth0" tcp dport { 22, 2222, 8000, 8120, 9120, 139, 445, 2049, 111 } drop
+		iifname "eth0" udp dport { 111, 2049 } drop
 	}
 }

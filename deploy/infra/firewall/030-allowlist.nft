@@ -15,7 +15,7 @@ table inet whisker {
 	chain prerouting {
 		type filter hook prerouting priority -150; policy accept;
 
-		ip saddr != @allowlist_v4 tcp dport { 22, 2222, 8120, 139, 445, 2049, 111 } drop
-		ip saddr != @allowlist_v4 udp dport { 111, 2049 } drop
+		iifname "ens18" ip saddr != @allowlist_v4 tcp dport { 22, 2222, 8120, 139, 445, 2049, 111 } drop
+		iifname "ens18" ip saddr != @allowlist_v4 udp dport { 111, 2049 } drop
 	}
 }
