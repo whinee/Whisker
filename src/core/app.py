@@ -500,7 +500,13 @@ async def review_memory_proposal(
     payload: MemoryProposalReview,
     db: DbDep,
 ) -> MemoryProposal:
-    target_status = payload.target_status
+    try:
+        target_status = payload.target_status
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
     updated = await db.review_memory_proposal(proposal_id, target_status)
     if updated is None:
         raise HTTPException(
@@ -867,19 +873,15 @@ def create_app(
         else (Path(env_ai_root).expanduser().resolve() if env_ai_root else None)
     )
 
-    @app_instance.exception_handler(ValueError)
-    async def handle_value_error(request: Request, exc: ValueError) -> JSONResponse:
-        return JSONResponse(
-            status_code=status.HTTP_400_BAD_REQUEST, content={"detail": str(exc)}
-        )
-
     app_instance.include_router(chat_router)
     app_instance.include_router(work_router)
     app_instance.include_router(backup_router)
     app_instance.include_router(proposals_router)
     app_instance.include_router(music_router)
-    app_instance.include_router(sync_router)
-    app_instance.include_router(clinical_router)
+    # Sync and clinical routers carry their own identity checks, but the core API key and
+    # system boundary gates must also apply to them when mounted on the core app.
+    app_instance.include_router(sync_router, dependencies=AuthDeps)
+    app_instance.include_router(clinical_router, dependencies=AuthDeps)
     app_instance.include_router(system_router)
 
     return app_instance

@@ -6,6 +6,7 @@ coroutine when awaited and run synchronously otherwise, so sync callers keep wor
 
 from __future__ import annotations
 
+import math
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -38,11 +39,13 @@ class PlayTracker:
         artist: str = "",
         duration_s: float = 0.0,
     ) -> None:
+        clean_duration = float(duration_s) if math.isfinite(duration_s) and duration_s >= 0 else 0.0
         async with self._manager.begin() as tx:
             await tx.execute(
-                "INSERT OR IGNORE INTO tracks (track_id, source, title, artist, duration_s)"
-                " VALUES (?, ?, ?, ?, ?)",
-                (track_id, source, title, artist, duration_s),
+                "INSERT INTO tracks (track_id, source, title, artist, duration_s)"
+                " VALUES (?, ?, ?, ?, ?)"
+                " ON CONFLICT (track_id) DO NOTHING",
+                (track_id, source, title, artist, clean_duration),
             )
 
     def ensure_track(
@@ -89,7 +92,10 @@ class PlayTracker:
         artist: str = "",
     ) -> bool:
         """Log a listen. Returns True when it counts toward play_count."""
-        await self.a_ensure_track(track_id, source, title, artist, duration_s)
+        clean_duration = float(duration_s) if math.isfinite(duration_s) and duration_s >= 0 else 0.0
+        clean_listened = float(listened_s) if math.isfinite(listened_s) and listened_s >= 0 else 0.0
+
+        await self.a_ensure_track(track_id, source, title, artist, clean_duration)
         track = await self.a_get_track(track_id)
         assert track is not None
         counted = (
@@ -97,8 +103,8 @@ class PlayTracker:
             and not thumbs_down
             and not track["blacklisted"]
             and not await self.a_is_disliked(track_id)
-            and duration_s > 0
-            and listened_s >= COUNT_THRESHOLD * duration_s
+            and clean_duration > 0
+            and clean_listened >= COUNT_THRESHOLD * clean_duration
         )
         async with self._manager.begin() as tx:
             await tx.execute(
@@ -106,8 +112,8 @@ class PlayTracker:
                 " thumbs_down, counted, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (
                     track_id,
-                    listened_s,
-                    duration_s,
+                    clean_listened,
+                    clean_duration,
                     int(skipped),
                     int(thumbs_down),
                     int(counted),
@@ -176,8 +182,9 @@ class PlayTracker:
                 "UPDATE tracks SET file_path = ? WHERE track_id = ?", (file_path, track_id)
             )
             await tx.execute(
-                "INSERT OR REPLACE INTO sync_queue (track_id, file_path, queued_at)"
-                " VALUES (?, ?, ?)",
+                "INSERT INTO sync_queue (track_id, file_path, queued_at)"
+                " VALUES (?, ?, ?)"
+                " ON CONFLICT (track_id) DO UPDATE SET file_path = excluded.file_path, queued_at = excluded.queued_at",
                 (track_id, file_path, now),
             )
 
@@ -202,7 +209,8 @@ class PlayTracker:
             )
             await tx.execute("DELETE FROM sync_queue WHERE track_id = ?", (track_id,))
             await tx.execute(
-                "INSERT OR REPLACE INTO disliked_tracks (track_id, created_at) VALUES (?, ?)",
+                "INSERT INTO disliked_tracks (track_id, created_at) VALUES (?, ?)"
+                " ON CONFLICT (track_id) DO UPDATE SET created_at = excluded.created_at",
                 (track_id, now),
             )
         return str(old_file) if old_file else None

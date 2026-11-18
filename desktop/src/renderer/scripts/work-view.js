@@ -11,6 +11,20 @@
 // Substring of the 403 detail returned when cross-system access needs a session override (src/privacy.py).
 const BOUNDARY_OVERRIDE_TOKEN = 'override_until_session_close';
 
+const BoundaryState = Object.freeze({
+  NORMAL: 'normal',
+  GATED: 'gated',
+  OVERRIDDEN: 'overridden',
+  DISMISSED: 'dismissed',
+});
+
+const TriageTier = Object.freeze({
+  ALL: 'all',
+  HIGH_DOPAMINE: 'high_dopamine',
+  STEADY: 'steady',
+  LOW_ENERGY: 'low_energy',
+});
+
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str)
@@ -32,13 +46,12 @@ class WorkViewController {
     this.clientReviews = [];
     this.backupThrottleMode = 'on';
 
-    // Tri-System boundary banner state (REQ-PRIV-01)
-    this.boundaryGated = false;
-    this.boundaryBannerDismissed = false;
+    // Tri-System boundary state machine (REQ-PRIV-01, DT-09)
+    this.boundaryState = BoundaryState.NORMAL;
     this.boundaryError = null;
 
     // 5-Minute Triage Bulletin state (High-Dopamine, Steady, Low-Energy)
-    this.selectedEnergyTier = 'all'; // 'all', 'high_dopamine', 'steady', 'low_energy'
+    this.selectedEnergyTier = TriageTier.ALL;
     this.singleMicroTriageActive = false;
     this.singleMicroTriageIndex = 0;
     this.activeTimerTaskId = null;
@@ -53,10 +66,30 @@ class WorkViewController {
     this.pollingInterval = null;
   }
 
+  get boundaryGated() {
+    return this.boundaryState === BoundaryState.GATED;
+  }
+
+  set boundaryGated(val) {
+    this.boundaryState = val ? BoundaryState.GATED : BoundaryState.NORMAL;
+  }
+
+  get boundaryBannerDismissed() {
+    return this.boundaryState === BoundaryState.DISMISSED;
+  }
+
+  set boundaryBannerDismissed(val) {
+    if (val) {
+      this.boundaryState = BoundaryState.DISMISSED;
+    } else if (this.boundaryState === BoundaryState.DISMISSED) {
+      this.boundaryState = BoundaryState.GATED;
+    }
+  }
+
   async init() {
-    await this.refreshAll();
+    await this.refreshAll(false);
     if (!this.pollingInterval && typeof setInterval !== 'undefined') {
-      this.pollingInterval = setInterval(() => this.refreshAll(), 5000);
+      this.pollingInterval = setInterval(() => this.refreshAll(true), 5000);
     }
   }
 
@@ -81,8 +114,7 @@ class WorkViewController {
   noteApiError(err) {
     const message = err && err.message ? String(err.message) : String(err || '');
     if (message.includes(BOUNDARY_OVERRIDE_TOKEN)) {
-      this.boundaryGated = true;
-      this.boundaryBannerDismissed = false;
+      this.boundaryState = BoundaryState.GATED;
     }
   }
 
@@ -90,22 +122,58 @@ class WorkViewController {
     if (!this.api || !this.api.system || !this.api.system.setBoundaryOverride) return;
     try {
       await this.api.system.setBoundaryOverride(true);
-      this.boundaryGated = false;
-      this.boundaryBannerDismissed = false;
+      this.boundaryState = BoundaryState.OVERRIDDEN;
       this.boundaryError = null;
     } catch (err) {
       this.boundaryError = `Authorization failed: ${err && err.message ? err.message : err}`;
     }
-    await this.refreshAll();
+    await this.refreshAll(false);
   }
 
   dismissBoundaryBanner() {
-    this.boundaryBannerDismissed = true;
+    this.boundaryState = BoundaryState.DISMISSED;
     this.render();
   }
 
-  async refreshAll() {
+  async refreshAll(isPolling = false) {
     if (!this.api) return;
+
+    // Prevent destructive innerHTML re-rendering while user has active input focus or modal open (DT-09)
+    if (isPolling && typeof document !== 'undefined') {
+      const activeEl = document.activeElement;
+      const isInputActive = activeEl && (
+        activeEl.tagName === 'INPUT' ||
+        activeEl.tagName === 'TEXTAREA' ||
+        activeEl.tagName === 'SELECT' ||
+        activeEl.isContentEditable ||
+        (this.container && typeof this.container.contains === 'function' && this.container.contains(activeEl))
+      );
+      const isModalOpen = this.activeModal !== null || Boolean(document.getElementById('proposalsModal'));
+
+      if (isInputActive || isModalOpen) {
+        try {
+          const [throttleRes, tasksRes, bubbledRes, proposalsRes, reviewsRes, proposalFilesRes] = await Promise.allSettled([
+            this.api.backup && this.api.backup.getThrottle ? this.api.backup.getThrottle() : Promise.resolve({ mode: 'on' }),
+            this.api.work && this.api.work.listTasks ? this.api.work.listTasks() : Promise.resolve([]),
+            this.api.work && this.api.work.listBubbled ? this.api.work.listBubbled() : Promise.resolve([]),
+            this.api.work && this.api.work.listProposals ? this.api.work.listProposals('quarantined') : Promise.resolve([]),
+            this.api.work && this.api.work.listClientReviews ? this.api.work.listClientReviews() : Promise.resolve([]),
+            this.api.work && this.api.work.listProposalFiles ? this.api.work.listProposalFiles() : Promise.resolve([]),
+          ]);
+          if (throttleRes.status === 'fulfilled' && throttleRes.value) {
+            this.backupThrottleMode = throttleRes.value.mode || 'on';
+            this.updateThrottleUi();
+          }
+          if (tasksRes.status === 'fulfilled') this.tasks = Array.isArray(tasksRes.value) ? tasksRes.value : [];
+          if (bubbledRes.status === 'fulfilled') this.bubbledQueries = Array.isArray(bubbledRes.value) ? bubbledRes.value : [];
+          if (proposalsRes.status === 'fulfilled') this.proposals = Array.isArray(proposalsRes.value) ? proposalsRes.value : [];
+          if (reviewsRes.status === 'fulfilled') this.clientReviews = Array.isArray(reviewsRes.value) ? reviewsRes.value : [];
+          if (proposalFilesRes.status === 'fulfilled') this.proposalFiles = Array.isArray(proposalFilesRes.value) ? proposalFilesRes.value : [];
+        } catch (_) {}
+        return;
+      }
+    }
+
     try {
       const [throttleRes, tasksRes, bubbledRes, proposalsRes, reviewsRes, proposalFilesRes] = await Promise.allSettled([
         this.api.backup && this.api.backup.getThrottle ? this.api.backup.getThrottle() : Promise.resolve({ mode: 'on' }),
@@ -308,6 +376,9 @@ class WorkViewController {
 
   render() {
     if (!this.container) return;
+
+    // Remember the focused control so the innerHTML rewrite does not drop focus (DT-09)
+    const focusState = this.captureFocus();
 
     // 1. Map tasks into the 5 binding Kanban columns
     const columns = {
@@ -832,6 +903,31 @@ class WorkViewController {
     `;
 
     this.bindEvents();
+    this.restoreFocus(focusState);
+  }
+
+  captureFocus() {
+    if (typeof document === 'undefined' || !this.container) return null;
+    const el = document.activeElement;
+    if (!el || !el.id || !this.container.contains(el)) return null;
+    const hasSelection = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA';
+    return {
+      id: el.id,
+      selectionStart: hasSelection ? el.selectionStart : null,
+      selectionEnd: hasSelection ? el.selectionEnd : null,
+    };
+  }
+
+  restoreFocus(state) {
+    if (!state || typeof document === 'undefined') return;
+    const el = document.getElementById(state.id);
+    if (!el || typeof el.focus !== 'function') return;
+    el.focus();
+    if (state.selectionStart !== null && typeof el.setSelectionRange === 'function') {
+      try {
+        el.setSelectionRange(state.selectionStart, state.selectionEnd);
+      } catch (_) {}
+    }
   }
 
   renderFinanceSection() {

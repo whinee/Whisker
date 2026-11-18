@@ -47,6 +47,12 @@ class EffectsSwitcher:
     headphone_markers: tuple[str, ...]
     runner: Runner = default_runner
     _manual: OutputKind | None = None
+    _last_sink: str | None = None
+
+    @property
+    def is_manual(self) -> bool:
+        """Return True if a manual override is active."""
+        return self._manual is not None
 
     def default_sink(self) -> str | None:
         result = self.runner(["pactl", "get-default-sink"])
@@ -71,7 +77,21 @@ class EffectsSwitcher:
     def on_sink_changed(self) -> bool:
         """Call when the default sink changes. Drops any manual override first."""
         self._manual = None
+        self._last_sink = self.default_sink()
         return self.apply()
+
+    def reset_manual(self) -> bool:
+        """Clear manual override and restore detected output preset."""
+        self._manual = None
+        return self.apply()
+
+    def sync_sink(self) -> bool:
+        """Poll the default sink and trigger on_sink_changed() if the physical sink changed."""
+        current = self.default_sink()
+        if current != self._last_sink:
+            self._last_sink = current
+            return self.on_sink_changed()
+        return False
 
     def toggle(self) -> OutputKind:
         """Manual override: flip to the other output kind and load its preset."""
@@ -83,6 +103,33 @@ class EffectsSwitcher:
         self._manual = other
         self.apply()
         return other
+
+    def listen_pactl_events(
+        self,
+        on_change: Callable[[str | None], None] | None = None,
+    ) -> None:
+        """Listen for PipeWire/PulseAudio sink change events via pactl subscribe.
+
+        Falls back cleanly if pactl is not installed or unavailable.
+        """
+        try:
+            with subprocess.Popen(
+                ["pactl", "subscribe"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+            ) as proc:
+                if proc.stdout is None:
+                    return
+                for line in proc.stdout:
+                    if (
+                        ("sink" in line.lower() or "server" in line.lower())
+                        and self.sync_sink()
+                        and on_change
+                    ):
+                        on_change(self.default_sink())
+        except (FileNotFoundError, OSError):
+            return
 
 
 def get_effects_switcher(

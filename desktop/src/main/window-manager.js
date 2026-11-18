@@ -119,7 +119,7 @@ class WindowManager {
         preload: this.preloadPath,
         contextIsolation: true,
         nodeIntegration: false,
-        sandbox: false,
+        sandbox: true,
         webviewTag: true,
       },
     });
@@ -174,7 +174,7 @@ class WindowManager {
         preload: this.preloadPath,
         contextIsolation: true,
         nodeIntegration: false,
-        sandbox: false,
+        sandbox: true,
         webviewTag: true,
       },
       ...customOptions,

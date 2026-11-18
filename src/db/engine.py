@@ -36,11 +36,18 @@ ASYNC_SQLITE_PREFIX = "sqlite+aiosqlite:///"
 def normalize_url(url: str) -> str:
     """Return the canonical URL: ``postgresql+psycopg://...`` or ``sqlite:///<file>``.
 
-    ``sqlite+aiosqlite:///`` is accepted and mapped to ``sqlite:///``. The async engine
-    adds the driver itself.
+    ``sqlite+aiosqlite:///`` is accepted and mapped to ``sqlite:///``. Standard
+    ``postgresql://``, ``postgres://``, and ``postgresql+asyncpg://`` prefixes are
+    normalized to ``postgresql+psycopg://``.
     """
     if url.startswith(ASYNC_SQLITE_PREFIX):
         url = SQLITE_PREFIX + url[len(ASYNC_SQLITE_PREFIX) :]
+    elif url.startswith("postgresql+asyncpg://"):
+        url = POSTGRES_PREFIX + url[len("postgresql+asyncpg://") :]
+    elif url.startswith("postgresql://"):
+        url = POSTGRES_PREFIX + url[len("postgresql://") :]
+    elif url.startswith("postgres://"):
+        url = POSTGRES_PREFIX + url[len("postgres://") :]
     if url.startswith((POSTGRES_PREFIX, SQLITE_PREFIX)):
         return url
     raise ValueError(f"{URL_ENV} must start with '{POSTGRES_PREFIX}' or '{SQLITE_PREFIX}'")
@@ -112,18 +119,106 @@ def ensure_schema(url: str) -> None:
 
 
 def _named(sql: str, params: Sequence[Any] | Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
-    """Turn ``?`` placeholders into named binds so ``text()`` runs them on every driver."""
+    """Turn ``?`` placeholders into named binds so ``text()`` runs them on every driver.
+
+    Leaves string literals, comments, and postgres operators (??, ?|, ?&) untouched.
+    """
     if isinstance(params, Mapping):
         return sql, dict(params)
-    parts = sql.split("?")
-    if len(parts) - 1 != len(params):
-        raise ValueError(f"expected {len(parts) - 1} parameters, got {len(params)}")
-    out = [parts[0]]
+    out: list[str] = []
     binds: dict[str, Any] = {}
-    for index, part in enumerate(parts[1:]):
-        name = f"p{index}"
-        out.append(f":{name}{part}")
-        binds[name] = params[index]
+    param_idx = 0
+    i = 0
+    n = len(sql)
+    in_single = False
+    in_double = False
+    in_line_comment = False
+    in_block_comment = False
+
+    while i < n:
+        c = sql[i]
+        c2 = sql[i : i + 2]
+
+        if in_line_comment:
+            out.append(c)
+            if c == "\n":
+                in_line_comment = False
+            i += 1
+            continue
+
+        if in_block_comment:
+            out.append(c)
+            if c2 == "*/":
+                out.append("/")
+                in_block_comment = False
+                i += 2
+                continue
+            i += 1
+            continue
+
+        if in_single:
+            out.append(c)
+            if c == "'":
+                if i + 1 < n and sql[i + 1] == "'":
+                    out.append(sql[i + 1])
+                    i += 2
+                    continue
+                in_single = False
+            i += 1
+            continue
+
+        if in_double:
+            out.append(c)
+            if c == '"':
+                if i + 1 < n and sql[i + 1] == '"':
+                    out.append(sql[i + 1])
+                    i += 2
+                    continue
+                in_double = False
+            i += 1
+            continue
+
+        if c2 == "--":
+            in_line_comment = True
+            out.append(c2)
+            i += 2
+            continue
+        if c2 == "/*":
+            in_block_comment = True
+            out.append(c2)
+            i += 2
+            continue
+
+        if c == "'":
+            in_single = True
+            out.append(c)
+            i += 1
+            continue
+        if c == '"':
+            in_double = True
+            out.append(c)
+            i += 1
+            continue
+
+        if c == "?":
+            if i + 1 < n and sql[i + 1] in ("?", "|", "&"):
+                out.append(sql[i : i + 2])
+                i += 2
+                continue
+            name = f"p{param_idx}"
+            out.append(f":{name}")
+            if param_idx < len(params):
+                binds[name] = params[param_idx]
+            param_idx += 1
+            i += 1
+            continue
+
+        out.append(c)
+        i += 1
+
+    if param_idx != len(params):
+        raise ValueError(f"expected {param_idx} parameters, got {len(params)}")
+
     return "".join(out), binds
 
 
@@ -247,6 +342,8 @@ def is_caller_awaiting() -> bool:
     ``BEFORE_ASYNC_WITH`` means the result is awaited.
     """
     try:
+        if not hasattr(sys, "_getframe"):
+            return False
         frame = sys._getframe(2)
         instructions = list(dis.get_instructions(frame.f_code))
         for index, instr in enumerate(instructions):
@@ -254,8 +351,8 @@ def is_caller_awaiting() -> bool:
                 if index + 1 < len(instructions):
                     return instructions[index + 1].opname in ("GET_AWAITABLE", "BEFORE_ASYNC_WITH")
                 break
-    except (ValueError, AttributeError):
-        pass
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return False
     return False
 
 

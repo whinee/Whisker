@@ -8,7 +8,9 @@ and every read and write is scoped to that ``user_id``.
 from __future__ import annotations
 
 import csv
+import hmac
 import io
+import re
 import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -42,13 +44,31 @@ def attach_clinical(app: FastAPI, db_path: str | Path = ":memory:") -> ClinicalS
     return service
 
 
+_OIDC_SUB_PATTERN = re.compile(r"^[a-zA-Z0-9_\-\.@+]{1,256}$")
+
+
 def get_current_user(
+    request: Request,
     x_authentik_sub: Annotated[str | None, Header(alias="X-Authentik-Sub")] = None,
+    authorization: Annotated[str | None, Header()] = None,
 ) -> str:
-    """Return the Authentik subject of the caller. Fails closed with 401 when the gateway header is missing."""
+    """Return the validated Authentik subject of the caller. Fails closed with 401 when the gateway header is missing or invalid."""
     user_id = (x_authentik_sub or "").strip()
     if not user_id:
         raise HTTPException(status_code=401, detail="Missing Authentik user identity (X-Authentik-Sub)")
+
+    if not _OIDC_SUB_PATTERN.match(user_id):
+        raise HTTPException(status_code=401, detail="Invalid Authentik user identity (X-Authentik-Sub)")
+
+    app_state = getattr(getattr(request, "app", None), "state", None)
+    expected_key = getattr(app_state, "api_key", None) if app_state else None
+    if expected_key and authorization:
+        if not authorization.startswith("Bearer "):
+            raise HTTPException(status_code=401, detail="Missing or malformed bearer token")
+        token = authorization.removeprefix("Bearer ").strip()
+        if not hmac.compare_digest(token, expected_key):
+            raise HTTPException(status_code=401, detail="Invalid bearer token")
+
     return user_id
 
 

@@ -7,6 +7,7 @@ try {
       fromPartition: () => ({
         setUserAgent: () => {},
         webRequest: { onHeadersReceived: () => {} },
+        setPermissionRequestHandler: () => {},
       }),
     },
   };
@@ -76,6 +77,7 @@ const COMMS_SERVICES = {
  */
 const DISCORD_CUSTOM_CSS = `
 :root {
+  --color-blurple-brand: #3b3fa8 !important;
   --background-primary: #191a28 !important;
   --background-secondary: #161724 !important;
   --background-secondary-alt: #12131f !important;
@@ -152,6 +154,10 @@ a, [class*="anchor_"] {
  * on the document root, not full theme replacements.
  */
 const PASTEL_BASE_CSS = `
+:root {
+  --color-blurple-brand: #3b3fa8 !important;
+}
+
 html, body {
   background-color: #191a28 !important;
   color: #e4e1ee !important;
@@ -195,18 +201,40 @@ function setupCommsPartitions() {
       'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
     );
 
+    // Restrict permissions on third-party comms sessions (deny camera, microphone, geolocation, midi)
+    if (typeof sess.setPermissionRequestHandler === 'function') {
+      sess.setPermissionRequestHandler((webContents, permission, callback) => {
+        const allowedPermissions = ['notifications'];
+        callback(allowedPermissions.includes(permission));
+      });
+    }
+
     // Handle Discord CSS injection if enabled
     if (svc.customCssEnabled) {
-      sess.webRequest.onHeadersReceived((details, callback) => {
-        // Relax strict CSP style-src so custom CSS injects reliably
-        const responseHeaders = { ...details.responseHeaders };
-        if (responseHeaders['content-security-policy']) {
-          responseHeaders['content-security-policy'] = responseHeaders['content-security-policy'].map((csp) =>
-            csp.replace(/style-src /g, "style-src 'unsafe-inline' ")
+      if (sess.webRequest && typeof sess.webRequest.onHeadersReceived === 'function') {
+        sess.webRequest.onHeadersReceived((details, callback) => {
+          // Relax strict CSP style-src and style-src-elem so custom CSS injects reliably
+          const responseHeaders = { ...details.responseHeaders };
+          const cspKey = Object.keys(responseHeaders).find(
+            (k) => k.toLowerCase() === 'content-security-policy'
           );
-        }
-        callback({ responseHeaders });
-      });
+          if (cspKey && Array.isArray(responseHeaders[cspKey])) {
+            responseHeaders[cspKey] = responseHeaders[cspKey].map((csp) => {
+              let modified = csp;
+              if (/style-src\s+/i.test(modified)) {
+                modified = modified.replace(/style-src\s+/gi, "style-src 'unsafe-inline' ");
+              } else if (/default-src\s+/i.test(modified)) {
+                modified = modified.replace(/default-src\s+/gi, "default-src 'unsafe-inline' ");
+              }
+              if (/style-src-elem\s+/i.test(modified)) {
+                modified = modified.replace(/style-src-elem\s+/gi, "style-src-elem 'unsafe-inline' ");
+              }
+              return modified;
+            });
+          }
+          callback({ responseHeaders });
+        });
+      }
     }
   }
 }

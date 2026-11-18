@@ -1,7 +1,11 @@
-const { spawn, execSync } = require('node:child_process');
+const { spawn, exec } = require('node:child_process');
+const { promisify } = require('node:util');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
+
+const execAsync = promisify(exec);
 
 /**
  * IdeServerManager supervises the local openvscode-server or Code-OSS instance bound to 127.0.0.1.
@@ -11,6 +15,7 @@ class IdeServerManager {
   constructor(options = {}) {
     this.port = options.port || parseInt(process.env.WHISKER_IDE_PORT || '9888', 10);
     this.host = '127.0.0.1';
+    this.connectionToken = options.connectionToken || crypto.randomBytes(16).toString('hex');
     this.process = null;
     this.workspacePath = options.workspacePath || process.cwd();
     this.binaryPath = this.detectBinary();
@@ -19,7 +24,8 @@ class IdeServerManager {
   }
 
   /**
-   * Discovers available openvscode-server, code-server, or Code-OSS executable on the host system.
+   * Discovers available openvscode-server, code-server, or Code-OSS executable on the host system
+   * without blocking synchronous shell execution.
    */
   detectBinary() {
     const candidates = [
@@ -39,19 +45,22 @@ class IdeServerManager {
       }
     }
 
-    // Fall back to PATH search
-    try {
-      const out = execSync('which openvscode-server || which code-server || true', { encoding: 'utf-8' }).trim();
-      if (out && fs.existsSync(out)) {
-        return out;
+    // Direct PATH inspection without spawning shell sub-processes
+    const pathDirs = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
+    for (const dir of pathDirs) {
+      for (const bin of ['openvscode-server', 'code-server']) {
+        const full = path.join(dir, bin);
+        if (fs.existsSync(full)) {
+          return full;
+        }
       }
-    } catch (_) {}
+    }
 
     return 'openvscode-server';
   }
 
   /**
-   * Resolves terminal and workbench environment by inheriting active direnv exports and uv virtualenv.
+   * Synchronously builds base environment with virtualenv and binary paths.
    */
   resolveEnvironment(targetWorkspace) {
     const baseEnv = { ...process.env };
@@ -68,15 +77,32 @@ class IdeServerManager {
       }
     }
 
-    // Inherit direnv environment if .envrc is present in workspace
+    // Ensure user local binaries are available for uv, just, python
+    const home = process.env.HOME || '';
+    const extraPaths = [path.join(home, '.local/bin'), path.join(home, '.cargo/bin')].filter((p) => fs.existsSync(p));
+    if (extraPaths.length > 0) {
+      baseEnv.PATH = `${extraPaths.join(':')}:${baseEnv.PATH || ''}`;
+    }
+
+    return baseEnv;
+  }
+
+  /**
+   * Asynchronously inherits direnv exports to prevent blocking the Electron main thread.
+   */
+  async resolveEnvironmentAsync(targetWorkspace) {
+    const baseEnv = this.resolveEnvironment(targetWorkspace);
+    const workspace = targetWorkspace || this.workspacePath;
+
     const envrcPath = path.join(workspace, '.envrc');
     if (fs.existsSync(envrcPath)) {
       try {
-        const direnvOut = execSync('direnv export json 2>/dev/null || true', {
+        const { stdout } = await execAsync('direnv export json 2>/dev/null || true', {
           cwd: workspace,
           encoding: 'utf-8',
           timeout: 3000,
-        }).trim();
+        });
+        const direnvOut = (stdout || '').trim();
         if (direnvOut) {
           const parsed = JSON.parse(direnvOut);
           Object.assign(baseEnv, parsed);
@@ -84,13 +110,6 @@ class IdeServerManager {
       } catch (_) {
         // Continue with base environment if direnv is not allowed or timed out
       }
-    }
-
-    // Ensure user local binaries are available for uv, just, python
-    const home = process.env.HOME || '';
-    const extraPaths = [path.join(home, '.local/bin'), path.join(home, '.cargo/bin')].filter((p) => fs.existsSync(p));
-    if (extraPaths.length > 0) {
-      baseEnv.PATH = `${extraPaths.join(':')}:${baseEnv.PATH || ''}`;
     }
 
     return baseEnv;
@@ -108,13 +127,14 @@ class IdeServerManager {
       this.workspacePath = workspacePath;
     }
 
-    const env = this.resolveEnvironment(this.workspacePath);
+    const env = await this.resolveEnvironmentAsync(this.workspacePath);
     const args = [
       '--host',
       this.host,
       '--port',
       String(this.port),
-      '--without-connection-token',
+      '--connection-token',
+      this.connectionToken,
       '--telemetry-level',
       'off',
       this.workspacePath,
@@ -203,16 +223,18 @@ class IdeServerManager {
    */
   getStatus() {
     const encodedFolder = encodeURIComponent(this.workspacePath);
+    const tokenParam = this.connectionToken ? `&tkn=${encodeURIComponent(this.connectionToken)}` : '';
     return {
       status: this.status,
       host: this.host,
       port: this.port,
-      url: `http://${this.host}:${this.port}/?folder=${encodedFolder}`,
+      url: `http://${this.host}:${this.port}/?folder=${encodedFolder}${tokenParam}`,
       workspacePath: this.workspacePath,
       binaryPath: this.binaryPath,
       lastError: this.lastError,
       hasVenv: fs.existsSync(path.join(this.workspacePath, '.venv')),
       hasDirenv: fs.existsSync(path.join(this.workspacePath, '.envrc')),
+      connectionToken: this.connectionToken,
     };
   }
 }

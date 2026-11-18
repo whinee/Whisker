@@ -108,7 +108,7 @@ def test_build_command_strips_intro_outro_and_embeds_flac(tmp_path: Path) -> Non
     assert argv[argv.index("--audio-format") + 1] == "flac"
     assert "--embed-metadata" in argv
     assert "--embed-thumbnail" in argv
-    assert argv[argv.index("--sponsorblock-remove") + 1] == "intro,outro"
+    assert argv[argv.index("--sponsorblock-remove") + 1] == "intro,outro,music_offtopic"
     assert argv[-1] == "https://example.invalid/w"
 
 
@@ -229,10 +229,10 @@ def test_build_sync_to_205_command(tmp_path: Path) -> None:
     assert argv_rsync[0] == "rsync"
     assert argv_rsync[1] == "-avz"
     assert argv_rsync[2] == str(flac_file)
-    assert "tapas-aoi-neko.local:/storage/emulated/0/Music/" in argv_rsync[3]
+    assert "tapas-aoi-neko.local:/storage/emulated/0/systems/Music/" in argv_rsync[3]
 
     argv_adb = build_sync_to_205_command(flac_file, method="adb")
-    assert argv_adb == ["adb", "push", str(flac_file), "/storage/emulated/0/Music/"]
+    assert argv_adb == ["adb", "push", str(flac_file), "/storage/emulated/0/systems/Music/"]
 
 
 def test_sync_to_205_runner(tmp_path: Path) -> None:
@@ -251,10 +251,18 @@ def test_sync_to_205_runner(tmp_path: Path) -> None:
 
 def test_build_purge_from_205_command() -> None:
     argv_ssh = build_purge_from_205_command("track123")
-    assert argv_ssh == ["ssh", "tapas-aoi-neko.local", "rm -f /storage/emulated/0/Music/track123.flac"]
+    assert argv_ssh == [
+        "ssh",
+        "-o",
+        "ConnectTimeout=5",
+        "-o",
+        "BatchMode=yes",
+        "tapas-aoi-neko.local",
+        "rm -f /storage/emulated/0/systems/Music/track123.flac",
+    ]
 
     argv_adb = build_purge_from_205_command("track123", method="adb")
-    assert argv_adb == ["adb", "shell", "rm", "-f", "/storage/emulated/0/Music/track123.flac"]
+    assert argv_adb == ["adb", "shell", "rm", "-f", "/storage/emulated/0/systems/Music/track123.flac"]
 
 
 def test_purge_from_205_runner() -> None:

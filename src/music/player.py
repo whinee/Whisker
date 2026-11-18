@@ -30,6 +30,7 @@ class NowPlaying:
     duration_s: float
     position_s: float
     status: str
+    url: str = ""
 
 
 class PlayerCtl:
@@ -111,14 +112,18 @@ class PlayerCtl:
 
     def now_playing(self) -> NowPlaying | None:
         """Read metadata for the active player. Returns None when nothing plays."""
-        fmt = "{{playerName}}\t{{mpris:trackid}}\t{{title}}\t{{artist}}\t{{mpris:length}}\t{{position}}\t{{status}}"
+        fmt = "{{playerName}}\t{{mpris:trackid}}\t{{title}}\t{{artist}}\t{{mpris:length}}\t{{position}}\t{{status}}\t{{xesam:url}}"
         raw = self._text("metadata", "--format", fmt)
         if not raw:
             return None
         parts = raw.split("\t")
-        if len(parts) != 7:
+        url = ""
+        if len(parts) == 8:
+            player, track_id, title, artist, length_us, position_us, status, url = parts
+        elif len(parts) == 7:
+            player, track_id, title, artist, length_us, position_us, status = parts
+        else:
             return None
-        player, track_id, title, artist, length_us, position_us, status = parts
         return NowPlaying(
             player=player,
             track_id=track_id,
@@ -127,6 +132,7 @@ class PlayerCtl:
             duration_s=_micro_to_s(length_us),
             position_s=_micro_to_s(position_us),
             status=status,
+            url=url,
         )
 
 

@@ -382,10 +382,6 @@ class ApiBridgeClient {
       method: active ? 'POST' : 'DELETE',
     });
   }
-
-  getApiKey() {
-    return this.apiKey;
-  }
 }
 
 /**
@@ -430,7 +426,6 @@ function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
   // Backup Throttle IPC
   ipcMain.handle('whisker:api:backup:throttle:get', () => client.getBackupThrottle());
   ipcMain.handle('whisker:api:backup:throttle:set', (_, mode) => client.setBackupThrottle(mode));
-  ipcMain.handle('whisker:api:backup:throttle:token', () => client.getApiKey());
   ipcMain.handle('whisker:api:backup:status', () => client.getBackupStatus());
   ipcMain.handle('whisker:api:backup:review-scan', (_, repoNames) => client.triggerClientReviewScan(repoNames));
 

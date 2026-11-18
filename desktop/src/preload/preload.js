@@ -66,7 +66,6 @@ contextBridge.exposeInMainWorld('whiskerDesktop', {
     backup: {
       getThrottle: () => ipcRenderer.invoke('whisker:api:backup:throttle:get'),
       setThrottle: (mode) => ipcRenderer.invoke('whisker:api:backup:throttle:set', mode),
-      getToken: () => ipcRenderer.invoke('whisker:api:backup:throttle:token'),
       getStatus: () => ipcRenderer.invoke('whisker:api:backup:status'),
       triggerReviewScan: (repoNames) => ipcRenderer.invoke('whisker:api:backup:review-scan', repoNames),
     },

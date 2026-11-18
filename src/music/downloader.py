@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shlex
 import subprocess
 from collections.abc import Callable
@@ -11,23 +12,33 @@ from .db import PlayTracker
 
 Runner = Callable[[list[str]], subprocess.CompletedProcess[str]]
 
-SPONSORBLOCK_CATEGORIES = "intro,outro"
+SPONSORBLOCK_CATEGORIES = "intro,outro,music_offtopic"
 AUDIO_FORMAT = "flac"
 TARGET_205_HOST = "tapas-aoi-neko.local"
-TARGET_205_PATH = "/storage/emulated/0/Music"
+TARGET_205_PATH = "/storage/emulated/0/systems/Music"
+
+SAFE_TRACK_ID_RE = re.compile(r"^(?!.*\.\.)[a-zA-Z0-9_\-\.:/]+$")
 
 
-def default_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
-    """Run a command without a shell. Arguments are passed as a list."""
-    return subprocess.run(argv, capture_output=True, text=True, check=False)
+def validate_track_id(track_id: str) -> None:
+    """Validate track identifier. Accepts alphanumeric IDs, hyphens, colons, slashes, dots without traversal."""
+    if not track_id or not SAFE_TRACK_ID_RE.match(track_id):
+        raise ValueError(f"unsafe track id: {track_id!r}")
+
+
+def default_runner(argv: list[str], timeout: float = 15.0) -> subprocess.CompletedProcess[str]:
+    """Run a command without a shell. Arguments are passed as a list with timeout guard."""
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(argv, returncode=124, stdout="", stderr="command timed out")
 
 
 def build_download_command(
     url: str, library_dir: Path, track_id: str, cookies: Path | None = None
 ) -> list[str]:
     """Build the yt-dlp argv for one track. The track id is an output name, not a path."""
-    if not track_id.replace("-", "").replace("_", "").isalnum():
-        raise ValueError(f"unsafe track id: {track_id!r}")
+    validate_track_id(track_id)
     argv = [
         "yt-dlp",
         "--no-playlist",
@@ -109,14 +120,22 @@ def build_purge_from_205_command(
     target_host: str = TARGET_205_HOST,
     target_path: str = TARGET_205_PATH,
     method: str = "ssh",
+    connect_timeout: int = 5,
 ) -> list[str]:
-    """Build argv to purge a file from device 205 (tapas-aoi-neko)."""
-    if not track_id.replace("-", "").replace("_", "").isalnum():
-        raise ValueError(f"unsafe track id: {track_id!r}")
+    """Build argv to purge a file from device 205 (tapas-aoi-neko) with SSH timeout guard."""
+    validate_track_id(track_id)
     remote_path = f"{target_path}/{track_id}.{AUDIO_FORMAT}"
     if method == "adb":
         return ["adb", "shell", "rm", "-f", remote_path]
-    return ["ssh", target_host, f"rm -f {shlex.quote(remote_path)}"]
+    return [
+        "ssh",
+        "-o",
+        f"ConnectTimeout={connect_timeout}",
+        "-o",
+        "BatchMode=yes",
+        target_host,
+        f"rm -f {shlex.quote(remote_path)}",
+    ]
 
 
 def purge_from_205(
@@ -225,18 +244,24 @@ class WhiskerMusic:
         return self.tracker.staging_list()
 
     def sync_pending(self) -> list[str]:
-        """Sync any pending files in sync_queue to 205."""
+        """Sync any pending files in sync_queue to 205. Matches by exact track_id and cleans missing files."""
         synced: list[str] = []
-        for file_path_str in self.tracker.pending_sync():
+        for item in self.tracker.staging_list():
+            track_id = str(item.get("track_id") or "")
+            file_path_str = str(item.get("file_path") or "")
+            if not track_id or not file_path_str:
+                continue
             p = Path(file_path_str)
-            if p.exists():
-                track_id = p.stem
-                if sync_to_205(
-                    p,
-                    runner=self.runner,
-                    target_host=self.target_205_host,
-                    target_path=self.target_205_path,
-                ):
-                    self.tracker.mark_synced(track_id)
-                    synced.append(file_path_str)
+            if not p.exists():
+                # Clean up missing file record so it does not loop indefinitely
+                self.tracker.mark_synced(track_id)
+                continue
+            if sync_to_205(
+                p,
+                runner=self.runner,
+                target_host=self.target_205_host,
+                target_path=self.target_205_path,
+            ):
+                self.tracker.mark_synced(track_id)
+                synced.append(file_path_str)
         return synced

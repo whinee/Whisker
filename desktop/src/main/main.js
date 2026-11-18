@@ -68,6 +68,44 @@ app.whenReady().then(() => {
       windowManager.createMainWindow();
     }
   });
+
+  // Security containment for embedded webviews and renderer windows (DT-05)
+  app.on('web-contents-created', (event, contents) => {
+    contents.on('will-attach-webview', (wvEvent, webPreferences, params) => {
+      // Strip potentially malicious preloads and enforce strict process isolation
+      delete webPreferences.preload;
+      delete webPreferences.preloadURL;
+      webPreferences.nodeIntegration = false;
+      webPreferences.nodeIntegrationInSubFrames = false;
+      webPreferences.contextIsolation = true;
+      webPreferences.sandbox = true;
+      webPreferences.webSecurity = true;
+      webPreferences.allowRunningInsecureContent = false;
+    });
+
+    // Prevent rogue navigation to non-HTTP/HTTPS URLs
+    contents.on('will-navigate', (navEvent, navigationUrl) => {
+      try {
+        const parsed = new URL(navigationUrl);
+        if (!['http:', 'https:', 'file:'].includes(parsed.protocol)) {
+          navEvent.preventDefault();
+        }
+      } catch (_) {
+        navEvent.preventDefault();
+      }
+    });
+
+    // Deny unauthorized new window creation
+    contents.setWindowOpenHandler(({ url }) => {
+      try {
+        const parsed = new URL(url);
+        if (['http:', 'https:'].includes(parsed.protocol)) {
+          return { action: 'allow' };
+        }
+      } catch (_) {}
+      return { action: 'deny' };
+    });
+  });
 });
 
 app.on('window-all-closed', () => {

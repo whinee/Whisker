@@ -22,7 +22,8 @@ function escapeHtml(str) {
  * Formats LaTeX mathematical expressions to semantic HTML/KaTeX markup.
  */
 function formatLatexFallback(tex, isBlock) {
-  let s = String(tex || '').trim();
+  // Escape first so every later regex only ever inserts markup we wrote ourselves.
+  let s = escapeHtml(String(tex || '').trim());
   s = s.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '<span class="katex-frac"><span class="katex-num">$1</span><span class="katex-denom">$2</span></span>');
   s = s.replace(/\\sqrt\{([^}]+)\}/g, '<span class="katex-sqrt">√<span class="katex-radicand">$1</span></span>');
   s = s.replace(/([a-zA-Z0-9]+)\^\{([^}]+)\}/g, '$1<sup>$2</sup>');
@@ -47,7 +48,7 @@ function formatLatexFallback(tex, isBlock) {
     s = s.replace(new RegExp('\\\\' + cmd + '\\b', 'g'), char);
   }
 
-  const cleanTex = String(tex).replace(/"/g, '&quot;');
+  const cleanTex = escapeHtml(String(tex || ''));
   if (isBlock) {
     return `<div class="katex-display katex-math" role="math" aria-label="${cleanTex}">${s}</div>`;
   }
@@ -176,6 +177,14 @@ function parseSseLine(line) {
   }
 }
 
+const StreamState = Object.freeze({
+  IDLE: 'idle',
+  STREAMING: 'streaming',
+  PAUSED: 'paused',
+  COMPLETED: 'completed',
+  ERROR: 'error',
+});
+
 class ChatViewController {
   constructor(containerId, options = {}) {
     this.containerId = containerId;
@@ -184,11 +193,11 @@ class ChatViewController {
     this.activeSessionId = null;
     this.messages = [];
 
-    // Stream state
-    this.isStreaming = false;
-    this.isPaused = false;
-    this.abortController = null;
+    // Stream finite state machine (DT-09)
+    this.streamState = StreamState.IDLE;
     this.streamBuffer = '';
+    this.pausedBuffer = '';
+    this.abortController = null;
     this.activeModel = 'lyra-claude-premium';
     this.failoverStatus = null; // { from, to, reason }
 
@@ -196,6 +205,30 @@ class ChatViewController {
     this.customApi = options.api || null;
     this.baseUrl = options.baseUrl || (typeof process !== 'undefined' && process.env.WHISKER_API_URL) || 'http://127.0.0.1:8000';
     this.apiKey = options.apiKey || (typeof process !== 'undefined' && process.env.WHISKER_API_KEY) || '';
+  }
+
+  get isStreaming() {
+    return this.streamState === StreamState.STREAMING || this.streamState === StreamState.PAUSED;
+  }
+
+  set isStreaming(val) {
+    if (val && this.streamState === StreamState.IDLE) {
+      this.streamState = StreamState.STREAMING;
+    } else if (!val) {
+      this.streamState = StreamState.IDLE;
+    }
+  }
+
+  get isPaused() {
+    return this.streamState === StreamState.PAUSED;
+  }
+
+  set isPaused(val) {
+    if (val) {
+      this.streamState = StreamState.PAUSED;
+    } else if (this.streamState === StreamState.PAUSED) {
+      this.streamState = StreamState.STREAMING;
+    }
   }
 
   get api() {
@@ -350,9 +383,9 @@ class ChatViewController {
     }
 
     const trimmed = content.trim();
-    this.isStreaming = true;
-    this.isPaused = false;
+    this.streamState = StreamState.STREAMING;
     this.streamBuffer = '';
+    this.pausedBuffer = '';
     this.failoverStatus = null;
     this.abortController = new AbortController();
 
@@ -431,8 +464,11 @@ class ChatViewController {
         }
       }
     } finally {
-      this.isStreaming = false;
-      this.isPaused = false;
+      if (this.pausedBuffer) {
+        this.streamBuffer += this.pausedBuffer;
+        this.pausedBuffer = '';
+      }
+      this.streamState = StreamState.IDLE;
       this.abortController = null;
       if (this.messages[liveAssistantIndex]) {
         this.messages[liveAssistantIndex].streaming = false;
@@ -453,7 +489,10 @@ class ChatViewController {
         break;
 
       case 'token':
-        if (!this.isPaused) {
+        if (this.streamState === StreamState.PAUSED) {
+          // Buffer tokens received while paused to prevent data loss (DT-09)
+          this.pausedBuffer += event.text;
+        } else {
           this.streamBuffer += event.text;
           if (this.messages[liveIndex]) {
             this.messages[liveIndex].content = this.streamBuffer;
@@ -475,6 +514,11 @@ class ChatViewController {
 
       case 'done':
         this.activeModel = event.model || this.activeModel;
+        if (this.pausedBuffer) {
+          this.streamBuffer += this.pausedBuffer;
+          this.pausedBuffer = '';
+        }
+        this.streamState = StreamState.COMPLETED;
         if (this.messages[liveIndex]) {
           this.messages[liveIndex].content = this.streamBuffer;
           this.messages[liveIndex].tokens = this.streamBuffer.split(/\s+/).length;
@@ -483,6 +527,7 @@ class ChatViewController {
         break;
 
       case 'error':
+        this.streamState = StreamState.ERROR;
         if (this.messages[liveIndex]) {
           this.messages[liveIndex].content = (this.streamBuffer ? this.streamBuffer + '\n\n' : '') + `*Stream Error: ${escapeHtml(event.detail || 'Unknown error')}*`;
         }
@@ -506,13 +551,32 @@ class ChatViewController {
     if (this.abortController) {
       this.abortController.abort();
     }
-    this.isStreaming = false;
-    this.isPaused = false;
+    if (this.pausedBuffer) {
+      this.streamBuffer += this.pausedBuffer;
+      this.pausedBuffer = '';
+    }
+    this.streamState = StreamState.IDLE;
     this.render();
   }
 
   togglePauseStream() {
-    this.isPaused = !this.isPaused;
+    if (this.streamState === StreamState.STREAMING) {
+      this.streamState = StreamState.PAUSED;
+    } else if (this.streamState === StreamState.PAUSED) {
+      this.streamState = StreamState.STREAMING;
+      if (this.pausedBuffer) {
+        this.streamBuffer += this.pausedBuffer;
+        this.pausedBuffer = '';
+        const liveIndex = this.messages.length - 1;
+        if (this.messages[liveIndex] && this.messages[liveIndex].role === 'assistant') {
+          this.messages[liveIndex].content = this.streamBuffer;
+        }
+        this.updateLiveBubble(liveIndex);
+      }
+    } else {
+      return;
+    }
+
     if (typeof document !== 'undefined') {
       const pauseBtn = document.getElementById('pauseStreamBtn');
       if (pauseBtn) {
@@ -786,6 +850,7 @@ class ChatViewController {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     ChatViewController,
+    StreamState,
     renderMarkdownAndKatex,
     formatLatexFallback,
     parseSseLine,
@@ -794,5 +859,6 @@ if (typeof module !== 'undefined' && module.exports) {
 
 if (typeof window !== 'undefined') {
   window.ChatViewController = ChatViewController;
+  window.StreamState = StreamState;
   window.renderMarkdownAndKatex = renderMarkdownAndKatex;
 }

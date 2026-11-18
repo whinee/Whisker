@@ -322,3 +322,64 @@ def test_migration_creates_tables_without_raw_ddl(tmp_path: Path) -> None:
     finally:
         db.close()
 
+
+def test_oidc_sub_validation_rejects_malformed_subjects(app: FastAPI) -> None:
+    for bad_sub in ["user\nname", "user\rname", "user\x00name", "../escape", "user' OR '1'='1"]:
+        c = TestClient(app, headers={"X-Authentik-Sub": bad_sub})
+        assert c.get("/api/v1/clinical/moods").status_code == 401
+
+
+def test_oidc_bearer_token_validation(app: FastAPI) -> None:
+    app.state.api_key = "secret-key"
+    c_good = TestClient(app, headers={"X-Authentik-Sub": "valid-sub", "Authorization": "Bearer secret-key"})
+    assert c_good.get("/api/v1/clinical/moods").status_code == 200
+
+    c_bad = TestClient(app, headers={"X-Authentik-Sub": "valid-sub", "Authorization": "Bearer wrong-key"})
+    assert c_bad.get("/api/v1/clinical/moods").status_code == 401
+
+
+def test_utc_normalization_in_timezone_ranges(client: TestClient) -> None:
+    from datetime import timezone
+    tz_p8 = timezone(timedelta(hours=8))
+    # 08:30 UTC+8 is 00:30 UTC
+    start_tz = datetime(2026, 11, 18, 8, 30, 0, tzinfo=tz_p8)
+    t_utc = datetime(2026, 11, 18, 1, 0, 0, tzinfo=UTC)
+
+    client.post("/api/v1/clinical/moods", json={"valence": 0.5, "arousal": 0.0, "timestamp": _iso(t_utc)})
+    logs = client.get("/api/v1/clinical/moods", params={"start_date": _iso(start_tz)}).json()
+    assert len(logs) == 1
+    assert logs[0]["valence"] == pytest.approx(0.5)
+
+
+def test_cross_tenant_review_card_collision_prevention(tmp_path: Path) -> None:
+    from src.clinical.models import Appointment, WhiskerWorkReviewCard
+
+    db = ClinicalDatabase(tmp_path / "collision.db")
+    try:
+        now = datetime.now(UTC)
+        appt_a = Appointment(appointment_id="appt-1", user_id="user_a", visit_date=now, clinician_name="Dr. A")
+        appt_b = Appointment(appointment_id="appt-2", user_id="user_b", visit_date=now, clinician_name="Dr. B")
+        db.create_appointment(appt_a, user_id="user_a")
+        db.create_appointment(appt_b, user_id="user_b")
+
+        card = WhiskerWorkReviewCard(
+            card_id="shared-card-id",
+            user_id="user_a",
+            appointment_id="appt-1",
+            title="Card A",
+        )
+        db.save_review_card(card, user_id="user_a")
+
+        # User B attempting to save a colliding card_id must be refused
+        colliding = WhiskerWorkReviewCard(
+            card_id="shared-card-id",
+            user_id="user_b",
+            appointment_id="appt-2",
+            title="Card B",
+        )
+        with pytest.raises(PermissionError, match="Cross-tenant access denied"):
+            db.save_review_card(colliding, user_id="user_b")
+    finally:
+        db.close()
+
+

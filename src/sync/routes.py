@@ -2,33 +2,69 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
+import hmac
 import os
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Query, Request, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
+from pydantic import BaseModel, ConfigDict, Field
 
 from .conflicts import handle_conflict, resolve_triage
 
-router = APIRouter(prefix="/api/v1/sync", tags=["sync"])
+MAX_PULL_LIMIT = 1000
+DEFAULT_PULL_LIMIT = 200
+
+
+def require_sync_api_key(
+    request: Request,
+    authorization: Annotated[str | None, Header()] = None,
+) -> None:
+    """Require ``Authorization: Bearer <WHISKER_API_KEY>``. Fails closed when no key is set.
+
+    Mirrors ``src.core.app.require_api_key``. It is duplicated here because ``src.core.app``
+    imports this router, so importing back from it would be circular.
+    """
+    expected: str = getattr(request.app.state, "api_key", "") or ""
+    if not expected:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="API key not configured (WHISKER_API_KEY)",
+        )
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing bearer token")
+    supplied = authorization.removeprefix("Bearer ").strip()
+    if not hmac.compare_digest(supplied, expected):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid bearer token")
+
+
+router = APIRouter(prefix="/api/v1/sync", tags=["sync"], dependencies=[Depends(require_sync_api_key)])
 sync_router = router
 
 
 class WalMutation(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     id: str | None = None
     timestamp: float | int | None = None
     mutationType: str | None = None
+    mutation_type: str | None = None
     entityId: str | None = None
     payload: dict[str, Any] = Field(default_factory=dict)
     client_node: str | None = None
 
 
 class BatchMutationsIn(BaseModel):
-    mutations: list[WalMutation] = Field(default_factory=list)
+    model_config = ConfigDict(extra="ignore")
+
+    mutations: list[WalMutation]
     client_node: str | None = None
+
+
+MutationsBody = BatchMutationsIn | list[WalMutation] | WalMutation
 
 
 def get_canonical_note_root(request: Request | None = None) -> Path:
@@ -54,30 +90,61 @@ def _safe_resolve(root: Path, relative_str: str) -> Path:
     return target
 
 
-@router.post("/mutations", status_code=status.HTTP_200_OK)
-async def ingest_mutations(request: Request) -> dict[str, Any]:
+def _contained_path(root: Path, raw: str) -> Path:
+    """Resolve a path supplied by a client (absolute or root-relative) and refuse anything outside ``root``."""
+    candidate = Path(raw)
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    resolved = candidate.resolve()
     try:
-        raw_body = await request.json()
-    except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid JSON body") from exc
+        resolved.relative_to(root.resolve())
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Path outside note root: {raw!r}",
+        ) from exc
+    return resolved
 
-    mutation_dicts: list[dict[str, Any]] = []
-    top_client_node: str | None = None
 
-    if isinstance(raw_body, list):
-        mutation_dicts = [item for item in raw_body if isinstance(item, dict)]
-    elif isinstance(raw_body, dict):
-        top_client_node = raw_body.get("client_node")
-        if "mutations" in raw_body and isinstance(raw_body["mutations"], list):
-            mutation_dicts = [item for item in raw_body["mutations"] if isinstance(item, dict)]
-        else:
-            mutation_dicts = [raw_body]
+def _set_mtime(path: Path, timestamp_ms: float) -> None:
+    ts_s = float(timestamp_ms) / 1000.0
+    os.utime(path, (ts_s, ts_s))
 
-    note_root = get_canonical_note_root(request)
+
+def _apply_triage(note_root: Path, item_id: Any, payload: dict[str, Any]) -> str | None:
+    """Apply one triage action. Returns None on success, or a rejection reason."""
+    action_id = str(payload.get("action") or payload.get("action_id") or "")
+    card_data = payload.get("card")
+    if not isinstance(card_data, dict) or not action_id:
+        return "triage_action requires card and action"
+
+    original = _contained_path(note_root, str(card_data.get("original", "")))
+    conflict = _contained_path(note_root, str(card_data.get("conflict", "")))
+    try:
+        plan = resolve_triage(card_data, action_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    if plan.merge_inputs:
+        return "merge_ai is not implemented"
+    if not conflict.exists():
+        return "conflict copy already resolved or missing"
+
+    if plan.keep is not None and plan.keep.resolve() == conflict:
+        # Keep the incoming copy: promote it to the canonical note path. os.replace is atomic.
+        os.replace(conflict, original)
+    else:
+        # Keep the canonical note: drop only the conflict copy.
+        conflict.unlink()
+    return None
+
+
+def _apply_mutations(note_root: Path, mutation_dicts: list[dict[str, Any]], top_client_node: str | None) -> dict[str, Any]:
     note_root.mkdir(parents=True, exist_ok=True)
 
     applied_count = 0
     conflicts: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
 
     for item in mutation_dicts:
         mut_type = item.get("mutationType") or item.get("mutation_type") or ""
@@ -88,6 +155,7 @@ async def ingest_mutations(request: Request) -> dict[str, Any]:
         if mut_type in {"note_upsert", "file_edit"}:
             rel_path_str = payload.get("path") or item.get("entityId")
             if not rel_path_str:
+                rejected.append({"id": item.get("id"), "reason": "missing path"})
                 continue
 
             target_path = _safe_resolve(note_root, str(rel_path_str))
@@ -98,8 +166,7 @@ async def ingest_mutations(request: Request) -> dict[str, Any]:
                 target_path.parent.mkdir(parents=True, exist_ok=True)
                 target_path.write_text(content, encoding="utf-8")
                 if timestamp_ms:
-                    ts_s = float(timestamp_ms) / 1000.0
-                    os.utime(target_path, (ts_s, ts_s))
+                    _set_mtime(target_path, timestamp_ms)
                 applied_count += 1
             else:
                 existing_content = target_path.read_text(encoding="utf-8")
@@ -110,8 +177,7 @@ async def ingest_mutations(request: Request) -> dict[str, Any]:
                 if force_wins:
                     target_path.write_text(content, encoding="utf-8")
                     if timestamp_ms:
-                        ts_s = float(timestamp_ms) / 1000.0
-                        os.utime(target_path, (ts_s, ts_s))
+                        _set_mtime(target_path, timestamp_ms)
                     applied_count += 1
                 else:
                     disk_mtime_ms = int(target_path.stat().st_mtime * 1000)
@@ -120,8 +186,7 @@ async def ingest_mutations(request: Request) -> dict[str, Any]:
                     if incoming_ts >= disk_mtime_ms:
                         target_path.write_text(content, encoding="utf-8")
                         if incoming_ts > 0:
-                            ts_s = float(incoming_ts) / 1000.0
-                            os.utime(target_path, (ts_s, ts_s))
+                            _set_mtime(target_path, incoming_ts)
                         applied_count += 1
                     else:
                         temp_copy = target_path.with_name(f"{target_path.stem}.incoming-{client_node}.tmp{target_path.suffix}")
@@ -136,62 +201,90 @@ async def ingest_mutations(request: Request) -> dict[str, Any]:
                         )
                         conflicts.append(dict(triage_card))
         elif mut_type == "triage_action":
-            action_id = payload.get("action") or payload.get("action_id") or ""
-            card_data = payload.get("card")
-            if isinstance(card_data, dict) and action_id:
-                plan = resolve_triage(card_data, str(action_id))
-                if plan.keep and plan.discard and plan.discard.exists():
-                    plan.discard.unlink()
+            reason = _apply_triage(note_root, item.get("id"), payload)
+            if reason is None:
                 applied_count += 1
             else:
-                applied_count += 1
+                rejected.append({"id": item.get("id"), "reason": reason})
         else:
-            applied_count += 1
+            rejected.append({"id": item.get("id"), "reason": f"unknown mutationType {mut_type!r}"})
 
     return {
-        "success": True,
+        "success": not rejected,
         "applied": applied_count,
         "conflicts": conflicts,
+        "rejected": rejected,
     }
 
 
-@router.get("/pull", status_code=status.HTTP_200_OK)
-def pull_deltas(
-    request: Request,
-    since: float = Query(0.0, description="Pull notes modified after this millisecond timestamp"),
-    client_node: str | None = Query(None, description="Requesting client node identifier"),
-) -> dict[str, Any]:
-    note_root = get_canonical_note_root(request)
-    deltas: list[dict[str, Any]] = []
+@router.post("/mutations", status_code=status.HTTP_200_OK)
+async def ingest_mutations(request: Request, body: MutationsBody) -> dict[str, Any]:
+    top_client_node: str | None = None
+    if isinstance(body, BatchMutationsIn):
+        top_client_node = body.client_node
+        mutation_dicts = [m.model_dump() for m in body.mutations]
+    elif isinstance(body, list):
+        mutation_dicts = [m.model_dump() for m in body]
+    else:
+        mutation_dicts = [body.model_dump()]
 
+    note_root = get_canonical_note_root(request)
+    return await asyncio.to_thread(_apply_mutations, note_root, mutation_dicts, top_client_node)
+
+
+def _pull_page(note_root: Path, since: float, limit: int, offset: int) -> dict[str, Any]:
+    candidates: list[tuple[Path, int]] = []
     if note_root.is_dir():
         for path in sorted(note_root.rglob("*.md")):
             if not path.is_file() or path.name.startswith("."):
                 continue
             if ".conflict-" in path.name:
                 continue
-
             try:
-                st = path.stat()
-                mtime_ms = int(st.st_mtime * 1000)
-                if mtime_ms > since:
-                    rel_path = path.relative_to(note_root).as_posix()
-                    content = path.read_text(encoding="utf-8", errors="replace")
-                    content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
-                    deltas.append({
-                        "id": f"delta_{st.st_mtime_ns}",
-                        "entityId": rel_path,
-                        "path": rel_path,
-                        "content": content,
-                        "timestamp": mtime_ms,
-                        "authorNode": "030",
-                        "hash": content_hash,
-                    })
+                mtime_ms = int(path.stat().st_mtime * 1000)
             except OSError:
                 continue
+            if mtime_ms > since:
+                candidates.append((path, mtime_ms))
 
-    current_ts = int(datetime.now(UTC).timestamp() * 1000)
+    total = len(candidates)
+    deltas: list[dict[str, Any]] = []
+    for path, mtime_ms in candidates[offset : offset + limit]:
+        try:
+            st = path.stat()
+            content = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        rel_path = path.relative_to(note_root).as_posix()
+        deltas.append({
+            "id": f"delta_{st.st_mtime_ns}",
+            "entityId": rel_path,
+            "path": rel_path,
+            "content": content,
+            "timestamp": mtime_ms,
+            "authorNode": "030",
+            "hash": hashlib.sha256(content.encode("utf-8")).hexdigest(),
+        })
+
+    next_offset = offset + limit
     return {
         "deltas": deltas,
-        "currentTimestamp": current_ts,
+        "total": total,
+        "offset": offset,
+        "limit": limit,
+        "hasMore": next_offset < total,
+        "nextOffset": next_offset if next_offset < total else None,
+        "currentTimestamp": int(datetime.now(UTC).timestamp() * 1000),
     }
+
+
+@router.get("/pull", status_code=status.HTTP_200_OK)
+async def pull_deltas(
+    request: Request,
+    since: float = Query(0.0, ge=0, description="Pull notes modified after this millisecond timestamp"),
+    client_node: str | None = Query(None, description="Requesting client node identifier"),
+    limit: int = Query(DEFAULT_PULL_LIMIT, ge=1, le=MAX_PULL_LIMIT, description="Maximum deltas per page"),
+    offset: int = Query(0, ge=0, description="Number of matching deltas to skip"),
+) -> dict[str, Any]:
+    note_root = get_canonical_note_root(request)
+    return await asyncio.to_thread(_pull_page, note_root, since, limit, offset)

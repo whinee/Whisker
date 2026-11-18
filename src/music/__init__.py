@@ -14,6 +14,7 @@ from .downloader import (
     purge_file,
     purge_from_205,
     sync_to_205,
+    validate_track_id,
 )
 from .easyeffects import (
     DEFAULT_HEADPHONE_MARKERS,
@@ -50,4 +51,5 @@ __all__ = [
     "purge_file",
     "purge_from_205",
     "sync_to_205",
+    "validate_track_id",
 ]
