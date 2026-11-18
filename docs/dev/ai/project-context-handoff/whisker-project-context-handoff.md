@@ -139,6 +139,7 @@ Whisker (`whisker*`) is Lyra Phasma's personal life-restoration and digital infr
 
 ## 8. Done (Verified Baseline)
 
+- **Voice inbox process route (`04d032a`, docs `1eb6b3c`):** `POST /api/v1/work/voice-inbox/process` persists the pinned Ideas Bin card via `a_process_audio`; desktop `processVoiceMemo` IPC wired. Verified: 564 pytest passed, 3/3 Postgres integration tests (readiness now probes TCP inside the container), ruff clean, 59 node tests, gitleaks 0 leaks, `just docs` exit 0.
 - **Wave 0 & Wave 1B Direct-to-`main` Reconciliation:** Completed across `41.42 Whisker` (`c6c2a5c`), `41.29 JDexer` (`f90afbb`, 158 tests), `41.41 Personal Context` (`ab0e4e7`, 37 tests + SkillSpector 80+ gate), `41.44 WhiskerFleet` (`a1cf499`), and `41.39 FoldHer` (`af05012`, 24 tests).
 - **`INFRA-00` (`c12a3a8`) & `INFRA-01` (`19eea63`):** Proxmox `vzdump-qemu-300-2026_11_18-04_46_31.vma.zst` verified on `003`; Komodo MongoDB pruned to `559 MB` (`<= 5GB`); `whisker-db-backup.timer` active on `030` retaining 3 rolling daily dump sets on `1TB HDD 1`.
 - **Wave 2 & Wave 3 Modules Committed on `main` Across Repos:**
