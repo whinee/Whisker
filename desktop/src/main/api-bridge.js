@@ -101,6 +101,13 @@ class ApiBridgeClient {
     });
   }
 
+  async processVoiceMemo(payload) {
+    return await this.request('/api/v1/work/voice-inbox/process', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
   // --- Bubbled Escalations Endpoints ---
 
   async listBubbled(statusFilter = null) {
@@ -398,6 +405,7 @@ function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
   ipcMain.handle('whisker:api:work:tasks:create', (_, payload) => client.createTask(payload));
   ipcMain.handle('whisker:api:work:tasks:get', (_, taskId) => client.getTask(taskId));
   ipcMain.handle('whisker:api:work:tasks:update', (_, taskId, payload) => client.updateTask(taskId, payload));
+  ipcMain.handle('whisker:api:work:voice-inbox:process', (_, payload) => client.processVoiceMemo(payload));
 
   // Bubbled Escalations IPC
   ipcMain.handle('whisker:api:work:bubbled:list', (_, statusFilter) => client.listBubbled(statusFilter));

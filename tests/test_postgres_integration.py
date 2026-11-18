@@ -59,7 +59,11 @@ def _start_container() -> tuple[str, str]:
 
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
-        ready = _run(["docker", "exec", container_id, "pg_isready", "-U", PG_USER, "-d", PG_DB])
+        # The image's init phase runs a temporary server on the unix socket only. TCP on
+        # 127.0.0.1 inside the container answers only once the final server is up.
+        ready = _run(
+            ["docker", "exec", container_id, "pg_isready", "-h", "127.0.0.1", "-U", PG_USER, "-d", PG_DB]
+        )
         if ready.returncode == 0:
             return container_id, f"postgresql+psycopg://{PG_USER}:{PG_PASSWORD}@127.0.0.1:{port}/{PG_DB}"
         time.sleep(1)

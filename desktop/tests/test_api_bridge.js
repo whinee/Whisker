@@ -70,6 +70,7 @@ test('work Kanban route group: list with status filter, create, get and patch', 
     'POST /api/v1/work/tasks': { status: 201, json: { card_id: 'c1' } },
     'GET /api/v1/work/tasks/c1': { json: { card_id: 'c1' } },
     'PATCH /api/v1/work/tasks/c1': { json: { card_id: 'c1', status: 'done' } },
+    'POST /api/v1/work/voice-inbox/process': { status: 201, json: { card_id: 'v1', category: 'ideas_bin', is_pinned: true } },
   });
   const client = new ApiBridgeClient(rec.baseUrl, 'k');
   try {
@@ -82,6 +83,9 @@ test('work Kanban route group: list with status filter, create, get and patch', 
     assert.equal((await client.updateTask('c1', { status: 'done' })).status, 'done');
     assert.equal(rec.seen[4].method, 'PATCH');
     assert.deepEqual(rec.seen[4].body, { status: 'done' });
+    const voiceCard = await client.processVoiceMemo({ audio_path: '/tmp/note.wav' });
+    assert.equal(voiceCard.card_id, 'v1');
+    assert.equal(voiceCard.category, 'ideas_bin');
   } finally {
     await rec.close();
   }

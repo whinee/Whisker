@@ -47,6 +47,7 @@ contextBridge.exposeInMainWorld('whiskerDesktop', {
       createTask: (payload) => ipcRenderer.invoke('whisker:api:work:tasks:create', payload),
       getTask: (taskId) => ipcRenderer.invoke('whisker:api:work:tasks:get', taskId),
       updateTask: (taskId, payload) => ipcRenderer.invoke('whisker:api:work:tasks:update', taskId, payload),
+      processVoiceMemo: (payload) => ipcRenderer.invoke('whisker:api:work:voice-inbox:process', payload),
       listBubbled: (statusFilter) => ipcRenderer.invoke('whisker:api:work:bubbled:list', statusFilter),
       escalateBubbled: (payload) => ipcRenderer.invoke('whisker:api:work:bubbled:create', payload),
       appealBubbled: (queryId, payload) => ipcRenderer.invoke('whisker:api:work:bubbled:appeal', queryId, payload),

@@ -373,6 +373,46 @@ async def update_kanban_task(
     return updated
 
 
+class VoiceInboxProcessPayload(BaseModel):
+    audio_path: str
+    proposals_dir: str | None = None
+    archive_dir: str | None = None
+
+
+@work_router.post(
+    "/voice-inbox/process", response_model=KanbanCard, status_code=status.HTTP_201_CREATED
+)
+async def process_voice_memo_endpoint(
+    payload: VoiceInboxProcessPayload,
+    db: DbDep,
+    request: Request,
+) -> KanbanCard:
+    from ..life.voice_inbox import VoiceInboxProcessor
+
+    ai_root: Path | None = getattr(request.app.state, "ai_root", None)
+    default_proposals = str(ai_root / "12 memory-proposals") if ai_root else "00.05 AI/12 memory-proposals"
+    proposals_dir = payload.proposals_dir or os.environ.get("WHISKER_PROPOSALS_DIR", default_proposals)
+    processor = getattr(request.app.state, "voice_inbox_processor", None) or VoiceInboxProcessor()
+    try:
+        _prop, card = await processor.a_process_audio(
+            audio_path=payload.audio_path,
+            proposals_dir=proposals_dir,
+            archive_dir=payload.archive_dir,
+            db=db,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to process voice memo: {exc}",
+        ) from exc
+    return card or _prop.to_kanban_card()
+
+
 # --- Bubbled Query Endpoints ---
 
 

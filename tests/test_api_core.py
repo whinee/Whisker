@@ -983,3 +983,40 @@ def test_plain_task_defaults_to_unpinned(client: TestClient) -> None:
     assert res.status_code == 201
     assert res.json()["is_pinned"] is False
     assert res.json()["category"] is None
+
+
+def test_voice_inbox_process_endpoint(client: TestClient, tmp_path: Path) -> None:
+    from whisker.life.voice_inbox import (
+        FasterWhisperTranscriber,
+        TranscriptionResult,
+        VoiceInboxProcessor,
+    )
+
+    mock_transcriber = FasterWhisperTranscriber(
+        transcribe_fn=lambda _: TranscriptionResult(text="Port pebble recall ideas to whisker frame")
+    )
+    client.app.state.voice_inbox_processor = VoiceInboxProcessor(transcriber=mock_transcriber)
+
+    audio_file = tmp_path / "voice_note.wav"
+    audio_file.write_bytes(b"RIFF dummy wav data")
+    proposals_dir = tmp_path / "proposals"
+
+    res = client.post(
+        "/api/v1/work/voice-inbox/process",
+        json={
+            "audio_path": str(audio_file),
+            "proposals_dir": str(proposals_dir),
+        },
+    )
+    assert res.status_code == 201
+    card = res.json()
+    assert card["category"] == "ideas_bin"
+    assert card["is_pinned"] is True
+    assert card["status"] == "backlog"
+    card_id = card["card_id"]
+
+    # Verify task was persisted in DB
+    get_res = client.get(f"/api/v1/work/tasks/{card_id}")
+    assert get_res.status_code == 200
+    assert get_res.json()["is_pinned"] is True
+    assert get_res.json()["category"] == "ideas_bin"

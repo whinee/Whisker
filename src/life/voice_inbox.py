@@ -245,6 +245,20 @@ class VoiceInboxProcessor:
             whiskerwork_card=whiskerwork_card,
         )
 
+    async def a_process_audio(
+        self,
+        audio_path: Path | str,
+        proposals_dir: Path | str,
+        archive_dir: Path | str | None = None,
+        db: Any = None,
+    ) -> tuple[VoiceMemoProposal, KanbanCard | None]:
+        """Process audio file and optionally persist the pinned Ideas Bin card to Kanban database."""
+        proposal = self.process_audio(audio_path, proposals_dir, archive_dir)
+        card = None
+        if db is not None:
+            card = await db.create_card(proposal.to_kanban_card())
+        return proposal, card
+
     def scan_inbox(
         self,
         inbox_dir: Path | str,
@@ -262,6 +276,26 @@ class VoiceInboxProcessor:
         for file in sorted(inbox_path.iterdir()):
             if file.is_file() and file.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
                 proposal = self.process_audio(file, proposals_dir, archive_dir)
+                proposals.append(proposal)
+
+        return proposals
+
+    async def a_scan_inbox(
+        self,
+        inbox_dir: Path | str,
+        proposals_dir: Path | str,
+        archive_dir: Path | str | None = None,
+        db: Any = None,
+    ) -> list[VoiceMemoProposal]:
+        """Scan inbox_dir, process recordings into proposals, and persist cards to Kanban database if db is provided."""
+        inbox_path = Path(inbox_dir).resolve()
+        if not inbox_path.exists():
+            return []
+
+        proposals: list[VoiceMemoProposal] = []
+        for file in sorted(inbox_path.iterdir()):
+            if file.is_file() and file.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
+                proposal, _ = await self.a_process_audio(file, proposals_dir, archive_dir, db=db)
                 proposals.append(proposal)
 
         return proposals
