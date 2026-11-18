@@ -345,14 +345,23 @@ def add_appointment(payload: AppointmentIn, request: Request) -> dict:
 
 
 @router.get("/appointments/{appointment_id}/pre-visit-status")
-def pre_visit_status(appointment_id: str, request: Request, as_of: datetime | None = None) -> dict:
+def pre_visit_status(appointment_id: str, request: Request, as_of: str | None = None) -> dict:
     service = _service(request)
     appt = service.db.get_appointment(appointment_id)
     if appt is None:
         raise _not_found("Appointment")
+
+    parsed_as_of: datetime | None = None
+    if as_of:
+        clean_as_of = as_of.replace(" ", "+")
+        try:
+            parsed_as_of = datetime.fromisoformat(clean_as_of)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail="Invalid as_of datetime format") from exc
+
     return {
         "appointment_id": appointment_id,
-        "in_pre_visit_window": service.is_in_pre_visit_window(appt, as_of=as_of),
+        "in_pre_visit_window": service.is_in_pre_visit_window(appt, as_of=parsed_as_of),
         "window_min_days": appt.reminder_window_min_days,
         "window_max_days": appt.reminder_window_max_days,
     }

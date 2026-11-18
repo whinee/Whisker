@@ -183,8 +183,9 @@ class ClinicalService:
         se_summary = self.db.compute_side_effects_summary(start_date=start_date, end_date=end_date)
         energy_logs = self.db.list_energy_sleep_logs(start_date=start_date, end_date=end_date)
 
-        avg_energy = round(sum(e.energy_level for e in energy_logs) / len(energy_logs), 2) if energy_logs else 0.5
-        avg_sleep = round(sum(e.sleep_hours for e in energy_logs) / len(energy_logs), 1) if energy_logs else 8.0
+        # No invented defaults: with no logs the card shows an empty state (spec open item 8).
+        avg_energy = round(sum(e.energy_level for e in energy_logs) / len(energy_logs), 2) if energy_logs else None
+        avg_sleep = round(sum(e.sleep_hours for e in energy_logs) / len(energy_logs), 1) if energy_logs else None
         energy_citation = SourceCitation(
             section_name="Energy & Sleep Telemetry",
             table_source="energy_sleep_logs",
@@ -194,6 +195,16 @@ class ClinicalService:
             query_description="SELECT energy_level, sleep_hours FROM energy_sleep_logs WHERE timestamp BETWEEN ...",
         )
 
+        energy_sleep_val = (
+            f"Energy: {avg_energy * 100:.0f}%, Sleep: {avg_sleep:.1f} hrs/night"
+            if (avg_energy is not None and avg_sleep is not None)
+            else "No energy or sleep entries logged in this window (spec open item)"
+        )
+        energy_sleep_wcag = (
+            f"Mean sleep {avg_sleep} hours per night, mean subjective energy {avg_energy * 100:.0f} percent"
+            if (avg_energy is not None and avg_sleep is not None)
+            else "Zero energy or sleep records logged in the evaluation window"
+        )
         fields: list[ReviewCardField] = [
             ReviewCardField(
                 field_id="field_mood_valence_mean",
@@ -244,10 +255,10 @@ class ClinicalService:
                 field_id="field_energy_sleep_summary",
                 section="Energy and Sleep",
                 label="Average Energy and Sleep",
-                original_value=f"Energy: {avg_energy * 100:.0f}%, Sleep: {avg_sleep:.1f} hrs/night",
-                edited_value=f"Energy: {avg_energy * 100:.0f}%, Sleep: {avg_sleep:.1f} hrs/night",
+                original_value=energy_sleep_val,
+                edited_value=energy_sleep_val,
                 source_citation=energy_citation,
-                wcag_accessible_label=f"Mean sleep {avg_sleep} hours per night, mean subjective energy {avg_energy * 100:.0f} percent",
+                wcag_accessible_label=energy_sleep_wcag,
             ),
         ]
 

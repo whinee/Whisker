@@ -162,6 +162,49 @@ test('backup throttle route group: get and set send the mode in the body', async
   }
 });
 
+test('clinical route group: mood, adherence, energy-sleep, appointments and review card routes', async () => {
+  const rec = await startRecorder({
+    'GET /api/v1/clinical/moods': { json: [{ log_id: 'm1', valence: 0.2 }] },
+    'POST /api/v1/clinical/moods': { status: 201, json: { log_id: 'm1' } },
+    'GET /api/v1/clinical/medications': { json: [{ name: 'Escitalopram' }] },
+    'POST /api/v1/clinical/medications': { status: 201, json: { name: 'Escitalopram' } },
+    'GET /api/v1/clinical/medications/logs': { json: [{ taken: true }] },
+    'POST /api/v1/clinical/medications/logs': { status: 201, json: { taken: true } },
+    'GET /api/v1/clinical/energy-sleep': { json: [{ sleep_hours: 8.0 }] },
+    'POST /api/v1/clinical/energy-sleep': { status: 201, json: { sleep_hours: 8.0 } },
+    'GET /api/v1/clinical/appointments': { json: [{ appointment_id: 'a1' }] },
+    'POST /api/v1/clinical/appointments': { status: 201, json: { appointment_id: 'a1' } },
+    'GET /api/v1/clinical/appointments/a1/pre-visit-status': { json: { in_pre_visit_window: true } },
+    'POST /api/v1/clinical/appointments/a1/review-card': { status: 201, json: { card_id: 'rc1' } },
+    'GET /api/v1/clinical/review-cards/rc1': { json: { card_id: 'rc1' } },
+    'PATCH /api/v1/clinical/review-cards/rc1/fields/f1': { json: { card_id: 'rc1' } },
+    'POST /api/v1/clinical/review-cards/rc1/fields/f1/redact': { json: { card_id: 'rc1' } },
+    'PATCH /api/v1/clinical/review-cards/rc1/annotations': { json: { card_id: 'rc1' } },
+    'POST /api/v1/clinical/review-cards/rc1/packet/latex': { json: { tex: '\\documentclass{article}' } },
+  });
+  const client = new ApiBridgeClient(rec.baseUrl, 'k');
+  try {
+    assert.equal((await client.listMoods())[0].valence, 0.2);
+    assert.equal((await client.addMood({ valence: 0.2, arousal: 0.1 })).log_id, 'm1');
+    assert.equal((await client.listMedications())[0].name, 'Escitalopram');
+    assert.equal((await client.addMedication({ name: 'Escitalopram', dosage_amount: 10, dosage_unit: 'mg' })).name, 'Escitalopram');
+    assert.equal((await client.listAdherenceLogs())[0].taken, true);
+    assert.equal((await client.addAdherence({ medication_name: 'Escitalopram', taken: true })).taken, true);
+    assert.equal((await client.listEnergySleep())[0].sleep_hours, 8.0);
+    assert.equal((await client.addEnergySleep({ sleep_hours: 8.0 })).sleep_hours, 8.0);
+    assert.equal((await client.listAppointments())[0].appointment_id, 'a1');
+    assert.equal((await client.addAppointment({ clinician_name: 'Dr. Cruz', visit_date: '2026-11-25T10:00:00Z' })).appointment_id, 'a1');
+    assert.equal((await client.getPreVisitStatus('a1')).in_pre_visit_window, true);
+    assert.equal((await client.createReviewCard('a1')).card_id, 'rc1');
+    assert.equal((await client.getReviewCard('rc1')).card_id, 'rc1');
+    assert.equal((await client.editReviewCardField('rc1', 'f1', { new_value: 0.5 })).card_id, 'rc1');
+    assert.equal((await client.redactReviewCardField('rc1', 'f1', { redact: true })).card_id, 'rc1');
+    assert.equal((await client.annotateReviewCard('rc1', { annotations: 'note' })).card_id, 'rc1');
+  } finally {
+    await rec.close();
+  }
+});
+
 test('error responses surface the FastAPI detail string as an Error message', async () => {
   const rec = await startRecorder({
     'GET /api/v1/chat/sessions/missing': { status: 404, json: { detail: "Chat session 'missing' not found" } },

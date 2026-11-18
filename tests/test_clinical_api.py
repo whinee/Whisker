@@ -140,6 +140,44 @@ def test_edit_rejects_guilt_copy(client: TestClient) -> None:
     assert resp.status_code == 422
 
 
+def test_zero_streak_and_no_shame_rejected_across_api_endpoints(client: TestClient) -> None:
+    """Verify zero-streak and no-shame assertions are enforced across all clinical API endpoints."""
+    # Mood note with streak
+    assert client.post("/api/v1/clinical/moods", json={"valence": 0.0, "arousal": 0.0, "note": "Keep up your streak"}).status_code == 422
+
+    # Medication adherence note with shame/unproductive
+    assert client.post("/api/v1/clinical/medications/logs", json={"medication_name": "TestMed", "taken": False, "side_effects_note": "unproductive day"}).status_code == 422
+
+    # Side effect journal text with guilt
+    assert client.post("/api/v1/clinical/side-effects/new", json={"medications": ["TestMed"], "side_effects_text": "broken streak caused anxiety"}).status_code == 422
+
+    # Energy and sleep notes with penalty
+    assert client.post("/api/v1/clinical/energy-sleep", json={"notes": "inactivity penalty applied"}).status_code == 422
+
+    # Review card annotations with shame
+    now = datetime.now(UTC)
+    appt = client.post("/api/v1/clinical/appointments", json={"visit_date": _iso(now + timedelta(days=4)), "clinician_name": "Dr. Cruz"}).json()
+    card = client.post(f"/api/v1/clinical/appointments/{appt['appointment_id']}/review-card").json()
+    assert client.patch(f"/api/v1/clinical/review-cards/{card['card_id']}/annotations", json={"annotations": "Total failure to maintain routine"}).status_code == 422
+
+
+def test_pre_visit_window_boundary_api(client: TestClient) -> None:
+    """Test 3-5 day pre-visit packet window status over API."""
+    now = datetime.now(UTC)
+    # Appointment in 4 days (within 3-5 day window)
+    appt = client.post("/api/v1/clinical/appointments", json={"visit_date": _iso(now + timedelta(days=4)), "clinician_name": "Dr. Cruz"}).json()
+    status_in = client.get(f"/api/v1/clinical/appointments/{appt['appointment_id']}/pre-visit-status?as_of={_iso(now)}").json()
+    assert status_in["in_pre_visit_window"] is True
+
+    # Check at 2 days prior (outside 3-5 window)
+    status_too_close = client.get(f"/api/v1/clinical/appointments/{appt['appointment_id']}/pre-visit-status?as_of={_iso(now + timedelta(days=2))}").json()
+    assert status_too_close["in_pre_visit_window"] is False
+
+    # Check at 6 days prior (outside 3-5 window)
+    status_too_early = client.get(f"/api/v1/clinical/appointments/{appt['appointment_id']}/pre-visit-status?as_of={_iso(now - timedelta(days=2))}").json()
+    assert status_too_early["in_pre_visit_window"] is False
+
+
 def test_packet_latex_a4_and_letter(client: TestClient) -> None:
     now = datetime.now(UTC)
     appt = client.post(

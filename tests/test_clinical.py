@@ -53,6 +53,31 @@ def test_anti_guilt_assertion_rejects_shame_and_streaks() -> None:
             assert_anti_guilt(sample)
 
 
+def test_zero_streak_rule_enforced_across_logging_and_review(clinical_service: ClinicalService) -> None:
+    """Verify zero streak tracking across logging operations and card generation."""
+    with pytest.raises(AntiGuiltViolationError):
+        clinical_service.log_mood(0.0, 0.0, note="Maintain your 7-day streak!")
+
+    with pytest.raises(AntiGuiltViolationError):
+        clinical_service.checkin_medication("Meds", taken=False, side_effects_note="You missed yesterday")
+
+    with pytest.raises(AntiGuiltViolationError):
+        clinical_service.log_side_effect(["Meds"], side_effects_text="Broken streak caused stress")
+
+    with pytest.raises(AntiGuiltViolationError):
+        clinical_service.log_energy_and_sleep(notes="Lost streak penalty")
+
+    now = datetime.now(UTC)
+    appt = Appointment(visit_date=now + timedelta(days=4), clinician_name="Dr. Cruz")
+    appt_id = clinical_service.db.create_appointment(appt)
+    card = clinical_service.generate_pre_visit_review_card(appt_id, as_of=now)
+
+    energy_field = next(f for f in card.fields if f.field_id == "field_energy_sleep_summary")
+    assert "No energy or sleep entries logged" in str(energy_field.original_value)
+    assert "streak" not in str(card.model_dump()).lower()
+    assert "shame" not in str(card.model_dump()).lower()
+
+
 def test_anti_guilt_empty_states_neutral(clinical_db: ClinicalDatabase) -> None:
     """Verify that empty histories produce neutral informational summaries rather than failure alerts."""
     stats = clinical_db.compute_mood_statistics()

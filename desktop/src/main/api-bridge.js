@@ -204,6 +204,122 @@ class ApiBridgeClient {
       body: { mode },
     });
   }
+
+  // --- Clinical Pebble Endpoints (LIFE-02A & LIFE-03A) ---
+
+  async listMoods(start = null, end = null) {
+    const params = new URLSearchParams();
+    if (start) params.set('start', start);
+    if (end) params.set('end', end);
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    return await this.request(`/api/v1/clinical/moods${qs}`);
+  }
+
+  async addMood(payload) {
+    return await this.request('/api/v1/clinical/moods', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async listMedications(activeOnly = true) {
+    const qs = activeOnly ? '?active_only=true' : '?active_only=false';
+    return await this.request(`/api/v1/clinical/medications${qs}`);
+  }
+
+  async addMedication(payload) {
+    return await this.request('/api/v1/clinical/medications', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async listAdherenceLogs(start = null, end = null) {
+    const params = new URLSearchParams();
+    if (start) params.set('start', start);
+    if (end) params.set('end', end);
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    return await this.request(`/api/v1/clinical/medications/logs${qs}`);
+  }
+
+  async addAdherence(payload) {
+    return await this.request('/api/v1/clinical/medications/logs', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async listEnergySleep(start = null, end = null) {
+    const params = new URLSearchParams();
+    if (start) params.set('start', start);
+    if (end) params.set('end', end);
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    return await this.request(`/api/v1/clinical/energy-sleep${qs}`);
+  }
+
+  async addEnergySleep(payload) {
+    return await this.request('/api/v1/clinical/energy-sleep', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async listAppointments() {
+    return await this.request('/api/v1/clinical/appointments');
+  }
+
+  async addAppointment(payload) {
+    return await this.request('/api/v1/clinical/appointments', {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async getPreVisitStatus(appointmentId, asOf = null) {
+    const qs = asOf ? `?as_of=${encodeURIComponent(asOf)}` : '';
+    return await this.request(`/api/v1/clinical/appointments/${encodeURIComponent(appointmentId)}/pre-visit-status${qs}`);
+  }
+
+  async createReviewCard(appointmentId, lookbackDays = 30) {
+    return await this.request(`/api/v1/clinical/appointments/${encodeURIComponent(appointmentId)}/review-card?lookback_days=${lookbackDays}`, {
+      method: 'POST',
+    });
+  }
+
+  async getReviewCard(cardId) {
+    return await this.request(`/api/v1/clinical/review-cards/${encodeURIComponent(cardId)}`);
+  }
+
+  async editReviewCardField(cardId, fieldId, payload) {
+    return await this.request(`/api/v1/clinical/review-cards/${encodeURIComponent(cardId)}/fields/${encodeURIComponent(fieldId)}`, {
+      method: 'PATCH',
+      body: payload,
+    });
+  }
+
+  async redactReviewCardField(cardId, fieldId, payload) {
+    return await this.request(`/api/v1/clinical/review-cards/${encodeURIComponent(cardId)}/fields/${encodeURIComponent(fieldId)}/redact`, {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
+  async annotateReviewCard(cardId, payload) {
+    return await this.request(`/api/v1/clinical/review-cards/${encodeURIComponent(cardId)}/annotations`, {
+      method: 'PATCH',
+      body: payload,
+    });
+  }
+
+  async generatePacketLatex(cardId, paperSize = 'a4') {
+    return await this.request(`/api/v1/clinical/review-cards/${encodeURIComponent(cardId)}/packet/latex?paper_size=${paperSize}`, {
+      method: 'POST',
+    });
+  }
+
+  getApiKey() {
+    return this.apiKey;
+  }
 }
 
 /**
@@ -247,6 +363,26 @@ function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
   // Backup Throttle IPC
   ipcMain.handle('whisker:api:backup:throttle:get', () => client.getBackupThrottle());
   ipcMain.handle('whisker:api:backup:throttle:set', (_, mode) => client.setBackupThrottle(mode));
+  ipcMain.handle('whisker:api:backup:throttle:token', () => client.getApiKey());
+
+  // Clinical Pebble IPC (LIFE-02A & LIFE-03A)
+  ipcMain.handle('whisker:api:clinical:moods:list', (_, start, end) => client.listMoods(start, end));
+  ipcMain.handle('whisker:api:clinical:moods:add', (_, payload) => client.addMood(payload));
+  ipcMain.handle('whisker:api:clinical:medications:list', (_, activeOnly) => client.listMedications(activeOnly));
+  ipcMain.handle('whisker:api:clinical:medications:add', (_, payload) => client.addMedication(payload));
+  ipcMain.handle('whisker:api:clinical:adherence:list', (_, start, end) => client.listAdherenceLogs(start, end));
+  ipcMain.handle('whisker:api:clinical:adherence:add', (_, payload) => client.addAdherence(payload));
+  ipcMain.handle('whisker:api:clinical:energy-sleep:list', (_, start, end) => client.listEnergySleep(start, end));
+  ipcMain.handle('whisker:api:clinical:energy-sleep:add', (_, payload) => client.addEnergySleep(payload));
+  ipcMain.handle('whisker:api:clinical:appointments:list', () => client.listAppointments());
+  ipcMain.handle('whisker:api:clinical:appointments:add', (_, payload) => client.addAppointment(payload));
+  ipcMain.handle('whisker:api:clinical:appointments:status', (_, appointmentId, asOf) => client.getPreVisitStatus(appointmentId, asOf));
+  ipcMain.handle('whisker:api:clinical:review-cards:create', (_, appointmentId, lookbackDays) => client.createReviewCard(appointmentId, lookbackDays));
+  ipcMain.handle('whisker:api:clinical:review-cards:get', (_, cardId) => client.getReviewCard(cardId));
+  ipcMain.handle('whisker:api:clinical:review-cards:edit-field', (_, cardId, fieldId, payload) => client.editReviewCardField(cardId, fieldId, payload));
+  ipcMain.handle('whisker:api:clinical:review-cards:redact-field', (_, cardId, fieldId, payload) => client.redactReviewCardField(cardId, fieldId, payload));
+  ipcMain.handle('whisker:api:clinical:review-cards:annotate', (_, cardId, payload) => client.annotateReviewCard(cardId, payload));
+  ipcMain.handle('whisker:api:clinical:review-cards:packet-latex', (_, cardId, paperSize) => client.generatePacketLatex(cardId, paperSize));
 
   return client;
 }
