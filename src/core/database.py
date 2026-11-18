@@ -1,22 +1,26 @@
-"""Persistence engine for the Whisker headless core backend.
+"""Async persistence engine for the Whisker headless core backend.
 
 The database comes from ``WHISKER_DATABASE_URL`` (see ``src/db/engine.py``). Without it,
-``db_path`` selects a SQLite file.
+``db_path`` selects a SQLite file. Schema is created by ``alembic upgrade head`` at open.
 """
 
 from __future__ import annotations
 
 import json
-import threading
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 
-from sqlalchemy import Engine
+from sqlalchemy.ext.asyncio import AsyncEngine
 
-from ..db import EngineManager
+from ..db.engine import (
+    async_transaction,
+    build_async_engine,
+    ensure_schema,
+    resolve_url,
+)
 from .models import (
     BubbledOption,
     BubbledQuery,
@@ -30,44 +34,44 @@ from .models import (
 
 
 class Database:
-    """Thread-safe database manager for chat, tasks, bubbled queries, and memory proposals."""
+    """Async database manager for chat, tasks, bubbled queries, and memory proposals."""
 
     def __init__(self, db_path: str | Path = "whisker.db") -> None:
+        if str(db_path) == ":memory:":
+            raise ValueError("Database needs a file path; ':memory:' is not shared across pooled connections")
         self.db_path = str(db_path)
-        self._lock = threading.Lock()
-        if self.db_path != ":memory:" and not self.db_path.startswith("file:"):
+        if not self.db_path.startswith("file:"):
             Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
-        self._manager = EngineManager(path=self.db_path)
+        url = resolve_url(self.db_path)
+        ensure_schema(url)
+        self.url = url
+        self._engine: AsyncEngine = build_async_engine(url)
 
     @property
-    def engine(self) -> Engine:
-        """Shared SQLAlchemy engine for this database. Other modules reuse it."""
-        return self._manager.engine
+    def engine(self) -> AsyncEngine:
+        """Async engine for this database."""
+        return self._engine
 
-    def init_db(self) -> None:
-        """Schema is created by ``EngineManager`` at open, through ``alembic/versions``."""
-
-    def close(self) -> None:
+    async def close(self) -> None:
         """Dispose the connection pool."""
-        with self._lock:
-            self._manager.dispose()
+        await self._engine.dispose()
 
-    def __enter__(self) -> Self:
+    async def __aenter__(self) -> Self:
         return self
 
-    def __exit__(
+    async def __aexit__(
         self,
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        self.close()
+        await self.close()
 
     # --- Chat Sessions CRUD ---
 
-    def create_session(self, session: ChatSession) -> ChatSession:
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+    async def create_session(self, session: ChatSession) -> ChatSession:
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 """
                 INSERT INTO chat_sessions (session_id, title, created_at, updated_at, model, metadata)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -83,9 +87,9 @@ class Database:
             )
         return session
 
-    def get_session(self, session_id: str) -> ChatSession | None:
-        with self._lock, self._manager.begin() as tx:
-            cursor = tx.execute(
+    async def get_session(self, session_id: str) -> ChatSession | None:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
                 "SELECT session_id, title, created_at, updated_at, model, metadata FROM chat_sessions WHERE session_id = ?",
                 (session_id,),
             )
@@ -101,9 +105,9 @@ class Database:
             metadata=json.loads(row["metadata"]),
         )
 
-    def list_sessions(self) -> list[ChatSession]:
-        with self._lock, self._manager.begin() as tx:
-            cursor = tx.execute(
+    async def list_sessions(self) -> list[ChatSession]:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
                 "SELECT session_id, title, created_at, updated_at, model, metadata FROM chat_sessions ORDER BY updated_at DESC"
             )
             rows = cursor.fetchall()
@@ -119,9 +123,9 @@ class Database:
             for r in rows
         ]
 
-    def delete_session(self, session_id: str) -> bool:
-        with self._lock, self._manager.begin() as tx:
-            cursor = tx.execute(
+    async def delete_session(self, session_id: str) -> bool:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
                 "DELETE FROM chat_sessions WHERE session_id = ?",
                 (session_id,),
             )
@@ -129,9 +133,9 @@ class Database:
 
     # --- Chat Messages CRUD ---
 
-    def append_message(self, message: ChatMessage) -> ChatMessage:
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+    async def append_message(self, message: ChatMessage) -> ChatMessage:
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 """
                 INSERT INTO chat_messages (message_id, session_id, role, content, created_at, tokens, redacted)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -146,15 +150,15 @@ class Database:
                     1 if message.redacted else 0,
                 ),
             )
-            tx.execute(
+            await tx.execute(
                 "UPDATE chat_sessions SET updated_at = ? WHERE session_id = ?",
                 (datetime.now(UTC).isoformat(), message.session_id),
             )
         return message
 
-    def list_messages(self, session_id: str) -> list[ChatMessage]:
-        with self._lock, self._manager.begin() as tx:
-            cursor = tx.execute(
+    async def list_messages(self, session_id: str) -> list[ChatMessage]:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
                 "SELECT message_id, session_id, role, content, created_at, tokens, redacted FROM chat_messages WHERE session_id = ? ORDER BY created_at ASC",
                 (session_id,),
             )
@@ -174,9 +178,9 @@ class Database:
 
     # --- Kanban Cards & Tasks CRUD ---
 
-    def create_card(self, card: KanbanCard) -> KanbanCard:
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+    async def create_card(self, card: KanbanCard) -> KanbanCard:
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 """
                 INSERT INTO kanban_cards (card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -195,9 +199,9 @@ class Database:
             )
         return card
 
-    def get_card(self, card_id: str) -> KanbanCard | None:
-        with self._lock, self._manager.begin() as tx:
-            cursor = tx.execute(
+    async def get_card(self, card_id: str) -> KanbanCard | None:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
                 "SELECT card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies FROM kanban_cards WHERE card_id = ?",
                 (card_id,),
             )
@@ -216,15 +220,15 @@ class Database:
             dependencies=json.loads(row["dependencies"]),
         )
 
-    def list_cards(self, status: str | None = None) -> list[KanbanCard]:
-        with self._lock, self._manager.begin() as tx:
+    async def list_cards(self, status: str | None = None) -> list[KanbanCard]:
+        async with async_transaction(self._engine) as tx:
             if status is not None and status != "all":
-                cursor = tx.execute(
+                cursor = await tx.execute(
                     "SELECT card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies FROM kanban_cards WHERE status = ? ORDER BY created_at ASC",
                     (status,),
                 )
             else:
-                cursor = tx.execute(
+                cursor = await tx.execute(
                     "SELECT card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies FROM kanban_cards ORDER BY created_at ASC"
                 )
             rows = cursor.fetchall()
@@ -243,8 +247,8 @@ class Database:
             for r in rows
         ]
 
-    def update_card(self, card_id: str, updates: dict[str, Any]) -> KanbanCard | None:
-        card = self.get_card(card_id)
+    async def update_card(self, card_id: str, updates: dict[str, Any]) -> KanbanCard | None:
+        card = await self.get_card(card_id)
         if card is None:
             return None
         now_utc = datetime.now(UTC)
@@ -267,8 +271,8 @@ class Database:
             dependencies=dependencies,
         )
 
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 """
                 UPDATE kanban_cards
                 SET title = ?, description = ?, status = ?, priority = ?, assigned_tier = ?, updated_at = ?, dependencies = ?
@@ -287,19 +291,19 @@ class Database:
             )
         return updated_card
 
-    def update_card_status(self, card_id: str, status: str) -> KanbanCard | None:
-        return self.update_card(card_id, {"status": status})
+    async def update_card_status(self, card_id: str, status: str) -> KanbanCard | None:
+        return await self.update_card(card_id, {"status": status})
 
-    def delete_card(self, card_id: str) -> bool:
-        with self._lock, self._manager.begin() as tx:
-            cursor = tx.execute(
+    async def delete_card(self, card_id: str) -> bool:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
                 "DELETE FROM kanban_cards WHERE card_id = ?", (card_id,)
             )
             return cursor.rowcount > 0
 
-    def create_task_node(self, node: TaskNode) -> TaskNode:
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+    async def create_task_node(self, node: TaskNode) -> TaskNode:
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 """
                 INSERT INTO task_nodes (node_id, card_id, name, status, agent_assigned)
                 VALUES (?, ?, ?, ?, ?)
@@ -314,9 +318,9 @@ class Database:
             )
         return node
 
-    def list_task_nodes(self, card_id: str) -> list[TaskNode]:
-        with self._lock, self._manager.begin() as tx:
-            cursor = tx.execute(
+    async def list_task_nodes(self, card_id: str) -> list[TaskNode]:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
                 "SELECT node_id, card_id, name, status, agent_assigned FROM task_nodes WHERE card_id = ?",
                 (card_id,),
             )
@@ -334,9 +338,9 @@ class Database:
 
     # --- Bubbled Queries CRUD ---
 
-    def create_bubbled_query(self, query: BubbledQuery) -> BubbledQuery:
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+    async def create_bubbled_query(self, query: BubbledQuery) -> BubbledQuery:
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 """
                 INSERT INTO bubbled_queries (query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -354,9 +358,9 @@ class Database:
             )
         return query
 
-    def get_bubbled_query(self, query_id: str) -> BubbledQuery | None:
-        with self._lock, self._manager.begin() as tx:
-            cursor = tx.execute(
+    async def get_bubbled_query(self, query_id: str) -> BubbledQuery | None:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
                 "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json FROM bubbled_queries WHERE query_id = ?",
                 (query_id,),
             )
@@ -376,15 +380,15 @@ class Database:
             options=[BubbledOption(**o) for o in json.loads(row["options_json"])],
         )
 
-    def list_bubbled_queries(self, status: str | None = None) -> list[BubbledQuery]:
-        with self._lock, self._manager.begin() as tx:
+    async def list_bubbled_queries(self, status: str | None = None) -> list[BubbledQuery]:
+        async with async_transaction(self._engine) as tx:
             if status is not None and status != "all":
-                cursor = tx.execute(
+                cursor = await tx.execute(
                     "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json FROM bubbled_queries WHERE status = ? ORDER BY created_at DESC",
                     (status,),
                 )
             else:
-                cursor = tx.execute(
+                cursor = await tx.execute(
                     "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json FROM bubbled_queries ORDER BY created_at DESC"
                 )
             rows = cursor.fetchall()
@@ -404,40 +408,40 @@ class Database:
             for r in rows
         ]
 
-    def append_appeal_thought(
+    async def append_appeal_thought(
         self, query_id: str, thought: dict[str, Any]
     ) -> BubbledQuery | None:
-        query = self.get_bubbled_query(query_id)
+        query = await self.get_bubbled_query(query_id)
         if query is None:
             return None
         thoughts = list(query.appeal_thoughts)
         thoughts.append(thought)
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 "UPDATE bubbled_queries SET appeal_thoughts = ? WHERE query_id = ?",
                 (json.dumps(thoughts), query_id),
             )
-        return self.get_bubbled_query(query_id)
+        return await self.get_bubbled_query(query_id)
 
-    def resolve_bubbled_query(
+    async def resolve_bubbled_query(
         self, query_id: str, resolution: str, status: str = "resolved"
     ) -> BubbledQuery | None:
-        query = self.get_bubbled_query(query_id)
+        query = await self.get_bubbled_query(query_id)
         if query is None:
             return None
         resolved_at = datetime.now(UTC)
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 "UPDATE bubbled_queries SET resolution = ?, status = ?, resolved_at = ? WHERE query_id = ?",
                 (resolution, status, resolved_at.isoformat(), query_id),
             )
-        return self.get_bubbled_query(query_id)
+        return await self.get_bubbled_query(query_id)
 
     # --- Memory Proposals CRUD ---
 
-    def create_memory_proposal(self, proposal: MemoryProposal) -> MemoryProposal:
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+    async def create_memory_proposal(self, proposal: MemoryProposal) -> MemoryProposal:
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 """
                 INSERT INTO memory_proposals (proposal_id, source_chunk, proposed_fact, status, created_at, reviewed_at)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -453,9 +457,9 @@ class Database:
             )
         return proposal
 
-    def get_memory_proposal(self, proposal_id: str) -> MemoryProposal | None:
-        with self._lock, self._manager.begin() as tx:
-            cursor = tx.execute(
+    async def get_memory_proposal(self, proposal_id: str) -> MemoryProposal | None:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
                 "SELECT proposal_id, source_chunk, proposed_fact, status, created_at, reviewed_at FROM memory_proposals WHERE proposal_id = ?",
                 (proposal_id,),
             )
@@ -473,15 +477,15 @@ class Database:
             else None,
         )
 
-    def list_memory_proposals(self, status: str | None = None) -> list[MemoryProposal]:
-        with self._lock, self._manager.begin() as tx:
+    async def list_memory_proposals(self, status: str | None = None) -> list[MemoryProposal]:
+        async with async_transaction(self._engine) as tx:
             if status is not None and status != "all":
-                cursor = tx.execute(
+                cursor = await tx.execute(
                     "SELECT proposal_id, source_chunk, proposed_fact, status, created_at, reviewed_at FROM memory_proposals WHERE status = ? ORDER BY created_at DESC",
                     (status,),
                 )
             else:
-                cursor = tx.execute(
+                cursor = await tx.execute(
                     "SELECT proposal_id, source_chunk, proposed_fact, status, created_at, reviewed_at FROM memory_proposals ORDER BY created_at DESC"
                 )
             rows = cursor.fetchall()
@@ -499,10 +503,10 @@ class Database:
             for r in rows
         ]
 
-    def review_memory_proposal(
+    async def review_memory_proposal(
         self, proposal_id: str, decision: str
     ) -> MemoryProposal | None:
-        proposal = self.get_memory_proposal(proposal_id)
+        proposal = await self.get_memory_proposal(proposal_id)
         if proposal is None:
             return None
         normalized = decision.lower().strip()
@@ -516,18 +520,18 @@ class Database:
             )
 
         reviewed_at = datetime.now(UTC)
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 "UPDATE memory_proposals SET status = ?, reviewed_at = ? WHERE proposal_id = ?",
                 (new_status, reviewed_at.isoformat(), proposal_id),
             )
-        return self.get_memory_proposal(proposal_id)
+        return await self.get_memory_proposal(proposal_id)
 
     # --- Client Review Card Operations (6-Month Purge Gate) ---
 
-    def create_client_review_card(self, card: ClientReviewCard) -> ClientReviewCard:
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+    async def create_client_review_card(self, card: ClientReviewCard) -> ClientReviewCard:
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 """
                 INSERT INTO client_review_cards (
                     review_id, title, repo_name, first_snapshot_at, last_snapshot_at,
@@ -550,11 +554,12 @@ class Database:
             )
         return card
 
-    def get_client_review_card(self, review_id: str) -> ClientReviewCard | None:
-        with self._lock, self._manager.begin() as tx:
-            row = tx.execute(
+    async def get_client_review_card(self, review_id: str) -> ClientReviewCard | None:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
                 "SELECT * FROM client_review_cards WHERE review_id = ?;", (review_id,)
-            ).fetchone()
+            )
+            row = cursor.fetchone()
         if row is None:
             return None
         return ClientReviewCard(
@@ -575,7 +580,7 @@ class Database:
             last_action=row["last_action"],
         )
 
-    def list_client_review_cards(
+    async def list_client_review_cards(
         self, status: str | None = None
     ) -> list[ClientReviewCard]:
         query = "SELECT * FROM client_review_cards"
@@ -584,8 +589,9 @@ class Database:
             query += " WHERE status = ?"
             params.append(status)
         query += " ORDER BY created_at DESC;"
-        with self._lock, self._manager.begin() as tx:
-            rows = tx.execute(query, params).fetchall()
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(query, params)
+            rows = cursor.fetchall()
         return [
             ClientReviewCard(
                 review_id=row["review_id"],
@@ -607,14 +613,14 @@ class Database:
             for row in rows
         ]
 
-    def record_client_review_action(
+    async def record_client_review_action(
         self,
         review_id: str,
         action: str,
         operator: str,
         notes: str = "",
     ) -> ClientReviewCard | None:
-        card = self.get_client_review_card(review_id)
+        card = await self.get_client_review_card(review_id)
         if card is None:
             return None
 
@@ -622,8 +628,8 @@ class Database:
         audit_id = str(uuid.uuid4())
         new_status = "resolved" if action in {"extend", "purge"} else "open"
 
-        with self._lock, self._manager.begin() as tx:
-            tx.execute(
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
                 """
                 UPDATE client_review_cards
                 SET status = ?, last_action = ?, resolved_at = ?
@@ -636,7 +642,7 @@ class Database:
                     review_id,
                 ),
             )
-            tx.execute(
+            await tx.execute(
                 """
                 INSERT INTO client_review_audit (
                     audit_id, repo_name, action, timestamp, operator, notes
@@ -645,5 +651,5 @@ class Database:
                 (audit_id, card.repo_name, action, now_iso, operator, notes),
             )
 
-        return self.get_client_review_card(review_id)
+        return await self.get_client_review_card(review_id)
 

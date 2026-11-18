@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import sqlite3
 import sys
 from pathlib import Path
@@ -33,7 +34,7 @@ def temp_db_path(tmp_path: Path) -> Path:
 def db(temp_db_path: Path) -> Database:
     database = Database(temp_db_path)
     yield database
-    database.close()
+    asyncio.run(database.close())
 
 
 @pytest.fixture
@@ -66,48 +67,58 @@ def test_sqlite_schema_initialization_and_wal_mode(temp_db_path: Path) -> None:
         assert "task_nodes" in tables
         assert "bubbled_queries" in tables
         assert "memory_proposals" in tables
-    db.close()
+    asyncio.run(db.close())
 
 
-def test_sqlite_persistence_across_instances(temp_db_path: Path) -> None:
+async def _test_sqlite_persistence_across_instances(temp_db_path: Path) -> None:
     db1 = Database(temp_db_path)
     session = ChatSession(session_id="persistent-session-1", title="Durable Chat")
-    db1.create_session(session)
+    await db1.create_session(session)
     card = KanbanCard(card_id="durable-card-1", title="Durable Task", status="backlog")
-    db1.create_card(card)
-    db1.close()
+    await db1.create_card(card)
+    await db1.close()
 
     db2 = Database(temp_db_path)
-    persisted_session = db2.get_session("persistent-session-1")
+    persisted_session = await db2.get_session("persistent-session-1")
     assert persisted_session is not None
     assert persisted_session.title == "Durable Chat"
 
-    persisted_card = db2.get_card("durable-card-1")
+    persisted_card = await db2.get_card("durable-card-1")
     assert persisted_card is not None
     assert persisted_card.title == "Durable Task"
-    db2.close()
+    await db2.close()
+
+
+
+def test_sqlite_persistence_across_instances(temp_db_path: Path) -> None:
+    asyncio.run(_test_sqlite_persistence_across_instances(temp_db_path))
+
+
+async def _test_sqlite_foreign_key_cascade_deletion(temp_db_path: Path) -> None:
+    db = Database(temp_db_path)
+    session = ChatSession(session_id="sess-cascade", title="Cascade Session")
+    await db.create_session(session)
+
+    msg = ChatMessage(session_id="sess-cascade", role="user", content="Hello")
+    await db.append_message(msg)
+    assert len(await db.list_messages("sess-cascade")) == 1
+
+    deleted = await db.delete_session("sess-cascade")
+    assert deleted is True
+    assert await db.get_session("sess-cascade") is None
+    assert len(await db.list_messages("sess-cascade")) == 0
+    await db.close()
+
 
 
 def test_sqlite_foreign_key_cascade_deletion(temp_db_path: Path) -> None:
-    db = Database(temp_db_path)
-    session = ChatSession(session_id="sess-cascade", title="Cascade Session")
-    db.create_session(session)
-
-    msg = ChatMessage(session_id="sess-cascade", role="user", content="Hello")
-    db.append_message(msg)
-    assert len(db.list_messages("sess-cascade")) == 1
-
-    deleted = db.delete_session("sess-cascade")
-    assert deleted is True
-    assert db.get_session("sess-cascade") is None
-    assert len(db.list_messages("sess-cascade")) == 0
-    db.close()
+    asyncio.run(_test_sqlite_foreign_key_cascade_deletion(temp_db_path))
 
 
-def test_task_nodes_crud_and_cascade(temp_db_path: Path) -> None:
+async def _test_task_nodes_crud_and_cascade(temp_db_path: Path) -> None:
     db = Database(temp_db_path)
     card = KanbanCard(card_id="card-nodes", title="Card with nodes")
-    db.create_card(card)
+    await db.create_card(card)
 
     node1 = TaskNode(
         node_id="node-1",
@@ -118,16 +129,21 @@ def test_task_nodes_crud_and_cascade(temp_db_path: Path) -> None:
     node2 = TaskNode(
         node_id="node-2", card_id="card-nodes", name="Step 2", agent_assigned=None
     )
-    db.create_task_node(node1)
-    db.create_task_node(node2)
+    await db.create_task_node(node1)
+    await db.create_task_node(node2)
 
-    nodes = db.list_task_nodes("card-nodes")
+    nodes = await db.list_task_nodes("card-nodes")
     assert len(nodes) == 2
     assert {n.node_id for n in nodes} == {"node-1", "node-2"}
 
-    db.delete_card("card-nodes")
-    assert len(db.list_task_nodes("card-nodes")) == 0
-    db.close()
+    await db.delete_card("card-nodes")
+    assert len(await db.list_task_nodes("card-nodes")) == 0
+    await db.close()
+
+
+
+def test_task_nodes_crud_and_cascade(temp_db_path: Path) -> None:
+    asyncio.run(_test_task_nodes_crud_and_cascade(temp_db_path))
 
 
 def test_chat_session_lifecycle_api(client: TestClient) -> None:

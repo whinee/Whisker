@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -148,7 +149,7 @@ def test_scan_creates_titled_card_and_persists_title(tmp_path: Path) -> None:
 
         def post_card(payload: dict[str, Any]) -> None:
             card = ClientReviewCard(**payload)
-            created = db.create_client_review_card(card)
+            created = asyncio.run(db.create_client_review_card(card))
             posted_cards.append(created)
 
         titles = run_scan(
@@ -164,17 +165,17 @@ def test_scan_creates_titled_card_and_persists_title(tmp_path: Path) -> None:
         card_id = posted_cards[0].review_id
 
         # Verify title persists on retrieval
-        fetched = db.get_client_review_card(card_id)
+        fetched = asyncio.run(db.get_client_review_card(card_id))
         assert fetched is not None
         assert fetched.title == "Review client repo client-alpha (6-month mark)"
         assert fetched.repo_name == "client-alpha"
 
         # Verify title persists in list query
-        all_cards = db.list_client_review_cards()
+        all_cards = asyncio.run(db.list_client_review_cards())
         assert len(all_cards) == 1
         assert all_cards[0].title == "Review client repo client-alpha (6-month mark)"
     finally:
-        db.close()
+        asyncio.run(db.close())
 
 
 def test_plan_client_repo_returns_ordered_commands_without_running(

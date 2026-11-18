@@ -250,3 +250,12 @@
    - Uncommitted edits in 6 Verma files re-wrapped lines to arbitrary widths, violating AGENTS.md Invariant 1 (Absolute No-Word-Wrapping).
 
 
+## 7. Follow-Up: Phase 2 Async Store Conversion (2026-11-18)
+
+Phase 1 made `Database` and its FastAPI routes async (`create_async_engine`, `NullPool` for file SQLite). These stores still use the sync engine from `WHISKER_DATABASE_URL`:
+
+- `src/music/db.py` `PlayTracker`: about 109 call sites across `src/music/downloader.py`, `src/core/app.py`, and `tests/test_music.py`.
+- `src/whiskerledger/src/whiskerledger/storage.py` `LexicalStore`: used by the indexer, nightly embed, and retrieval.
+- `src/finance/cooling_off.py` `CoolingOffVault`: about 45 call sites, including the 403 anti-bypass guard in `src/core/app.py`.
+
+Work: convert each store to `async` with `build_async_engine` and `async_transaction`, update callers to `await`, and drop the sync `EngineManager` path once nothing uses it.

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import os
 import re
-from collections.abc import Iterator
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -119,25 +120,25 @@ class ThrottleUpdate(BaseModel):
 
 
 @chat_router.get("/sessions", response_model=list[ChatSession])
-def list_chat_sessions(db: DbDep) -> list[ChatSession]:
-    return db.list_sessions()
+async def list_chat_sessions(db: DbDep) -> list[ChatSession]:
+    return await db.list_sessions()
 
 
 @chat_router.post(
     "/sessions", response_model=ChatSession, status_code=status.HTTP_201_CREATED
 )
-def create_chat_session(
+async def create_chat_session(
     db: DbDep,
     payload: ChatSessionCreate | None = None,
 ) -> ChatSession:
     data = payload or ChatSessionCreate()
     session = ChatSession(title=data.title, model=data.model, metadata=data.metadata)
-    return db.create_session(session)
+    return await db.create_session(session)
 
 
 @chat_router.get("/sessions/{session_id}", response_model=ChatSession)
-def get_chat_session(session_id: str, db: DbDep) -> ChatSession:
-    session = db.get_session(session_id)
+async def get_chat_session(session_id: str, db: DbDep) -> ChatSession:
+    session = await db.get_session(session_id)
     if session is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -147,8 +148,8 @@ def get_chat_session(session_id: str, db: DbDep) -> ChatSession:
 
 
 @chat_router.delete("/sessions/{session_id}")
-def delete_chat_session(session_id: str, db: DbDep) -> dict[str, Any]:
-    deleted = db.delete_session(session_id)
+async def delete_chat_session(session_id: str, db: DbDep) -> dict[str, Any]:
+    deleted = await db.delete_session(session_id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -161,14 +162,14 @@ def delete_chat_session(session_id: str, db: DbDep) -> dict[str, Any]:
 
 
 @chat_router.get("/sessions/{session_id}/messages", response_model=list[ChatMessage])
-def list_chat_messages(session_id: str, db: DbDep) -> list[ChatMessage]:
-    session = db.get_session(session_id)
+async def list_chat_messages(session_id: str, db: DbDep) -> list[ChatMessage]:
+    session = await db.get_session(session_id)
     if session is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Chat session '{session_id}' not found",
         )
-    return db.list_messages(session_id)
+    return await db.list_messages(session_id)
 
 
 @chat_router.post(
@@ -176,12 +177,12 @@ def list_chat_messages(session_id: str, db: DbDep) -> list[ChatMessage]:
     response_model=ChatMessage,
     status_code=status.HTTP_201_CREATED,
 )
-def append_chat_message(
+async def append_chat_message(
     session_id: str,
     payload: ChatMessageCreate,
     db: DbDep,
 ) -> ChatMessage:
-    session = db.get_session(session_id)
+    session = await db.get_session(session_id)
     if session is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -197,19 +198,19 @@ def append_chat_message(
         tokens=tokens,
         redacted=payload.redacted,
     )
-    return db.append_message(message)
+    return await db.append_message(message)
 
 
 @chat_router.post("/stream")
-def stream_chat_turn(payload: ChatStreamCreate, request: Request, db: DbDep) -> StreamingResponse:
+async def stream_chat_turn(payload: ChatStreamCreate, request: Request, db: DbDep) -> StreamingResponse:
     """Store the user turn, then stream the model reply as SSE events."""
-    session = db.get_session(payload.session_id)
+    session = await db.get_session(payload.session_id)
     if session is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Chat session '{payload.session_id}' not found",
         )
-    user_message = db.append_message(
+    user_message = await db.append_message(
         ChatMessage(
             session_id=payload.session_id,
             role="user",
@@ -219,18 +220,24 @@ def stream_chat_turn(payload: ChatStreamCreate, request: Request, db: DbDep) -> 
     )
     history = [
         {"role": m.role, "content": m.content}
-        for m in db.list_messages(payload.session_id)
+        for m in await db.list_messages(payload.session_id)
     ]
     providers: list[ChatProvider] = request.app.state.chat_providers
 
-    def events() -> Iterator[str]:
+    async def events() -> AsyncIterator[str]:
         reply: list[str] = []
         yield f"data: {json.dumps({'type': 'user', 'message_id': user_message.message_id})}\n\n"
-        for event in stream_with_failover(providers, history):
+        # The provider stream is sync and may block on network I/O, so each step runs on a worker thread.
+        stream = iter(stream_with_failover(providers, history))
+        done_marker = object()
+        while True:
+            event = await asyncio.to_thread(next, stream, done_marker)
+            if event is done_marker:
+                break
             if event["type"] == "token":
                 reply.append(event["text"])
             if event["type"] == "done" and reply:
-                db.append_message(
+                await db.append_message(
                     ChatMessage(
                         session_id=payload.session_id,
                         role="assistant",
@@ -247,14 +254,14 @@ def stream_chat_turn(payload: ChatStreamCreate, request: Request, db: DbDep) -> 
 
 
 @work_router.get("/tasks", response_model=list[KanbanCard])
-def list_kanban_tasks(db: DbDep, status_filter: str | None = None) -> list[KanbanCard]:
-    return db.list_cards(status=status_filter)
+async def list_kanban_tasks(db: DbDep, status_filter: str | None = None) -> list[KanbanCard]:
+    return await db.list_cards(status=status_filter)
 
 
 @work_router.post(
     "/tasks", response_model=KanbanCard, status_code=status.HTTP_201_CREATED
 )
-def create_kanban_task(payload: KanbanCardCreate, db: DbDep) -> KanbanCard:
+async def create_kanban_task(payload: KanbanCardCreate, db: DbDep) -> KanbanCard:
     card = KanbanCard(
         title=payload.title,
         description=payload.description,
@@ -263,12 +270,12 @@ def create_kanban_task(payload: KanbanCardCreate, db: DbDep) -> KanbanCard:
         assigned_tier=payload.assigned_tier,
         dependencies=payload.dependencies,
     )
-    return db.create_card(card)
+    return await db.create_card(card)
 
 
 @work_router.get("/tasks/{card_id}", response_model=KanbanCard)
-def get_kanban_task(card_id: str, db: DbDep) -> KanbanCard:
-    card = db.get_card(card_id)
+async def get_kanban_task(card_id: str, db: DbDep) -> KanbanCard:
+    card = await db.get_card(card_id)
     if card is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -278,12 +285,12 @@ def get_kanban_task(card_id: str, db: DbDep) -> KanbanCard:
 
 
 @work_router.patch("/tasks/{card_id}", response_model=KanbanCard)
-def update_kanban_task(
+async def update_kanban_task(
     card_id: str,
     payload: KanbanCardUpdate,
     db: DbDep,
 ) -> KanbanCard:
-    card = db.get_card(card_id)
+    card = await db.get_card(card_id)
     if card is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -302,7 +309,7 @@ def update_kanban_task(
         now_utc = datetime.now(UTC)
 
         if vault_id_match:
-            vault = CoolingOffVault(engine=db.engine)
+            vault = CoolingOffVault(db_path=db.db_path)
             try:
                 vault.attempt_unlock(vault_id_match.group(1), now=now_utc)
             except CoolingOffActiveError as exc:
@@ -331,7 +338,7 @@ def update_kanban_task(
                 pass
 
     updates = {k: v for k, v in payload.model_dump().items() if v is not None}
-    updated = db.update_card(card_id, updates)
+    updated = await db.update_card(card_id, updates)
     return updated
 
 
@@ -339,16 +346,16 @@ def update_kanban_task(
 
 
 @work_router.get("/bubbled", response_model=list[BubbledQuery])
-def list_bubbled_queries(
+async def list_bubbled_queries(
     db: DbDep, status_filter: str | None = None
 ) -> list[BubbledQuery]:
-    return db.list_bubbled_queries(status=status_filter)
+    return await db.list_bubbled_queries(status=status_filter)
 
 
 @work_router.post(
     "/bubbled", response_model=BubbledQuery, status_code=status.HTTP_201_CREATED
 )
-def escalate_bubbled_query(
+async def escalate_bubbled_query(
     payload: BubbledQueryCreate,
     db: DbDep,
 ) -> BubbledQuery:
@@ -357,16 +364,16 @@ def escalate_bubbled_query(
         appeal_thoughts=payload.appeal_thoughts,
         options=payload.options,
     )
-    return db.create_bubbled_query(query)
+    return await db.create_bubbled_query(query)
 
 
 @work_router.post("/bubbled/{query_id}/appeal", response_model=BubbledQuery)
-def appeal_bubbled_query(
+async def appeal_bubbled_query(
     query_id: str,
     payload: dict[str, Any],
     db: DbDep,
 ) -> BubbledQuery:
-    updated = db.append_appeal_thought(query_id, payload)
+    updated = await db.append_appeal_thought(query_id, payload)
     if updated is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -376,12 +383,12 @@ def appeal_bubbled_query(
 
 
 @work_router.post("/bubbled/{query_id}/resolve", response_model=BubbledQuery)
-def resolve_bubbled_query(
+async def resolve_bubbled_query(
     query_id: str,
     payload: BubbledQueryResolve,
     db: DbDep,
 ) -> BubbledQuery:
-    updated = db.resolve_bubbled_query(
+    updated = await db.resolve_bubbled_query(
         query_id, resolution=payload.resolution, status=payload.status
     )
     if updated is None:
@@ -396,16 +403,16 @@ def resolve_bubbled_query(
 
 
 @work_router.get("/proposals", response_model=list[MemoryProposal])
-def list_memory_proposals(
+async def list_memory_proposals(
     db: DbDep, status_filter: str | None = "quarantined"
 ) -> list[MemoryProposal]:
-    return db.list_memory_proposals(status=status_filter)
+    return await db.list_memory_proposals(status=status_filter)
 
 
 @work_router.post(
     "/proposals", response_model=MemoryProposal, status_code=status.HTTP_201_CREATED
 )
-def submit_memory_proposal(
+async def submit_memory_proposal(
     payload: MemoryProposalCreate,
     db: DbDep,
 ) -> MemoryProposal:
@@ -413,17 +420,17 @@ def submit_memory_proposal(
         source_chunk=payload.source_chunk,
         proposed_fact=payload.proposed_fact,
     )
-    return db.create_memory_proposal(proposal)
+    return await db.create_memory_proposal(proposal)
 
 
 @work_router.post("/proposals/{proposal_id}/review", response_model=MemoryProposal)
-def review_memory_proposal(
+async def review_memory_proposal(
     proposal_id: str,
     payload: MemoryProposalReview,
     db: DbDep,
 ) -> MemoryProposal:
     target_status = payload.target_status
-    updated = db.review_memory_proposal(proposal_id, target_status)
+    updated = await db.review_memory_proposal(proposal_id, target_status)
     if updated is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -533,10 +540,10 @@ def review_proposal_file(
 
 
 @work_router.get("/client-reviews", response_model=list[ClientReviewCard])
-def list_client_reviews(
+async def list_client_reviews(
     db: DbDep, status_filter: str | None = None
 ) -> list[ClientReviewCard]:
-    return db.list_client_review_cards(status=status_filter)
+    return await db.list_client_review_cards(status=status_filter)
 
 
 @work_router.post(
@@ -544,17 +551,17 @@ def list_client_reviews(
     response_model=ClientReviewCard,
     status_code=status.HTTP_201_CREATED,
 )
-def create_client_review(
+async def create_client_review(
     payload: ClientReviewCreate,
     db: DbDep,
 ) -> ClientReviewCard:
     card = ClientReviewCard(**payload.model_dump())
-    return db.create_client_review_card(card)
+    return await db.create_client_review_card(card)
 
 
 @work_router.get("/client-reviews/{review_id}", response_model=ClientReviewCard)
-def get_client_review(review_id: str, db: DbDep) -> ClientReviewCard:
-    card = db.get_client_review_card(review_id)
+async def get_client_review(review_id: str, db: DbDep) -> ClientReviewCard:
+    card = await db.get_client_review_card(review_id)
     if card is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -564,7 +571,7 @@ def get_client_review(review_id: str, db: DbDep) -> ClientReviewCard:
 
 
 @work_router.post("/client-reviews/{review_id}/action", response_model=ClientReviewCard)
-def action_client_review(
+async def action_client_review(
     request: Request,
     review_id: str,
     payload: ClientReviewActionRequest,
@@ -583,7 +590,7 @@ def action_client_review(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Purge is disabled. Set WHISKER_PURGE_ENABLED to enable it.",
             )
-        card = db.get_client_review_card(review_id)
+        card = await db.get_client_review_card(review_id)
         if card is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -596,7 +603,7 @@ def action_client_review(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=f"Purge failed; no audit row written: {exc}",
             ) from exc
-    updated = db.record_client_review_action(
+    updated = await db.record_client_review_action(
         review_id,
         action=payload.action,
         operator=payload.operator,

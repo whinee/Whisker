@@ -1,51 +1,112 @@
-"""Shared database engine for Whisker.
+"""Engines for the Whisker database, selected by ``WHISKER_DATABASE_URL``.
 
-``WHISKER_DATABASE_URL`` selects the database. ``postgresql+psycopg://`` is the primary
-target. ``sqlite+aiosqlite:///`` is the offline fallback, used when the variable is unset
-and a file path is given. ``EngineManager`` runs ``alembic upgrade head`` when it opens.
+``postgresql+psycopg://`` is the primary target. ``sqlite:///<file>`` is the offline
+fallback. ``Database`` (core) uses the async engine built from the URL. The music and
+finance stores still use the sync engine built from the same URL.
 """
 
 from __future__ import annotations
 
 import os
-from collections.abc import Iterator, Mapping, Sequence
-from contextlib import contextmanager
+import threading
+from collections.abc import AsyncIterator, Iterator, Mapping, Sequence
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import Connection, Engine, Result, create_engine, event, text
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
+from sqlalchemy.pool import NullPool
 
-from .migrate import upgrade_engine, upgrade_head
+from .migrate import upgrade_head
 
 URL_ENV = "WHISKER_DATABASE_URL"
 DEFAULT_SQLITE_PATH = "whisker.db"
 POSTGRES_PREFIX = "postgresql+psycopg://"
-SQLITE_PREFIX = "sqlite+aiosqlite:///"
-MEMORY_URL = SQLITE_PREFIX + ":memory:"
+SQLITE_PREFIX = "sqlite:///"
+ASYNC_SQLITE_PREFIX = "sqlite+aiosqlite:///"
+
+
+def normalize_url(url: str) -> str:
+    """Return the canonical URL: ``postgresql+psycopg://...`` or ``sqlite:///<file>``.
+
+    ``sqlite+aiosqlite:///`` is accepted and mapped to ``sqlite:///``. The async engine
+    adds the driver itself.
+    """
+    if url.startswith(ASYNC_SQLITE_PREFIX):
+        url = SQLITE_PREFIX + url[len(ASYNC_SQLITE_PREFIX) :]
+    if url.startswith((POSTGRES_PREFIX, SQLITE_PREFIX)):
+        return url
+    raise ValueError(f"{URL_ENV} must start with '{POSTGRES_PREFIX}' or '{SQLITE_PREFIX}'")
 
 
 def resolve_url(path: str | Path | None = None) -> str:
-    """Return the database URL from ``WHISKER_DATABASE_URL``, else a SQLite file for ``path``.
-
-    The environment variable wins over ``path`` when both are set.
-    """
+    """Return ``WHISKER_DATABASE_URL`` when it is set, else a SQLite file for ``path``."""
     configured = os.environ.get(URL_ENV, "").strip()
     if configured:
-        if not configured.startswith((POSTGRES_PREFIX, SQLITE_PREFIX)):
-            raise ValueError(
-                f"{URL_ENV} must start with '{POSTGRES_PREFIX}' or '{SQLITE_PREFIX}'"
-            )
-        return configured
-    target = str(path) if path is not None else DEFAULT_SQLITE_PATH
-    if target == ":memory:":
-        return MEMORY_URL
-    return SQLITE_PREFIX + target
+        return normalize_url(configured)
+    return SQLITE_PREFIX + (str(path) if path else DEFAULT_SQLITE_PATH)
+
+
+def is_sqlite(url: str) -> bool:
+    return normalize_url(url).startswith(SQLITE_PREFIX)
+
+
+def _configure_sqlite_connection(dbapi_connection: Any, _record: Any) -> None:
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys = ON")
+    cursor.execute("PRAGMA busy_timeout = 5000")
+    cursor.close()
+
+
+def build_sync_engine(url: str) -> Engine:
+    """Sync engine (psycopg v3 or sqlite3). Builds without connecting."""
+    url = normalize_url(url)
+    if not is_sqlite(url):
+        return create_engine(url, pool_pre_ping=True)
+    engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+    event.listen(engine, "connect", _configure_sqlite_connection)
+    return engine
+
+
+def build_async_engine(url: str) -> AsyncEngine:
+    """Async engine (psycopg async or aiosqlite). Builds without connecting.
+
+    SQLite files use ``NullPool``: each checkout opens its own connection, so a pooled
+    aiosqlite connection never crosses into a different event loop.
+    """
+    url = normalize_url(url)
+    if not is_sqlite(url):
+        return create_async_engine(url, pool_pre_ping=True)
+    async_url = ASYNC_SQLITE_PREFIX + url[len(SQLITE_PREFIX) :]
+    engine = create_async_engine(async_url, poolclass=NullPool, connect_args={"timeout": 30})
+    event.listen(engine.sync_engine, "connect", _configure_sqlite_connection)
+    return engine
+
+
+_MIGRATED: set[str] = set()
+_MIGRATE_LOCK = threading.Lock()
+
+
+def ensure_schema(url: str) -> None:
+    """Run ``alembic upgrade head`` once per URL in this process. SQLite files also get WAL."""
+    url = normalize_url(url)
+    with _MIGRATE_LOCK:
+        if url in _MIGRATED:
+            return
+        upgrade_head(url)
+        if is_sqlite(url):
+            engine = create_engine(url)
+            try:
+                with engine.begin() as connection:
+                    connection.exec_driver_sql("PRAGMA journal_mode = WAL")
+            finally:
+                engine.dispose()
+        _MIGRATED.add(url)
 
 
 def _named(sql: str, params: Sequence[Any] | Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
-    """Turn ``?`` placeholders into named binds so SQLAlchemy ``text()`` runs them on any driver."""
+    """Turn ``?`` placeholders into named binds so ``text()`` runs them on every driver."""
     if isinstance(params, Mapping):
         return sql, dict(params)
     parts = sql.split("?")
@@ -77,7 +138,7 @@ class Cursor:
 
 
 class Tx:
-    """sqlite3-style statement runner bound to one transaction."""
+    """Statement runner bound to one sync transaction."""
 
     def __init__(self, connection: Connection) -> None:
         self._connection = connection
@@ -91,52 +152,28 @@ class Tx:
             self.execute(sql, params)
 
 
-def _sqlite_connect(memory: bool) -> Any:
-    def configure(dbapi_connection: Any, _record: Any) -> None:
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys = ON")
-        cursor.execute("PRAGMA busy_timeout = 5000")
-        if not memory:
-            cursor.execute("PRAGMA journal_mode = WAL")
-        cursor.close()
+class AsyncTx:
+    """Statement runner bound to one async transaction."""
 
-    return configure
+    def __init__(self, connection: AsyncConnection) -> None:
+        self._connection = connection
+
+    async def execute(self, sql: str, params: Sequence[Any] | Mapping[str, Any] = ()) -> Cursor:
+        statement, binds = _named(sql, params)
+        return Cursor(await self._connection.execute(text(statement), binds))
+
+    async def executemany(self, sql: str, seq: Sequence[Sequence[Any]]) -> None:
+        for params in seq:
+            await self.execute(sql, params)
 
 
 class EngineManager:
-    """Owns the sync engine for a Whisker database and migrates it to Alembic head on open."""
+    """Sync engine for the stores that are not async yet (music, cooling-off vault)."""
 
-    def __init__(self, url: str | None = None, *, path: str | Path | None = None) -> None:
-        self.url = url if url is not None else resolve_url(path)
-        self.is_memory = self.url == MEMORY_URL
-        self.engine = self._build_engine()
-        self._async: AsyncEngine | None = None
-        if self.is_memory:
-            upgrade_engine(self.engine)
-        else:
-            upgrade_head(self.url)
-            if self.url.startswith(SQLITE_PREFIX):
-                # The WAL setting persists in the file, so one connection is enough.
-                with self.engine.connect() as connection:
-                    connection.exec_driver_sql("PRAGMA journal_mode = WAL")
-
-    def _build_engine(self) -> Engine:
-        if not self.url.startswith("sqlite"):
-            return create_engine(self.url, pool_pre_ping=True)
-        sync_url = self.url.replace("sqlite+aiosqlite", "sqlite", 1)
-        kwargs: dict[str, Any] = {"connect_args": {"check_same_thread": False, "timeout": 30}}
-        if self.is_memory:
-            kwargs["poolclass"] = StaticPool
-        engine = create_engine(sync_url, **kwargs)
-        event.listen(engine, "connect", _sqlite_connect(self.is_memory))
-        return engine
-
-    @property
-    def async_engine(self) -> AsyncEngine:
-        """Async engine for the same URL, created on first use."""
-        if self._async is None:
-            self._async = create_async_engine(self.url)
-        return self._async
+    def __init__(self, path: str | None = None, *, url: str | None = None) -> None:
+        self.url = normalize_url(url) if url is not None else resolve_url(path)
+        self.engine = build_sync_engine(self.url)
+        ensure_schema(self.url)
 
     @contextmanager
     def begin(self) -> Iterator[Tx]:
@@ -148,4 +185,24 @@ class EngineManager:
         self.engine.dispose()
 
 
-__all__ = ["URL_ENV", "Cursor", "EngineManager", "Tx", "resolve_url"]
+@asynccontextmanager
+async def async_transaction(engine: AsyncEngine) -> AsyncIterator[AsyncTx]:
+    """Open one async transaction on ``engine``. It commits on clean exit and rolls back on error."""
+    async with engine.begin() as connection:
+        yield AsyncTx(connection)
+
+
+__all__ = [
+    "URL_ENV",
+    "AsyncTx",
+    "Cursor",
+    "EngineManager",
+    "Tx",
+    "async_transaction",
+    "build_async_engine",
+    "build_sync_engine",
+    "ensure_schema",
+    "is_sqlite",
+    "normalize_url",
+    "resolve_url",
+]

@@ -14,7 +14,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy import Engine
 from sqlmodel import Session, select
 
 try:
@@ -120,22 +119,14 @@ def round_remaining_cooldown(remaining: timedelta) -> timedelta:
 class CoolingOffVault:
     """SQLModel-backed vault for impulse-buy candidates enforcing cooling-off timers and bypass protection."""
 
-    def __init__(self, db_path: str | Path | None = None, *, engine: Engine | None = None) -> None:
-        """Use ``engine`` when given, typically the shared core engine. Otherwise open the
-        database at ``db_path`` or at ``WHISKER_DATABASE_URL`` through ``EngineManager``.
-        """
-        if engine is not None:
-            self._manager: EngineManager | None = None
-            self._engine = engine
-            self.db_path = str(engine.url)
-        else:
-            self._manager = EngineManager(path=db_path)
-            self._engine = self._manager.engine
-            self.db_path = self._manager.url
+    def __init__(self, db_path: str | Path | None = None) -> None:
+        """Open the sync engine for ``WHISKER_DATABASE_URL``, or for ``db_path`` when the variable is unset."""
+        self._manager = EngineManager(path=str(db_path) if db_path is not None else None)
+        self._engine = self._manager.engine
+        self.db_path = self._manager.url
 
     def close(self) -> None:
-        if self._manager is not None:
-            self._manager.dispose()
+        self._manager.dispose()
 
     def add_item(
         self,
