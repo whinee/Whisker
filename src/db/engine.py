@@ -7,16 +7,22 @@ finance stores still use the sync engine built from the same URL.
 
 from __future__ import annotations
 
+import asyncio
+import concurrent.futures
+import dis
 import os
+import sys
 import threading
-from collections.abc import AsyncIterator, Iterator, Mapping, Sequence
-from contextlib import asynccontextmanager, contextmanager
+from collections.abc import AsyncIterator, Coroutine, Iterator, Mapping, Sequence
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from types import TracebackType
+from typing import Any, Self
 
 from sqlalchemy import Connection, Engine, Result, create_engine, event, text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 from .migrate import upgrade_head
 
@@ -168,21 +174,48 @@ class AsyncTx:
 
 
 class EngineManager:
-    """Sync engine for the stores that are not async yet (music, cooling-off vault)."""
+    """Async engine manager for Whisker stores."""
 
-    def __init__(self, path: str | None = None, *, url: str | None = None) -> None:
+    def __init__(
+        self,
+        path: str | Path | None = None,
+        *,
+        url: str | None = None,
+        migrate: bool = True,
+    ) -> None:
         self.url = normalize_url(url) if url is not None else resolve_url(path)
-        self.engine = build_sync_engine(self.url)
-        ensure_schema(self.url)
+        self.engine: AsyncEngine = build_async_engine(self.url)
+        if migrate:
+            ensure_schema(self.url)
 
-    @contextmanager
-    def begin(self) -> Iterator[Tx]:
-        """Open one transaction. It commits on clean exit and rolls back on error."""
-        with self.engine.begin() as connection:
-            yield Tx(connection)
+    @asynccontextmanager
+    async def begin(self) -> AsyncIterator[AsyncTx]:
+        """Open one async transaction. It commits on clean exit and rolls back on error."""
+        async with async_transaction(self.engine) as tx:
+            yield tx
 
-    def dispose(self) -> None:
-        self.engine.dispose()
+    @asynccontextmanager
+    async def session(self) -> AsyncIterator[AsyncSession]:
+        """Open one async SQLModel session."""
+        async with AsyncSession(self.engine, expire_on_commit=False) as session:
+            yield session
+
+    async def dispose(self) -> None:
+        await self.engine.dispose()
+
+    def close(self) -> None:
+        self.engine.sync_engine.dispose(close=False)
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        await self.dispose()
 
 
 @asynccontextmanager
@@ -192,9 +225,80 @@ async def async_transaction(engine: AsyncEngine) -> AsyncIterator[AsyncTx]:
         yield AsyncTx(connection)
 
 
+
+
+def run_sync[T](coro: Coroutine[Any, Any, T]) -> T:
+    """Run an async coroutine synchronously, safe even when an event loop is already running."""
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+    if loop is None:
+        return asyncio.run(coro)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(asyncio.run, coro).result()
+
+
+def is_caller_awaiting() -> bool:
+    """Return True when the caller of the method that calls this helper uses ``await``.
+
+    The helper must be called directly from a method, so frame 2 is that method's caller.
+    The check reads the bytecode after the call instruction: ``GET_AWAITABLE`` or
+    ``BEFORE_ASYNC_WITH`` means the result is awaited.
+    """
+    try:
+        frame = sys._getframe(2)
+        instructions = list(dis.get_instructions(frame.f_code))
+        for index, instr in enumerate(instructions):
+            if instr.offset == frame.f_lasti:
+                if index + 1 < len(instructions):
+                    return instructions[index + 1].opname in ("GET_AWAITABLE", "BEFORE_ASYNC_WITH")
+                break
+    except (ValueError, AttributeError):
+        pass
+    return False
+
+
+class AwaitableResult[T]:
+    """Wraps an eagerly-resolved value so it can be accessed directly or awaited."""
+
+    def __init__(self, value: T) -> None:
+        self._value = value
+
+    def __await__(self) -> Any:
+        async def _resolve() -> T:
+            return self._value
+
+        return _resolve().__await__()
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._value, name)
+
+    def __getitem__(self, item: Any) -> Any:
+        return self._value[item]  # type: ignore[index]
+
+    def __bool__(self) -> bool:
+        return bool(self._value)
+
+    def __len__(self) -> int:
+        return len(self._value)  # type: ignore[arg-type]
+
+    def __iter__(self) -> Iterator[Any]:
+        return iter(self._value)  # type: ignore[call-overload]
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, AwaitableResult):
+            return self._value == other._value
+        return self._value == other
+
+    def __repr__(self) -> str:
+        return repr(self._value)
+
+
 __all__ = [
     "URL_ENV",
     "AsyncTx",
+    "AwaitableResult",
     "Cursor",
     "EngineManager",
     "Tx",
@@ -202,7 +306,9 @@ __all__ = [
     "build_async_engine",
     "build_sync_engine",
     "ensure_schema",
+    "is_caller_awaiting",
     "is_sqlite",
     "normalize_url",
     "resolve_url",
+    "run_sync",
 ]

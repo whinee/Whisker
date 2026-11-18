@@ -314,7 +314,7 @@ async def update_kanban_task(
         if vault_id_match:
             vault = CoolingOffVault(db_path=db.db_path)
             try:
-                vault.attempt_unlock(vault_id_match.group(1), now=now_utc)
+                await vault.attempt_unlock(vault_id_match.group(1), now=now_utc)
             except CoolingOffActiveError as exc:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
@@ -326,7 +326,7 @@ async def update_kanban_task(
                     detail="Bypass prevented: linked vault item not found",
                 ) from exc
             finally:
-                vault.close()
+                await vault.aclose()
         elif cooldown_until_match:
             try:
                 cooldown_until = datetime.fromisoformat(cooldown_until_match.group(1))
@@ -694,13 +694,13 @@ async def scan_client_reviews(payload: ReviewScanRequest, db: DbDep) -> dict[str
 
 
 @music_router.get("/staging")
-def get_music_staging(request: Request) -> list[dict[str, Any]]:
+async def get_music_staging(request: Request) -> list[dict[str, Any]]:
     tracker: PlayTracker | None = getattr(request.app.state, "music_tracker", None)
     if tracker is None:
         music_db_path = os.environ.get("WHISKER_MUSIC_DB_PATH", "whisker_music.db")
         tracker = PlayTracker(music_db_path)
         request.app.state.music_tracker = tracker
-    return tracker.staging_list()
+    return await tracker.a_staging_list()
 
 
 @music_router.get("/easyeffects")

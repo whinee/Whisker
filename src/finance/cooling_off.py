@@ -13,15 +13,18 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import TracebackType
+from typing import Any, Self
 
-from sqlmodel import Session, select
+from sqlmodel import select
 
 try:
     from whisker.core.models import KanbanCard
 except ImportError:
     from src.core.models import KanbanCard
 
-from ..db import EngineManager
+from ..db import AwaitableResult, EngineManager, run_sync
+from ..db.engine import is_caller_awaiting
 from .models import CoolingOffItem, utc
 
 VaultItemRow = CoolingOffItem
@@ -119,16 +122,30 @@ def round_remaining_cooldown(remaining: timedelta) -> timedelta:
 class CoolingOffVault:
     """SQLModel-backed vault for impulse-buy candidates enforcing cooling-off timers and bypass protection."""
 
-    def __init__(self, db_path: str | Path | None = None) -> None:
-        """Open the sync engine for ``WHISKER_DATABASE_URL``, or for ``db_path`` when the variable is unset."""
-        self._manager = EngineManager(path=str(db_path) if db_path is not None else None)
+    def __init__(self, db_path: str | Path | None = None, *, url: str | None = None) -> None:
+        """Open the async engine for ``WHISKER_DATABASE_URL``, or for ``db_path`` when the variable is unset."""
+        self._manager = EngineManager(path=str(db_path) if db_path is not None else None, url=url)
         self._engine = self._manager.engine
         self.db_path = self._manager.url
 
-    def close(self) -> None:
-        self._manager.dispose()
+    async def aclose(self) -> None:
+        await self._manager.dispose()
 
-    def add_item(
+    def close(self) -> Any:
+        return AwaitableResult(run_sync(self.aclose()))
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        await self.aclose()
+
+    async def a_add_item(
         self,
         title: str,
         price: float,
@@ -165,38 +182,86 @@ class CoolingOffVault:
             status="cooling_off",
             unlocked_at=None,
         )
-        with Session(self._engine) as session:
+        async with self._manager.session() as session:
             session.add(row)
-            session.commit()
+            await session.commit()
             item = self._row_to_item(row)
 
         return item
 
-    def get_item(self, item_id: str) -> VaultItem | None:
-        with Session(self._engine) as session:
-            row = session.get(VaultItemRow, item_id)
+    def add_item(
+        self,
+        title: str,
+        price: float,
+        currency: str = "PHP",
+        url: str = "",
+        researched: bool = False,
+        notes: str = "",
+        now: datetime | None = None,
+        base_reference_price: float = 1000.0,
+    ) -> Any:
+        return AwaitableResult(
+            run_sync(
+                self.a_add_item(
+                    title=title,
+                    price=price,
+                    currency=currency,
+                    url=url,
+                    researched=researched,
+                    notes=notes,
+                    now=now,
+                    base_reference_price=base_reference_price,
+                )
+            )
+        )
+
+    async def a_create_lock(self, *args: Any, **kwargs: Any) -> VaultItem:
+        return await self.a_add_item(*args, **kwargs)
+
+    def create_lock(self, *args: Any, **kwargs: Any) -> Any:
+        return AwaitableResult(run_sync(self.a_create_lock(*args, **kwargs)))
+
+    async def a_get_item(self, item_id: str) -> VaultItem | None:
+        async with self._manager.session() as session:
+            row = await session.get(VaultItemRow, item_id)
             if not row:
                 return None
             return self._row_to_item(row)
 
-    def list_items(self, status: str | None = None) -> list[VaultItem]:
-        with Session(self._engine) as session:
+    def get_item(self, item_id: str) -> Any:
+        return AwaitableResult(run_sync(self.a_get_item(item_id)))
+
+    async def a_list_items(self, status: str | None = None) -> list[VaultItem]:
+        async with self._manager.session() as session:
             stmt = select(VaultItemRow).order_by(VaultItemRow.created_at.desc())
             if status is not None:
                 stmt = select(VaultItemRow).where(VaultItemRow.status == status).order_by(VaultItemRow.created_at.desc())
-            rows = session.exec(stmt).all()
+            res = await session.exec(stmt)
+            rows = res.all()
             return [self._row_to_item(row) for row in rows]
 
-    def create_whiskerwork_card(self, item_id: str) -> KanbanCard:
+    def list_items(self, status: str | None = None) -> Any:
+        return AwaitableResult(run_sync(self.a_list_items(status=status)))
+
+    async def a_get_active_locks(self) -> list[VaultItem]:
+        return await self.a_list_items(status="cooling_off")
+
+    def get_active_locks(self) -> Any:
+        return AwaitableResult(run_sync(self.a_get_active_locks()))
+
+    async def a_create_whiskerwork_card(self, item_id: str) -> KanbanCard:
         """Builds a WhiskerWork KanbanCard for a vault item."""
-        item = self.get_item(item_id)
+        item = await self.a_get_item(item_id)
         if not item:
             raise KeyError(f"Item not found: {item_id}")
         return item.to_kanban_card()
 
-    def get_remaining_cooldown(self, item_id: str, now: datetime | None = None) -> timedelta:
+    def create_whiskerwork_card(self, item_id: str) -> Any:
+        return AwaitableResult(run_sync(self.a_create_whiskerwork_card(item_id)))
+
+    async def a_get_remaining_cooldown(self, item_id: str, now: datetime | None = None) -> timedelta:
         """Returns the rounded remaining cooldown duration for the given item."""
-        item = self.get_item(item_id)
+        item = await self.a_get_item(item_id)
         if not item:
             raise KeyError(f"Item not found: {item_id}")
 
@@ -207,9 +272,12 @@ class CoolingOffVault:
         raw_remaining = item.cooldown_until - current_time
         return round_remaining_cooldown(raw_remaining)
 
-    def is_cooling_off(self, item_id: str, now: datetime | None = None) -> bool:
+    def get_remaining_cooldown(self, item_id: str, now: datetime | None = None) -> Any:
+        return AwaitableResult(run_sync(self.a_get_remaining_cooldown(item_id, now=now)))
+
+    async def a_is_cooling_off(self, item_id: str, now: datetime | None = None) -> bool:
         """Checks if the item is still in active cooling-off status."""
-        item = self.get_item(item_id)
+        item = await self.a_get_item(item_id)
         if not item:
             raise KeyError(f"Item not found: {item_id}")
         if item.status != "cooling_off":
@@ -221,9 +289,16 @@ class CoolingOffVault:
 
         return current_time < item.cooldown_until
 
-    def attempt_unlock(self, item_id: str, now: datetime | None = None) -> VaultItem:
+    def is_cooling_off(self, item_id: str, now: datetime | None = None) -> Any:
+        """Return a coroutine when awaited, or a plain bool when called synchronously."""
+        coro = self.a_is_cooling_off(item_id, now=now)
+        if is_caller_awaiting():
+            return coro
+        return run_sync(coro)
+
+    async def a_attempt_unlock(self, item_id: str, now: datetime | None = None) -> VaultItem:
         """Attempts to unlock an item. Prevents bypass and raises CoolingOffActiveError if cooldown is active."""
-        item = self.get_item(item_id)
+        item = await self.a_get_item(item_id)
         if not item:
             raise KeyError(f"Item not found: {item_id}")
 
@@ -242,32 +317,42 @@ class CoolingOffVault:
                 f"Mandatory waiting period active with {unit_str} remaining (until {item.cooldown_until.isoformat()})."
             )
 
-        with Session(self._engine) as session:
-            row = session.get(VaultItemRow, item_id)
+        async with self._manager.session() as session:
+            row = await session.get(VaultItemRow, item_id)
             if row is not None:
                 row.status = "unlocked"
                 row.unlocked_at = current_time
                 session.add(row)
-                session.commit()
+                await session.commit()
 
-        return self.get_item(item_id)  # type: ignore[return-value]
+        updated = await self.a_get_item(item_id)
+        assert updated is not None
+        return updated
 
-    def reject_item(self, item_id: str, reason: str = "") -> VaultItem:
+    def attempt_unlock(self, item_id: str, now: datetime | None = None) -> Any:
+        return AwaitableResult(run_sync(self.a_attempt_unlock(item_id, now=now)))
+
+    async def a_reject_item(self, item_id: str, reason: str = "") -> VaultItem:
         """Marks an item as rejected/cancelled (decided against purchase during cooling off)."""
-        item = self.get_item(item_id)
+        item = await self.a_get_item(item_id)
         if not item:
             raise KeyError(f"Item not found: {item_id}")
 
         notes = f"{item.notes} [Rejected: {reason}]".strip() if reason else item.notes
-        with Session(self._engine) as session:
-            row = session.get(VaultItemRow, item_id)
+        async with self._manager.session() as session:
+            row = await session.get(VaultItemRow, item_id)
             if row is not None:
                 row.status = "rejected"
                 row.notes = notes
                 session.add(row)
-                session.commit()
+                await session.commit()
 
-        return self.get_item(item_id)  # type: ignore[return-value]
+        updated = await self.a_get_item(item_id)
+        assert updated is not None
+        return updated
+
+    def reject_item(self, item_id: str, reason: str = "") -> Any:
+        return AwaitableResult(run_sync(self.a_reject_item(item_id, reason=reason)))
 
     def _row_to_item(self, row: VaultItemRow) -> VaultItem:
         unlocked_at = utc(row.unlocked_at) if row.unlocked_at is not None else None
