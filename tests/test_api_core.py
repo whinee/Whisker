@@ -438,6 +438,37 @@ def test_client_review_create_cannot_start_resolved_or_pick_id(client: TestClien
     assert body["status"] == "open"
     assert body["review_id"] != "chosen-id"
     assert body["resolved_at"] is None
+    assert body["title"] == "Review client repo client-create-guard (6-month mark)"
+
+
+def test_client_review_card_title_persists(client: TestClient) -> None:
+    custom_payload = {
+        "title": "Review client repo client-custom (6-month mark)",
+        "repo_name": "client-custom",
+        "first_snapshot_at": "2026-01-01T00:00:00Z",
+        "last_snapshot_at": "2026-06-01T00:00:00Z",
+        "snapshot_count": 5,
+        "contract_notes": "Custom title note",
+    }
+    res = client.post("/api/v1/work/client-reviews", json=custom_payload)
+    assert res.status_code == 201
+    card = res.json()
+    assert card["title"] == "Review client repo client-custom (6-month mark)"
+    review_id = card["review_id"]
+
+    get_res = client.get(f"/api/v1/work/client-reviews/{review_id}")
+    assert get_res.status_code == 200
+    assert get_res.json()["title"] == "Review client repo client-custom (6-month mark)"
+
+    default_payload = {
+        "repo_name": "client-default-repo",
+        "first_snapshot_at": "2026-01-01T00:00:00Z",
+        "last_snapshot_at": "2026-06-01T00:00:00Z",
+        "snapshot_count": 2,
+    }
+    res_def = client.post("/api/v1/work/client-reviews", json=default_payload)
+    assert res_def.status_code == 201
+    assert res_def.json()["title"] == "Review client repo client-default-repo (6-month mark)"
 
 
 def test_client_review_purge_removes_temp_repo_and_records(

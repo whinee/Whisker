@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -95,13 +96,16 @@ def test_card_title_format() -> None:
 def test_card_payload_contains_only_allowed_fields() -> None:
     cand = ReviewCandidate("repo-a", OLD, OLD + timedelta(days=9), 4)
     payload = card_payload(cand)
+    # The title follows 'Review client repo <repo-name> (6-month mark)'; the spec permits repo slugs but strictly forbids client PII.
     assert set(payload) == {
+        "title",
         "repo_name",
         "first_snapshot_at",
         "last_snapshot_at",
         "snapshot_count",
         "contract_notes",
     }
+    assert payload["title"] == "Review client repo repo-a (6-month mark)"
     assert payload["snapshot_count"] == 4
     assert payload["contract_notes"].startswith("Contract status:")
 
@@ -126,10 +130,51 @@ def test_run_scan_posts_one_card_per_match_and_is_idempotent() -> None:
     titles = run(open_repos=["repo-open"])
     assert titles == ["Review client repo repo-old (6-month mark)"]
     assert [p["repo_name"] for p in posted] == ["repo-old"]
+    assert [p["title"] for p in posted] == ["Review client repo repo-old (6-month mark)"]
 
     # A second run that sees the created card as open posts nothing new.
     assert run(open_repos=["repo-open", "repo-old"]) == []
     assert len(posted) == 1
+
+
+def test_scan_creates_titled_card_and_persists_title(tmp_path: Path) -> None:
+    from whisker.core import Database
+    from whisker.core.models import ClientReviewCard
+
+    db = Database(tmp_path / "scan_test.db")
+    try:
+        snapshots: dict[str, list[datetime]] = {"client-alpha": [OLD]}
+        posted_cards: list[ClientReviewCard] = []
+
+        def post_card(payload: dict[str, Any]) -> None:
+            card = ClientReviewCard(**payload)
+            created = db.create_client_review_card(card)
+            posted_cards.append(created)
+
+        titles = run_scan(
+            repo_names=["client-alpha"],
+            list_snapshots=lambda r: snapshots[r],
+            open_repo_names=[],
+            post_card=post_card,
+            now=NOW,
+        )
+
+        assert titles == ["Review client repo client-alpha (6-month mark)"]
+        assert len(posted_cards) == 1
+        card_id = posted_cards[0].review_id
+
+        # Verify title persists on retrieval
+        fetched = db.get_client_review_card(card_id)
+        assert fetched is not None
+        assert fetched.title == "Review client repo client-alpha (6-month mark)"
+        assert fetched.repo_name == "client-alpha"
+
+        # Verify title persists in list query
+        all_cards = db.list_client_review_cards()
+        assert len(all_cards) == 1
+        assert all_cards[0].title == "Review client repo client-alpha (6-month mark)"
+    finally:
+        db.close()
 
 
 def test_plan_client_repo_returns_ordered_commands_without_running(

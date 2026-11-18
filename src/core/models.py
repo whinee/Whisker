@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 VALID_KANBAN_STATUSES: frozenset[str] = frozenset(
     {"backlog", "in_progress", "needs_review", "blocked", "done"}
@@ -287,6 +287,7 @@ class ClientReviewCard(BaseModel):
     """6-month human-gated client review card for Restic repos (zero PII)."""
 
     review_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str = ""
     repo_name: str
     first_snapshot_at: datetime
     last_snapshot_at: datetime
@@ -297,12 +298,19 @@ class ClientReviewCard(BaseModel):
     resolved_at: datetime | None = None
     last_action: str | None = None
 
+    @model_validator(mode="after")
+    def set_default_title(self) -> Self:
+        if not self.title and self.repo_name:
+            self.title = f"Review client repo {self.repo_name} (6-month mark)"
+        return self
+
 
 class ClientReviewCreate(BaseModel):
     """Client payload to open a 6-month review card. Server sets id and status."""
 
     model_config = ConfigDict(extra="forbid")
 
+    title: str = ""
     repo_name: str
     first_snapshot_at: datetime
     last_snapshot_at: datetime

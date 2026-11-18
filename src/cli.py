@@ -72,12 +72,24 @@ def build_parser() -> argparse.ArgumentParser:
     throttle_parser = backup_sub.add_parser("throttle", help="Set backup throttle mode")
     throttle_parser.add_argument("mode", choices=sorted(throttle.VALID_MODES))
     backup_sub.add_parser("governor", help="Run the governor loop (systemd service)")
+    scan_parser = backup_sub.add_parser(
+        "review-scan",
+        aliases=["client-review-scan"],
+        help="Scan client repos for 6-month review mark",
+    )
+    scan_parser.add_argument("repos", nargs="*", help="Client repo slugs to scan")
 
     # --- Core API Server ---
     subparsers.add_parser(
         "serve",
         help=f"Run the core API on {API_HOST}:{API_PORT} with the key from {API_KEY_PATH}",
     )
+
+    top_scan = subparsers.add_parser(
+        "client-review-scan",
+        help="Scan client repos for 6-month review mark",
+    )
+    top_scan.add_argument("repos", nargs="*", help="Client repo slugs to scan")
 
     return parser
 
@@ -173,8 +185,14 @@ def main(argv: list[str] | None = None) -> int:
             from whisker.backup.governor import run_governor
             run_governor()
             return 0
+        if args.backup_action in {"review-scan", "client-review-scan"}:
+            from whisker.core.client_review_scan import main as run_scan_main
+            return run_scan_main(args.repos)
         parser.parse_args(["backup", "--help"])
         return 0
+    elif args.command == "client-review-scan":
+        from whisker.core.client_review_scan import main as run_scan_main
+        return run_scan_main(args.repos)
     else:
         parser.print_help()
         return 0

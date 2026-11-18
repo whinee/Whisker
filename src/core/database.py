@@ -533,12 +533,13 @@ class Database:
             self._conn.execute(
                 """
                 INSERT INTO client_review_cards (
-                    review_id, repo_name, first_snapshot_at, last_snapshot_at,
+                    review_id, title, repo_name, first_snapshot_at, last_snapshot_at,
                     snapshot_count, contract_notes, status, created_at, resolved_at, last_action
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                 """,
                 (
                     card.review_id,
+                    card.title,
                     card.repo_name,
                     card.first_snapshot_at.isoformat(),
                     card.last_snapshot_at.isoformat(),
@@ -561,6 +562,7 @@ class Database:
             return None
         return ClientReviewCard(
             review_id=row["review_id"],
+            title=row["title"],
             repo_name=row["repo_name"],
             first_snapshot_at=datetime.fromisoformat(row["first_snapshot_at"]),
             last_snapshot_at=datetime.fromisoformat(row["last_snapshot_at"]),
@@ -590,6 +592,7 @@ class Database:
         return [
             ClientReviewCard(
                 review_id=row["review_id"],
+                title=row["title"],
                 repo_name=row["repo_name"],
                 first_snapshot_at=datetime.fromisoformat(row["first_snapshot_at"]),
                 last_snapshot_at=datetime.fromisoformat(row["last_snapshot_at"]),

@@ -101,10 +101,13 @@ def card_title(repo_name: str) -> str:
 
 
 def card_payload(
-    candidate: ReviewCandidate, contract_note: str = DEFAULT_CONTRACT_NOTE
+    candidate: ReviewCandidate,
+    contract_note: str = DEFAULT_CONTRACT_NOTE,
+    title: str | None = None,
 ) -> dict[str, Any]:
     """Build the ``ClientReviewCreate`` body. The endpoint rejects any extra field."""
     return {
+        "title": title if title is not None else card_title(candidate.repo_name),
         "repo_name": candidate.repo_name,
         "first_snapshot_at": candidate.first_snapshot_at.isoformat(),
         "last_snapshot_at": candidate.last_snapshot_at.isoformat(),
@@ -160,8 +163,9 @@ def run_scan(
     )
     titles: list[str] = []
     for candidate in candidates:
-        post_card(card_payload(candidate))
-        titles.append(card_title(candidate.repo_name))
+        payload = card_payload(candidate)
+        post_card(payload)
+        titles.append(payload["title"])
     return titles
 
 

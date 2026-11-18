@@ -118,3 +118,26 @@ def test_cli_backup_throttle_execution(tmp_path: Path, monkeypatch: pytest.Monke
     code = main(["backup", "throttle", "off"])
     assert code == 0
     assert (tmp_path / "mode").read_text(encoding="utf-8").strip() == "off"
+
+
+def test_cli_parser_backup_review_scan() -> None:
+    parser = build_parser()
+    args = parser.parse_args(["backup", "review-scan", "repo1", "repo2"])
+    assert args.command == "backup"
+    assert args.backup_action == "review-scan"
+    assert args.repos == ["repo1", "repo2"]
+
+
+def test_cli_parser_client_review_scan_top_level() -> None:
+    parser = build_parser()
+    args = parser.parse_args(["client-review-scan", "repo3"])
+    assert args.command == "client-review-scan"
+    assert args.repos == ["repo3"]
+
+
+def test_cli_backup_review_scan_execution(monkeypatch: pytest.MonkeyPatch) -> None:
+    called_with: list[list[str]] = []
+    monkeypatch.setattr("whisker.core.client_review_scan.main", lambda repos: (called_with.append(repos), 0)[1])
+    code = main(["backup", "review-scan", "repo1"])
+    assert code == 0
+    assert called_with == [["repo1"]]

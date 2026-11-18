@@ -95,6 +95,7 @@ class ClientReviewCardRow(SQLModel, table=True):
     __tablename__ = "client_review_cards"
 
     review_id: str = Field(primary_key=True)
+    title: str = Field(default="", sa_column_kwargs={"server_default": ""})
     repo_name: str
     first_snapshot_at: str
     last_snapshot_at: str
