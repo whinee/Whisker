@@ -1860,6 +1860,8 @@
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
+<li>WhiskerLedger <code>LexicalStore</code> (<code>src/whiskerledger/src/whiskerledger/storage.py</code>) runs on a standalone async SQLAlchemy engine (<code>sqlite+aiosqlite</code>, <code>NullPool</code>) with <code>a_*</code> coroutines. The sync methods keep their names and wrap the async code. Adds <code>sqlalchemy</code> and <code>aiosqlite</code> to the whiskerledger package (<code>src/whiskerledger/pyproject.toml</code>). No import from <code>whisker.db</code>, so the package stays decoupled. Completes the <code>LexicalStore</code> item of tasks.md §7.</li>
+<li><code>mkdocs.yml</code> sets <code>exclude_docs: dev/ai/</code>, so internal agent notes no longer build into the static site. The 94 tracked <code>site/dev/ai/</code> pages were removed with <code>git rm</code>.</li>
 <li><a href="../version/unreleased/dev/specifications/archive/architecture/">Architecture Specification</a> (<code>docs/version/unreleased/dev/specifications/archive/architecture.md</code>) updated with asymmetric compute topology (<code>P01.21.030</code> server, <code>P01.21.204</code>/<code>P01.21.200</code> workstation clients, <code>P01.21.205</code> mobile controller), memory sync pipeline, and RA 10173 data privacy boundaries.</li>
 <li>Whisker Tasks &amp; Parked Backlog (<code>docs/dev/ai/tasks.md</code>) updated with Phase 5 implementation DAG, unblocked Lane E ideas (phone mic audio bridge, Ansible laptop parity), and refreshed 5-Minute Triage Bulletin.</li>
 <li>Ratified all 8 architectural follow-ups in <code>docs/dev/ai/specification-interviews/001/followups/001.md</code>.</li>

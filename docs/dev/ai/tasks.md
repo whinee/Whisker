@@ -260,3 +260,5 @@ Phase 1 made `Database` and its FastAPI routes async (`create_async_engine`, `Nu
 - `src/finance/cooling_off.py` `CoolingOffVault`: about 45 call sites, including the 403 anti-bypass guard in `src/core/app.py`.
 
 Work: convert each store to `async` with `build_async_engine` and `async_transaction`, update callers to `await`, and drop the sync `EngineManager` path once nothing uses it.
+
+Status (SPEC-SWEEP-01, 2026-11-18): `PlayTracker` and `CoolingOffVault` already used the async `EngineManager`. `LexicalStore` now uses its own async aiosqlite engine inside the whiskerledger package (no `whisker.db` import). Its sync methods remain as wrappers for existing callers. No `sqlite3.connect` calls remain in production `src/`. Follow-up: the sync `EngineManager` path in `src/db/engine.py` is still used by `clinical/db.py` and `finance/db.py` sync engines and was not removed.

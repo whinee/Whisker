@@ -54,6 +54,8 @@ This software uses [Semantic Versioning v2.0.0](https://semver.org/spec/v2.0.0.h
 
 ### Changed
 
+- WhiskerLedger `LexicalStore` (`src/whiskerledger/src/whiskerledger/storage.py`) runs on a standalone async SQLAlchemy engine (`sqlite+aiosqlite`, `NullPool`) with `a_*` coroutines. The sync methods keep their names and wrap the async code. Adds `sqlalchemy` and `aiosqlite` to the whiskerledger package (`src/whiskerledger/pyproject.toml`). No import from `whisker.db`, so the package stays decoupled. Completes the `LexicalStore` item of tasks.md §7.
+- `mkdocs.yml` sets `exclude_docs: dev/ai/`, so internal agent notes no longer build into the static site. The 94 tracked `site/dev/ai/` pages were removed with `git rm`.
 - [Architecture Specification](version/unreleased/dev/specifications/archive/architecture.md) (`docs/version/unreleased/dev/specifications/archive/architecture.md`) updated with asymmetric compute topology (`P01.21.030` server, `P01.21.204`/`P01.21.200` workstation clients, `P01.21.205` mobile controller), memory sync pipeline, and RA 10173 data privacy boundaries.
 - Whisker Tasks & Parked Backlog (`docs/dev/ai/tasks.md`) updated with Phase 5 implementation DAG, unblocked Lane E ideas (phone mic audio bridge, Ansible laptop parity), and refreshed 5-Minute Triage Bulletin.
 - Ratified all 8 architectural follow-ups in `docs/dev/ai/specification-interviews/001/followups/001.md`.

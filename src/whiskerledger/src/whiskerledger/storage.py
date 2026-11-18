@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+import asyncio
+import concurrent.futures
 import json
 import re
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from collections.abc import AsyncIterator, Coroutine, Sequence
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from sqlalchemy import Connection, Engine, create_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
+from sqlalchemy.pool import NullPool
 
 
 class VectorDeleter(Protocol):
@@ -17,18 +20,18 @@ class VectorDeleter(Protocol):
     def delete_source(self, collection: str, corpus: str, source_path: str) -> None: ...
 
 
-class _Transaction:
-    """Statement runner over one SQLAlchemy connection. Rows come back as dicts."""
+class _AsyncTransaction:
+    """Statement runner over one async SQLAlchemy connection. Rows come back as dicts."""
 
-    def __init__(self, connection: Connection) -> None:
+    def __init__(self, connection: AsyncConnection) -> None:
         self._connection = connection
 
-    def execute(self, sql: str, params: Sequence[Any] = ()) -> "_Cursor":
-        return _Cursor(self._connection.exec_driver_sql(sql, tuple(params)))
+    async def execute(self, sql: str, params: Sequence[Any] = ()) -> _Cursor:
+        return _Cursor(await self._connection.exec_driver_sql(sql, tuple(params)))
 
-    def executemany(self, sql: str, seq: Sequence[Sequence[Any]]) -> None:
+    async def executemany(self, sql: str, seq: Sequence[Sequence[Any]]) -> None:
         for params in seq:
-            self.execute(sql, params)
+            await self.execute(sql, params)
 
 
 class _Cursor:
@@ -42,28 +45,43 @@ class _Cursor:
         return list(self._rows)
 
 
+def _run[T](coro: Coroutine[Any, Any, T]) -> T:
+    """Run ``coro`` from sync code. Works inside a running event loop by using a worker thread."""
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(asyncio.run, coro).result()
+
+
 class LexicalStore:
-    """Small local SQLite FTS5 index, used alongside Qdrant dense retrieval."""
+    """Small local SQLite FTS5 index, used alongside Qdrant dense retrieval.
+
+    The ``a_*`` methods are the async implementation. The sync methods without the prefix
+    wrap them for callers that are not async. The engine uses ``NullPool``, so each
+    operation opens its own aiosqlite connection and works from any event loop.
+    """
 
     def __init__(self, path: Path) -> None:
         self.path = path
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._engine: Engine = create_engine(
-            f"sqlite:///{path}", connect_args={"check_same_thread": False, "timeout": 30}
+        self._engine: AsyncEngine = create_async_engine(
+            f"sqlite+aiosqlite:///{path}", poolclass=NullPool, connect_args={"timeout": 30}
         )
-        self._initialise()
+        _run(self.a_initialise())
 
-    @contextmanager
-    def _connect(self) -> Iterator[_Transaction]:
+    @asynccontextmanager
+    async def _connect(self) -> AsyncIterator[_AsyncTransaction]:
         """One transaction: commits on clean exit, rolls back on error."""
-        with self._engine.begin() as connection:
-            yield _Transaction(connection)
+        async with self._engine.begin() as connection:
+            yield _AsyncTransaction(connection)
 
-    def _initialise(self) -> None:
-        with self._connect() as db:
-            db.execute("PRAGMA journal_mode=WAL")
-            db.execute("PRAGMA synchronous=NORMAL")
-            db.execute("""
+    async def a_initialise(self) -> None:
+        async with self._connect() as db:
+            await db.execute("PRAGMA journal_mode=WAL")
+            await db.execute("PRAGMA synchronous=NORMAL")
+            await db.execute("""
                 CREATE TABLE IF NOT EXISTS file_state (
                     corpus TEXT NOT NULL,
                     source_path TEXT NOT NULL,
@@ -73,7 +91,7 @@ class LexicalStore:
                     PRIMARY KEY (corpus, source_path)
                 )
                 """)
-            db.execute("""
+            await db.execute("""
                 CREATE TABLE IF NOT EXISTS chunks (
                     point_id TEXT PRIMARY KEY,
                     corpus TEXT NOT NULL,
@@ -85,7 +103,7 @@ class LexicalStore:
                     updated_at TEXT NOT NULL
                 )
                 """)
-            db.execute("""
+            await db.execute("""
                 CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
                     point_id UNINDEXED,
                     corpus UNINDEXED,
@@ -96,10 +114,10 @@ class LexicalStore:
                     tokenize='unicode61'
                 )
                 """)
-            db.execute(
+            await db.execute(
                 "CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(corpus, source_path)"
             )
-            db.execute("""
+            await db.execute("""
                 CREATE TABLE IF NOT EXISTS audit_log (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     occurred_at TEXT NOT NULL,
@@ -111,24 +129,21 @@ class LexicalStore:
                     actor TEXT NOT NULL
                 )
                 """)
-            db.execute("""
+            await db.execute("""
                 CREATE TRIGGER IF NOT EXISTS audit_log_no_update
                 BEFORE UPDATE ON audit_log
                 BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END
                 """)
-            db.execute("""
+            await db.execute("""
                 CREATE TRIGGER IF NOT EXISTS audit_log_no_delete
                 BEFORE DELETE ON audit_log
                 BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END
                 """)
 
+    # Sync wrappers: same names and signatures as before the async conversion.
+
     def get_file_hash(self, corpus: str, source_path: str) -> str | None:
-        with self._connect() as db:
-            row = db.execute(
-                "SELECT sha256 FROM file_state WHERE corpus=? AND source_path=?",
-                (corpus, source_path),
-            ).fetchone()
-            return str(row["sha256"]) if row else None
+        return _run(self.a_get_file_hash(corpus, source_path))
 
     def replace_source(
         self,
@@ -139,30 +154,80 @@ class LexicalStore:
         indexed_at: str,
         chunks: list[dict[str, Any]],
     ) -> None:
-        with self._connect() as db:
-            old_ids = [
-                row["point_id"]
-                for row in db.execute(
-                    "SELECT point_id FROM chunks WHERE corpus=? AND source_path=?",
-                    (corpus, source_path),
-                ).fetchall()
-            ]
-            if old_ids:
-                db.executemany(
-                    "DELETE FROM chunks_fts WHERE point_id=?",
-                    [(point_id,) for point_id in old_ids],
-                )
-            db.execute(
-                "DELETE FROM chunks WHERE corpus=? AND source_path=?",
-                (corpus, source_path),
+        _run(
+            self.a_replace_source(
+                corpus=corpus,
+                source_path=source_path,
+                sha256=sha256,
+                indexed_at=indexed_at,
+                chunks=chunks,
             )
-            db.execute(
-                "DELETE FROM file_state WHERE corpus=? AND source_path=?",
-                (corpus, source_path),
-            )
+        )
 
+    def remove_source(self, corpus: str, source_path: str) -> None:
+        _run(self.a_remove_source(corpus, source_path))
+
+    def purge_source(self, *, corpus: str, source_path: str, reason: str, actor: str) -> list[str]:
+        return _run(
+            self.a_purge_source(corpus=corpus, source_path=source_path, reason=reason, actor=actor)
+        )
+
+    def audit_rows(self) -> list[dict[str, Any]]:
+        return _run(self.a_audit_rows())
+
+    def file_states(self, corpus: str) -> dict[str, str]:
+        return _run(self.a_file_states(corpus))
+
+    def search(self, query: str, corpora: list[str], limit: int) -> list[dict[str, Any]]:
+        return _run(self.a_search(query, corpora, limit))
+
+    def stats(self) -> dict[str, Any]:
+        return _run(self.a_stats())
+
+    # Async implementation.
+
+    async def a_get_file_hash(self, corpus: str, source_path: str) -> str | None:
+        async with self._connect() as db:
+            row = (
+                await db.execute(
+                    "SELECT sha256 FROM file_state WHERE corpus=? AND source_path=?",
+                    (corpus, source_path),
+                )
+            ).fetchone()
+            return str(row["sha256"]) if row else None
+
+    async def _delete_source_rows(self, db: _AsyncTransaction, corpus: str, source_path: str) -> None:
+        rows = (
+            await db.execute(
+                "SELECT point_id FROM chunks WHERE corpus=? AND source_path=?",
+                (corpus, source_path),
+            )
+        ).fetchall()
+        point_ids = [(row["point_id"],) for row in rows]
+        if point_ids:
+            await db.executemany("DELETE FROM chunks_fts WHERE point_id=?", point_ids)
+        await db.execute(
+            "DELETE FROM chunks WHERE corpus=? AND source_path=?",
+            (corpus, source_path),
+        )
+        await db.execute(
+            "DELETE FROM file_state WHERE corpus=? AND source_path=?",
+            (corpus, source_path),
+        )
+
+    async def a_replace_source(
+        self,
+        *,
+        corpus: str,
+        source_path: str,
+        sha256: str,
+        indexed_at: str,
+        chunks: list[dict[str, Any]],
+    ) -> None:
+        async with self._connect() as db:
+            await self._delete_source_rows(db, corpus, source_path)
             for chunk in chunks:
-                db.execute(
+                await db.execute(
                     """INSERT INTO chunks
                     (point_id, corpus, source_path, title, heading, text, tags_json, updated_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
@@ -177,7 +242,7 @@ class LexicalStore:
                         indexed_at,
                     ),
                 )
-                db.execute(
+                await db.execute(
                     """INSERT INTO chunks_fts
                     (point_id, corpus, source_path, title, heading, text)
                     VALUES (?, ?, ?, ?, ?, ?)""",
@@ -190,64 +255,35 @@ class LexicalStore:
                         chunk["text"],
                     ),
                 )
-
-            db.execute(
+            await db.execute(
                 """INSERT INTO file_state
                 (corpus, source_path, sha256, chunk_count, indexed_at)
                 VALUES (?, ?, ?, ?, ?)""",
                 (corpus, source_path, sha256, len(chunks), indexed_at),
             )
 
-    def remove_source(self, corpus: str, source_path: str) -> None:
-        with self._connect() as db:
-            old_ids = [
-                row["point_id"]
-                for row in db.execute(
-                    "SELECT point_id FROM chunks WHERE corpus=? AND source_path=?",
-                    (corpus, source_path),
-                ).fetchall()
-            ]
-            if old_ids:
-                db.executemany(
-                    "DELETE FROM chunks_fts WHERE point_id=?",
-                    [(point_id,) for point_id in old_ids],
-                )
-            db.execute(
-                "DELETE FROM chunks WHERE corpus=? AND source_path=?",
-                (corpus, source_path),
-            )
-            db.execute(
-                "DELETE FROM file_state WHERE corpus=? AND source_path=?",
-                (corpus, source_path),
-            )
+    async def a_remove_source(self, corpus: str, source_path: str) -> None:
+        async with self._connect() as db:
+            await self._delete_source_rows(db, corpus, source_path)
 
-    def purge_source(self, *, corpus: str, source_path: str, reason: str, actor: str) -> list[str]:
+    async def a_purge_source(
+        self, *, corpus: str, source_path: str, reason: str, actor: str
+    ) -> list[str]:
         """Delete FTS rows, chunk rows and file state for one source, then append an audit row.
 
         Runs in one transaction, so the audit row exists only when the purge committed.
         Returns the point ids that were removed.
         """
-        with self._connect() as db:
-            point_ids = [
-                str(row["point_id"])
-                for row in db.execute(
+        async with self._connect() as db:
+            rows = (
+                await db.execute(
                     "SELECT point_id FROM chunks WHERE corpus=? AND source_path=?",
                     (corpus, source_path),
-                ).fetchall()
-            ]
-            db.executemany(
-                "DELETE FROM chunks_fts WHERE point_id=?",
-                [(point_id,) for point_id in point_ids],
-            )
-            db.execute(
-                "DELETE FROM chunks WHERE corpus=? AND source_path=?",
-                (corpus, source_path),
-            )
-            db.execute(
-                "DELETE FROM file_state WHERE corpus=? AND source_path=?",
-                (corpus, source_path),
-            )
-            db.execute(
+                )
+            ).fetchall()
+            point_ids = [str(row["point_id"]) for row in rows]
+            await self._delete_source_rows(db, corpus, source_path)
+            await db.execute(
                 """INSERT INTO audit_log
                 (occurred_at, action, corpus, source_path, point_ids_json, reason, actor)
                 VALUES (?, ?, ?, ?, ?, ?, ?)""",
@@ -263,19 +299,21 @@ class LexicalStore:
             )
         return point_ids
 
-    def audit_rows(self) -> list[dict[str, Any]]:
-        with self._connect() as db:
-            rows = db.execute("SELECT * FROM audit_log ORDER BY id").fetchall()
+    async def a_audit_rows(self) -> list[dict[str, Any]]:
+        async with self._connect() as db:
+            rows = (await db.execute("SELECT * FROM audit_log ORDER BY id")).fetchall()
             return [dict(row) for row in rows]
 
-    def file_states(self, corpus: str) -> dict[str, str]:
-        with self._connect() as db:
-            rows = db.execute(
-                "SELECT source_path, sha256 FROM file_state WHERE corpus=?", (corpus,)
+    async def a_file_states(self, corpus: str) -> dict[str, str]:
+        async with self._connect() as db:
+            rows = (
+                await db.execute(
+                    "SELECT source_path, sha256 FROM file_state WHERE corpus=?", (corpus,)
+                )
             ).fetchall()
             return {str(row["source_path"]): str(row["sha256"]) for row in rows}
 
-    def search(self, query: str, corpora: list[str], limit: int) -> list[dict[str, Any]]:
+    async def a_search(self, query: str, corpora: list[str], limit: int) -> list[dict[str, Any]]:
         terms = re.findall(r"[\w-]{2,}", query, flags=re.UNICODE)
         if not terms:
             return []
@@ -287,17 +325,20 @@ class LexicalStore:
                   FROM chunks_fts
                   WHERE chunks_fts MATCH ? AND corpus IN ({placeholders})
                   ORDER BY rank ASC LIMIT ?"""
-        with self._connect() as db:
-            rows = db.execute(sql, (match_expression, *corpora, limit)).fetchall()
+        async with self._connect() as db:
+            rows = (await db.execute(sql, (match_expression, *corpora, limit))).fetchall()
             return [dict(row) for row in rows]
 
-    def stats(self) -> dict[str, Any]:
-        with self._connect() as db:
-            file_rows = db.execute(
-                "SELECT corpus, COUNT(*) AS files, SUM(chunk_count) AS chunks FROM file_state GROUP BY corpus"
+    async def a_stats(self) -> dict[str, Any]:
+        async with self._connect() as db:
+            file_rows = (
+                await db.execute(
+                    "SELECT corpus, COUNT(*) AS files, SUM(chunk_count) AS chunks"
+                    " FROM file_state GROUP BY corpus"
+                )
             ).fetchall()
-            chunk_rows = db.execute(
-                "SELECT corpus, COUNT(*) AS chunks FROM chunks GROUP BY corpus"
+            chunk_rows = (
+                await db.execute("SELECT corpus, COUNT(*) AS chunks FROM chunks GROUP BY corpus")
             ).fetchall()
         return {
             "files": {row["corpus"]: row["files"] for row in file_rows},

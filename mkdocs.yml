@@ -2,6 +2,8 @@ site_name: Whisker
 site_description: Personal life and automation management system for Lyra Phasma
 docs_dir: docs
 site_dir: site
+exclude_docs: |
+  dev/ai/
 
 theme:
   name: material

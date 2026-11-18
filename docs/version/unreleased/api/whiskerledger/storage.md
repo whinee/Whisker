@@ -25,7 +25,70 @@ class LexicalStore(path: Path)
 
 Small local SQLite FTS5 index, used alongside Qdrant dense retrieval.
 
+The ``a_*`` methods are the async implementation. The sync methods without the prefix
+wrap them for callers that are not async. The engine uses ``NullPool``, so each
+operation opens its own aiosqlite connection and works from any event loop.
+
 #### Methods
+
+##### a_audit_rows
+
+```python
+async def a_audit_rows(self) -> list[dict[str, typing.Any]]
+```
+
+##### a_file_states
+
+```python
+async def a_file_states(self, corpus: str) -> dict[str, str]
+```
+
+##### a_get_file_hash
+
+```python
+async def a_get_file_hash(self, corpus: str, source_path: str) -> str | None
+```
+
+##### a_initialise
+
+```python
+async def a_initialise(self) -> None
+```
+
+##### a_purge_source
+
+```python
+async def a_purge_source(self, *, corpus: str, source_path: str, reason: str, actor: str) -> list[str]
+```
+
+Delete FTS rows, chunk rows and file state for one source, then append an audit row.
+
+Runs in one transaction, so the audit row exists only when the purge committed.
+Returns the point ids that were removed.
+
+##### a_remove_source
+
+```python
+async def a_remove_source(self, corpus: str, source_path: str) -> None
+```
+
+##### a_replace_source
+
+```python
+async def a_replace_source(self, *, corpus: str, source_path: str, sha256: str, indexed_at: str, chunks: list[dict[str, Any]]) -> None
+```
+
+##### a_search
+
+```python
+async def a_search(self, query: str, corpora: list[str], limit: int) -> list[dict[str, typing.Any]]
+```
+
+##### a_stats
+
+```python
+async def a_stats(self) -> dict[str, typing.Any]
+```
 
 ##### audit_rows
 
@@ -50,11 +113,6 @@ def get_file_hash(self, corpus: str, source_path: str) -> str | None
 ```python
 def purge_source(self, *, corpus: str, source_path: str, reason: str, actor: str) -> list[str]
 ```
-
-Delete FTS rows, chunk rows and file state for one source, then append an audit row.
-
-Runs in one transaction, so the audit row exists only when the purge committed.
-Returns the point ids that were removed.
 
 ##### remove_source
 
