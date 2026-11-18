@@ -289,6 +289,4 @@ def purge_tombstone(
     or audit row, so the next index run can retry the whole purge.
     """
     vectors.delete_source(collection, corpus, source_path)
-    return lexical.purge_source(
-        corpus=corpus, source_path=source_path, reason=reason, actor=actor
-    )
+    return lexical.purge_source(corpus=corpus, source_path=source_path, reason=reason, actor=actor)

@@ -15,9 +15,13 @@ from .policy import IndexPolicy
 from .providers import EmbeddingProvider
 from .qdrant_store import COLLECTIONS, VectorStore
 from .settings import Settings
-from .storage import LexicalStore
+from .storage import LexicalStore, purge_tombstone
 
 logger = logging.getLogger(__name__)
+
+
+def _is_tombstone(metadata: dict[str, Any]) -> bool:
+    return str(metadata.get("status", "")).casefold() == "tombstone"
 
 
 class MarkdownIndexer:
@@ -135,7 +139,20 @@ class MarkdownIndexer:
                 content = path.read_text(encoding="utf-8", errors="replace")
                 content_digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
                 state_digest = self._state_digest(content_digest)
-                if previous_states.get(relative) == state_digest:
+                metadata, _ = split_frontmatter(content)
+                if _is_tombstone(metadata):
+                    # Purge only while file state exists. The purge removes that state, so the
+                    # next run does not write a second audit row for the same tombstone.
+                    if relative in previous_states:
+                        purge_tombstone(
+                            vectors=self.vectors,
+                            lexical=self.lexical,
+                            collection=collection,
+                            corpus=corpus,
+                            source_path=relative,
+                        )
+                        stats["removed"] += 1
+                elif previous_states.get(relative) == state_digest:
                     stats["unchanged"] += 1
                 else:
                     # Delete old vectors first. The old state is removed before embedding so an
@@ -203,6 +220,16 @@ class MarkdownIndexer:
         if not resolved.is_relative_to(root):
             raise ValueError("Memory file is outside the writable memory directory")
         relative = resolved.relative_to(root).as_posix()
+        metadata, _ = split_frontmatter(resolved.read_text(encoding="utf-8", errors="replace"))
+        if _is_tombstone(metadata):
+            purge_tombstone(
+                vectors=self.vectors,
+                lexical=self.lexical,
+                collection=COLLECTIONS["memory"],
+                corpus="memory",
+                source_path=relative,
+            )
+            return
         if self.policy.excluded_path("memory", relative):
             self.vectors.ensure_collection(COLLECTIONS["memory"])
             self.vectors.delete_source(COLLECTIONS["memory"], "memory", relative)

@@ -59,9 +59,10 @@ class IndexPolicy:
         ):
             return True
         status = metadata.get("status")
-        if status in {"proposal", "needs-review"} or str(status).casefold() in {
+        if status in {"proposal", "needs-review", "tombstone"} or str(status).casefold() in {
             "proposal",
             "needs-review",
+            "tombstone",
         }:
             return True
         normalized = relative_path.replace("\\", "/").strip("/")

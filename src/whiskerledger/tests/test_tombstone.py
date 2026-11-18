@@ -7,7 +7,9 @@ from typing import Any
 
 import pytest
 
+from whiskerledger.main import Services
 from whiskerledger.policy import IndexPolicy
+from whiskerledger.settings import Settings
 from whiskerledger.storage import LexicalStore, purge_tombstone
 
 SOURCE = "20-29 Sysadmin/retired.md"
@@ -163,3 +165,61 @@ def test_quarantined_statuses_stay_excluded_from_index(tmp_path: Path) -> None:
     policy = IndexPolicy(policy_file)
     for status in ("proposal", "needs-review"):
         assert policy.excluded("memory", SOURCE, {"status": status})
+
+
+TOMBSTONE_BODY = "---\nstatus: tombstone\n---\n# Retired\n\nzebrafish retired procedure\n"
+LIVE_BODY = "# Live\n\nzebrafish live procedure\n"
+
+
+def test_tombstone_file_purged_on_corpus_index_and_never_reindexed(
+    fake_settings: Settings, test_services: Services
+) -> None:
+    live = fake_settings.memory_root / "live.md"
+    doomed = fake_settings.memory_root / "retired.md"
+    live.write_text(LIVE_BODY, encoding="utf-8")
+    doomed.write_text("# Retired\n\nzebrafish retired procedure\n", encoding="utf-8")
+    first = test_services.indexer.index_corpus("memory")
+    assert first["indexed"] == 2
+    assert test_services.lexical.file_states("memory").keys() >= {"retired.md", "live.md"}
+
+    doomed.write_text(TOMBSTONE_BODY, encoding="utf-8")
+    second = test_services.indexer.index_corpus("memory")
+    assert second["indexed"] == 0
+    assert second["removed"] == 1
+    assert "retired.md" not in test_services.lexical.file_states("memory")
+    assert _fts_ids(fake_settings.data_dir / "test-index.sqlite3", "retired.md") == []
+    assert _fts_ids(fake_settings.data_dir / "test-index.sqlite3", "live.md") != []
+    assert [r["source_path"] for r in test_services.lexical.audit_rows()] == ["retired.md"]
+
+    # Repeat runs leave the tombstone out: no re-index, no extra audit row.
+    third = test_services.indexer.index_corpus("memory")
+    assert third["indexed"] == 0
+    assert third["removed"] == 0
+    assert len(test_services.lexical.audit_rows()) == 1
+
+
+def test_tombstone_single_file_purges_and_never_reindexes(
+    fake_settings: Settings, test_services: Services
+) -> None:
+    doomed = fake_settings.memory_root / "retired.md"
+    doomed.write_text("# Retired\n\nzebrafish retired procedure\n", encoding="utf-8")
+    test_services.indexer.index_single_memory_file(doomed)
+    assert "retired.md" in test_services.lexical.file_states("memory")
+    assert test_services.vectors.count("personal_memory") > 0
+
+    doomed.write_text(TOMBSTONE_BODY, encoding="utf-8")
+    test_services.indexer.index_single_memory_file(doomed)
+    assert test_services.vectors.count("personal_memory") == 0
+    assert "retired.md" not in test_services.lexical.file_states("memory")
+    assert _fts_ids(fake_settings.data_dir / "test-index.sqlite3", "retired.md") == []
+    assert [r["action"] for r in test_services.lexical.audit_rows()] == ["tombstone_purge"]
+    # Still a tombstone on a later index run: nothing is written back.
+    test_services.indexer.index_single_memory_file(doomed)
+    assert test_services.vectors.count("personal_memory") == 0
+    assert test_services.lexical.search("zebrafish", ["memory"], 5) == []
+
+
+def test_tombstone_policy_exclusion_from_metadata(tmp_path: Path) -> None:
+    policy_file = tmp_path / "policy.yaml"
+    policy_file.write_text("memory:\n  exclude_prefixes: []\n", encoding="utf-8")
+    assert IndexPolicy(policy_file).excluded("memory", "x.md", {"status": "tombstone"})
