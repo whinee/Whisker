@@ -28,6 +28,7 @@ from .indexer import MarkdownIndexer
 from .policy import IndexPolicy
 from .providers import EmbeddingProvider
 from .qdrant_store import COLLECTIONS, VectorStore
+from .retrieval import hybrid_search, reciprocal_rank_fusion
 from .settings import Settings
 from .storage import LexicalStore
 
@@ -118,44 +119,7 @@ def _safe_document_path(settings: Settings, corpus: str, relative_path: str) -> 
     return candidate
 
 
-def _rrf_merge(
-    dense: list[dict[str, Any]],
-    lexical: list[dict[str, Any]],
-    limit: int,
-    k: int = 60,
-) -> list[dict[str, Any]]:
-    fused: dict[str, dict[str, Any]] = {}
-
-    for rank, item in enumerate(dense, start=1):
-        point_id = item["point_id"]
-        score = 1.0 / (k + rank)
-        if point_id not in fused:
-            fused[point_id] = {
-                **item,
-                "fusion_score": score,
-                "retrieval_methods": ["dense"],
-            }
-        else:
-            fused[point_id]["fusion_score"] += score
-            if "dense" not in fused[point_id]["retrieval_methods"]:
-                fused[point_id]["retrieval_methods"].append("dense")
-
-    for rank, item in enumerate(lexical, start=1):
-        point_id = item["point_id"]
-        score = 1.0 / (k + rank)
-        if point_id not in fused:
-            fused[point_id] = {
-                **item,
-                "fusion_score": score,
-                "retrieval_methods": ["lexical"],
-            }
-        else:
-            fused[point_id]["fusion_score"] += score
-            if "lexical" not in fused[point_id]["retrieval_methods"]:
-                fused[point_id]["retrieval_methods"].append("lexical")
-
-    output = sorted(fused.values(), key=lambda item: item["fusion_score"], reverse=True)
-    return output[:limit]
+_rrf_merge = reciprocal_rank_fusion
 
 
 def _run_index_job(services: Services, job_id: str, corpora: list[str]) -> None:
@@ -233,14 +197,15 @@ def search(
     if not corpora:
         raise HTTPException(status_code=400, detail="At least one corpus is required")
     try:
-        query_vector = services.embeddings.embed(request.query, query=True)
-        dense: list[dict[str, Any]] = []
-        for corpus in corpora:
-            dense.extend(
-                services.vectors.search(COLLECTIONS[corpus], query_vector, request.limit * 3)
-            )
-        lexical = services.lexical.search(request.query, corpora, request.limit * 3)
-        results = _rrf_merge(dense, lexical, request.limit)
+        results = hybrid_search(
+            request.query,
+            corpora=corpora,
+            vectors=services.vectors,
+            lexical=services.lexical,
+            embeddings=services.embeddings,
+            limit=request.limit,
+            k=60,
+        )
     except (httpx.HTTPError, KeyError, RuntimeError) as exc:
         logger.exception("Retrieval failed")
         raise HTTPException(status_code=503, detail=f"Retrieval dependency failed: {exc}") from exc

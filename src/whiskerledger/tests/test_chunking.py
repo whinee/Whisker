@@ -56,3 +56,31 @@ def test_deep_heading_provenance() -> None:
     assert len(chunks) == 1
     assert chunks[0].heading == "Root > Level 2 > Level 3"
     assert "Section: Root > Level 2 > Level 3" in chunks[0].text
+
+
+def test_h2_h3_ast_chunking_bounded_at_400_tokens() -> None:
+    """Verify H2/H3 AST chunking respects max_tokens=400 budget with inherited context."""
+    long_h2 = "Word " * 200  # ~1000 chars, ~250 tokens
+    long_h3 = "Topic " * 250  # ~1500 chars, ~375 tokens
+    text = (
+        "---\ntitle: Systems Note\ntags: [infra, storage]\n---\n\n"
+        "# Systems Overview\n\nInitial preamble text.\n\n"
+        f"## Storage Topology\n\n{long_h2}\n\n"
+        f"### NVMe Partitions\n\n{long_h3}\n"
+    )
+
+    chunks = chunk_markdown(text, relative_path="systems/storage.md", max_tokens=400)
+    assert len(chunks) >= 3
+    for chunk in chunks:
+        assert chunk.token_count <= 400
+        assert chunk.title == "Systems Note"
+        assert chunk.tags == ["infra", "storage"]
+
+    h2_chunks = [c for c in chunks if "Storage Topology" in c.heading]
+    assert len(h2_chunks) >= 1
+    assert "Systems Overview > Storage Topology" in h2_chunks[0].heading
+
+    h3_chunks = [c for c in chunks if "NVMe Partitions" in c.heading]
+    assert len(h3_chunks) >= 1
+    assert "Systems Overview > Storage Topology > NVMe Partitions" in h3_chunks[0].heading
+

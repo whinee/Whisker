@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from .conflicts import (
+    ConflictCard,
+    TriageCard,
     TriagePlan,
     build_triage_card,
     conflict_path,
@@ -16,9 +18,11 @@ from .hub import FolderSpec, Topology, plan_devices
 from .reindex import ReindexTracker, chunk_hash, split_chunks
 
 __all__ = [
+    "ConflictCard",
     "FolderSpec",
     "ReindexTracker",
     "Topology",
+    "TriageCard",
     "TriagePlan",
     "build_stignore_rules",
     "build_triage_card",

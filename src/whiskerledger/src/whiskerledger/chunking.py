@@ -17,6 +17,12 @@ class MarkdownChunk:
     heading: str
     tags: list[str]
     chunk_index: int
+    token_count: int = 0
+
+
+def estimate_tokens(text: str) -> int:
+    """Estimate token count for markdown text (~4 chars per token)."""
+    return max(1, (len(text) + 3) // 4)
 
 
 def split_frontmatter(markdown: str) -> tuple[dict[str, Any], str]:
@@ -92,9 +98,13 @@ def chunk_markdown(
     markdown: str,
     *,
     relative_path: str,
-    max_chars: int = 1100,
+    max_tokens: int = 400,
+    max_chars: int | None = None,
     overlap_chars: int = 160,
 ) -> list[MarkdownChunk]:
+    if max_chars is None:
+        max_chars = max_tokens * 4
+
     metadata, body = split_frontmatter(markdown)
     fallback_title = relative_path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
     title = str(metadata.get("title") or fallback_title)
@@ -140,6 +150,7 @@ def chunk_markdown(
                     heading=heading,
                     tags=tags,
                     chunk_index=len(chunks),
+                    token_count=estimate_tokens(chunk_text),
                 )
             )
 

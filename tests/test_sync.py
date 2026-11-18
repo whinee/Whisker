@@ -9,9 +9,11 @@ from typing import Self
 import pytest
 
 from whisker.sync import (
+    ConflictCard,
     FolderSpec,
     ReindexTracker,
     Topology,
+    TriageCard,
     build_triage_card,
     conflict_path,
     find_git_repos,
@@ -252,6 +254,48 @@ def test_resolve_merge_with_ai_keeps_both_inputs(tmp_path: Path) -> None:
     assert plan.keep is None
     assert plan.discard is None
     assert len(plan.merge_inputs) == 2
+
+
+def test_card_model_resolves_keep_204_keep_200_and_merge_with_ai(tmp_path: Path) -> None:
+    """Confirm Keep 204, Keep 200, and Merge with AI each resolve correctly on the card model."""
+    card = build_triage_card(
+        tmp_path / "plan.md",
+        tmp_path / "plan.conflict-200-20261117T123005Z.md",
+        ("204", "200"),
+    )
+    assert isinstance(card, TriageCard)
+    assert isinstance(card, ConflictCard)
+    assert card.card_id == card["card_id"]
+    assert card.original == tmp_path / "plan.md"
+    assert card.conflict == tmp_path / "plan.conflict-200-20261117T123005Z.md"
+    assert card.hosts == ["204", "200"]
+
+    # 1. Keep 204 resolves on card model and via resolve_triage
+    plan_204_method = card.resolve("Keep 204")
+    plan_204_func = resolve_triage(card, "Keep 204")
+    assert plan_204_method == plan_204_func
+    assert plan_204_method.keep == tmp_path / "plan.md"
+    assert plan_204_method.discard == tmp_path / "plan.conflict-200-20261117T123005Z.md"
+    assert plan_204_method.merge_inputs == ()
+
+    # 2. Keep 200 resolves on card model and via resolve_triage
+    plan_200_method = card.resolve("Keep 200")
+    plan_200_func = resolve_triage(card, "Keep 200")
+    assert plan_200_method == plan_200_func
+    assert plan_200_method.keep == tmp_path / "plan.conflict-200-20261117T123005Z.md"
+    assert plan_200_method.discard == tmp_path / "plan.md"
+    assert plan_200_method.merge_inputs == ()
+
+    # 3. Merge with AI resolves on card model and via resolve_triage
+    plan_ai_method = card.resolve("Merge with AI")
+    plan_ai_func = resolve_triage(card, "Merge with AI")
+    assert plan_ai_method == plan_ai_func
+    assert plan_ai_method.keep is None
+    assert plan_ai_method.discard is None
+    assert plan_ai_method.merge_inputs == (
+        tmp_path / "plan.md",
+        tmp_path / "plan.conflict-200-20261117T123005Z.md",
+    )
 
 
 def test_triage_card_defaults_to_204_200_actions(tmp_path: Path) -> None:

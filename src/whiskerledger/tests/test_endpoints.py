@@ -190,3 +190,35 @@ def test_search_endpoint_fails_503_when_qdrant_unreachable(
     )
     assert response.status_code == 503
     assert "Retrieval dependency failed" in response.json()["detail"]
+
+
+def test_search_endpoint_returns_fused_hybrid_results(
+    client: TestClient,
+    auth_header: dict[str, str],
+    test_services: Services,
+    fake_settings: Settings,
+) -> None:
+    doc = fake_settings.jdex_root / "20-29 Sysadmin" / "cifs.md"
+    doc.parent.mkdir(parents=True, exist_ok=True)
+    doc.write_text(
+        "---\ntitle: CIFS Mounts\ntags: [storage, cifs]\n---\n\n"
+        "# Storage Admin\n\n## Troubleshooting Stale Mounts\n\n"
+        "CIFS automounts can cause stale mount issues.\n",
+        encoding="utf-8",
+    )
+    test_services.indexer.index_corpus("jdex")
+
+    response = client.post(
+        "/v1/search",
+        json={"query": "CIFS automounts", "corpora": ["jdex"], "limit": 5},
+        headers=auth_header,
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["query"] == "CIFS automounts"
+    assert len(data["results"]) >= 1
+    top = data["results"][0]
+    assert top["title"] == "CIFS Mounts"
+    assert "score" in top
+    assert top["score"] > 0
+    assert len(top["retrieval_methods"]) >= 1
