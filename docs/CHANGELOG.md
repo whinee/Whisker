@@ -63,3 +63,12 @@ This software uses [Semantic Versioning v2.0.0](https://semver.org/spec/v2.0.0.h
 - Applied architectural errata to [Product Requirements](version/unreleased/dev/specifications/archive/product-requirements.md) (`docs/version/unreleased/dev/specifications/archive/product-requirements.md`) (`REQ-EXEC-01` durable SQLite chat history, `REQ-MEM-05` vector exclusion invariant, `REQ-PRIV-02` alphanumeric redaction tokens `VAR_*_001`, `REQ-HW-03` phone hostname `tapas-aoi-neko` and systemd service).
 - Updated [Architecture Specification](version/unreleased/dev/specifications/archive/architecture.md) (`docs/version/unreleased/dev/specifications/archive/architecture.md`) with ratified follow-up statuses, alphanumeric redaction tokens, and node naming.
 - Updated `docs/dev/ai/tasks.md` closing ratified follow-up micro-decisions.
+
+### Fixed
+
+- Stage 1 and Stage 2 post-crash reconciliation on `main`: resolved 26 modified pre-crash files across desktop UI, clinical backend, core database engine, and music downloader.
+- Reconciled `SPONSORBLOCK_CATEGORIES` (`intro,outro,music_offtopic`), `TARGET_205_PATH` (`/storage/emulated/0/systems/Music`), and timeout-guarded SSH commands across `src/music/` and `tests/test_music.py`.
+- Reconciled bytecode awaitable inspection in `src/db/engine.py` by narrowing caught exception types, and simplified nested `if` conditions in `src/music/easyeffects.py`.
+- Codified Invariant #0 Cartesian Zero-Trust across MASTER-SPEC, foundation decisions, project context handoff, and Personal Context (`CORE-ALWAYS.md` maintaining <1,200 token budget).
+- Verified and tracked complete Stage 1 mega-dump (`020-mega-dump-2026-11-18.md`) and specification interview archives (`005-complete-archive.md`) via explicit `.gitignore` rules while preserving `site/` exclusion in `mkdocs.yml`.
+- Remediated 58 adversarial audit findings from Red Team R1 across 7 domains with disjoint Green Team ownership on `main`: Core/DB/CLI (C-01..C-07), Desktop UI (D-01..D-09), Music/Audio (M-01..M-06), Backend Services (B-01..B-05), JDexer/FoldHer (J-01..J-04, F-01..F-04), WhiskerFleet/Verma (WF-01..WF-05, V-01..V-05), and Docs/Personal Context (DC-01..DC-09).

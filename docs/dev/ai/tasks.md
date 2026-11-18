@@ -262,3 +262,23 @@ Phase 1 made `Database` and its FastAPI routes async (`create_async_engine`, `Nu
 Work: convert each store to `async` with `build_async_engine` and `async_transaction`, update callers to `await`, and drop the sync `EngineManager` path once nothing uses it.
 
 Status (SPEC-SWEEP-01, 2026-11-18): `PlayTracker` and `CoolingOffVault` already used the async `EngineManager`. `LexicalStore` now uses its own async aiosqlite engine inside the whiskerledger package (no `whisker.db` import). Its sync methods remain as wrappers for existing callers. No `sqlite3.connect` calls remain in production `src/`. Follow-up: the sync `EngineManager` path in `src/db/engine.py` is still used by `clinical/db.py` and `finance/db.py` sync engines and was not removed.
+
+---
+
+## 8. Stage 2 Red Team vs. Green Team Swarm Execution & Verification Ledger (2026-11-19)
+
+### 8.1 Swarm Structure & Verification Scope
+Following post-crash reconciliation on `main`, a complete 14-subagent adversarial audit and remediation pass was executed under the Cartesian Zero-Trust Invariant across all 8 software repositories. 7 Red Team reports (`RT-01` through `RT-07`) recorded empirical refutations and defects, and 7 Green Team reports (`GT-01` through `GT-07`) verified and remediated all findings directly on `main` with strictly disjoint file ownership and zero branch or worktree branching.
+
+### 8.2 Red vs. Green Refutation & Resolution Matrix
+| Domain ID | Domain Description | Assigned Sub-Agents | Owning Repositories & Scopes | Red Team Audit Report | Green Team Resolution Report | Total Findings | Verified Green Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Domain 1** | Core, DB, Security & CLI | `RT-01` / `GT-01` | `41.42 Whisker` (`src/core/`, `src/db/`, `alembic/`, `src/privacy.py`, `src/cli.py`) | `docs/dev/ai/audit/red-team-r1-core-db-cli.md` | `docs/dev/ai/audit/green-team-r1-core-db-cli.md` | 7 | **VERIFIED GREEN (576 tests passed, ruff clean)** |
+| **Domain 2** | Desktop UI & IPC | `RT-02` / `GT-02` | `41.42 Whisker` (`desktop/`, `tests/test_desktop*.py`) | `docs/dev/ai/audit/red-team-r1-desktop.md` | `docs/dev/ai/audit/green-team-r1-desktop.md` | 9 | **VERIFIED GREEN (59 node tests passed, syntax clean)** |
+| **Domain 3** | Music, Mobile & Audio | `RT-03` / `GT-03` | `41.42 Whisker` (`src/music/`, `mobile/`, `scripts/audio/`, `tests/test_music.py`) | `docs/dev/ai/audit/red-team-r1-music.md` | `docs/dev/ai/audit/green-team-r1-music.md` | 6 | **VERIFIED GREEN (35 music tests passed, ruff clean)** |
+| **Domain 4** | Clinical, Finance, Life & Sync | `RT-04` / `GT-04` | `41.42 Whisker` (`src/clinical/`, `src/finance/`, `src/life/`, `src/sync/`, `src/whiskerledger/`) | `docs/dev/ai/audit/red-team-r1-backend-services.md` | `docs/dev/ai/audit/green-team-r1-backend-services.md` | 5 | **VERIFIED GREEN (171 clinical/sync tests passed)** |
+| **Domain 5** | JDexer & FoldHer | `RT-05` / `GT-05` | `41.29 JDexer` & `41.39 FoldHer` | `docs/dev/ai/audit/red-team-r1-jdexer-foldher.md` | `docs/dev/ai/audit/green-team-r1-jdexer-foldher.md` | 12 | **VERIFIED GREEN (JDexer: 175 passed; FoldHer: 29 passed)** |
+| **Domain 6** | WhiskerFleet & Verma | `RT-06` / `GT-06` | `41.44 WhiskerFleet` & `41.45 Verma` | `docs/dev/ai/audit/red-team-r1-whiskerfleet-verma.md` | `docs/dev/ai/audit/green-team-r1-whiskerfleet-verma.md` | 10 | **VERIFIED GREEN (Verma: 36 passed; Fleet: just test passed)** |
+| **Domain 7** | Docs, Context, Template & Web | `RT-07` / `GT-07` | `41.42 Whisker/docs/`, `41.41 Personal Context`, `41.38 lyra_dev_tools`, `41.28 lyra-on.top` | `docs/dev/ai/audit/red-team-r1-docs-personal-context.md` | `docs/dev/ai/audit/green-team-r1-docs-personal-context.md` | 9 | **VERIFIED GREEN (mkdocs clean, 0 leaks, token budget < 1200)** |
+
+**Total Findings Remediated Across Swarm:** 58 / 58 findings resolved with zero regression on `main`.

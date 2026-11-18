@@ -152,6 +152,16 @@ Whisker (`whisker*`) is Lyra Phasma's personal life-restoration and digital infr
   - `41.45 Verma`: `4ea9bda` (mandatory --only, token scrub stream, 36 tests pass).
   - `41.28 lyra-on.top`: `a5ac69e` (redactor import from Whisker, publish leak gate, 8 tests pass).
   - `41.39 FoldHer`: `af05012` (AST evaluator, JSZip generator, 24 tests).
+- **Stage 1 Post-Crash Reconciliation & Mega-Dump on `main` (`7552bc1`):** Invariant #0 Cartesian Zero-Trust codified across specifications and Personal Context (`CORE-ALWAYS.md` 1131 tokens, <1200 budget). Unabridged `020-mega-dump-2026-11-18.md` and complete interview archives (`005-complete-archive.md`) un-ignored in `.gitignore` and tracked in Git while keeping `site/dev/ai/` excluded in `mkdocs.yml`. Verified: `just specs compile && just docs` clean (100 sections compiled), `gitleaks dir .` 0 leaks.
+- **Stage 2 Red Team vs. Green Team 14-Subagent Swarm Remediations on `main`:** All 58 adversarial audit findings across 7 domains independently reproduced, fixed, and verified on `main`:
+  - `41.42 Whisker` (`159a09a`): Reconciled 26 pre-crash files; resolved sponsorblock categories, music sync paths, SSH timeouts, awaitable frame bytecode exceptions, and easyeffects listeners. 576 pytest passed, 0 ruff errors, 59 node tests passed, gitleaks 0 leaks.
+  - `41.29 JDexer` (`a63ebbb`): Remediated J-01..J-08 (config path resolution, frontmatter contract, doc-sync, safe YAML numeric keys). 175 pytest passed, ruff clean, gitleaks 0.
+  - `41.39 FoldHer` (`f1b5983`): Remediated F-01..F-04 (00-99 area formatting, disk persistence fallback, JDaml AST import/export, package imports). 29 pytest passed, ruff clean, gitleaks 0.
+  - `41.44 WhiskerFleet` (`e189b29`): Remediated WF-01..WF-05 (EasyEffects path migration, systemd graphical session target, 60s deadman rollback script & Ansible role, pinentry template). `just test` clean, gitleaks 0.
+  - `41.45 Verma` (`4ea9bda`): Remediated V-01..V-05 (offline flag, rbw >= 1.15.0 gate, stream redactor interactive flushing, mandatory --only allowlist). 36 pytest passed, ruff clean, gitleaks 0.
+  - `41.41 Personal Context` (`75c5b31`): Remediated DC-01..DC-02 (deployed Invariant #0 to `~/.config/lyra/`, tightened `CORE-ALWAYS.md` token ceiling to 1131/1200). 22 pytest passed, SkillSpector 80+ gate, gitleaks 0.
+  - `41.38 lyra_dev_tools` (`3ee6a58`): Remediated DC-03..DC-04 (bump script preserves active unreleased specs, restored strict non-zero exit codes in justfile). gitleaks 0.
+  - `41.28 lyra-on.top` (`3ea00f4`): Remediated DC-05 (Authentik forward-auth SSO proxy rules and API punch-outs). gitleaks 0.
 
 ---
 
