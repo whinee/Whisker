@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import concurrent.futures
 import json
+import logging
 import re
 from collections.abc import AsyncIterator, Coroutine, Sequence
 from contextlib import asynccontextmanager
@@ -12,6 +13,8 @@ from typing import Any, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
+
+logger = logging.getLogger(__name__)
 
 
 class VectorDeleter(Protocol):
@@ -318,6 +321,8 @@ class LexicalStore:
         if not terms:
             return []
         # Quote every term so user punctuation cannot turn into arbitrary FTS syntax.
+        if len(terms) > 24:
+            logger.warning("lexical query has %d terms; only the first 24 are searched", len(terms))
         match_expression = " OR ".join('"' + term.replace('"', '""') + '"' for term in terms[:24])
         placeholders = ",".join("?" for _ in corpora)
         sql = f"""SELECT point_id, corpus, source_path, title, heading, text,

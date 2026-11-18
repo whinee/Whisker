@@ -97,3 +97,21 @@ def test_calendar_sync_direction_is_bidirectional_without_duplicates() -> None:
     assert second.synced_to_caldav == 0
     assert len(caldav.fetch_events()) == 2
     assert len(google.fetch_events()) == 2
+
+
+def test_launcher_rejects_non_http_urls() -> None:
+    from src.life.jobs import WhiskerDesktopLauncher
+
+    launcher = WhiskerDesktopLauncher(browser_binary="firefox")
+    with pytest.raises(ValueError):
+        launcher.build_launch_command("file:///etc/passwd")
+    with pytest.raises(ValueError):
+        launcher.build_launch_command("--new-window")
+    assert launcher.build_launch_command("https://example.com/job")[-1] == "https://example.com/job"
+
+
+def test_resume_render_escapes_latex_specials() -> None:
+    from src.life.jobs import ResumeCompiler
+
+    out = ResumeCompiler("<EXPERIENCE_SECTION>").render_latex({"experience": "50% & $x$"})
+    assert out == r"50\% \& \$x\$"

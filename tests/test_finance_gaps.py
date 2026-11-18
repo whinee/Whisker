@@ -262,3 +262,37 @@ def test_direct_patch_done_refused_on_locked_vault_task(tmp_path: Path, monkeypa
         assert get_res.status_code == 200
         assert get_res.json()["status"] == "in_progress"
 
+
+
+def test_rejected_item_cannot_be_unlocked_after_cooldown(tmp_path: Path) -> None:
+    vault = CoolingOffVault(db_path=tmp_path / "vault.db")
+    now = datetime.now(UTC)
+    item = vault.add_item("GPU", 500.0, now=now - timedelta(days=20))
+    vault.reject_item(item.item_id, reason="too expensive")
+    with pytest.raises(PermissionError):
+        vault.attempt_unlock(item.item_id, now=now)
+    assert vault.get_item(item.item_id).status == "rejected"
+    vault.close()
+
+
+def test_cooldown_rejects_non_finite_price() -> None:
+    with pytest.raises(ValueError):
+        calculate_cooldown_duration(float("nan"), researched=False)
+    with pytest.raises(ValueError):
+        calculate_cooldown_duration(float("inf"), researched=False)
+
+
+def test_lifecycle_actions_are_audited(tmp_path: Path) -> None:
+    from sqlalchemy import create_engine, text
+
+    db_file = tmp_path / "audit.db"
+    vault = CoolingOffVault(db_path=db_file)
+    now = datetime.now(UTC)
+    item = vault.add_item("Headphones", 300.0, now=now - timedelta(days=20))
+    vault.attempt_unlock(item.item_id, now=now)
+    vault.close()
+    engine = create_engine(f"sqlite:///{db_file}")
+    with engine.connect() as conn:
+        actions = [r[0] for r in conn.execute(text("SELECT action FROM cooling_off_audit_log ORDER BY id"))]
+    engine.dispose()
+    assert actions == ["add", "unlock"]

@@ -95,7 +95,7 @@ class CoolingOffAuditLog(SQLModel, table=True):
     __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     id: int | None = Field(default=None, primary_key=True)
-    item_id: str = Field(foreign_key="cooling_off_items.item_id", index=True)
+    item_id: str = Field(foreign_key="cooling_off_items.item_id", index=True, ondelete="CASCADE")
     action: str = Field(index=True)
     timestamp: datetime = Field(sa_type=DateTime(timezone=True))
     operator: str = "system"

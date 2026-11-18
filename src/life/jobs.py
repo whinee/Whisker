@@ -14,6 +14,9 @@ from email.message import EmailMessage
 from enum import Enum
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
+
+from ..clinical.latex_packet import escape_latex
 
 
 class DesperationNotch(Enum):
@@ -409,19 +412,19 @@ class ResumeCompiler:
     def render_latex(self, context: dict[str, Any]) -> str:
         """Render XeLaTeX source from template and context dictionary."""
         source = self.template_str
-        source = source.replace("<CANDIDATE_NAME>", str(context.get("name", "Lyra Phasma")))
-        source = source.replace("<CONTACT_INFO>", str(context.get("contact", "whinyaan@disroot.org | github.com/whinee")))
-        source = source.replace("<TAILORED_SUMMARY>", str(context.get("summary", "Software Developer and Automation Specialist focusing on resilient infrastructure and Python systems.")))
+        source = source.replace("<CANDIDATE_NAME>", escape_latex(str(context.get("name", "Lyra Phasma"))))
+        source = source.replace("<CONTACT_INFO>", escape_latex(str(context.get("contact", "whinyaan@disroot.org | github.com/whinee"))))
+        source = source.replace("<TAILORED_SUMMARY>", escape_latex(str(context.get("summary", "Software Developer and Automation Specialist focusing on resilient infrastructure and Python systems."))))
 
         skills = context.get("skills", ["Python", "FastAPI", "Linux", "Automation", "XeLaTeX"])
-        skills_items = "\n    ".join(f"\\item \\textbf{{{s}}}" for s in skills)
+        skills_items = "\n    ".join(f"\\item \\textbf{{{escape_latex(str(s))}}}" for s in skills)
         source = source.replace("<SKILLS_ITEMS>", skills_items)
 
         experience = context.get("experience", "Software Developer @ Klik-A-Snap Photography Services (Automation & Infrastructure)")
-        source = source.replace("<EXPERIENCE_SECTION>", str(experience))
+        source = source.replace("<EXPERIENCE_SECTION>", escape_latex(str(experience)))
 
         projects = context.get("projects", "Whisker: Open-source personal cyberdeck & assistant framework.")
-        source = source.replace("<PROJECTS_SECTION>", str(projects))
+        source = source.replace("<PROJECTS_SECTION>", escape_latex(str(projects)))
 
         return source
 
@@ -474,6 +477,9 @@ class WhiskerDesktopLauncher:
 
     def build_launch_command(self, job_url: str, resume_path: Path | str | None = None) -> list[str]:
         """Construct the execution command for WhiskerDesktop browser tab."""
+        parts = urlsplit(job_url)
+        if parts.scheme not in ("http", "https") or not parts.netloc:
+            raise ValueError("job_url must be an absolute http:// or https:// URL")
         binary = self.browser_binary or shutil.which("xdg-open") or "firefox"
         args = [binary, job_url]
         return args

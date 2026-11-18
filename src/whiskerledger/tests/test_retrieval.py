@@ -1,14 +1,12 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import pytest
 from fakes import FakeEmbeddingProvider
 from qdrant_client import QdrantClient
 
 from whiskerledger.indexer import MarkdownIndexer
-from whiskerledger.main import Services
 from whiskerledger.qdrant_store import VectorStore
 from whiskerledger.retrieval import hybrid_search, reciprocal_rank_fusion
 from whiskerledger.settings import Settings

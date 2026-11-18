@@ -106,6 +106,13 @@ def _contained_path(root: Path, raw: str) -> Path:
     return resolved
 
 
+def _atomic_write(path: Path, content: str) -> None:
+    """Write via a hidden sibling temp file and os.replace so a crash never leaves a partial note."""
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(content, encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def _set_mtime(path: Path, timestamp_ms: float) -> None:
     ts_s = float(timestamp_ms) / 1000.0
     os.utime(path, (ts_s, ts_s))
@@ -164,7 +171,7 @@ def _apply_mutations(note_root: Path, mutation_dicts: list[dict[str, Any]], top_
 
             if not target_path.exists():
                 target_path.parent.mkdir(parents=True, exist_ok=True)
-                target_path.write_text(content, encoding="utf-8")
+                _atomic_write(target_path, content)
                 if timestamp_ms:
                     _set_mtime(target_path, timestamp_ms)
                 applied_count += 1
@@ -175,18 +182,19 @@ def _apply_mutations(note_root: Path, mutation_dicts: list[dict[str, Any]], top_
                     continue
 
                 if force_wins:
-                    target_path.write_text(content, encoding="utf-8")
+                    _atomic_write(target_path, content)
                     if timestamp_ms:
                         _set_mtime(target_path, timestamp_ms)
                     applied_count += 1
+                elif not timestamp_ms:
+                    rejected.append({"id": item.get("id"), "reason": "missing timestamp"})
                 else:
                     disk_mtime_ms = int(target_path.stat().st_mtime * 1000)
-                    incoming_ts = int(timestamp_ms) if timestamp_ms else 0
+                    incoming_ts = int(timestamp_ms)
 
                     if incoming_ts >= disk_mtime_ms:
-                        target_path.write_text(content, encoding="utf-8")
-                        if incoming_ts > 0:
-                            _set_mtime(target_path, incoming_ts)
+                        _atomic_write(target_path, content)
+                        _set_mtime(target_path, incoming_ts)
                         applied_count += 1
                     else:
                         temp_copy = target_path.with_name(f"{target_path.stem}.incoming-{client_node}.tmp{target_path.suffix}")
@@ -198,6 +206,7 @@ def _apply_mutations(note_root: Path, mutation_dicts: list[dict[str, Any]], top_
                             host=client_node,
                             now=now,
                             hosts=("030", client_node),
+                            ntfy_base_url=os.environ.get("WHISKER_NTFY_URL", "").strip() or None,
                         )
                         conflicts.append(dict(triage_card))
         elif mut_type == "triage_action":

@@ -25,9 +25,13 @@ except ImportError:
 
 from ..db import AwaitableResult, EngineManager, run_sync
 from ..db.engine import is_caller_awaiting
-from .models import CoolingOffItem, utc
+from .models import CoolingOffAuditLog, CoolingOffItem, utc
 
 VaultItemRow = CoolingOffItem
+
+
+def _audit(item_id: str, action: str, timestamp: datetime, notes: str = "") -> CoolingOffAuditLog:
+    return CoolingOffAuditLog(item_id=item_id, action=action, timestamp=timestamp, operator="system", notes=notes)
 
 
 class CoolingOffActiveError(PermissionError):
@@ -87,6 +91,8 @@ def calculate_cooldown_duration(
     base_reference_price: float = 1000.0,
 ) -> timedelta:
     """Calculates cooldown duration: 9 days unresearched, 5 days audited, scaled proportionally by price."""
+    if not math.isfinite(price):
+        raise ValueError("Price must be a finite number")
     base_days = 5.0 if researched else 9.0
     effective_price = max(0.0, price)
 
@@ -184,6 +190,8 @@ class CoolingOffVault:
         )
         async with self._manager.session() as session:
             session.add(row)
+            await session.flush()
+            session.add(_audit(item_id, "add", created))
             await session.commit()
             item = self._row_to_item(row)
 
@@ -305,6 +313,9 @@ class CoolingOffVault:
         if item.status == "unlocked":
             return item
 
+        if item.status == "rejected":
+            raise PermissionError(f"Cannot unlock rejected candidate '{item.title}'")
+
         current_time = now or datetime.now(UTC)
         if current_time.tzinfo is None:
             current_time = current_time.replace(tzinfo=UTC)
@@ -323,6 +334,7 @@ class CoolingOffVault:
                 row.status = "unlocked"
                 row.unlocked_at = current_time
                 session.add(row)
+                session.add(_audit(item_id, "unlock", current_time))
                 await session.commit()
 
         updated = await self.a_get_item(item_id)
@@ -345,6 +357,7 @@ class CoolingOffVault:
                 row.status = "rejected"
                 row.notes = notes
                 session.add(row)
+                session.add(_audit(item_id, "reject", datetime.now(UTC), notes=reason))
                 await session.commit()
 
         updated = await self.a_get_item(item_id)

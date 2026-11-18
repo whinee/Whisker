@@ -249,3 +249,32 @@ def test_pull_with_empty_root_returns_no_deltas(client: TestClient) -> None:
     resp = client.get("/api/v1/sync/pull", params={"since": 0})
     assert resp.status_code == 200
     assert resp.json()["deltas"] == []
+
+
+def test_mutation_without_timestamp_is_rejected(client: TestClient, note_root: Path) -> None:
+    target = note_root / "notimestamp.md"
+    target.write_text("server edit", encoding="utf-8")
+    payload = _mutation("notimestamp.md", "phone edit", None)
+    resp = client.post("/api/v1/sync/mutations", json=payload)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["applied"] == 0
+    assert target.read_text(encoding="utf-8") == "server edit"
+
+
+def test_conflict_alert_uses_ntfy_env(client: TestClient, note_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import src.sync.routes as sync_routes
+
+    seen: dict[str, object] = {}
+
+    def fake_handle_conflict(**kwargs: object) -> dict[str, object]:
+        seen.update(kwargs)
+        return {"id": "t1", "reason": "conflict"}
+
+    monkeypatch.setattr(sync_routes, "handle_conflict", fake_handle_conflict)
+    monkeypatch.setenv("WHISKER_NTFY_URL", "http://ntfy.test:8003")
+    target = note_root / "alert.md"
+    target.write_text("server edit", encoding="utf-8")
+    os.utime(target, (1_800_000_000, 1_800_000_000))
+    client.post("/api/v1/sync/mutations", json=_mutation("alert.md", "phone edit", 1_700_000_000_000))
+    assert seen.get("ntfy_base_url") == "http://ntfy.test:8003"
