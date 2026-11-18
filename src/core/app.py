@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -12,11 +13,12 @@ from typing import Annotated, Any, Literal
 import yaml
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from ..backup import throttle
 from ..privacy import BoundaryGuard, BoundaryViolation, System
+from .chat_failover import ChatProvider, stream_with_failover
 from .database import Database
 from .models import (
     BubbledQuery,
@@ -26,6 +28,7 @@ from .models import (
     ChatMessageCreate,
     ChatSession,
     ChatSessionCreate,
+    ChatStreamCreate,
     ClientReviewActionRequest,
     ClientReviewCard,
     ClientReviewCreate,
@@ -190,6 +193,49 @@ def append_chat_message(
         redacted=payload.redacted,
     )
     return db.append_message(message)
+
+
+@chat_router.post("/stream")
+def stream_chat_turn(payload: ChatStreamCreate, request: Request, db: DbDep) -> StreamingResponse:
+    """Store the user turn, then stream the model reply as SSE events."""
+    session = db.get_session(payload.session_id)
+    if session is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Chat session '{payload.session_id}' not found",
+        )
+    user_message = db.append_message(
+        ChatMessage(
+            session_id=payload.session_id,
+            role="user",
+            content=payload.content,
+            tokens=len(payload.content.split()),
+        )
+    )
+    history = [
+        {"role": m.role, "content": m.content}
+        for m in db.list_messages(payload.session_id)
+    ]
+    providers: list[ChatProvider] = request.app.state.chat_providers
+
+    def events() -> Iterator[str]:
+        reply: list[str] = []
+        yield f"data: {json.dumps({'type': 'user', 'message_id': user_message.message_id})}\n\n"
+        for event in stream_with_failover(providers, history):
+            if event["type"] == "token":
+                reply.append(event["text"])
+            if event["type"] == "done" and reply:
+                db.append_message(
+                    ChatMessage(
+                        session_id=payload.session_id,
+                        role="assistant",
+                        content="".join(reply),
+                        tokens=len(reply),
+                    )
+                )
+            yield f"data: {json.dumps(event)}\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream")
 
 
 # --- Kanban Task Endpoints ---
@@ -572,6 +618,7 @@ def create_app(
         boundary_guard if boundary_guard is not None else BoundaryGuard()
     )
     env_ai_root = os.environ.get("WHISKER_AI_ROOT", "").strip()
+    app_instance.state.chat_providers = []
     app_instance.state.ai_root = (
         Path(ai_root).expanduser().resolve()
         if ai_root is not None

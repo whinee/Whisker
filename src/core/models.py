@@ -158,6 +158,13 @@ class ChatMessageCreate(BaseModel):
     redacted: bool = False
 
 
+class ChatStreamCreate(BaseModel):
+    """Payload to stream a user turn and the model reply in a session."""
+
+    session_id: str
+    content: str
+
+
 class KanbanCardCreate(BaseModel):
     """Payload to create a new Kanban card."""
 
