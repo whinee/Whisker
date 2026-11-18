@@ -1,4 +1,4 @@
-const { app, ipcMain } = require('electron');
+const { app, dialog, ipcMain } = require('electron');
 const path = require('node:path');
 const { WindowManager } = require('./window-manager');
 const { setupCommsPartitions, getCommsServices, getDiscordCustomCss } = require('./comms-partition');
@@ -6,6 +6,7 @@ const { setupMusicPartitions, getMusicServices } = require('./music-partition');
 const { IdeServerManager } = require('./ide-server');
 const { OrcaSupervisor } = require('./orca-supervisor');
 const { registerApiIpc } = require('./api-bridge');
+const { isAllowedWebview } = require('./webview-policy');
 
 // Configure Castlabs Electron Widevine DRM switches before app ready
 app.commandLine.appendSwitch('no-verify-widevine-cdm');
@@ -72,6 +73,13 @@ app.whenReady().then(() => {
   // Security containment for embedded webviews and renderer windows (DT-05)
   app.on('web-contents-created', (event, contents) => {
     contents.on('will-attach-webview', (wvEvent, webPreferences, params) => {
+      // Only registered comms/music partitions and their service origins may attach (R2-01)
+      const services = [...Object.values(getCommsServices()), ...Object.values(getMusicServices())];
+      if (!isAllowedWebview(webPreferences, params, services)) {
+        wvEvent.preventDefault();
+        return;
+      }
+
       // Strip potentially malicious preloads and enforce strict process isolation
       delete webPreferences.preload;
       delete webPreferences.preloadURL;
@@ -162,5 +170,16 @@ ipcMain.handle('whisker:music:services', () => {
 });
 
 // Register FastAPI Core API (/api/v1/) Bridge IPC Handlers
-registerApiIpc(ipcMain);
+// Boundary override requires a native confirmation dialog owned by the main process (R2-03).
+registerApiIpc(ipcMain, undefined, async () => {
+  const { response } = await dialog.showMessageBox({
+    type: 'warning',
+    buttons: ['Cancel', 'Authorize Session Override'],
+    defaultId: 0,
+    cancelId: 0,
+    message: 'Authorize a tri-system boundary override for this session?',
+    detail: 'Cross-system access between P01, K11 and R41 stays open until the session closes.',
+  });
+  return response === 1;
+});
 

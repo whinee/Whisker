@@ -16,6 +16,34 @@ try {
 const { session } = electron;
 
 /**
+ * Adds 'unsafe-inline' to style directives only, so custom CSS can inject.
+ * Never touches default-src or script-src (R2-02). When style-src is absent, the
+ * style fallback is copied from default-src with 'unsafe-inline' appended, which
+ * keeps the original fallback sources intact.
+ */
+function relaxStyleSrc(csp) {
+  const directives = csp.split(';').map((d) => d.trim()).filter(Boolean);
+  const indexOf = (name) => directives.findIndex((d) => d.split(/\s+/)[0].toLowerCase() === name);
+  const relax = (d) => (/'unsafe-inline'/.test(d) ? d : `${d} 'unsafe-inline'`);
+
+  const styleIdx = indexOf('style-src');
+  if (styleIdx >= 0) {
+    directives[styleIdx] = relax(directives[styleIdx]);
+  } else {
+    const defaultIdx = indexOf('default-src');
+    if (defaultIdx >= 0) {
+      const sources = directives[defaultIdx].split(/\s+/).slice(1);
+      directives.push(relax(['style-src', ...sources].join(' ')));
+    }
+  }
+
+  const elemIdx = indexOf('style-src-elem');
+  if (elemIdx >= 0) directives[elemIdx] = relax(directives[elemIdx]);
+
+  return directives.join('; ');
+}
+
+/**
  * Service registry specifying isolated persist partitions and target URLs
  * for unified comms and webmail instances.
  */
@@ -219,18 +247,7 @@ function setupCommsPartitions() {
             (k) => k.toLowerCase() === 'content-security-policy'
           );
           if (cspKey && Array.isArray(responseHeaders[cspKey])) {
-            responseHeaders[cspKey] = responseHeaders[cspKey].map((csp) => {
-              let modified = csp;
-              if (/style-src\s+/i.test(modified)) {
-                modified = modified.replace(/style-src\s+/gi, "style-src 'unsafe-inline' ");
-              } else if (/default-src\s+/i.test(modified)) {
-                modified = modified.replace(/default-src\s+/gi, "default-src 'unsafe-inline' ");
-              }
-              if (/style-src-elem\s+/i.test(modified)) {
-                modified = modified.replace(/style-src-elem\s+/gi, "style-src-elem 'unsafe-inline' ");
-              }
-              return modified;
-            });
+            responseHeaders[cspKey] = responseHeaders[cspKey].map((csp) => relaxStyleSrc(csp));
           }
           callback({ responseHeaders });
         });
@@ -263,4 +280,5 @@ module.exports = {
   setupCommsPartitions,
   getCommsServices,
   getDiscordCustomCss,
+  relaxStyleSrc,
 };

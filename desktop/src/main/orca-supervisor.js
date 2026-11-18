@@ -1,6 +1,17 @@
-const { execSync } = require('node:child_process');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
 const fs = require('node:fs');
 const path = require('node:path');
+
+const execFileAsync = promisify(execFile);
+
+/** Runs a shell snippet without blocking the Electron main thread (R2-04). */
+function runShell(script, options) {
+  return execFileAsync('/bin/sh', ['-c', script], { encoding: 'utf-8', ...options }).then(
+    (r) => r.stdout,
+    () => ''
+  );
+}
 
 /**
  * OrcaSupervisor queries and surfaces live telemetry from the Orca IDE and agent supervision engine.
@@ -16,21 +27,26 @@ class OrcaSupervisor {
   }
 
   /**
-   * Verifies if orca CLI is accessible in PATH.
+   * Verifies if orca CLI is accessible in PATH by scanning PATH entries, with no child process.
    */
   checkOrcaCli() {
-    try {
-      const out = execSync('which orca 2>/dev/null || true', { encoding: 'utf-8' }).trim();
-      return Boolean(out && fs.existsSync(out));
-    } catch (_) {
-      return false;
-    }
+    return (process.env.PATH || '')
+      .split(path.delimiter)
+      .filter(Boolean)
+      .some((dir) => {
+        try {
+          fs.accessSync(path.join(dir, 'orca'), fs.constants.X_OK);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      });
   }
 
   /**
    * Fetches current Orca IDE telemetry, worktrees, and active agent statuses.
    */
-  getStatus() {
+  async getStatus() {
     const now = Date.now();
     if (this.statusCache && now - this.lastChecked < this.cacheTtlMs) {
       return this.statusCache;
@@ -40,8 +56,8 @@ class OrcaSupervisor {
       orcaInstalled: this.orcaInstalled,
       workspaceRoot: this.workspaceRoot,
       timestamp: new Date().toISOString(),
-      activeWorktrees: this.getWorktrees(),
-      activeAgents: this.getAgents(),
+      activeWorktrees: await this.getWorktrees(),
+      activeAgents: await this.getAgents(),
       telemetry: {
         host: 'cezanne-shiroi-neko',
         workspace: 'WS 3',
@@ -57,13 +73,12 @@ class OrcaSupervisor {
   /**
    * Lists git worktrees and Orca branch workspaces.
    */
-  getWorktrees() {
+  async getWorktrees() {
     try {
-      const gitOut = execSync('git worktree list --porcelain 2>/dev/null || true', {
+      const gitOut = (await runShell('git worktree list --porcelain 2>/dev/null || true', {
         cwd: this.workspaceRoot,
-        encoding: 'utf-8',
         timeout: 3000,
-      }).trim();
+      })).trim();
 
       if (!gitOut) {
         return [
@@ -103,15 +118,14 @@ class OrcaSupervisor {
   /**
    * Discovers active Orca subagents or task dispatches.
    */
-  getAgents() {
+  async getAgents() {
     // If Orca CLI is available, query its JSON status
     if (this.orcaInstalled) {
       try {
-        const out = execSync('orca status --json 2>/dev/null || true', {
+        const out = (await runShell('orca status --json 2>/dev/null || true', {
           cwd: this.workspaceRoot,
-          encoding: 'utf-8',
           timeout: 2000,
-        }).trim();
+        })).trim();
         if (out) {
           const parsed = JSON.parse(out);
           if (Array.isArray(parsed.agents)) {

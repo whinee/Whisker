@@ -1534,6 +1534,7 @@ class WorkViewController {
         chatInput.value = '';
 
         // Generate immediate sparring critique response
+        // Stub: canned replies only, no backend call yet (R2-07)
         const sparResponses = [
           `Examining assumption in "${text}": What primary evidence in the source chunk confirms this beyond reasonable doubt?`,
           `Skeptic check on "${text}": If this memory entry is promoted, could it contradict any active life admin records?`,

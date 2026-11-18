@@ -32,9 +32,9 @@ test('IdeServerManager initializes with correct bind port and environment inheri
   }
 });
 
-test('OrcaSupervisor generates supervision telemetry', () => {
+test('OrcaSupervisor generates supervision telemetry', async () => {
   const supervisor = new OrcaSupervisor({ workspaceRoot: path.resolve(__dirname, '..', '..') });
-  const status = supervisor.getStatus();
+  const status = await supervisor.getStatus();
   assert.ok(status.timestamp, 'Timestamp must be present');
   assert.ok(Array.isArray(status.activeWorktrees), 'Active worktrees must be an array');
   assert.ok(Array.isArray(status.activeAgents), 'Active agents must be an array');
@@ -174,3 +174,17 @@ test('registerApiIpc registers all required IPC channels', () => {
   }
 });
 
+
+test('webview policy allows only registered partitions and their service origins (R2-01)', () => {
+  const { isAllowedWebview } = require('../src/main/webview-policy');
+  const services = [
+    { partition: 'persist:whisker-gmail', url: 'https://mail.google.com' },
+    { partition: 'persist:whisker-music-ytm', url: 'https://music.youtube.com' },
+  ];
+  const ok = { partition: 'persist:whisker-gmail' };
+  assert.equal(isAllowedWebview(ok, { src: 'https://mail.google.com/mail/u/0' }, services), true);
+  assert.equal(isAllowedWebview(ok, { src: 'https://evil.example' }, services), false, 'foreign src refused');
+  assert.equal(isAllowedWebview({ partition: 'persist:default' }, { src: 'https://mail.google.com' }, services), false, 'unknown partition refused');
+  assert.equal(isAllowedWebview({}, { src: 'https://mail.google.com' }, services), false, 'default partition refused');
+  assert.equal(isAllowedWebview(ok, { src: 'not a url' }, services), false, 'malformed src refused');
+});

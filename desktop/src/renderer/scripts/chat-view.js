@@ -60,7 +60,7 @@ function formatLatexFallback(tex, isBlock) {
  */
 function renderMarkdownAndKatex(rawText) {
   if (!rawText) return '';
-  let text = String(rawText);
+  let text = String(rawText).replace(/\x00/g, '');
 
   // 1. Extract KaTeX block math $$...$$
   const mathBlocks = [];

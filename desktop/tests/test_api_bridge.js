@@ -278,7 +278,7 @@ test('boundary IPC channels forward status reads and override toggles', async ()
       return Promise.resolve({ ok: true });
     },
   });
-  registerApiIpc({ handle: (channel, fn) => { handlers[channel] = fn; } }, fake);
+  registerApiIpc({ handle: (channel, fn) => { handlers[channel] = fn; } }, fake, async () => true);
 
   await handlers['whisker:api:system:boundary:get']({});
   await handlers['whisker:api:system:boundary:override']({}, true);
@@ -289,6 +289,25 @@ test('boundary IPC channels forward status reads and override toggles', async ()
     ['setBoundaryOverride', true],
     ['setBoundaryOverride', false],
   ]);
+});
+
+test('boundary override enable is refused without main-process confirmation', async () => {
+  const handlers = {};
+  const calls = [];
+  const fake = new Proxy({}, {
+    get: (_, method) => (...args) => {
+      calls.push([method, ...args]);
+      return Promise.resolve({ ok: true });
+    },
+  });
+  registerApiIpc({ handle: (channel, fn) => { handlers[channel] = fn; } }, fake, async () => false);
+
+  await assert.rejects(handlers['whisker:api:system:boundary:override']({}, true), /not confirmed/);
+  assert.deepEqual(calls, [], 'no backend call when the user declines');
+
+  // Disabling an override needs no confirmation.
+  await handlers['whisker:api:system:boundary:override']({}, false);
+  assert.deepEqual(calls, [['setBoundaryOverride', false]]);
 });
 
 test('every channel invoked by preload.js has a registered IPC handler', () => {

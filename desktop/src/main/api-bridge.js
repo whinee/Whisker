@@ -387,7 +387,7 @@ class ApiBridgeClient {
 /**
  * Registers all API bridge IPC handlers on ipcMain.
  */
-function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
+function registerApiIpc(ipcMain, client = new ApiBridgeClient(), confirmOverride = async () => false) {
   // Chat IPC
   ipcMain.handle('whisker:api:chat:sessions:list', () => client.listChatSessions());
   ipcMain.handle('whisker:api:chat:sessions:create', (_, payload) => client.createChatSession(payload));
@@ -457,7 +457,14 @@ function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
 
   // Tri-system boundary IPC (REQ-PRIV-01)
   ipcMain.handle('whisker:api:system:boundary:get', () => client.getBoundaryStatus());
-  ipcMain.handle('whisker:api:system:boundary:override', (_, active) => client.setBoundaryOverride(active));
+  // Enabling an override needs a human confirmation in the main process (R2-03).
+  // Disabling it needs no confirmation.
+  ipcMain.handle('whisker:api:system:boundary:override', async (_, active) => {
+    if (active && !(await confirmOverride())) {
+      throw new Error('Boundary override not confirmed by the user');
+    }
+    return client.setBoundaryOverride(active);
+  });
 
   return client;
 }

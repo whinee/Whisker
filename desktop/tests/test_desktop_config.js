@@ -122,3 +122,32 @@ test('preload.js and api-bridge.js export complete API bridge contract', () => {
   assert.equal(typeof registerApiIpc, 'function');
 });
 
+
+test('Discord CSP relaxation touches style directives only (R2-02)', () => {
+  const { relaxStyleSrc } = require('../src/main/comms-partition');
+  const withStyle = relaxStyleSrc("default-src 'self'; script-src 'self'; style-src 'self'");
+  assert.ok(withStyle.includes("style-src 'self' 'unsafe-inline'"));
+  assert.ok(withStyle.includes("default-src 'self'; script-src 'self'"), 'default-src and script-src unchanged');
+
+  const noStyle = relaxStyleSrc("default-src 'self'; script-src 'self'");
+  assert.ok(!/default-src[^;]*'unsafe-inline'/.test(noStyle), "default-src must not gain 'unsafe-inline'");
+  assert.ok(!/script-src[^;]*'unsafe-inline'/.test(noStyle), "script-src must not gain 'unsafe-inline'");
+  assert.ok(noStyle.includes("style-src 'self' 'unsafe-inline'"), 'style fallback relaxed');
+});
+
+test('tooltip WM_CLASS hints match the window config (R2-06)', () => {
+  const html = fs.readFileSync(path.join(DESKTOP_DIR, 'src', 'renderer', 'index.html'), 'utf-8');
+  const { WindowManager } = require('../src/main/window-manager');
+  const configs = new WindowManager().getWindowConfigs();
+  for (const [id, cls] of [['spawnWorkBtn', configs.WhiskerWork.wmClass], ['spawnChatBtn', configs.WhiskerChat.wmClass]]) {
+    const m = html.match(new RegExp(`id="${id}"[^>]*title="([^"]*)"`));
+    assert.ok(m && m[1].includes(`WM_CLASS=${cls}`), `${id} tooltip must name WM_CLASS=${cls}`);
+  }
+});
+
+test('renderMarkdownAndKatex strips NUL bytes so placeholders cannot be forged (R2-08)', () => {
+  const { renderMarkdownAndKatex } = require('../src/renderer/scripts/chat-view');
+  const out = renderMarkdownAndKatex('a\x00KATEX_INLINE_0\x00 b');
+  assert.ok(out.includes('aKATEX_INLINE_0 b'), `got: ${out}`);
+  assert.ok(!out.includes('katex-math'), 'no math span forged');
+});
