@@ -17,6 +17,9 @@ This software uses [Semantic Versioning v2.0.0](https://semver.org/spec/v2.0.0.h
 
 ### Added
 
+- Tri-system boundary status and session override routes `GET /api/v1/system/boundary`, `POST /api/v1/system/override`, and `DELETE /api/v1/system/override` backed by `BoundaryGuard` (`REQ-PRIV-01`).
+- Desktop bridge methods `getBoundaryStatus` and `setBoundaryOverride`, IPC channels `whisker:api:system:boundary:get` and `whisker:api:system:boundary:override`, and matching preload exposure under `whiskerDesktop.api.system` (`REQ-PRIV-01`).
+- `CalDAVCalendarProvider` in `src/life/calendar_sync.py` implementing fetch, create, update, and delete over WebDAV REPORT and PUT/DELETE with httpx, with iCalendar VEVENT parsing and generation (`SRC-010-28`).
 - Firewall allowlist application script `deploy/infra/firewall/apply-with-rollback.sh` with 60-second `systemd-run --on-active=60` deadman rollback timer (`SEC-01`, `10babc5`).
 - SSE streaming chat endpoint `POST /api/v1/chat/stream` with transparent model failover from `lyra-claude-premium` to `lyra-gemini-premium` on HTTP 429 (`UI-TALK-01`, `d450a05`).
 - WhiskerTalk chat interface in `desktop/src/renderer/scripts/chat-view.js` with SSE chunk streaming, conversational branching, and active failover pill (`UI-TALK-01`, `65ceaae`).

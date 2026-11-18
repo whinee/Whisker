@@ -239,6 +239,54 @@ test('IPC handlers forward arguments to the client methods', async () => {
   ]);
 });
 
+test('boundary route group: status GET, override POST and DELETE', async () => {
+  const rec = await startRecorder({
+    'GET /api/v1/system/boundary': { json: { system: 'P01', override_active: false } },
+    'POST /api/v1/system/override': { json: { status: 'active', override_active: true } },
+    'DELETE /api/v1/system/override': { json: { status: 'closed', override_active: false } },
+  });
+  const client = new ApiBridgeClient(rec.baseUrl, 'k');
+  try {
+    assert.equal((await client.getBoundaryStatus()).system, 'P01');
+    assert.equal((await client.setBoundaryOverride()).override_active, true);
+    assert.equal((await client.setBoundaryOverride(false)).status, 'closed');
+
+    assert.deepEqual(
+      rec.seen.map((s) => `${s.method} ${s.path}`),
+      [
+        'GET /api/v1/system/boundary',
+        'POST /api/v1/system/override',
+        'DELETE /api/v1/system/override',
+      ],
+    );
+    assert.equal(rec.seen[0].auth, 'Bearer k');
+  } finally {
+    await rec.close();
+  }
+});
+
+test('boundary IPC channels forward status reads and override toggles', async () => {
+  const handlers = {};
+  const calls = [];
+  const fake = new Proxy({}, {
+    get: (_, method) => (...args) => {
+      calls.push([method, ...args]);
+      return Promise.resolve({ ok: true });
+    },
+  });
+  registerApiIpc({ handle: (channel, fn) => { handlers[channel] = fn; } }, fake);
+
+  await handlers['whisker:api:system:boundary:get']({});
+  await handlers['whisker:api:system:boundary:override']({}, true);
+  await handlers['whisker:api:system:boundary:override']({}, false);
+
+  assert.deepEqual(calls, [
+    ['getBoundaryStatus'],
+    ['setBoundaryOverride', true],
+    ['setBoundaryOverride', false],
+  ]);
+});
+
 test('every channel invoked by preload.js has a registered IPC handler', () => {
   const preload = fs.readFileSync(
     path.resolve(__dirname, '..', 'src', 'preload', 'preload.js'),

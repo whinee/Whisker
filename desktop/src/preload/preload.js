@@ -30,6 +30,10 @@ contextBridge.exposeInMainWorld('whiskerDesktop', {
       toggleEasyEffects: () => ipcRenderer.invoke('whisker:api:music:easyeffects:toggle'),
       getNowPlaying: () => ipcRenderer.invoke('whisker:api:music:player:now-playing'),
     },
+    system: {
+      getBoundaryStatus: () => ipcRenderer.invoke('whisker:api:system:boundary:get'),
+      setBoundaryOverride: (active = true) => ipcRenderer.invoke('whisker:api:system:boundary:override', active),
+    },
     chat: {
       listSessions: () => ipcRenderer.invoke('whisker:api:chat:sessions:list'),
       createSession: (payload) => ipcRenderer.invoke('whisker:api:chat:sessions:create', payload),

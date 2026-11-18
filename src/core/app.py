@@ -108,6 +108,32 @@ work_router = APIRouter(prefix="/api/v1/work", tags=["work"], dependencies=AuthD
 backup_router = APIRouter(prefix="/api/v1/backup", tags=["backup"], dependencies=AuthDeps)
 proposals_router = APIRouter(prefix="/api/v1/proposals", tags=["proposals"], dependencies=AuthDeps)
 music_router = APIRouter(prefix="/api/v1/music", tags=["music"], dependencies=AuthDeps)
+# Boundary status and override are API-key gated only. Requiring the boundary check here
+# would block the override from ever being turned on from a cross-system caller.
+system_router = APIRouter(prefix="/api/v1/system", tags=["system"], dependencies=[Depends(require_api_key)])
+
+
+@system_router.get("/boundary")
+def get_boundary_status(request: Request) -> dict[str, Any]:
+    """Report this instance's system and whether the session cross-system override is on."""
+    return {
+        "system": request.app.state.system.value,
+        "override_active": request.app.state.boundary_guard.override_active,
+    }
+
+
+@system_router.post("/override")
+def activate_boundary_override(request: Request) -> dict[str, Any]:
+    """Allow cross-system access until the session closes."""
+    request.app.state.boundary_guard.override_until_session_close()
+    return {"status": "active", "override_active": True}
+
+
+@system_router.delete("/override")
+def close_boundary_override(request: Request) -> dict[str, Any]:
+    """End the session and revoke cross-system access."""
+    request.app.state.boundary_guard.close_session()
+    return {"status": "closed", "override_active": False}
 
 # Browser origins allowed by CORS: localhost, 127.0.0.1 (any port) and *.lyra-on.top over https.
 CORS_ORIGIN_REGEX = r"^(https?://(localhost|127\.0\.0\.1)(:\d+)?|https://([a-z0-9-]+\.)*lyra-on\.top)$"
@@ -812,6 +838,7 @@ def create_app(
     app_instance.include_router(music_router)
     app_instance.include_router(sync_router)
     app_instance.include_router(clinical_router)
+    app_instance.include_router(system_router)
 
     return app_instance
 

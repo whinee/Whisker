@@ -364,6 +364,18 @@ class ApiBridgeClient {
     return await this.request('/api/v1/music/player');
   }
 
+  // --- Tri-system boundary (REQ-PRIV-01) ---
+
+  async getBoundaryStatus() {
+    return await this.request('/api/v1/system/boundary');
+  }
+
+  async setBoundaryOverride(active = true) {
+    return await this.request('/api/v1/system/override', {
+      method: active ? 'POST' : 'DELETE',
+    });
+  }
+
   getApiKey() {
     return this.apiKey;
   }
@@ -439,6 +451,10 @@ function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
   ipcMain.handle('whisker:api:music:easyeffects:get', () => client.getEasyEffects());
   ipcMain.handle('whisker:api:music:easyeffects:toggle', () => client.toggleEasyEffects());
   ipcMain.handle('whisker:api:music:player:now-playing', () => client.getNowPlaying());
+
+  // Tri-system boundary IPC (REQ-PRIV-01)
+  ipcMain.handle('whisker:api:system:boundary:get', () => client.getBoundaryStatus());
+  ipcMain.handle('whisker:api:system:boundary:override', (_, active) => client.setBoundaryOverride(active));
 
   return client;
 }

@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
+from zoneinfo import ZoneInfo
+
+import httpx
 
 
 @dataclass
@@ -62,6 +66,187 @@ class InMemoryCalendarProvider:
 
     def delete_event(self, event_id: str) -> bool:
         return self.events.pop(event_id, None) is not None
+
+
+_CALENDAR_QUERY = """<?xml version="1.0" encoding="utf-8"?>
+<C:calendar-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">
+  <D:prop><D:getetag/><C:calendar-data/></D:prop>
+  <C:filter><C:comp-filter name="VCALENDAR"><C:comp-filter name="VEVENT"/></C:comp-filter></C:filter>
+</C:calendar-query>"""
+_CALDAV_CALENDAR_DATA = "{urn:ietf:params:xml:ns:caldav}calendar-data"
+
+
+def _unfold(ics: str) -> list[str]:
+    """Join RFC 5545 folded lines (a line starting with space or tab continues the previous one)."""
+    lines: list[str] = []
+    for raw in ics.replace("\r\n", "\n").split("\n"):
+        if raw[:1] in (" ", "\t") and lines:
+            lines[-1] += raw[1:]
+        elif raw:
+            lines.append(raw)
+    return lines
+
+
+def _escape(text: str) -> str:
+    return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def _unescape(text: str) -> str:
+    out: list[str] = []
+    chars = iter(text)
+    for ch in chars:
+        if ch == "\\":
+            nxt = next(chars, "")
+            out.append("\n" if nxt in ("n", "N") else nxt)
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _ical_datetime(params: str, value: str) -> datetime:
+    """Parse an iCalendar DATE, UTC DATE-TIME, or floating/TZID DATE-TIME into an aware UTC datetime."""
+    if "VALUE=DATE" in params.upper() or len(value) == 8:
+        return datetime.strptime(value, "%Y%m%d").replace(tzinfo=UTC)
+    if value.endswith("Z"):
+        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
+    tzid = next((p.partition("=")[2] for p in params.split(";")[1:] if p.upper().startswith("TZID=")), None)
+    naive = datetime.strptime(value, "%Y%m%dT%H%M%S")
+    return naive.replace(tzinfo=ZoneInfo(tzid) if tzid else UTC).astimezone(UTC)
+
+
+def _parse_vevent(ics: str, source: str) -> CalendarEvent | None:
+    """Return the first VEVENT in an iCalendar document as a CalendarEvent, or None if it lacks UID or DTSTART."""
+    props: dict[str, tuple[str, str]] = {}
+    in_event = False
+    for line in _unfold(ics):
+        if line == "BEGIN:VEVENT":
+            in_event = True
+        elif line == "END:VEVENT":
+            break
+        elif in_event:
+            head, _, value = line.partition(":")
+            props[head.split(";")[0].upper()] = (head, value)
+
+    if "UID" not in props or "DTSTART" not in props:
+        return None
+    modified = props.get("LAST-MODIFIED")
+    end = props.get("DTEND")
+    return CalendarEvent(
+        id=props["UID"][1],
+        title=_unescape(props.get("SUMMARY", ("", ""))[1]),
+        start_time=_ical_datetime(*props["DTSTART"]),
+        end_time=_ical_datetime(*end) if end else _ical_datetime(*props["DTSTART"]),
+        description=_unescape(props.get("DESCRIPTION", ("", ""))[1]),
+        location=_unescape(props.get("LOCATION", ("", ""))[1]),
+        status=props.get("STATUS", ("", "CONFIRMED"))[1].lower(),
+        source=source,
+        last_modified=_ical_datetime(*modified) if modified else None,
+    )
+
+
+def _build_ics(event: CalendarEvent) -> str:
+    def stamp(dt: datetime) -> str:
+        return dt.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
+
+    now = stamp(event.last_modified or datetime.now(UTC))
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Whisker//CalDAV Provider//EN",
+        "BEGIN:VEVENT",
+        f"UID:{event.id}",
+        f"DTSTAMP:{now}",
+        f"LAST-MODIFIED:{now}",
+        f"DTSTART:{stamp(event.start_time)}",
+        f"DTEND:{stamp(event.end_time)}",
+        f"SUMMARY:{_escape(event.title)}",
+        f"STATUS:{event.status.upper()}",
+    ]
+    if event.description:
+        lines.append(f"DESCRIPTION:{_escape(event.description)}")
+    if event.location:
+        lines.append(f"LOCATION:{_escape(event.location)}")
+    lines += ["END:VEVENT", "END:VCALENDAR"]
+    return "\r\n".join(lines) + "\r\n"
+
+
+class CalDAVCalendarProvider(CalendarProvider):
+    """CalendarProvider for one CalDAV calendar collection (RFC 4791), spoken over WebDAV with httpx.
+
+    ``url`` is the calendar collection URL. Events are stored as ``<uid>.ics`` resources in it,
+    unless a fetch recorded the server's own href for that UID. ``calendar_name`` labels the
+    events' ``source`` field and defaults to ``"caldav"``.
+    """
+
+    def __init__(
+        self,
+        url: str,
+        username: str,
+        password: str,
+        calendar_name: str | None = None,
+        client: httpx.Client | None = None,
+    ) -> None:
+        self.url = url.rstrip("/")
+        self.name = calendar_name or "caldav"
+        self.client = client or httpx.Client(auth=(username, password), timeout=30.0)
+        self._hrefs: dict[str, str] = {}
+
+    def _href_for(self, event_id: str) -> str:
+        return self._hrefs.get(event_id, f"{self.url}/{event_id}.ics")
+
+    def fetch_events(self) -> list[CalendarEvent]:
+        response = self.client.request(
+            "REPORT",
+            f"{self.url}/",
+            content=_CALENDAR_QUERY,
+            headers={"Depth": "1", "Content-Type": "application/xml; charset=utf-8"},
+        )
+        response.raise_for_status()
+        root = ET.fromstring(response.content)
+        events: list[CalendarEvent] = []
+        for resp in root.iter("{DAV:}response"):
+            href = resp.findtext("{DAV:}href")
+            ics = resp.findtext(f".//{_CALDAV_CALENDAR_DATA}")
+            if not href or not ics:
+                continue
+            event = _parse_vevent(ics, self.name)
+            if event is None:
+                continue
+            absolute = str(httpx.URL(self.url).join(href))
+            event.etag = resp.findtext(".//{DAV:}getetag")
+            event.remote_id = absolute
+            self._hrefs[event.id] = absolute
+            events.append(event)
+        return events
+
+    def _put(self, event: CalendarEvent, headers: dict[str, str]) -> CalendarEvent:
+        event.last_modified = event.last_modified or datetime.now(UTC)
+        href = self._href_for(event.id)
+        response = self.client.put(
+            href,
+            content=_build_ics(event),
+            headers={"Content-Type": "text/calendar; charset=utf-8", **headers},
+        )
+        response.raise_for_status()
+        event.source = self.name
+        event.remote_id = href
+        event.etag = response.headers.get("ETag", event.etag)
+        self._hrefs[event.id] = href
+        return event
+
+    def create_event(self, event: CalendarEvent) -> CalendarEvent:
+        return self._put(event, {"If-None-Match": "*"})
+
+    def update_event(self, event: CalendarEvent) -> CalendarEvent:
+        return self._put(event, {"If-Match": event.etag} if event.etag else {})
+
+    def delete_event(self, event_id: str) -> bool:
+        response = self.client.delete(self._href_for(event_id))
+        if response.status_code == 404:
+            return False
+        response.raise_for_status()
+        self._hrefs.pop(event_id, None)
+        return True
 
 
 @dataclass

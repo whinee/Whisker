@@ -924,4 +924,32 @@ def test_music_api_endpoints(
     assert res.json()["active"] == "headphones"
 
 
+def test_boundary_override_gates_cross_system_access(client: TestClient) -> None:
+    cross = {"X-Whisker-System": "K11"}
+
+    assert client.get("/api/v1/work/tasks", headers=cross).status_code == 403
+
+    res = client.post("/api/v1/system/override")
+    assert res.status_code == 200
+    assert res.json() == {"status": "active", "override_active": True}
+
+    assert client.get("/api/v1/work/tasks", headers=cross).status_code == 200
+
+    res = client.delete("/api/v1/system/override")
+    assert res.status_code == 200
+    assert res.json() == {"status": "closed", "override_active": False}
+
+    assert client.get("/api/v1/work/tasks", headers=cross).status_code == 403
+
+
+def test_boundary_status_reports_system_and_override(client: TestClient) -> None:
+    assert client.get("/api/v1/system/boundary").json() == {"system": "P01", "override_active": False}
+    client.post("/api/v1/system/override")
+    assert client.get("/api/v1/system/boundary").json() == {"system": "P01", "override_active": True}
+
+
+def test_boundary_routes_require_api_key(client: TestClient) -> None:
+    assert client.get("/api/v1/system/boundary", headers={"Authorization": ""}).status_code == 401
+
+
 

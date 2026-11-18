@@ -98,7 +98,7 @@
 | `SRC-010-25` | Seamless offline FLAC playback fallback on phone `205` and desktop `204`. | `docs/dev/ai/condom/layer-0/015.md:63` | `partial` | `src/music/player.py`, `mobile/src/lib/plugins/storage-bridge.ts` | Wave 2 |
 | `SRC-010-26` | EasyEffects preset switcher auto-detecting speakers vs headphones/IEMs with 1-click toggle. | `docs/dev/ai/condom/layer-0/015.md:63` | `partial` | `src/music/easyeffects.py` | Wave 2 |
 | `SRC-010-27` | Use OpenCloud (`21.036 ckn-opencloud`) for client/worker file sync; retire Copyparty and Nextcloud. | `docs/dev/ai/condom/layer-0/015.md:70` | `partial` | `deploy/infra/` | Wave 2 |
-| `SRC-010-28` | Custom lightweight 2-way CalDAV and Google Calendar synchronization daemon. | `docs/dev/ai/condom/layer-0/015.md:70` | `partial` | `src/life/calendar_sync.py` | Wave 2 |
+| `SRC-010-28` | Custom lightweight 2-way CalDAV and Google Calendar synchronization daemon. | `docs/dev/ai/condom/layer-0/015.md:70` | `done` | `src/life/calendar_sync.py` | Wave 2 |
 | `SRC-010-29` | Protect all self-hosted administrative web interfaces behind Authentik SSO (`08012_authentik`). | `docs/dev/ai/condom/layer-0/015.md:70` | `partial` | `deploy/infra/` | Wave 4 |
 | `SRC-010-30` | MariBank email receipt parser subtracting actual expenses from balance tracker (PHP & USD). | `docs/dev/ai/condom/layer-0/015.md:72` | `done` | `src/finance/receipt_scraper.py` | Wave 2 |
 | `SRC-010-31` | `₱0` threshold proportional impulse-buy cooling-off vault (9 days impulse vs 5 days audited, rounding rule). | `docs/dev/ai/condom/layer-0/015.md:72` | `done` | `src/finance/cooling_off.py` | Wave 2 |
@@ -148,7 +148,7 @@
 | `REQ-MEM-04` | Non-JD files route to `P01.01 Inbox`; Downloads directory displays sensitivity warning before preview. | `docs/dev/ai/condom/layer-0/010r1a1.md:1216` | `partial` | `src/whiskerledger/src/whiskerledger/policy.py`, `desktop/` | Wave 3 |
 | `REQ-MEM-05` | Append-only sidecar memory logs; erroneous entries quarantined in `memory/errata/file-of-shame.md`. | `docs/dev/ai/condom/layer-0/010r1a1.md:1224` | `done` | `src/whiskerledger/config/index-policy.yaml:15,34,52-54` | Wave 1 |
 | `REQ-MEM-06` | Heading-aware AST chunking (H2/H3 <= 400 tokens) with Reciprocal Rank Fusion hybrid retrieval ($k=60$). | `docs/version/unreleased/dev/specifications/MASTER-SPEC.md:93` | `done` | `src/whiskerledger/src/whiskerledger/chunking.py`, `storage.py` | Wave 1 |
-| `REQ-PRIV-01` | Tri-system boundary isolation warning across P01, K11, R41 requiring session-scoped override. | `docs/dev/ai/condom/layer-0/010r1a1.md:1236` | `missing` | `src/privacy.py`, `src/core/app.py` | Wave 3 |
+| `REQ-PRIV-01` | Tri-system boundary isolation warning across P01, K11, R41 requiring session-scoped override. | `docs/dev/ai/condom/layer-0/010r1a1.md:1236` | `done` | `src/privacy.py`, `src/core/app.py` | Wave 3 |
 | `REQ-PRIV-02` | Local bidirectional alphanumeric PII redaction (`VAR_*_001`) preventing bracketed `[REDACTED]` tokens. | `docs/dev/ai/condom/layer-0/010r1a1.md:1244` | `done` | `src/privacy.py`, `tests/test_privacy.py` | Wave 1 |
 | `REQ-PRIV-03` | `status: tombstone` triggers automated Qdrant purge, FTS5 deletion, and immutable audit logging. | `docs/dev/ai/condom/layer-0/010r1a1.md:1252` | `missing` | `src/whiskerledger/src/whiskerledger/storage.py` | Wave 3 |
 | `REQ-PRIV-04` | Zero-egress network policies for internal database containers and domain-allowlisted outbound proxy. | `docs/dev/ai/condom/layer-0/010r1a1.md:1260` | `done` | `src/whiskerledger/compose.yaml`, `deploy/cloud/ladder/compose.yaml` | Wave 1 |
