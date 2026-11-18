@@ -1,0 +1,11 @@
+[Unit]
+Description=WhiskerLedger nightly vector embed job (nightly)
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+RandomizedDelaySec=900
+Persistent=true
+Unit=whiskerledger-nightly-embed.service
+
+[Install]
+WantedBy=timers.target

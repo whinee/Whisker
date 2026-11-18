@@ -1,0 +1,10 @@
+[Unit]
+Description=WhiskerLedger nightly vector embed job
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/whiskerledger-nightly-embed
+Nice=10
+IOSchedulingClass=idle
+StandardOutput=journal
+StandardError=journal

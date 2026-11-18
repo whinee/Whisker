@@ -18,8 +18,10 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from ..backup import throttle
+from ..clinical.routes import router as clinical_router
 from ..music import PlayerCtl, PlayTracker, get_effects_switcher
 from ..privacy import BoundaryGuard, BoundaryViolation, System
+from ..sync.routes import router as sync_router
 from .chat_failover import ChatProvider, stream_with_failover
 from .database import Database
 from .models import (
@@ -737,6 +739,8 @@ def create_app(
     app_instance.include_router(backup_router)
     app_instance.include_router(proposals_router)
     app_instance.include_router(music_router)
+    app_instance.include_router(sync_router)
+    app_instance.include_router(clinical_router)
 
     return app_instance
 

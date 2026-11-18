@@ -1,0 +1,11 @@
+[Unit]
+Description=Whisker client repo 6-month review scan (daily)
+
+[Timer]
+OnCalendar=*-*-* 06:30:00
+RandomizedDelaySec=600
+Persistent=true
+Unit=whisker-client-review-scan.service
+
+[Install]
+WantedBy=timers.target

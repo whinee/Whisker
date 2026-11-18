@@ -164,3 +164,61 @@ def test_cli_backup_review_scan_execution(monkeypatch: pytest.MonkeyPatch) -> No
     code = main(["backup", "review-scan", "repo1"])
     assert code == 0
     assert called_with == [["repo1"]]
+
+
+def test_cli_parser_sync_git() -> None:
+    args = build_parser().parse_args(["sync", "git", "/tmp/root", "--remote", "gitea", "--apply"])
+    assert args.command == "sync"
+    assert args.sync_action == "git"
+    assert args.remote == "gitea"
+    assert args.apply is True
+
+
+def test_cli_sync_git_delegates_to_run_git_sync(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    calls: list[dict] = []
+
+    def fake_run(root: Path, *, remote: str, apply: bool, run: object = None) -> dict:
+        calls.append({"root": root, "remote": remote, "apply": apply})
+        return {"git_trees": [], "stignore": None}
+
+    monkeypatch.setattr("whisker.sync.git_sync.run_git_sync", fake_run)
+    assert main(["sync", "git", str(tmp_path), "--remote", "gitea"]) == 0
+    assert calls == [{"root": tmp_path, "remote": "gitea", "apply": False}]
+
+
+def test_cli_parser_clinical_stats_requires_user() -> None:
+    args = build_parser().parse_args(["clinical", "stats", "--db", "x.db", "--user-id", "sub-1"])
+    assert args.clinical_action == "stats"
+    assert args.user_id == "sub-1"
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["clinical", "stats", "--db", "x.db"])
+
+
+def test_cli_clinical_init_creates_schema(tmp_path: Path) -> None:
+    db = tmp_path / "clinical.db"
+    assert main(["clinical", "init", "--db", str(db)]) == 0
+    assert db.exists()
+
+
+def test_cli_parser_finance_vault_and_alarms() -> None:
+    parser = build_parser()
+    assert parser.parse_args(["finance", "vault", "--status", "cooling"]).finance_action == "vault"
+    assert parser.parse_args(["finance", "alarms"]).finance_action == "alarms"
+
+
+def test_cli_finance_vault_lists_items(tmp_path: Path) -> None:
+    db = tmp_path / "vault.db"
+    assert main(["finance", "vault", "--db", str(db)]) == 0
+
+
+def test_cli_parser_music_actions() -> None:
+    parser = build_parser()
+    for action in ("status", "play-pause", "next", "previous"):
+        assert parser.parse_args(["music", action]).music_action == action
+
+
+def test_cli_music_next_delegates_to_playerctl(monkeypatch: pytest.MonkeyPatch) -> None:
+    called: list[str] = []
+    monkeypatch.setattr("whisker.music.player.PlayerCtl.next", lambda self: called.append("next") or True)
+    assert main(["music", "next"]) == 0
+    assert called == ["next"]

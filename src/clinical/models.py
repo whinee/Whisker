@@ -172,6 +172,7 @@ class Medication(BaseModel):
     """Medication definition and schedule."""
 
     medication_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str = "default"
     name: str
     dosage: Dosage
     frequency: Frequency
@@ -184,6 +185,7 @@ class MoodLog(BaseModel):
     """Single 2D mood tracking entry."""
 
     log_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str = "default"
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     valence: float = Field(ge=-1.0, le=1.0)
     arousal: float = Field(ge=-1.0, le=1.0)
@@ -205,6 +207,7 @@ class MedicationAdherenceLog(BaseModel):
     """Low-friction yes/no medication adherence log entry."""
 
     log_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str = "default"
     medication_id: str | None = None
     medication_name: str
     taken: bool
@@ -217,6 +220,7 @@ class SideEffectLog(BaseModel):
     """Matrix side effects journal entry associating symptoms with medications."""
 
     log_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str = "default"
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     medications: list[str] = Field(default_factory=list)
     side_effects_text: str
@@ -228,6 +232,7 @@ class EnergySleepLog(BaseModel):
     """Energy and sleep persistence record satisfying Pebble Recall gap requirements."""
 
     log_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str = "default"
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     energy_level: float = Field(default=0.5, ge=0.0, le=1.0)
     sleep_hours: float = Field(default=8.0, ge=0.0, le=24.0)
@@ -239,6 +244,7 @@ class Appointment(BaseModel):
     """Clinical appointment metadata driving 3-5 day pre-visit packet generation."""
 
     appointment_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str = "default"
     visit_date: datetime
     clinician_name: str
     clinician_title: str = "Psychiatrist"
@@ -283,6 +289,7 @@ class ReviewCardEditEntry(BaseModel):
     """Audit record for one edit. Keeps the value that was replaced so the change can be traced."""
 
     edit_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str = "default"
     card_id: str
     field_id: str
     previous_value: Any
@@ -295,6 +302,7 @@ class WhiskerWorkReviewCard(BaseModel):
     """Pre-visit review card in WhiskerWork allowing Lyra to edit, redact, or annotate observations."""
 
     card_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str = "default"
     appointment_id: str
     title: str = "Pre-Visit Clinical Review Card"
     status: str = "review_ready"
@@ -304,6 +312,12 @@ class WhiskerWorkReviewCard(BaseModel):
     general_annotations: str = ""
     source_citations: list[SourceCitation] = Field(default_factory=list)
     edit_history: list[ReviewCardEditEntry] = Field(default_factory=list)
+
+
+# Aliases for domain models
+MoodEntry = MoodLog
+MedicationLog = MedicationAdherenceLog
+VisitPacket = WhiskerWorkReviewCard
 
 
 class MoodStatistics(BaseModel):

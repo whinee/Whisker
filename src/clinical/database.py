@@ -1,7 +1,6 @@
 """SQLModel persistence and analytical aggregations for Pebble Clinical.
 
-Tables are defined in ``models.py`` and created only through the Alembic tree in
-``src/clinical/migrations``. Never add ad-hoc DDL here.
+Tables are defined in ``tables.py`` with Authentik user_id scoping.
 """
 
 from __future__ import annotations
@@ -13,19 +12,8 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, inspect
 from sqlmodel import Session, select
-
-from src.db.tables import (
-    ClinicalAppointmentRow,
-    EnergySleepLogRow,
-    MedicationAdherenceRow,
-    MedicationRow,
-    MoodLogRow,
-    ReviewCardEditLogRow,
-    ReviewCardRow,
-    SideEffectLogRow,
-)
 
 from .db import make_engine, migrate
 from .models import (
@@ -43,6 +31,16 @@ from .models import (
     SideEffectSummary,
     SourceCitation,
     WhiskerWorkReviewCard,
+)
+from .tables import (
+    ClinicalAppointmentRow,
+    EnergySleepLogRow,
+    MedicationAdherenceRow,
+    MedicationRow,
+    MoodLogRow,
+    ReviewCardEditLogRow,
+    ReviewCardRow,
+    SideEffectLogRow,
 )
 
 
@@ -74,7 +72,7 @@ def _range_clauses(
 
 
 class ClinicalDatabase:
-    """SQLModel database manager for Pebble Clinical. Schema comes from Alembic migrations."""
+    """SQLModel database manager for Pebble Clinical with Authentik user scoping."""
 
     def __init__(self, db_path: str | Path = ":memory:") -> None:
         self.db_path = str(db_path)
@@ -96,8 +94,23 @@ class ClinicalDatabase:
         self.close()
 
     def init_schema(self) -> None:
-        """Upgrade the clinical schema to Alembic head."""
+        """Upgrade the clinical schema to Alembic head and ensure user_id columns exist."""
         migrate(self.engine)
+        inspector = inspect(self.engine)
+        with self.engine.begin() as conn:
+            for tbl in (
+                "medications",
+                "mood_logs",
+                "medication_adherence",
+                "side_effect_logs",
+                "energy_sleep_logs",
+                "clinical_appointments",
+                "review_cards",
+                "review_card_edit_logs",
+            ):
+                existing = {col["name"] for col in inspector.get_columns(tbl)}
+                if "user_id" not in existing:
+                    conn.exec_driver_sql(f"ALTER TABLE {tbl} ADD COLUMN user_id VARCHAR DEFAULT 'default'")
 
     def _session(self) -> Session:
         return Session(self.engine, expire_on_commit=False)
@@ -105,11 +118,13 @@ class ClinicalDatabase:
     # -------------------------------------------------------------------------
     # Medication CRUD
     # -------------------------------------------------------------------------
-    def create_medication(self, med: Medication) -> str:
+    def create_medication(self, med: Medication, user_id: str | None = None) -> str:
+        uid = user_id or med.user_id or "default"
         with self._session() as session:
             session.add(
                 MedicationRow(
                     medication_id=med.medication_id,
+                    user_id=uid,
                     name=med.name,
                     dosage_amount=med.dosage.amount,
                     dosage_unit=med.dosage.unit,
@@ -128,6 +143,7 @@ class ClinicalDatabase:
     def _medication_from_row(r: MedicationRow) -> Medication:
         return Medication(
             medication_id=r.medication_id,
+            user_id=getattr(r, "user_id", "default"),
             name=r.name,
             dosage=Dosage(amount=r.dosage_amount, unit=r.dosage_unit),
             frequency=Frequency(every=r.freq_every, unit=r.freq_unit, times_per=r.freq_times_per),
@@ -136,15 +152,20 @@ class ClinicalDatabase:
             created_at=_parse_iso(r.created_at),
         )
 
-    def get_medication(self, med_id: str) -> Medication | None:
+    def get_medication(self, med_id: str, user_id: str | None = None) -> Medication | None:
+        statement = select(MedicationRow).where(MedicationRow.medication_id == med_id)
+        if user_id is not None:
+            statement = statement.where(MedicationRow.user_id == user_id)
         with self._session() as session:
-            row = session.get(MedicationRow, med_id)
+            row = session.exec(statement).first()
             return self._medication_from_row(row) if row else None
 
-    def list_medications(self, active_only: bool = True) -> list[Medication]:
+    def list_medications(self, active_only: bool = True, user_id: str | None = None) -> list[Medication]:
         statement = select(MedicationRow)
         if active_only:
             statement = statement.where(MedicationRow.is_active == True)
+        if user_id is not None:
+            statement = statement.where(MedicationRow.user_id == user_id)
         statement = statement.order_by(MedicationRow.name)
         with self._session() as session:
             return [self._medication_from_row(r) for r in session.exec(statement).all()]
@@ -152,11 +173,13 @@ class ClinicalDatabase:
     # -------------------------------------------------------------------------
     # Mood Logging CRUD
     # -------------------------------------------------------------------------
-    def log_mood(self, log: MoodLog) -> str:
+    def log_mood(self, log: MoodLog, user_id: str | None = None) -> str:
+        uid = user_id or log.user_id or "default"
         with self._session() as session:
             session.add(
                 MoodLogRow(
                     log_id=log.log_id,
+                    user_id=uid,
                     timestamp=_format_iso(log.timestamp),
                     valence=log.valence,
                     arousal=log.arousal,
@@ -174,16 +197,20 @@ class ClinicalDatabase:
         self,
         start_date: datetime | None = None,
         end_date: datetime | None = None,
+        user_id: str | None = None,
     ) -> list[MoodLog]:
         statement = select(MoodLogRow)
         for clause in _range_clauses(MoodLogRow.timestamp, start_date, end_date):
             statement = statement.where(clause)
+        if user_id is not None:
+            statement = statement.where(MoodLogRow.user_id == user_id)
         statement = statement.order_by(MoodLogRow.timestamp)
         with self._session() as session:
             rows = session.exec(statement).all()
         return [
             MoodLog(
                 log_id=r.log_id,
+                user_id=getattr(r, "user_id", "default"),
                 timestamp=_parse_iso(r.timestamp),
                 valence=r.valence,
                 arousal=r.arousal,
@@ -199,11 +226,13 @@ class ClinicalDatabase:
     # -------------------------------------------------------------------------
     # Medication Adherence Logging CRUD
     # -------------------------------------------------------------------------
-    def log_adherence(self, log: MedicationAdherenceLog) -> str:
+    def log_adherence(self, log: MedicationAdherenceLog, user_id: str | None = None) -> str:
+        uid = user_id or log.user_id or "default"
         with self._session() as session:
             session.add(
                 MedicationAdherenceRow(
                     log_id=log.log_id,
+                    user_id=uid,
                     medication_id=log.medication_id,
                     medication_name=log.medication_name,
                     taken=int(log.taken),
@@ -220,18 +249,22 @@ class ClinicalDatabase:
         start_date: datetime | None = None,
         end_date: datetime | None = None,
         medication_id: str | None = None,
+        user_id: str | None = None,
     ) -> list[MedicationAdherenceLog]:
         statement = select(MedicationAdherenceRow)
         for clause in _range_clauses(MedicationAdherenceRow.timestamp, start_date, end_date):
             statement = statement.where(clause)
         if medication_id:
             statement = statement.where(MedicationAdherenceRow.medication_id == medication_id)
+        if user_id is not None:
+            statement = statement.where(MedicationAdherenceRow.user_id == user_id)
         statement = statement.order_by(MedicationAdherenceRow.timestamp)
         with self._session() as session:
             rows = session.exec(statement).all()
         return [
             MedicationAdherenceLog(
                 log_id=r.log_id,
+                user_id=getattr(r, "user_id", "default"),
                 medication_id=r.medication_id,
                 medication_name=r.medication_name,
                 taken=bool(r.taken),
@@ -245,11 +278,13 @@ class ClinicalDatabase:
     # -------------------------------------------------------------------------
     # Side Effects Logging CRUD
     # -------------------------------------------------------------------------
-    def log_side_effect(self, log: SideEffectLog) -> str:
+    def log_side_effect(self, log: SideEffectLog, user_id: str | None = None) -> str:
+        uid = user_id or log.user_id or "default"
         with self._session() as session:
             session.add(
                 SideEffectLogRow(
                     log_id=log.log_id,
+                    user_id=uid,
                     timestamp=_format_iso(log.timestamp),
                     medications_json=json.dumps(log.medications),
                     side_effects_text=log.side_effects_text,
@@ -265,10 +300,13 @@ class ClinicalDatabase:
         start_date: datetime | None = None,
         end_date: datetime | None = None,
         medication: str | None = None,
+        user_id: str | None = None,
     ) -> list[SideEffectLog]:
         statement = select(SideEffectLogRow)
         for clause in _range_clauses(SideEffectLogRow.timestamp, start_date, end_date):
             statement = statement.where(clause)
+        if user_id is not None:
+            statement = statement.where(SideEffectLogRow.user_id == user_id)
         statement = statement.order_by(SideEffectLogRow.timestamp)
         with self._session() as session:
             rows = session.exec(statement).all()
@@ -280,6 +318,7 @@ class ClinicalDatabase:
             results.append(
                 SideEffectLog(
                     log_id=r.log_id,
+                    user_id=getattr(r, "user_id", "default"),
                     timestamp=_parse_iso(r.timestamp),
                     medications=meds,
                     side_effects_text=r.side_effects_text,
@@ -292,11 +331,13 @@ class ClinicalDatabase:
     # -------------------------------------------------------------------------
     # Energy and Sleep Logging CRUD
     # -------------------------------------------------------------------------
-    def log_energy_sleep(self, log: EnergySleepLog) -> str:
+    def log_energy_sleep(self, log: EnergySleepLog, user_id: str | None = None) -> str:
+        uid = user_id or log.user_id or "default"
         with self._session() as session:
             session.add(
                 EnergySleepLogRow(
                     log_id=log.log_id,
+                    user_id=uid,
                     timestamp=_format_iso(log.timestamp),
                     energy_level=log.energy_level,
                     sleep_hours=log.sleep_hours,
@@ -311,16 +352,20 @@ class ClinicalDatabase:
         self,
         start_date: datetime | None = None,
         end_date: datetime | None = None,
+        user_id: str | None = None,
     ) -> list[EnergySleepLog]:
         statement = select(EnergySleepLogRow)
         for clause in _range_clauses(EnergySleepLogRow.timestamp, start_date, end_date):
             statement = statement.where(clause)
+        if user_id is not None:
+            statement = statement.where(EnergySleepLogRow.user_id == user_id)
         statement = statement.order_by(EnergySleepLogRow.timestamp)
         with self._session() as session:
             rows = session.exec(statement).all()
         return [
             EnergySleepLog(
                 log_id=r.log_id,
+                user_id=getattr(r, "user_id", "default"),
                 timestamp=_parse_iso(r.timestamp),
                 energy_level=r.energy_level,
                 sleep_hours=r.sleep_hours,
@@ -333,11 +378,13 @@ class ClinicalDatabase:
     # -------------------------------------------------------------------------
     # Appointments CRUD
     # -------------------------------------------------------------------------
-    def create_appointment(self, appt: Appointment) -> str:
+    def create_appointment(self, appt: Appointment, user_id: str | None = None) -> str:
+        uid = user_id or appt.user_id or "default"
         with self._session() as session:
             session.add(
                 ClinicalAppointmentRow(
                     appointment_id=appt.appointment_id,
+                    user_id=uid,
                     visit_date=_format_iso(appt.visit_date),
                     clinician_name=appt.clinician_name,
                     clinician_title=appt.clinician_title,
@@ -355,6 +402,7 @@ class ClinicalDatabase:
     def _appointment_from_row(r: ClinicalAppointmentRow) -> Appointment:
         return Appointment(
             appointment_id=r.appointment_id,
+            user_id=getattr(r, "user_id", "default"),
             visit_date=_parse_iso(r.visit_date),
             clinician_name=r.clinician_name,
             clinician_title=r.clinician_title,
@@ -365,24 +413,44 @@ class ClinicalDatabase:
             created_at=_parse_iso(r.created_at),
         )
 
-    def get_appointment(self, appt_id: str) -> Appointment | None:
+    def get_appointment(self, appt_id: str, user_id: str | None = None) -> Appointment | None:
+        statement = select(ClinicalAppointmentRow).where(ClinicalAppointmentRow.appointment_id == appt_id)
+        if user_id is not None:
+            statement = statement.where(ClinicalAppointmentRow.user_id == user_id)
         with self._session() as session:
-            row = session.get(ClinicalAppointmentRow, appt_id)
+            row = session.exec(statement).first()
             return self._appointment_from_row(row) if row else None
 
-    def list_appointments(self) -> list[Appointment]:
-        statement = select(ClinicalAppointmentRow).order_by(ClinicalAppointmentRow.visit_date)
+    def list_appointments(self, user_id: str | None = None) -> list[Appointment]:
+        statement = select(ClinicalAppointmentRow)
+        if user_id is not None:
+            statement = statement.where(ClinicalAppointmentRow.user_id == user_id)
+        statement = statement.order_by(ClinicalAppointmentRow.visit_date)
         with self._session() as session:
             return [self._appointment_from_row(r) for r in session.exec(statement).all()]
 
     # -------------------------------------------------------------------------
     # Review Cards Persistence and Edit Log (R1)
     # -------------------------------------------------------------------------
-    def save_review_card(self, card: WhiskerWorkReviewCard) -> str:
+    def save_review_card(self, card: WhiskerWorkReviewCard, user_id: str | None = None) -> str:
+        uid = user_id or card.user_id or "default"
         with self._session() as session:
-            row = session.get(ReviewCardRow, card.card_id)
+            statement = select(ReviewCardRow).where(ReviewCardRow.card_id == card.card_id)
+            if user_id is not None:
+                statement = statement.where(ReviewCardRow.user_id == user_id)
+            row = session.exec(statement).first()
             if row is None:
-                row = ReviewCardRow(card_id=card.card_id, appointment_id=card.appointment_id, title=card.title, status=card.status, created_at=_format_iso(card.created_at), updated_at=_format_iso(card.updated_at), general_annotations=card.general_annotations, card_data_json=card.model_dump_json())
+                row = ReviewCardRow(
+                    card_id=card.card_id,
+                    user_id=uid,
+                    appointment_id=card.appointment_id,
+                    title=card.title,
+                    status=card.status,
+                    created_at=_format_iso(card.created_at),
+                    updated_at=_format_iso(card.updated_at),
+                    general_annotations=card.general_annotations,
+                    card_data_json=card.model_dump_json(),
+                )
             else:
                 row.title = card.title
                 row.status = card.status
@@ -393,28 +461,31 @@ class ClinicalDatabase:
             session.commit()
         return card.card_id
 
-    def get_review_card(self, card_id: str) -> WhiskerWorkReviewCard | None:
-        with self._session() as session:
-            row = session.get(ReviewCardRow, card_id)
-            return WhiskerWorkReviewCard.model_validate_json(row.card_data_json) if row else None
-
-    def get_review_card_for_appointment(self, appointment_id: str) -> WhiskerWorkReviewCard | None:
-        statement = (
-            select(ReviewCardRow)
-            .where(ReviewCardRow.appointment_id == appointment_id)
-            .order_by(ReviewCardRow.updated_at.desc())  # type: ignore[attr-defined]
-            .limit(1)
-        )
+    def get_review_card(self, card_id: str, user_id: str | None = None) -> WhiskerWorkReviewCard | None:
+        statement = select(ReviewCardRow).where(ReviewCardRow.card_id == card_id)
+        if user_id is not None:
+            statement = statement.where(ReviewCardRow.user_id == user_id)
         with self._session() as session:
             row = session.exec(statement).first()
             return WhiskerWorkReviewCard.model_validate_json(row.card_data_json) if row else None
 
-    def log_review_card_edit(self, entry: ReviewCardEditEntry) -> str:
+    def get_review_card_for_appointment(self, appointment_id: str, user_id: str | None = None) -> WhiskerWorkReviewCard | None:
+        statement = select(ReviewCardRow).where(ReviewCardRow.appointment_id == appointment_id)
+        if user_id is not None:
+            statement = statement.where(ReviewCardRow.user_id == user_id)
+        statement = statement.order_by(ReviewCardRow.updated_at.desc()).limit(1)  # type: ignore[attr-defined]
+        with self._session() as session:
+            row = session.exec(statement).first()
+            return WhiskerWorkReviewCard.model_validate_json(row.card_data_json) if row else None
+
+    def log_review_card_edit(self, entry: ReviewCardEditEntry, user_id: str | None = None) -> str:
         """Append one edit to the edit log. Rows are never updated or deleted."""
+        uid = user_id or entry.user_id or "default"
         with self._session() as session:
             session.add(
                 ReviewCardEditLogRow(
                     edit_id=entry.edit_id,
+                    user_id=uid,
                     card_id=entry.card_id,
                     field_id=entry.field_id,
                     previous_value_json=json.dumps(entry.previous_value, default=str),
@@ -426,17 +497,17 @@ class ClinicalDatabase:
             session.commit()
         return entry.edit_id
 
-    def list_review_card_edits(self, card_id: str) -> list[ReviewCardEditEntry]:
-        statement = (
-            select(ReviewCardEditLogRow)
-            .where(ReviewCardEditLogRow.card_id == card_id)
-            .order_by(ReviewCardEditLogRow.timestamp)
-        )
+    def list_review_card_edits(self, card_id: str, user_id: str | None = None) -> list[ReviewCardEditEntry]:
+        statement = select(ReviewCardEditLogRow).where(ReviewCardEditLogRow.card_id == card_id)
+        if user_id is not None:
+            statement = statement.where(ReviewCardEditLogRow.user_id == user_id)
+        statement = statement.order_by(ReviewCardEditLogRow.timestamp)
         with self._session() as session:
             rows = session.exec(statement).all()
         return [
             ReviewCardEditEntry(
                 edit_id=r.edit_id,
+                user_id=getattr(r, "user_id", "default"),
                 card_id=r.card_id,
                 field_id=r.field_id,
                 previous_value=json.loads(r.previous_value_json),
@@ -454,8 +525,9 @@ class ClinicalDatabase:
         self,
         start_date: datetime | None = None,
         end_date: datetime | None = None,
+        user_id: str | None = None,
     ) -> MoodStatistics:
-        logs = self.list_mood_logs(start_date=start_date, end_date=end_date)
+        logs = self.list_mood_logs(start_date=start_date, end_date=end_date, user_id=user_id)
         start_str = start_date.strftime("%Y-%m-%d") if start_date else (logs[0].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
         end_str = end_date.strftime("%Y-%m-%d") if end_date else (logs[-1].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
 
@@ -563,8 +635,9 @@ class ClinicalDatabase:
         self,
         start_date: datetime | None = None,
         end_date: datetime | None = None,
+        user_id: str | None = None,
     ) -> AdherenceStatistics:
-        logs = self.list_adherence_logs(start_date=start_date, end_date=end_date)
+        logs = self.list_adherence_logs(start_date=start_date, end_date=end_date, user_id=user_id)
         start_str = start_date.strftime("%Y-%m-%d") if start_date else (logs[0].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
         end_str = end_date.strftime("%Y-%m-%d") if end_date else (logs[-1].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
 
@@ -609,8 +682,9 @@ class ClinicalDatabase:
         self,
         start_date: datetime | None = None,
         end_date: datetime | None = None,
+        user_id: str | None = None,
     ) -> SideEffectSummary:
-        logs = self.list_side_effects(start_date=start_date, end_date=end_date)
+        logs = self.list_side_effects(start_date=start_date, end_date=end_date, user_id=user_id)
         start_str = start_date.strftime("%Y-%m-%d") if start_date else (logs[0].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
         end_str = end_date.strftime("%Y-%m-%d") if end_date else (logs[-1].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
 

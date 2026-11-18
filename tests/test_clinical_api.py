@@ -17,16 +17,65 @@ from fastapi.testclient import TestClient
 from src.clinical import ClinicalDatabase
 from src.clinical.routes import attach_clinical
 
+TEST_USER_SUB = "test-user-sub-a"
+
 
 @pytest.fixture
-def client(tmp_path: Path) -> TestClient:
-    app = FastAPI()
-    attach_clinical(app, db_path=tmp_path / "clinical.db")
-    return TestClient(app)
+def app(tmp_path: Path) -> FastAPI:
+    fastapi_app = FastAPI()
+    attach_clinical(fastapi_app, db_path=tmp_path / "clinical.db")
+    return fastapi_app
+
+
+@pytest.fixture
+def client(app: FastAPI) -> TestClient:
+    return TestClient(app, headers={"X-Authentik-Sub": TEST_USER_SUB})
 
 
 def _iso(dt: datetime) -> str:
     return dt.isoformat()
+
+
+def test_missing_authentik_sub_fails_closed(app: FastAPI) -> None:
+    anonymous = TestClient(app)
+    assert anonymous.get("/api/v1/clinical/moods").status_code == 401
+    assert anonymous.post("/api/v1/clinical/moods", json={"valence": 0.0, "arousal": 0.0}).status_code == 401
+    assert anonymous.get("/api/v1/clinical/medications").status_code == 401
+
+
+def test_blank_authentik_sub_fails_closed(app: FastAPI) -> None:
+    blank = TestClient(app, headers={"X-Authentik-Sub": "   "})
+    assert blank.get("/api/v1/clinical/moods").status_code == 401
+
+
+def test_user_a_cannot_read_user_b_rows(app: FastAPI) -> None:
+    user_a = TestClient(app, headers={"X-Authentik-Sub": "user-a"})
+    user_b = TestClient(app, headers={"X-Authentik-Sub": "user-b"})
+
+    created = user_a.post("/api/v1/clinical/moods", json={"valence": 0.2, "arousal": 0.2, "note": "a only"})
+    assert created.status_code == 201
+    med = user_a.post(
+        "/api/v1/clinical/medications",
+        json={"name": "placeholder-med", "dosage_amount": 1, "dosage_unit": "mg"},
+    )
+    assert med.status_code == 201
+    appt = user_a.post(
+        "/api/v1/clinical/appointments",
+        json={"visit_date": _iso(datetime.now(UTC) + timedelta(days=4)), "clinician_name": "Placeholder Clinician"},
+    )
+    assert appt.status_code == 201
+    appt_id = appt.json()["appointment_id"]
+    card = user_a.post(f"/api/v1/clinical/appointments/{appt_id}/review-card")
+    assert card.status_code == 201
+    card_id = card.json()["card_id"]
+
+    assert len(user_a.get("/api/v1/clinical/moods").json()) == 1
+    assert user_b.get("/api/v1/clinical/moods").json() == []
+    assert user_b.get("/api/v1/clinical/medications").json() == []
+    assert user_b.get(f"/api/v1/clinical/appointments/{appt_id}/pre-visit-status").status_code == 404
+    assert user_b.get(f"/api/v1/clinical/review-cards/{card_id}").status_code == 404
+    assert user_b.post(f"/api/v1/clinical/review-cards/{card_id}/packet/latex").status_code == 404
+    assert user_b.get("/api/v1/clinical/appointments").json() == []
 
 
 def test_mood_routes_roundtrip(client: TestClient) -> None:

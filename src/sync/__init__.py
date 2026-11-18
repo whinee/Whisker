@@ -16,6 +16,7 @@ from .conflicts import (
 from .gitdetect import build_stignore_rules, find_git_repos, write_stignore
 from .hub import FolderSpec, Topology, plan_devices
 from .reindex import ReindexTracker, chunk_hash, split_chunks
+from .routes import router as sync_router
 
 __all__ = [
     "ConflictCard",
@@ -35,5 +36,6 @@ __all__ = [
     "resolve_triage",
     "send_ntfy",
     "split_chunks",
+    "sync_router",
     "write_stignore",
 ]

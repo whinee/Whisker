@@ -1,0 +1,11 @@
+[Unit]
+Description=Whisker client repo 6-month review scan
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/whisker client-review-scan
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+StandardOutput=journal
+StandardError=journal

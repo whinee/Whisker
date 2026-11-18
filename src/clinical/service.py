@@ -41,6 +41,7 @@ class ClinicalService:
         sleep_hours: float | None = None,
         custom_date: str | None = None,
         timestamp: datetime | None = None,
+        user_id: str | None = None,
     ) -> MoodLog:
         """Log a 2D mood coordinate point with automatic circumplex emotion matching and anti-guilt checks."""
         assert_anti_guilt(note)
@@ -48,6 +49,7 @@ class ClinicalService:
         matched_label = mapping.closest_emotions[0] if mapping.closest_emotions else None
 
         log = MoodLog(
+            user_id=user_id or "default",
             timestamp=timestamp or datetime.now(UTC),
             valence=mapping.valence,
             arousal=mapping.arousal,
@@ -57,7 +59,7 @@ class ClinicalService:
             sleep_hours=sleep_hours,
             custom_date=custom_date,
         )
-        self.db.log_mood(log)
+        self.db.log_mood(log, user_id=user_id)
         return log
 
     def register_medication(
@@ -69,17 +71,19 @@ class ClinicalService:
         frequency_unit: str = "daily",
         frequency_times_per: int = 1,
         notes: str = "",
+        user_id: str | None = None,
     ) -> Medication:
         """Register a medication with defined dosage and scheduling metadata."""
         from .models import Dosage, Frequency
 
         med = Medication(
+            user_id=user_id or "default",
             name=name,
             dosage=Dosage(amount=dosage_amount, unit=dosage_unit),
             frequency=Frequency(every=frequency_every, unit=frequency_unit, times_per=frequency_times_per),
             notes=notes,
         )
-        self.db.create_medication(med)
+        self.db.create_medication(med, user_id=user_id)
         return med
 
     def checkin_medication(
@@ -90,10 +94,12 @@ class ClinicalService:
         medication_id: str | None = None,
         custom_date: str | None = None,
         timestamp: datetime | None = None,
+        user_id: str | None = None,
     ) -> MedicationAdherenceLog:
         """Record low-friction yes/no adherence check-in without streak punishment."""
         assert_anti_guilt(side_effects_note)
         log = MedicationAdherenceLog(
+            user_id=user_id or "default",
             medication_id=medication_id,
             medication_name=medication_name,
             taken=taken,
@@ -101,7 +107,7 @@ class ClinicalService:
             timestamp=timestamp or datetime.now(UTC),
             custom_date=custom_date,
         )
-        self.db.log_adherence(log)
+        self.db.log_adherence(log, user_id=user_id)
         return log
 
     def log_side_effect(
@@ -111,17 +117,19 @@ class ClinicalService:
         severity: str | None = None,
         custom_date: str | None = None,
         timestamp: datetime | None = None,
+        user_id: str | None = None,
     ) -> SideEffectLog:
         """Record somatic or psychological side effects associated with one or more medications."""
         assert_anti_guilt(side_effects_text)
         log = SideEffectLog(
+            user_id=user_id or "default",
             timestamp=timestamp or datetime.now(UTC),
             medications=medications,
             side_effects_text=side_effects_text,
             severity=severity,
             custom_date=custom_date,
         )
-        self.db.log_side_effect(log)
+        self.db.log_side_effect(log, user_id=user_id)
         return log
 
     def log_energy_and_sleep(
@@ -131,17 +139,19 @@ class ClinicalService:
         notes: str = "",
         custom_date: str | None = None,
         timestamp: datetime | None = None,
+        user_id: str | None = None,
     ) -> EnergySleepLog:
         """Persist energy bar value and sleep duration fulfilling Pebble Recall gap requirements."""
         assert_anti_guilt(notes)
         log = EnergySleepLog(
+            user_id=user_id or "default",
             timestamp=timestamp or datetime.now(UTC),
             energy_level=energy_level,
             sleep_hours=sleep_hours,
             notes=notes,
             custom_date=custom_date,
         )
-        self.db.log_energy_sleep(log)
+        self.db.log_energy_sleep(log, user_id=user_id)
         return log
 
     # -------------------------------------------------------------------------
@@ -168,9 +178,10 @@ class ClinicalService:
         appointment_id: str,
         lookback_days: int = 30,
         as_of: datetime | None = None,
+        user_id: str | None = None,
     ) -> WhiskerWorkReviewCard:
         """Compile source-cited clinical summary into an editable WhiskerWork review card."""
-        appt = self.db.get_appointment(appointment_id)
+        appt = self.db.get_appointment(appointment_id, user_id=user_id)
         if not appt:
             raise ValueError(f"Appointment '{appointment_id}' not found in database")
 
@@ -178,12 +189,11 @@ class ClinicalService:
         start_date = now - timedelta(days=lookback_days)
         end_date = now
 
-        mood_stats = self.db.compute_mood_statistics(start_date=start_date, end_date=end_date)
-        adh_stats = self.db.compute_adherence_statistics(start_date=start_date, end_date=end_date)
-        se_summary = self.db.compute_side_effects_summary(start_date=start_date, end_date=end_date)
-        energy_logs = self.db.list_energy_sleep_logs(start_date=start_date, end_date=end_date)
+        mood_stats = self.db.compute_mood_statistics(start_date=start_date, end_date=end_date, user_id=user_id)
+        adh_stats = self.db.compute_adherence_statistics(start_date=start_date, end_date=end_date, user_id=user_id)
+        se_summary = self.db.compute_side_effects_summary(start_date=start_date, end_date=end_date, user_id=user_id)
+        energy_logs = self.db.list_energy_sleep_logs(start_date=start_date, end_date=end_date, user_id=user_id)
 
-        # No invented defaults: with no logs the card shows an empty state (spec open item 8).
         avg_energy = round(sum(e.energy_level for e in energy_logs) / len(energy_logs), 2) if energy_logs else None
         avg_sleep = round(sum(e.sleep_hours for e in energy_logs) / len(energy_logs), 1) if energy_logs else None
         energy_citation = SourceCitation(
@@ -270,6 +280,7 @@ class ClinicalService:
         ]
 
         card = WhiskerWorkReviewCard(
+            user_id=user_id or "default",
             appointment_id=appointment_id,
             title=f"Pre-Visit Review Card: {appt.clinician_name} ({appt.visit_date.strftime('%Y-%m-%d')})",
             status="review_ready",
@@ -277,7 +288,7 @@ class ClinicalService:
             general_annotations="",
             source_citations=citations,
         )
-        self.db.save_review_card(card)
+        self.db.save_review_card(card, user_id=user_id)
         return card
 
     def edit_review_card_field(
@@ -286,9 +297,10 @@ class ClinicalService:
         field_id: str,
         new_value: Any,
         annotation: str = "",
+        user_id: str | None = None,
     ) -> WhiskerWorkReviewCard:
         """Edit an observation in WhiskerWork, preserving original source value for clinical audit integrity."""
-        card = self.db.get_review_card(card_id)
+        card = self.db.get_review_card(card_id, user_id=user_id)
         if not card:
             raise ValueError(f"Review card '{card_id}' not found")
 
@@ -301,6 +313,7 @@ class ClinicalService:
 
         now = datetime.now(UTC)
         entry = ReviewCardEditEntry(
+            user_id=user_id or "default",
             card_id=card_id,
             field_id=field_id,
             previous_value=target.edited_value,
@@ -315,8 +328,8 @@ class ClinicalService:
 
         card.edit_history.append(entry)
         card.updated_at = now
-        self.db.log_review_card_edit(entry)
-        self.db.save_review_card(card)
+        self.db.log_review_card_edit(entry, user_id=user_id)
+        self.db.save_review_card(card, user_id=user_id)
         return card
 
     def redact_review_card_field(
@@ -324,9 +337,10 @@ class ClinicalService:
         card_id: str,
         field_id: str,
         redact: bool = True,
+        user_id: str | None = None,
     ) -> WhiskerWorkReviewCard:
         """Mark a field as redacted so it is excluded from exported psychiatrist packets."""
-        card = self.db.get_review_card(card_id)
+        card = self.db.get_review_card(card_id, user_id=user_id)
         if not card:
             raise ValueError(f"Review card '{card_id}' not found")
 
@@ -336,23 +350,24 @@ class ClinicalService:
                 break
 
         card.updated_at = datetime.now(UTC)
-        self.db.save_review_card(card)
+        self.db.save_review_card(card, user_id=user_id)
         return card
 
     def annotate_review_card(
         self,
         card_id: str,
         annotations: str,
+        user_id: str | None = None,
     ) -> WhiskerWorkReviewCard:
         """Add general personal notes or annotations to the pre-visit review card."""
         assert_anti_guilt(annotations)
-        card = self.db.get_review_card(card_id)
+        card = self.db.get_review_card(card_id, user_id=user_id)
         if not card:
             raise ValueError(f"Review card '{card_id}' not found")
 
         card.general_annotations = annotations
         card.updated_at = datetime.now(UTC)
-        self.db.save_review_card(card)
+        self.db.save_review_card(card, user_id=user_id)
         return card
 
     # -------------------------------------------------------------------------
@@ -363,11 +378,6 @@ class ClinicalService:
         text: str,
         custom_entities: dict[str, Any] | list[Any] | None = None,
     ) -> tuple[str, dict[str, str]]:
-        """
-        Redact sensitive patient PII and clinical terms using BidirectionalRedactor before external LLM queries.
-
-        Replaces PII with alphanumeric surrogate tokens (`VAR_..._001`), ensuring XeLaTeX and JSON safety.
-        """
         redactor = BidirectionalRedactor(custom_entities=custom_entities)
         return redactor.redact(text)
 
@@ -376,6 +386,5 @@ class ClinicalService:
         redacted_text: str,
         context: dict[str, str],
     ) -> str:
-        """Reconstitute alphanumeric surrogate tokens in LLM output back to original sensitive entities."""
         redactor = BidirectionalRedactor()
         return redactor.restore(redacted_text, context=context)
