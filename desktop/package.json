@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node --test tests/test_desktop_config.js tests/test_desktop_ipc.js tests/test_api_bridge.js",
+    "test": "node --test tests/test_desktop_config.js tests/test_desktop_ipc.js tests/test_api_bridge.js tests/test_chat_view.js",
     "validate": "node tests/test_desktop_config.js"
   },
   "keywords": [
