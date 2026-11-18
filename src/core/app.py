@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from ..backup import throttle
+from ..music import PlayerCtl, PlayTracker, get_effects_switcher
 from ..privacy import BoundaryGuard, BoundaryViolation, System
 from .chat_failover import ChatProvider, stream_with_failover
 from .database import Database
@@ -99,6 +100,7 @@ chat_router = APIRouter(prefix="/api/v1/chat", tags=["chat"], dependencies=AuthD
 work_router = APIRouter(prefix="/api/v1/work", tags=["work"], dependencies=AuthDeps)
 backup_router = APIRouter(prefix="/api/v1/backup", tags=["backup"], dependencies=AuthDeps)
 proposals_router = APIRouter(prefix="/api/v1/proposals", tags=["proposals"], dependencies=AuthDeps)
+music_router = APIRouter(prefix="/api/v1/music", tags=["music"], dependencies=AuthDeps)
 
 # Browser origins allowed by CORS: localhost, 127.0.0.1 (any port) and *.lyra-on.top over https.
 CORS_ORIGIN_REGEX = r"^(https?://(localhost|127\.0\.0\.1)(:\d+)?|https://([a-z0-9-]+\.)*lyra-on\.top)$"
@@ -577,6 +579,61 @@ def set_backup_throttle(payload: ThrottleUpdate) -> dict[str, str]:
     return {"mode": payload.mode}
 
 
+# --- Music Endpoints (WhiskerMusic) ---
+
+
+@music_router.get("/staging")
+def get_music_staging(request: Request) -> list[dict[str, Any]]:
+    tracker: PlayTracker | None = getattr(request.app.state, "music_tracker", None)
+    if tracker is None:
+        music_db_path = os.environ.get("WHISKER_MUSIC_DB_PATH", "whisker_music.db")
+        tracker = PlayTracker(music_db_path)
+        request.app.state.music_tracker = tracker
+    return tracker.staging_list()
+
+
+@music_router.get("/easyeffects")
+def get_easyeffects(request: Request) -> dict[str, str]:
+    switcher = getattr(request.app.state, "effects_switcher", None)
+    if switcher is None:
+        switcher = get_effects_switcher()
+        request.app.state.effects_switcher = switcher
+    return {
+        "active": switcher.active_kind().value,
+        "detected": switcher.detected_kind().value,
+    }
+
+
+@music_router.post("/easyeffects/toggle")
+def toggle_easyeffects(request: Request) -> dict[str, str]:
+    switcher = getattr(request.app.state, "effects_switcher", None)
+    if switcher is None:
+        switcher = get_effects_switcher()
+        request.app.state.effects_switcher = switcher
+    new_kind = switcher.toggle()
+    return {"active": new_kind.value}
+
+
+@music_router.get("/player")
+def get_now_playing(request: Request) -> dict[str, Any] | None:
+    player: PlayerCtl | None = getattr(request.app.state, "playerctl", None)
+    if player is None:
+        player = PlayerCtl()
+        request.app.state.playerctl = player
+    np = player.now_playing()
+    if np is None:
+        return None
+    return {
+        "player": np.player,
+        "track_id": np.track_id,
+        "title": np.title,
+        "artist": np.artist,
+        "duration_s": np.duration_s,
+        "position_s": np.position_s,
+        "status": np.status,
+    }
+
+
 # --- Application Factory ---
 
 
@@ -635,6 +692,7 @@ def create_app(
     app_instance.include_router(work_router)
     app_instance.include_router(backup_router)
     app_instance.include_router(proposals_router)
+    app_instance.include_router(music_router)
 
     return app_instance
 

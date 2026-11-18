@@ -408,3 +408,61 @@ def test_playerctl_mpris_extended_bindings() -> None:
     players = player.list_players()
     assert players == ["chromium", "jellyfin"]
     assert calls[-1] == ["playerctl", "-l"]
+
+
+def test_tracker_get_play_count_and_staging_list(tracker: PlayTracker) -> None:
+    tracker.ensure_track("t1", "youtube_music", title="Song 1", artist="Artist 1", duration_s=200.0)
+    assert tracker.get_play_count("t1") == 0
+
+    # Under 50%: does not count
+    tracker.record_listen("t1", "youtube_music", 200.0, 50.0)
+    assert tracker.get_play_count("t1") == 0
+
+    # Over 50%: counts
+    tracker.record_listen("t1", "youtube_music", 200.0, 110.0)
+    assert tracker.get_play_count("t1") == 1
+
+    # Mark downloaded adds to staging list
+    tracker.mark_downloaded("t1", "/music/t1.flac")
+    staged = tracker.staging_list()
+    assert len(staged) == 1
+    assert staged[0]["track_id"] == "t1"
+    assert staged[0]["file_path"] == "/music/t1.flac"
+    assert staged[0]["title"] == "Song 1"
+    assert staged[0]["artist"] == "Artist 1"
+
+
+def test_whisker_music_staging_list_delegates(tracker: PlayTracker, tmp_path: Path) -> None:
+    wm = WhiskerMusic(tracker, tmp_path, runner=lambda _: _done())
+    tracker.ensure_track("track_staged", "jellyfin", title="Jelly", artist="Fin")
+    tracker.mark_downloaded("track_staged", str(tmp_path / "staged.flac"))
+    staged = wm.staging_list()
+    assert len(staged) == 1
+    assert staged[0]["track_id"] == "track_staged"
+
+
+def test_disliked_track_never_counts_even_if_not_marked_skipped(tracker: PlayTracker) -> None:
+    tracker.dislike("dis_01")
+    assert tracker.is_disliked("dis_01") is True
+    # Listen over 50% should NOT count
+    assert tracker.record_listen("dis_01", "youtube_music", 200.0, 150.0) is False
+    assert tracker.get_play_count("dis_01") == 0
+
+
+def test_get_effects_switcher_defaults() -> None:
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        if argv[:2] == ["pactl", "get-default-sink"]:
+            return _done(stdout="bluez_output.headphones")
+        return _done()
+
+    from whisker.music.easyeffects import get_effects_switcher
+
+    switcher = get_effects_switcher(runner=fake_runner)
+    assert switcher.detected_kind() is OutputKind.HEADPHONES
+    assert switcher.active_kind() is OutputKind.HEADPHONES
+    assert switcher.toggle() is OutputKind.SPEAKERS
+    assert ["easyeffects", "-l", "Speaker-Preset"] in calls
+

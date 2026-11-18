@@ -1,6 +1,6 @@
 """WhiskerMusic backend: play tracking, offline acquisition, player and EasyEffects control."""
 
-from .db import COUNT_THRESHOLD, DOWNLOAD_PLAY_COUNT, PlayTracker
+from .db import COUNT_THRESHOLD, DEFAULT_DB_PATH, DOWNLOAD_PLAY_COUNT, PlayTracker
 from .downloader import (
     AUDIO_FORMAT,
     SPONSORBLOCK_CATEGORIES,
@@ -15,12 +15,22 @@ from .downloader import (
     purge_from_205,
     sync_to_205,
 )
-from .easyeffects import EffectsSwitcher, OutputKind, classify_sink
+from .easyeffects import (
+    DEFAULT_HEADPHONE_MARKERS,
+    DEFAULT_PRESETS,
+    EffectsSwitcher,
+    OutputKind,
+    classify_sink,
+    get_effects_switcher,
+)
 from .player import NowPlaying, PlayerCtl
 
 __all__ = [
     "AUDIO_FORMAT",
     "COUNT_THRESHOLD",
+    "DEFAULT_DB_PATH",
+    "DEFAULT_HEADPHONE_MARKERS",
+    "DEFAULT_PRESETS",
     "DOWNLOAD_PLAY_COUNT",
     "SPONSORBLOCK_CATEGORIES",
     "TARGET_205_HOST",
@@ -36,6 +46,7 @@ __all__ = [
     "build_sync_to_205_command",
     "classify_sink",
     "download_track",
+    "get_effects_switcher",
     "purge_file",
     "purge_from_205",
     "sync_to_205",

@@ -812,3 +812,48 @@ def test_bubbled_escalation_options_validation_and_resolution(
     assert "Promote as-is" in resolve_res.json()["resolution"]
 
 
+def test_music_api_endpoints(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess
+
+    from whisker.music.db import PlayTracker
+    from whisker.music.easyeffects import get_effects_switcher
+
+    # Seed a file DB, then close it: SQLite connections cannot cross into TestClient's thread.
+    music_db = tmp_path / "test_whisker_music.db"
+    seed = PlayTracker(music_db)
+    seed.ensure_track("track_01", "youtube_music", title="Test Song", artist="Test Artist")
+    seed.mark_downloaded("track_01", "/music/track_01.flac")
+    seed.close()
+    monkeypatch.setenv("WHISKER_MUSIC_DB_PATH", str(music_db))
+
+    # Setup mock EffectsSwitcher: no real pactl or easyeffects calls
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        stdout = "alsa_output.pci" if argv[:2] == ["pactl", "get-default-sink"] else ""
+        return subprocess.CompletedProcess(args=[], returncode=0, stdout=stdout)
+
+    client.app.state.effects_switcher = get_effects_switcher(runner=fake_runner)  # type: ignore[attr-defined]
+
+    # Test GET /api/v1/music/staging
+    res = client.get("/api/v1/music/staging")
+    assert res.status_code == 200
+    staging = res.json()
+    assert len(staging) == 1
+    assert staging[0]["track_id"] == "track_01"
+    assert staging[0]["file_path"] == "/music/track_01.flac"
+
+    # Test GET /api/v1/music/easyeffects
+    res = client.get("/api/v1/music/easyeffects")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["active"] == "speakers"
+    assert data["detected"] == "speakers"
+
+    # Test POST /api/v1/music/easyeffects/toggle
+    res = client.post("/api/v1/music/easyeffects/toggle")
+    assert res.status_code == 200
+    assert res.json()["active"] == "headphones"
+
+
+

@@ -10,12 +10,13 @@ from ..db import sqlite_url, upgrade_head
 
 COUNT_THRESHOLD = 0.5
 DOWNLOAD_PLAY_COUNT = 3
+DEFAULT_DB_PATH = Path("whisker_music.db")
 
 
 class PlayTracker:
     """Stores listens, play counts, likes, blacklist and the sync queue."""
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path = DEFAULT_DB_PATH) -> None:
         upgrade_head(sqlite_url(path))
         self._conn = sqlite3.connect(str(path))
         self._conn.row_factory = sqlite3.Row
@@ -44,6 +45,11 @@ class PlayTracker:
         ).fetchone()
         return dict(row) if row is not None else None
 
+    def get_play_count(self, track_id: str) -> int:
+        """Return the number of qualified listens (>= 50% without skip or dislike)."""
+        track = self.get_track(track_id)
+        return int(track["play_count"]) if track is not None else 0
+
     def record_listen(
         self,
         track_id: str,
@@ -64,6 +70,7 @@ class PlayTracker:
             not skipped
             and not thumbs_down
             and not track["blacklisted"]
+            and not self.is_disliked(track_id)
             and duration_s > 0
             and listened_s >= COUNT_THRESHOLD * duration_s
         )
@@ -159,6 +166,17 @@ class PlayTracker:
             "SELECT file_path FROM sync_queue ORDER BY queued_at"
         ).fetchall()
         return [str(row["file_path"]) for row in rows]
+
+    def staging_list(self) -> list[dict[str, object]]:
+        """Return full staging queue records for phone 205 sync."""
+        rows = self._conn.execute(
+            "SELECT s.track_id, s.file_path, s.queued_at, "
+            "t.source, t.title, t.artist, t.duration_s "
+            "FROM sync_queue s "
+            "LEFT JOIN tracks t ON s.track_id = t.track_id "
+            "ORDER BY s.queued_at ASC"
+        ).fetchall()
+        return [dict(row) for row in rows]
 
     def mark_synced(self, track_id: str) -> None:
         self._conn.execute("DELETE FROM sync_queue WHERE track_id = ?", (track_id,))

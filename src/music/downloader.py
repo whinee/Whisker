@@ -220,6 +220,10 @@ class WhiskerMusic:
             return path
         return None
 
+    def staging_list(self) -> list[dict[str, object]]:
+        """Return full staging queue records for phone 205 sync."""
+        return self.tracker.staging_list()
+
     def sync_pending(self) -> list[str]:
         """Sync any pending files in sync_queue to 205."""
         synced: list[str] = []

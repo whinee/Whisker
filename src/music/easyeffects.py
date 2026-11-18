@@ -15,6 +15,13 @@ class OutputKind(str, Enum):
     SPEAKERS = "speakers"
 
 
+DEFAULT_PRESETS: dict[OutputKind, str] = {
+    OutputKind.HEADPHONES: "IEM-Preset",
+    OutputKind.SPEAKERS: "Speaker-Preset",
+}
+DEFAULT_HEADPHONE_MARKERS: tuple[str, ...] = ("bluez", "headphone", "iem")
+
+
 def default_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
     """Run a command without a shell."""
     return subprocess.run(argv, capture_output=True, text=True, check=False)
@@ -76,3 +83,17 @@ class EffectsSwitcher:
         self._manual = other
         self.apply()
         return other
+
+
+def get_effects_switcher(
+    presets: dict[OutputKind, str] | None = None,
+    headphone_markers: tuple[str, ...] | None = None,
+    runner: Runner = default_runner,
+) -> EffectsSwitcher:
+    """Create an EffectsSwitcher configured with standard defaults."""
+    return EffectsSwitcher(
+        presets=presets if presets is not None else dict(DEFAULT_PRESETS),
+        headphone_markers=headphone_markers if headphone_markers is not None else DEFAULT_HEADPHONE_MARKERS,
+        runner=runner,
+    )
+
