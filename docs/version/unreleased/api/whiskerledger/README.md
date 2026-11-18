@@ -7,6 +7,7 @@ WhiskerLedger Markdown-first memory service.
 - [whiskerledger.chunking](./chunking.md)
 - [whiskerledger.indexer](./indexer.md)
 - [whiskerledger.main](./main.md)
+- [whiskerledger.nightly_embed](./nightly_embed.md)
 - [whiskerledger.policy](./policy.md)
 - [whiskerledger.providers](./providers.md)
 - [whiskerledger.qdrant_store](./qdrant_store.md)

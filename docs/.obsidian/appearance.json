@@ -2,5 +2,6 @@
   "theme": "obsidian",
   "interfaceFontFamily": "Manrope",
   "textFontFamily": "Manrope",
-  "monospaceFontFamily": "JetBrainsMono Nerd Font"
+  "monospaceFontFamily": "JetBrainsMono Nerd Font",
+  "showRibbon": true
 }

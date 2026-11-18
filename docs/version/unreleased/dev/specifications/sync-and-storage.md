@@ -1,39 +1,33 @@
-# Domain Specification 1: Deterministic Sync, `030` Storage, Database Backups & Cold Replication
+# Domain Specification 1: Deterministic Sync, `030` Storage, PostgreSQL/Alembic Persistence & Cold Replication
 
 - **Status:** Ratified / Binding
-- **Governing Interviews:** Specification Interviews 002, 003, & 004 (`Q1.1`–`Q2.3`, `Q3.01`–`Q3.04`, `Q3.15`–`Q3.18`, `Q4.03`–`Q4.10`), Product Requirements (`REQ-MEM-02`, `REQ-HW-01`, `REQ-HW-02`, `REQ-PRIV-03`), and System Architecture (`architecture.md` §3 & §4)
+- **Governing Interviews:** Specification Interviews 002, 003, & 004 + Round 5 Overrules (`014.md`–`016.md`)
 
 ---
 
-## 1. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003` & `P01.21.030`)
+## 1. Relational Database & Schema Migration Standard (`PostgreSQL` + `Alembic` + `psycopg`)
 
-### 1.1 Host Role Topology
-- **`P01.21.003` (`cezanne-kuro-neko`):** AMD Ryzen 5 5600G hypervisor hosting Proxmox VE 9.
-- **`P01.21.030` (`ckn-omv-main`, VM 300):** Central Docker and processing host.
-- **Asymmetric Compute Split (`REQ-HW-01`):**
-  - Centralized heavy processing (Qdrant vector databases, Text Embeddings Inference [TEI], indexing pipelines, and centralized scheduled backups) executes exclusively on homelab server `P01.21.030`.
-  - Agent workspace manipulations, code linting, compiler tooling, and interactive UI surfaces execute directly on local client workstations (`P01.21.204` desktop or `P01.21.200` laptop).
-  - Client workstations mount zero remote CIFS/NFS shares for code execution or agent workspaces, eliminating network filesystem latency and deadlocks.
-
-### 1.2 Storage Drive Allocation on `030`
-- **Root OS Virtual Disk (on `512GB NVMe SSD`):** Hosts OS, `.78` Docker Compose/config files, and high-IOPS hot databases (`SQLite` `.db`/WAL files, active `Qdrant` vector indices, and **Komodo MongoDB capped/pruned to 5GB max**). Enforces Docker JSON log rotation (`max-size: 10m`, `max-file: 3`), weekly `docker image/builder prune`, and `journald` `SystemMaxUse=500M`.
-- **`1TB HDD 1`:** Stores canonical `P01`, `R41`, and `K11` data trees, live `chezmoi` dotfile backups, full `vzdump 300` VM backup images (`P01.21.003.49.13`), and the **last 3 rolling daily database dumps** from the Unified Database Backup Service.
-- **`500GB HDD`:** Stores cold/bulk `.28` service runtime blobs, media files, and heavy archives.
-- **Decommissioned Drives:** `320GB HDD` moved to `P01.21.203` (`acer-shiroi-fukurou`); `2TB HDD` dead and removed.
+1. **Primary Database Engine:** All stateful Whisker backend services (`src/core/`, `src/music/`, `src/finance/`, `src/clinical/`, `src/life/`, `src/sync/`, and `WhiskerLedger` metadata) standardize on **PostgreSQL** (`postgresql+psycopg://`) accessed via **SQLModel / SQLAlchemy (async)** and **`psycopg[binary]` (`psycopg` v3)**.
+2. **Mandatory Alembic Migrations:** Ad-hoc `CREATE TABLE IF NOT EXISTS` DDL statements in application startup code are banned. Every schema change must be authored and applied via versioned **Alembic** migrations (`alembic/versions/`, `alembic revision --autogenerate`, `alembic upgrade head`).
+3. **Standalone Offline Fallback (`REQ-EXEC-01`):** For single-machine offline users running without a PostgreSQL server, setting `DATABASE_URL=sqlite+aiosqlite:///...` runs the exact same SQLModel models and Alembic migration history against local SQLite.
 
 ---
 
-## 2. Step-0 Mandatory VM Backup (`INFRA-00`)
+## 2. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003`, `030`, `036`)
 
-Before any storage migration, Komodo database pruning, or firewall change on `030`:
-1. Run read-only `df -hT` and `du -h --max-depth=3` on `1TB HDD 1`. If free space is insufficient for VM 300's compressed image, report deletable files to Lyra first.
-2. Execute Proxmox `vzdump 300 --mode snapshot --compress zstd` writing to `1TB HDD 1`, then replicate the snapshot archive to Pulsed Media (Eternal Väinämöinen).
+- **`P01.21.003` (`cezanne-kuro-neko`, `10.0.0.3`):** AMD Ryzen 5 5600G hypervisor hosting Proxmox VE 9.
+- **`P01.21.030` (`ckn-omv-main`, `10.0.0.30`, VM 300):** Central Docker, PostgreSQL, Qdrant, TEI, and storage processing host.
+  - **Root OS Virtual Disk (on `512GB NVMe SSD`):** Hosts OS, `.78` Docker Compose/config files, PostgreSQL data volumes, active Qdrant vector indices, and **Komodo MongoDB capped/pruned to `<= 5GB`** (verified at `559 MB` after `INFRA-01` prune, backed by `04:46` `vzdump-qemu-300` snapshot on `003`). Enforces Docker JSON log rotation (`max-size: 10m`, `max-file: 3`), weekly `docker builder prune`, and `journald` `SystemMaxUse=500M`.
+  - **`1TB HDD 1` (`/export/1tb-hdd-1`):** Stores canonical `P01`, `R41`, and `K11` data trees, live `chezmoi` dotfile backups, full `vzdump 300` VM backup images (`P01.21.003.49.13`), NFS exports to `036`, and the **last 3 rolling daily database dumps** from `whisker-db-backup.timer`.
+  - **`500GB HDD`:** Stores cold/bulk `.28` service runtime blobs, media files, and heavy archives.
+  - **Decommissioned Drives:** `320GB HDD` moved to `P01.21.203` (`acer-shiroi-fukurou`); `2TB HDD` dead and removed.
+- **`P01.21.036` (`ckn-opencloud`, `10.0.0.36`):** Separate active Proxmox VM on `003` running OpenCloud for client/worker native desktop file sync, mounting `/export/Data` via NFS from `030`'s `1TB HDD 1`.
 
 ---
 
 ## 3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)
 
-1. **Auto-Detection Engine Split:**
+1. **Auto-Detection Engine Split (`src/sync/`):**
    - **Git Repositories (`.git` present):** 100% excluded from Syncthing via auto-generated `.stignore`. Code syncs via self-hosted **Gitea (`08004_gitea`)** (`whisker-git-sync`), while untracked local overlays (`.env`, `.private.schema.yaml`) sync via `WhiskerFleet` (`chezmoi` with `age` encryption).
    - **Non-Git Trees:** Sync hub-and-spoke (`204 <-> 030 <-> 200`) via Syncthing over NetBird (`100.86.0.0/16`), excluding `.venv/`, `node_modules/`, `__pycache__/`, and `.pytest_cache/`.
 2. **Always-Hot Mobile/Laptop Tier (`200` & `205`):**
@@ -41,34 +35,25 @@ Before any storage migration, Komodo database pruning, or firewall change on `03
 3. **Deterministic Conflict Resolution:**
    - Never overwrite or erase conflicting edits. Rename conflicting copies (`<name>.conflict-<host>-<timestamp>.<ext>`), emit an `ntfy` (`08003_ntfy`) alert, and surface a **5-Minute Triage Card in WhiskerWork** with side-by-side diffs and 3 actions: **`Keep 204`**, **`Keep 200`**, or **`Merge with AI`**.
 4. **Offline Queue & Resilient Reconnection (`REQ-HW-02`):**
-   - Mobile and laptop clients support fully autonomous offline operation. Local mutation events (task status updates, note creation, triage decisions) queue in a local SQLite write-ahead log.
-   - When NetBird mesh connectivity (`100.86.0.0/16`) is re-established, the sync governor drains the offline queue through idempotent replay against `030`, resolving collisions via the deterministic conflict pipeline.
+   - Portable nodes (`200`, `205`, `212`) buffer offline mutations in a local SQLite WAL queue and drain idempotently into `030`'s PostgreSQL API upon NetBird reconnection.
 
 ---
 
 ## 4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)
 
-1. **Dual-Engine Hybrid Retrieval Architecture:**
-   - Combines lexical precision via SQLite FTS5 (BM25 ranking) with semantic conceptual similarity via Qdrant dense vector search (cosine distance metric).
-   - Scoring unification executes via Reciprocal Rank Fusion (RRF, $k=60$):
-     $$RRF\_Score(d) = \sum_{m \in \{FTS5, Qdrant\}} \frac{1}{k + rank_m(d)}$$
-2. **Heading-Aware AST Markdown Chunking:**
-   - Chunks markdown notes strictly along Markdown heading boundaries (`H2`, `H3`) with an upper bound of 400 tokens per chunk. Heading context hierarchy is prepended to each chunk payload to ensure semantic grounding.
-3. **Ephemeral Staging & Invalidation:**
-   - All vector embeddings and SQLite FTS indices are strictly ephemeral caches rebuildable from the raw markdown source of truth.
-   - Filesystem change events (detected via inotify or Syncthing completion events) invalidate chunk hashes, queuing modified notes for asynchronous re-indexing on `030`.
+1. **Dual-Engine Hybrid Retrieval:** Combines SQLite FTS5 / PostgreSQL full-text lexical precision (BM25) with Qdrant dense vector search (`Qwen/Qwen3-Embedding-0.6B` via TEI), unified via Reciprocal Rank Fusion ($k=60$).
+2. **Heading-Aware AST Markdown Chunking:** Splits notes on `H2`/`H3` boundaries ($\le 400$ tokens) with inherited frontmatter context.
+3. **Ephemeral Cache Invariant:** Vector indices and search tables are strictly rebuildable projections of the local-first Markdown source of truth.
 
 ---
 
 ## 5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups
 
-1. **Unified Database Backup Service (`whisker-db-backup`):**
-   - Executes atomic hot dumps across all active services on `030`: `sqlite3 .backup` (Whisker, Vaultwarden, OpenWebUI), `pg_dump` (Authentik/Postgres), `mysqldump`/`mariadump` (MariaDB), and `mongodump --archive --gzip` (Komodo).
-   - Retains the **last 3 daily dump sets** locally on `1TB HDD 1`; older dumps replicate exclusively to Eternal Väinämöinen.
+1. **Unified Database Backup Service (`whisker-db-backup.timer` on `030`):**
+   - Executes atomic hot dumps across PostgreSQL (`pg_dump` for Whisker, Authentik, Gitea), SQLite (`sqlite3 .backup` for Vaultwarden, OpenWebUI), MariaDB (`mariadb-dump`), and MongoDB (`mongodump` for Komodo), retaining the **last 3 daily dump sets** with `SHA256SUMS` on `1TB HDD 1`.
 2. **Client-Side Encrypted Restic to Pulsed Media (`Eternal Väinämöinen` 2TB VPS):**
-   - **3 System Repositories:** `repo-p01`, `repo-k11`, `repo-r41` (separate AES-256-GCM encryption keys stored in Vaultwarden).
-   - **Per-Client Isolated Repositories:** Automated Python orchestrator provisions a dedicated Restic repository and unique encryption key for each client (`P01.9x` and `K11.9x`).
-   - **6-Month Client Expiration Queue (`REQ-PRIV-03`):** At 6 months post-delivery, WhiskerWork queues a **human-gated review card** (never silent background deletion) allowing Lyra to confirm contract status, anonymize layout templates and aggregate metrics, and then trigger cryptographic key destruction + repo purge under RA 10173 Section 16.
+   - **3 System Repositories:** `repo-p01`, `repo-k11`, `repo-r41` (separate AES-256-GCM keys in Vaultwarden).
+   - **Per-Client Isolated Repositories:** Dedicated Restic repository and unique encryption key per client (`P01.9x` and `K11.9x`), governed by the **6-Month Human-Gated Review Card** (`backup-review-card.md`) before cryptographic erasure under RA 10173 Section 16.
 3. **Dynamic Compute-Throttle & Canary Restores:**
-   - No fixed clock schedule. `whisker-backup-governor` throttles Restic and nightly `P01d` embedding jobs (`CPUQuota=15%`, `ionice -c 3`) whenever `xprintidle` on `204`/`200` indicates active use or `030` CPU load exceeds `40%`, plus a manual CLI/WhiskerWork/i3bar toggle (`whisker backup throttle <on|off|pause>`).
+   - `whisker-backup-governor.service` throttles Restic and nightly `P01d` embedding jobs (`CPUQuota=15%`, `ionice -c 3`) whenever `xprintidle` on `204`/`200` is active or `030` CPU load exceeds `40%`, alongside `whisker backup throttle <on|off|pause>` CLI and `i3bar` status telemetry.
    - **Tiered Canary Restores:** Automated **weekly** canary restore + SHA-256 verification for codebase repositories; **monthly** canary restore verification for all other backup buckets.

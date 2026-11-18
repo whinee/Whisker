@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#domain-specification-1-deterministic-sync-030-storage-database-backups-cold-replication" class="md-skip">
+        <a href="#domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication" class="md-skip">
           Skip to content
         </a>
       
@@ -640,49 +640,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-p0121030" class="md-nav__link">
+  <a href="#1-relational-database-schema-migration-standard-postgresql-alembic-psycopg" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Hardware Storage Ground Truth &amp; Asymmetric Compute Split (P01.21.003 &amp; P01.21.030)
+        1. Relational Database &amp; Schema Migration Standard (PostgreSQL + Alembic + psycopg)
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="1. Hardware Storage Ground Truth &amp; Asymmetric Compute Split (P01.21.003 &amp; P01.21.030)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#11-host-role-topology" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.1 Host Role Topology
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#12-storage-drive-allocation-on-030" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.2 Storage Drive Allocation on 030
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-step-0-mandatory-vm-backup-infra-00" class="md-nav__link">
+  <a href="#2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Step-0 Mandatory VM Backup (INFRA-00)
+        2. Hardware Storage Ground Truth &amp; Asymmetric Compute Split (P01.21.003, 030, 036)
       
     </span>
   </a>
@@ -906,6 +878,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../backup-review-card/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client Review Card
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../foundation-decisions/" class="md-nav__link">
         
   
@@ -977,10 +977,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_12" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_13" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_12" id="__nav_2_4_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_4_13" id="__nav_2_4_13_label" tabindex="0">
             
   
   
@@ -998,8 +998,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_12">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1095,10 +1095,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_13" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_14" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_13" id="__nav_2_4_13_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_4_14" id="__nav_2_4_14_label" tabindex="0">
             
   
   
@@ -1116,8 +1116,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_13_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_13">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1213,10 +1213,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_14" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_15" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_14" id="__nav_2_4_14_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_4_15" id="__nav_2_4_15_label" tabindex="0">
             
   
   
@@ -1234,8 +1234,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_14">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1781,49 +1781,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-p0121030" class="md-nav__link">
+  <a href="#1-relational-database-schema-migration-standard-postgresql-alembic-psycopg" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Hardware Storage Ground Truth &amp; Asymmetric Compute Split (P01.21.003 &amp; P01.21.030)
+        1. Relational Database &amp; Schema Migration Standard (PostgreSQL + Alembic + psycopg)
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="1. Hardware Storage Ground Truth &amp; Asymmetric Compute Split (P01.21.003 &amp; P01.21.030)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#11-host-role-topology" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.1 Host Role Topology
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#12-storage-drive-allocation-on-030" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        1.2 Storage Drive Allocation on 030
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-step-0-mandatory-vm-backup-infra-00" class="md-nav__link">
+  <a href="#2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Step-0 Mandatory VM Backup (INFRA-00)
+        2. Hardware Storage Ground Truth &amp; Asymmetric Compute Split (P01.21.003, 030, 036)
       
     </span>
   </a>
@@ -1880,38 +1852,33 @@
 
 
 
-<h1 id="domain-specification-1-deterministic-sync-030-storage-database-backups-cold-replication">Domain Specification 1: Deterministic Sync, <code>030</code> Storage, Database Backups &amp; Cold Replication<a class="headerlink" href="#domain-specification-1-deterministic-sync-030-storage-database-backups-cold-replication" title="Permanent link">&para;</a></h1>
+<h1 id="domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication">Domain Specification 1: Deterministic Sync, <code>030</code> Storage, PostgreSQL/Alembic Persistence &amp; Cold Replication<a class="headerlink" href="#domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication" title="Permanent link">&para;</a></h1>
 <ul>
 <li><strong>Status:</strong> Ratified / Binding</li>
-<li><strong>Governing Interviews:</strong> Specification Interviews 002, 003, &amp; 004 (<code>Q1.1</code>–<code>Q2.3</code>, <code>Q3.01</code>–<code>Q3.04</code>, <code>Q3.15</code>–<code>Q3.18</code>, <code>Q4.03</code>–<code>Q4.10</code>), Product Requirements (<code>REQ-MEM-02</code>, <code>REQ-HW-01</code>, <code>REQ-HW-02</code>, <code>REQ-PRIV-03</code>), and System Architecture (<code>architecture.md</code> §3 &amp; §4)</li>
+<li><strong>Governing Interviews:</strong> Specification Interviews 002, 003, &amp; 004 + Round 5 Overrules (<code>014.md</code>–<code>016.md</code>)</li>
 </ul>
 <hr />
-<h2 id="1-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-p0121030">1. Hardware Storage Ground Truth &amp; Asymmetric Compute Split (<code>P01.21.003</code> &amp; <code>P01.21.030</code>)<a class="headerlink" href="#1-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-p0121030" title="Permanent link">&para;</a></h2>
-<h3 id="11-host-role-topology">1.1 Host Role Topology<a class="headerlink" href="#11-host-role-topology" title="Permanent link">&para;</a></h3>
+<h2 id="1-relational-database-schema-migration-standard-postgresql-alembic-psycopg">1. Relational Database &amp; Schema Migration Standard (<code>PostgreSQL</code> + <code>Alembic</code> + <code>psycopg</code>)<a class="headerlink" href="#1-relational-database-schema-migration-standard-postgresql-alembic-psycopg" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Primary Database Engine:</strong> All stateful Whisker backend services (<code>src/core/</code>, <code>src/music/</code>, <code>src/finance/</code>, <code>src/clinical/</code>, <code>src/life/</code>, <code>src/sync/</code>, and <code>WhiskerLedger</code> metadata) standardize on <strong>PostgreSQL</strong> (<code>postgresql+psycopg://</code>) accessed via <strong>SQLModel / SQLAlchemy (async)</strong> and <strong><code>psycopg[binary]</code> (<code>psycopg</code> v3)</strong>.</li>
+<li><strong>Mandatory Alembic Migrations:</strong> Ad-hoc <code>CREATE TABLE IF NOT EXISTS</code> DDL statements in application startup code are banned. Every schema change must be authored and applied via versioned <strong>Alembic</strong> migrations (<code>alembic/versions/</code>, <code>alembic revision --autogenerate</code>, <code>alembic upgrade head</code>).</li>
+<li><strong>Standalone Offline Fallback (<code>REQ-EXEC-01</code>):</strong> For single-machine offline users running without a PostgreSQL server, setting <code>DATABASE_URL=sqlite+aiosqlite:///...</code> runs the exact same SQLModel models and Alembic migration history against local SQLite.</li>
+</ol>
+<hr />
+<h2 id="2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036">2. Hardware Storage Ground Truth &amp; Asymmetric Compute Split (<code>P01.21.003</code>, <code>030</code>, <code>036</code>)<a class="headerlink" href="#2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><code>P01.21.003</code> (<code>cezanne-kuro-neko</code>):</strong> AMD Ryzen 5 5600G hypervisor hosting Proxmox VE 9.</li>
-<li><strong><code>P01.21.030</code> (<code>ckn-omv-main</code>, VM 300):</strong> Central Docker and processing host.</li>
-<li><strong>Asymmetric Compute Split (<code>REQ-HW-01</code>):</strong></li>
-<li>Centralized heavy processing (Qdrant vector databases, Text Embeddings Inference [TEI], indexing pipelines, and centralized scheduled backups) executes exclusively on homelab server <code>P01.21.030</code>.</li>
-<li>Agent workspace manipulations, code linting, compiler tooling, and interactive UI surfaces execute directly on local client workstations (<code>P01.21.204</code> desktop or <code>P01.21.200</code> laptop).</li>
-<li>Client workstations mount zero remote CIFS/NFS shares for code execution or agent workspaces, eliminating network filesystem latency and deadlocks.</li>
-</ul>
-<h3 id="12-storage-drive-allocation-on-030">1.2 Storage Drive Allocation on <code>030</code><a class="headerlink" href="#12-storage-drive-allocation-on-030" title="Permanent link">&para;</a></h3>
-<ul>
-<li><strong>Root OS Virtual Disk (on <code>512GB NVMe SSD</code>):</strong> Hosts OS, <code>.78</code> Docker Compose/config files, and high-IOPS hot databases (<code>SQLite</code> <code>.db</code>/WAL files, active <code>Qdrant</code> vector indices, and <strong>Komodo MongoDB capped/pruned to 5GB max</strong>). Enforces Docker JSON log rotation (<code>max-size: 10m</code>, <code>max-file: 3</code>), weekly <code>docker image/builder prune</code>, and <code>journald</code> <code>SystemMaxUse=500M</code>.</li>
-<li><strong><code>1TB HDD 1</code>:</strong> Stores canonical <code>P01</code>, <code>R41</code>, and <code>K11</code> data trees, live <code>chezmoi</code> dotfile backups, full <code>vzdump 300</code> VM backup images (<code>P01.21.003.49.13</code>), and the <strong>last 3 rolling daily database dumps</strong> from the Unified Database Backup Service.</li>
+<li><strong><code>P01.21.003</code> (<code>cezanne-kuro-neko</code>, <code>10.0.0.3</code>):</strong> AMD Ryzen 5 5600G hypervisor hosting Proxmox VE 9.</li>
+<li><strong><code>P01.21.030</code> (<code>ckn-omv-main</code>, <code>10.0.0.30</code>, VM 300):</strong> Central Docker, PostgreSQL, Qdrant, TEI, and storage processing host.</li>
+<li><strong>Root OS Virtual Disk (on <code>512GB NVMe SSD</code>):</strong> Hosts OS, <code>.78</code> Docker Compose/config files, PostgreSQL data volumes, active Qdrant vector indices, and <strong>Komodo MongoDB capped/pruned to <code>&lt;= 5GB</code></strong> (verified at <code>559 MB</code> after <code>INFRA-01</code> prune, backed by <code>04:46</code> <code>vzdump-qemu-300</code> snapshot on <code>003</code>). Enforces Docker JSON log rotation (<code>max-size: 10m</code>, <code>max-file: 3</code>), weekly <code>docker builder prune</code>, and <code>journald</code> <code>SystemMaxUse=500M</code>.</li>
+<li><strong><code>1TB HDD 1</code> (<code>/export/1tb-hdd-1</code>):</strong> Stores canonical <code>P01</code>, <code>R41</code>, and <code>K11</code> data trees, live <code>chezmoi</code> dotfile backups, full <code>vzdump 300</code> VM backup images (<code>P01.21.003.49.13</code>), NFS exports to <code>036</code>, and the <strong>last 3 rolling daily database dumps</strong> from <code>whisker-db-backup.timer</code>.</li>
 <li><strong><code>500GB HDD</code>:</strong> Stores cold/bulk <code>.28</code> service runtime blobs, media files, and heavy archives.</li>
 <li><strong>Decommissioned Drives:</strong> <code>320GB HDD</code> moved to <code>P01.21.203</code> (<code>acer-shiroi-fukurou</code>); <code>2TB HDD</code> dead and removed.</li>
+<li><strong><code>P01.21.036</code> (<code>ckn-opencloud</code>, <code>10.0.0.36</code>):</strong> Separate active Proxmox VM on <code>003</code> running OpenCloud for client/worker native desktop file sync, mounting <code>/export/Data</code> via NFS from <code>030</code>'s <code>1TB HDD 1</code>.</li>
 </ul>
-<hr />
-<h2 id="2-step-0-mandatory-vm-backup-infra-00">2. Step-0 Mandatory VM Backup (<code>INFRA-00</code>)<a class="headerlink" href="#2-step-0-mandatory-vm-backup-infra-00" title="Permanent link">&para;</a></h2>
-<p>Before any storage migration, Komodo database pruning, or firewall change on <code>030</code>:
-1. Run read-only <code>df -hT</code> and <code>du -h --max-depth=3</code> on <code>1TB HDD 1</code>. If free space is insufficient for VM 300's compressed image, report deletable files to Lyra first.
-2. Execute Proxmox <code>vzdump 300 --mode snapshot --compress zstd</code> writing to <code>1TB HDD 1</code>, then replicate the snapshot archive to Pulsed Media (Eternal Väinämöinen).</p>
 <hr />
 <h2 id="3-directory-level-deterministic-sync-204-030-200">3. Directory-Level Deterministic Sync (<code>204 &lt;-&gt; 030 &lt;-&gt; 200</code>)<a class="headerlink" href="#3-directory-level-deterministic-sync-204-030-200" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Auto-Detection Engine Split:</strong></li>
+<li><strong>Auto-Detection Engine Split (<code>src/sync/</code>):</strong></li>
 <li><strong>Git Repositories (<code>.git</code> present):</strong> 100% excluded from Syncthing via auto-generated <code>.stignore</code>. Code syncs via self-hosted <strong>Gitea (<code>08004_gitea</code>)</strong> (<code>whisker-git-sync</code>), while untracked local overlays (<code>.env</code>, <code>.private.schema.yaml</code>) sync via <code>WhiskerFleet</code> (<code>chezmoi</code> with <code>age</code> encryption).</li>
 <li><strong>Non-Git Trees:</strong> Sync hub-and-spoke (<code>204 &lt;-&gt; 030 &lt;-&gt; 200</code>) via Syncthing over NetBird (<code>100.86.0.0/16</code>), excluding <code>.venv/</code>, <code>node_modules/</code>, <code>__pycache__/</code>, and <code>.pytest_cache/</code>.</li>
 <li><strong>Always-Hot Mobile/Laptop Tier (<code>200</code> &amp; <code>205</code>):</strong></li>
@@ -1919,34 +1886,25 @@
 <li><strong>Deterministic Conflict Resolution:</strong></li>
 <li>Never overwrite or erase conflicting edits. Rename conflicting copies (<code>&lt;name&gt;.conflict-&lt;host&gt;-&lt;timestamp&gt;.&lt;ext&gt;</code>), emit an <code>ntfy</code> (<code>08003_ntfy</code>) alert, and surface a <strong>5-Minute Triage Card in WhiskerWork</strong> with side-by-side diffs and 3 actions: <strong><code>Keep 204</code></strong>, <strong><code>Keep 200</code></strong>, or <strong><code>Merge with AI</code></strong>.</li>
 <li><strong>Offline Queue &amp; Resilient Reconnection (<code>REQ-HW-02</code>):</strong></li>
-<li>Mobile and laptop clients support fully autonomous offline operation. Local mutation events (task status updates, note creation, triage decisions) queue in a local SQLite write-ahead log.</li>
-<li>When NetBird mesh connectivity (<code>100.86.0.0/16</code>) is re-established, the sync governor drains the offline queue through idempotent replay against <code>030</code>, resolving collisions via the deterministic conflict pipeline.</li>
+<li>Portable nodes (<code>200</code>, <code>205</code>, <code>212</code>) buffer offline mutations in a local SQLite WAL queue and drain idempotently into <code>030</code>'s PostgreSQL API upon NetBird reconnection.</li>
 </ol>
 <hr />
 <h2 id="4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02">4. Hybrid Semantic Search &amp; Ephemeral Vector Cache (<code>REQ-MEM-02</code>)<a class="headerlink" href="#4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Dual-Engine Hybrid Retrieval Architecture:</strong></li>
-<li>Combines lexical precision via SQLite FTS5 (BM25 ranking) with semantic conceptual similarity via Qdrant dense vector search (cosine distance metric).</li>
-<li>Scoring unification executes via Reciprocal Rank Fusion (RRF, $k=60$):
-     $$RRF_Score(d) = \sum_{m \in {FTS5, Qdrant}} \frac{1}{k + rank_m(d)}$$</li>
-<li><strong>Heading-Aware AST Markdown Chunking:</strong></li>
-<li>Chunks markdown notes strictly along Markdown heading boundaries (<code>H2</code>, <code>H3</code>) with an upper bound of 400 tokens per chunk. Heading context hierarchy is prepended to each chunk payload to ensure semantic grounding.</li>
-<li><strong>Ephemeral Staging &amp; Invalidation:</strong></li>
-<li>All vector embeddings and SQLite FTS indices are strictly ephemeral caches rebuildable from the raw markdown source of truth.</li>
-<li>Filesystem change events (detected via inotify or Syncthing completion events) invalidate chunk hashes, queuing modified notes for asynchronous re-indexing on <code>030</code>.</li>
+<li><strong>Dual-Engine Hybrid Retrieval:</strong> Combines SQLite FTS5 / PostgreSQL full-text lexical precision (BM25) with Qdrant dense vector search (<code>Qwen/Qwen3-Embedding-0.6B</code> via TEI), unified via Reciprocal Rank Fusion ($k=60$).</li>
+<li><strong>Heading-Aware AST Markdown Chunking:</strong> Splits notes on <code>H2</code>/<code>H3</code> boundaries ($\le 400$ tokens) with inherited frontmatter context.</li>
+<li><strong>Ephemeral Cache Invariant:</strong> Vector indices and search tables are strictly rebuildable projections of the local-first Markdown source of truth.</li>
 </ol>
 <hr />
 <h2 id="5-unified-database-backup-service-dynamic-compute-throttled-cold-backups">5. Unified Database Backup Service &amp; Dynamic Compute-Throttled Cold Backups<a class="headerlink" href="#5-unified-database-backup-service-dynamic-compute-throttled-cold-backups" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Unified Database Backup Service (<code>whisker-db-backup</code>):</strong></li>
-<li>Executes atomic hot dumps across all active services on <code>030</code>: <code>sqlite3 .backup</code> (Whisker, Vaultwarden, OpenWebUI), <code>pg_dump</code> (Authentik/Postgres), <code>mysqldump</code>/<code>mariadump</code> (MariaDB), and <code>mongodump --archive --gzip</code> (Komodo).</li>
-<li>Retains the <strong>last 3 daily dump sets</strong> locally on <code>1TB HDD 1</code>; older dumps replicate exclusively to Eternal Väinämöinen.</li>
+<li><strong>Unified Database Backup Service (<code>whisker-db-backup.timer</code> on <code>030</code>):</strong></li>
+<li>Executes atomic hot dumps across PostgreSQL (<code>pg_dump</code> for Whisker, Authentik, Gitea), SQLite (<code>sqlite3 .backup</code> for Vaultwarden, OpenWebUI), MariaDB (<code>mariadb-dump</code>), and MongoDB (<code>mongodump</code> for Komodo), retaining the <strong>last 3 daily dump sets</strong> with <code>SHA256SUMS</code> on <code>1TB HDD 1</code>.</li>
 <li><strong>Client-Side Encrypted Restic to Pulsed Media (<code>Eternal Väinämöinen</code> 2TB VPS):</strong></li>
-<li><strong>3 System Repositories:</strong> <code>repo-p01</code>, <code>repo-k11</code>, <code>repo-r41</code> (separate AES-256-GCM encryption keys stored in Vaultwarden).</li>
-<li><strong>Per-Client Isolated Repositories:</strong> Automated Python orchestrator provisions a dedicated Restic repository and unique encryption key for each client (<code>P01.9x</code> and <code>K11.9x</code>).</li>
-<li><strong>6-Month Client Expiration Queue (<code>REQ-PRIV-03</code>):</strong> At 6 months post-delivery, WhiskerWork queues a <strong>human-gated review card</strong> (never silent background deletion) allowing Lyra to confirm contract status, anonymize layout templates and aggregate metrics, and then trigger cryptographic key destruction + repo purge under RA 10173 Section 16.</li>
+<li><strong>3 System Repositories:</strong> <code>repo-p01</code>, <code>repo-k11</code>, <code>repo-r41</code> (separate AES-256-GCM keys in Vaultwarden).</li>
+<li><strong>Per-Client Isolated Repositories:</strong> Dedicated Restic repository and unique encryption key per client (<code>P01.9x</code> and <code>K11.9x</code>), governed by the <strong>6-Month Human-Gated Review Card</strong> (<code>backup-review-card.md</code>) before cryptographic erasure under RA 10173 Section 16.</li>
 <li><strong>Dynamic Compute-Throttle &amp; Canary Restores:</strong></li>
-<li>No fixed clock schedule. <code>whisker-backup-governor</code> throttles Restic and nightly <code>P01d</code> embedding jobs (<code>CPUQuota=15%</code>, <code>ionice -c 3</code>) whenever <code>xprintidle</code> on <code>204</code>/<code>200</code> indicates active use or <code>030</code> CPU load exceeds <code>40%</code>, plus a manual CLI/WhiskerWork/i3bar toggle (<code>whisker backup throttle &lt;on|off|pause&gt;</code>).</li>
+<li><code>whisker-backup-governor.service</code> throttles Restic and nightly <code>P01d</code> embedding jobs (<code>CPUQuota=15%</code>, <code>ionice -c 3</code>) whenever <code>xprintidle</code> on <code>204</code>/<code>200</code> is active or <code>030</code> CPU load exceeds <code>40%</code>, alongside <code>whisker backup throttle &lt;on|off|pause&gt;</code> CLI and <code>i3bar</code> status telemetry.</li>
 <li><strong>Tiered Canary Restores:</strong> Automated <strong>weekly</strong> canary restore + SHA-256 verification for codebase repositories; <strong>monthly</strong> canary restore verification for all other backup buckets.</li>
 </ol>
 
