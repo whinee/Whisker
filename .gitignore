@@ -336,10 +336,12 @@ docs/dev/ai/*
 !docs/dev/ai/tasks.md
 !docs/dev/ai/project-context-handoff/
 !docs/dev/ai/project-context-handoff/**
-docs/dev/ai/condom/
+!docs/dev/ai/condom/
+!docs/dev/ai/condom/**
+!docs/dev/ai/specification-interviews/
+!docs/dev/ai/specification-interviews/**
 docs/dev/ai/handoff/
 docs/dev/ai/recovery/
-docs/dev/ai/specification-interviews/
 docs/dev/ai/suggestions/
 
 ################################################################################
