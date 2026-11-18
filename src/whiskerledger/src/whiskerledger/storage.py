@@ -3,8 +3,15 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
+
+
+class VectorDeleter(Protocol):
+    """Only the vector deletion needed for tombstones; tests pass a fake."""
+
+    def delete_source(self, collection: str, corpus: str, source_path: str) -> None: ...
 
 
 class LexicalStore:
@@ -60,6 +67,28 @@ class LexicalStore:
             db.execute(
                 "CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(corpus, source_path)"
             )
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS audit_log (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    occurred_at TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    corpus TEXT NOT NULL,
+                    source_path TEXT NOT NULL,
+                    point_ids_json TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    actor TEXT NOT NULL
+                )
+                """)
+            db.execute("""
+                CREATE TRIGGER IF NOT EXISTS audit_log_no_update
+                BEFORE UPDATE ON audit_log
+                BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END
+                """)
+            db.execute("""
+                CREATE TRIGGER IF NOT EXISTS audit_log_no_delete
+                BEFORE DELETE ON audit_log
+                BEGIN SELECT RAISE(ABORT, 'audit_log is append-only'); END
+                """)
 
     def get_file_hash(self, corpus: str, source_path: str) -> str | None:
         with self._connect() as db:
@@ -160,6 +189,53 @@ class LexicalStore:
                 (corpus, source_path),
             )
 
+    def purge_source(self, *, corpus: str, source_path: str, reason: str, actor: str) -> list[str]:
+        """Delete FTS rows, chunk rows and file state for one source, then append an audit row.
+
+        Runs in one transaction, so the audit row exists only when the purge committed.
+        Returns the point ids that were removed.
+        """
+        with self._connect() as db:
+            point_ids = [
+                str(row["point_id"])
+                for row in db.execute(
+                    "SELECT point_id FROM chunks WHERE corpus=? AND source_path=?",
+                    (corpus, source_path),
+                ).fetchall()
+            ]
+            db.executemany(
+                "DELETE FROM chunks_fts WHERE point_id=?",
+                [(point_id,) for point_id in point_ids],
+            )
+            db.execute(
+                "DELETE FROM chunks WHERE corpus=? AND source_path=?",
+                (corpus, source_path),
+            )
+            db.execute(
+                "DELETE FROM file_state WHERE corpus=? AND source_path=?",
+                (corpus, source_path),
+            )
+            db.execute(
+                """INSERT INTO audit_log
+                (occurred_at, action, corpus, source_path, point_ids_json, reason, actor)
+                VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    datetime.now(UTC).isoformat(),
+                    "tombstone_purge",
+                    corpus,
+                    source_path,
+                    json.dumps(point_ids),
+                    reason,
+                    actor,
+                ),
+            )
+        return point_ids
+
+    def audit_rows(self) -> list[dict[str, Any]]:
+        with self._connect() as db:
+            rows = db.execute("SELECT * FROM audit_log ORDER BY id").fetchall()
+            return [dict(row) for row in rows]
+
     def file_states(self, corpus: str) -> dict[str, str]:
         with self._connect() as db:
             rows = db.execute(
@@ -195,3 +271,24 @@ class LexicalStore:
             "files": {row["corpus"]: row["files"] for row in file_rows},
             "chunks": {row["corpus"]: row["chunks"] for row in chunk_rows},
         }
+
+
+def purge_tombstone(
+    *,
+    vectors: VectorDeleter,
+    lexical: LexicalStore,
+    collection: str,
+    corpus: str,
+    source_path: str,
+    reason: str = "status: tombstone",
+    actor: str = "whiskerledger",
+) -> list[str]:
+    """Erase a tombstoned source from Qdrant and FTS5, then record it in the audit log.
+
+    Vectors go first. If Qdrant fails, the exception propagates before any SQLite change
+    or audit row, so the next index run can retry the whole purge.
+    """
+    vectors.delete_source(collection, corpus, source_path)
+    return lexical.purge_source(
+        corpus=corpus, source_path=source_path, reason=reason, actor=actor
+    )
