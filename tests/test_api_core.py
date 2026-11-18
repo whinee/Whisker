@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -567,14 +568,32 @@ def test_client_review_purge_removes_temp_repo_and_records(
 
 
 def test_auth_required_on_all_api_routes(client: TestClient, temp_db_path: Path, purge_root: Path) -> None:
-    anon = TestClient(create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=None))
-    assert anon.get("/api/v1/chat/sessions").status_code == 401
-    assert anon.get("/api/v1/backup/throttle").status_code == 401
-    assert anon.put("/api/v1/backup/throttle", json={"mode": "off"}).status_code == 401
-    assert (
-        anon.get("/api/v1/work/tasks", headers={"Authorization": "Bearer wrong"}).status_code
-        == 401
-    )
+    app = create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=None)
+    anon = TestClient(app)
+    openapi = app.openapi()
+    api_paths = [pth for pth in openapi.get("paths", {}) if pth.startswith("/api/v1")]
+    assert len(api_paths) > 0, "No /api/v1 endpoints found in OpenAPI schema"
+
+    checked_ops = 0
+    for path, path_item in openapi["paths"].items():
+        if not path.startswith("/api/v1"):
+            continue
+        concrete_path = re.sub(r"\{[^}]+\}", "test-id", path)
+        for method in ("get", "post", "put", "patch", "delete"):
+            if method not in path_item:
+                continue
+            caller = getattr(anon, method)
+            res = caller(concrete_path)
+            assert res.status_code == 401, (
+                f"Expected 401 for unauthenticated {method.upper()} {path} (called {concrete_path}), got {res.status_code}"
+            )
+            res_bad = caller(concrete_path, headers={"Authorization": "Bearer bad-token"})
+            assert res_bad.status_code == 401, (
+                f"Expected 401 for bad-token {method.upper()} {path}, got {res_bad.status_code}"
+            )
+            checked_ops += 1
+
+    assert checked_ops >= 70, f"Expected at least 70 operations tested, got {checked_ops}"
     assert (
         anon.get(
             "/api/v1/work/tasks", headers={"Authorization": f"Bearer {TEST_API_KEY}"}

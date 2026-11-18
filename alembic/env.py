@@ -34,7 +34,7 @@ config = context.config
 # the package instead would run ``src/__init__.py`` -> ``core/app.py`` -> ``create_app()``,
 # which re-enters this migration.
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-for _rel in ("src/db/tables.py", "src/finance/models.py"):
+for _rel in ("src/db/tables.py", "src/clinical/tables.py", "src/finance/models.py"):
     _name = _rel.removesuffix(".py").replace("/", ".")
     if _name in sys.modules:
         continue
@@ -65,12 +65,18 @@ def _database_url() -> str:
     return url
 
 
+def include_object(obj, name, type_, reflected, compare_to):  # type: ignore[no-untyped-def]
+    """Skip SQLite FTS5 virtual tables and their shadow tables, which SQLAlchemy cannot model."""
+    return not (type_ == "table" and name and (name == "chunks_fts" or name.startswith("chunks_fts_")))
+
+
 def run_migrations_offline() -> None:
     """Emit SQL for the migration chain without connecting."""
     url = _database_url()
     context.configure(
         url=url,
         target_metadata=target_metadata,
+        include_object=include_object,
         literal_binds=True,
         render_as_batch=url.startswith("sqlite"),
         dialect_opts={"paramstyle": "named"},
@@ -83,6 +89,7 @@ def _do_run_migrations(connection: Connection) -> None:
     context.configure(
         connection=connection,
         target_metadata=target_metadata,
+        include_object=include_object,
         render_as_batch=connection.dialect.name == "sqlite",
     )
     with context.begin_transaction():

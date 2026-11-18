@@ -330,3 +330,34 @@ def test_edge_cases() -> None:
     redactor.reset()
     assert len(redactor.mapping) == 0
     assert len(redactor.context) == 0
+
+
+def test_epoch_timestamp_preservation_and_secret_redaction() -> None:
+    """Verify numeric epoch timestamps are not corrupted by phone regex, and API secrets are scrubbed."""
+    redactor = BidirectionalRedactor()
+
+    # Epoch timestamp in free text must remain intact
+    epoch_text = "Event occurred at ts 1709123456789 and completed at 1709123459999"
+    redacted_epoch, ctx_epoch = redactor.redact(epoch_text)
+    assert redacted_epoch == epoch_text
+    assert ctx_epoch == {}
+    assert redactor.restore(redacted_epoch, ctx_epoch) == epoch_text
+
+    # Mixed text containing epoch timestamp, phone numbers, and secrets
+    mixed_text = (
+        "ts 1709123456789 operator +63 917 123 4567 deployed with key "
+        "sk-proj-abc123456789012345678901234 and AWS AKIAIOSFODNN7EXAMPLE "
+        "and header Bearer mysecrettoken1234567890"
+    )
+    redacted, ctx = redactor.redact(mixed_text)
+    assert "1709123456789" in redacted
+    assert "sk-proj-abc123456789012345678901234" not in redacted
+    assert "AKIAIOSFODNN7EXAMPLE" not in redacted
+    assert "Bearer mysecrettoken1234567890" not in redacted
+    assert "+63 917 123 4567" not in redacted
+    assert "VAR_PHONE_NUM_" in redacted
+    assert "VAR_API_SECRET_" in redacted
+
+    # Lossless round-trip
+    restored = redactor.restore(redacted, ctx)
+    assert restored == mixed_text

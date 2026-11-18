@@ -26,7 +26,11 @@ EMAIL_PATTERN: re.Pattern[str] = re.compile(
 )
 
 PHONE_PATTERN: re.Pattern[str] = re.compile(
-    r"(?:(?:\+63|0063|\(\+63\))[\s.-]?(?:\(0\))?9\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|09\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|\(09\d{2}\)[\s.-]?\d{3}[\s.-]?\d{4}\b|(?:\+63|0063|\(\+63\))[\s.-]?(?:\(0\))?[2-8]\d?[\s.-]?\d{3,4}[\s.-]?\d{4}\b|(?:\(0[2-8]\d?\)[\s.-]?|0[2-8]\d?[\s.-])\d{3,4}[\s.-]?\d{4}\b|\+[1-9]\d{0,2}[\s.-]?(?:\(\d{1,4}\)[\s.-]?|\d{1,4}[\s.-]?){1,3}\d{3,4}\b)"
+    r"(?<!\d)(?:(?:\+63|0063|\(\+63\))[\s.-]?(?:\(0\))?9\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|09\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|\(09\d{2}\)[\s.-]?\d{3}[\s.-]?\d{4}\b|(?:\+63|0063|\(\+63\))[\s.-]?(?:\(0\))?[2-8]\d?[\s.-]?\d{3,4}[\s.-]?\d{4}\b|(?:\(0[2-8]\d?\)[\s.-]?|0[2-8]\d?[\s.-])\d{3,4}[\s.-]?\d{4}\b|\+[1-9]\d{0,2}[\s.-]?(?:\(\d{1,4}\)[\s.-]?|\d{1,4}[\s.-]?){1,3}\d{3,4}\b)"
+)
+
+SECRET_PATTERN: re.Pattern[str] = re.compile(
+    r"\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|Bearer\s+[A-Za-z0-9._~+/-]{20,})\b"
 )
 
 CATEGORY_ALIASES: dict[str, str] = {
@@ -39,6 +43,8 @@ CATEGORY_ALIASES: dict[str, str] = {
     "NAME": "USER_GOV_NAME",
     "GOV_NAME": "USER_GOV_NAME",
     "USER_GOV_NAME": "USER_GOV_NAME",
+    "SECRET": "API_SECRET",
+    "API_SECRET": "API_SECRET",
 }
 
 
@@ -96,6 +102,7 @@ class BidirectionalRedactor:
         redact_emails: bool = True,
         redact_lan_ips: bool = True,
         redact_phones: bool = True,
+        redact_secrets: bool = True,
         custom_lan_networks: list[str] | tuple[str, ...] | None = None,
     ) -> None:
         """
@@ -111,6 +118,7 @@ class BidirectionalRedactor:
         self.redact_emails = redact_emails
         self.redact_lan_ips = redact_lan_ips
         self.redact_phones = redact_phones
+        self.redact_secrets = redact_secrets
         self._raw_to_token: dict[str, str] = {}
         self._token_to_raw: dict[str, str] = {}
         self._counters: dict[str, int] = defaultdict(lambda: 1)
@@ -258,6 +266,10 @@ class BidirectionalRedactor:
         if self.redact_phones:
             for m in PHONE_PATTERN.finditer(text):
                 candidates.append((m.start(), m.end(), m.group(0), "PHONE_NUM"))
+
+        if self.redact_secrets:
+            for m in SECRET_PATTERN.finditer(text):
+                candidates.append((m.start(), m.end(), m.group(0), "API_SECRET"))
 
         candidates.sort(key=lambda c: (-(c[1] - c[0]), c[0]))
 
