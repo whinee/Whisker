@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import hmac
+import json
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
+import yaml
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -32,6 +35,8 @@ from .models import (
     MemoryProposal,
     MemoryProposalCreate,
     MemoryProposalReview,
+    ProposalFileItem,
+    ProposalFileReviewRequest,
 )
 from .purge import PurgeError, PurgeShredder, purge_shredder_from_env
 
@@ -90,6 +95,7 @@ AuthDeps = [Depends(require_api_key), Depends(require_boundary)]
 chat_router = APIRouter(prefix="/api/v1/chat", tags=["chat"], dependencies=AuthDeps)
 work_router = APIRouter(prefix="/api/v1/work", tags=["work"], dependencies=AuthDeps)
 backup_router = APIRouter(prefix="/api/v1/backup", tags=["backup"], dependencies=AuthDeps)
+proposals_router = APIRouter(prefix="/api/v1/proposals", tags=["proposals"], dependencies=AuthDeps)
 
 # Browser origins allowed by CORS: localhost, 127.0.0.1 (any port) and *.lyra-on.top over https.
 CORS_ORIGIN_REGEX = r"^(https?://(localhost|127\.0\.0\.1)(:\d+)?|https://([a-z0-9-]+\.)*lyra-on\.top)$"
@@ -256,6 +262,7 @@ def escalate_bubbled_query(
     query = BubbledQuery(
         root_problem=payload.root_problem,
         appeal_thoughts=payload.appeal_thoughts,
+        options=payload.options,
     )
     return db.create_bubbled_query(query)
 
@@ -330,6 +337,103 @@ def review_memory_proposal(
             detail=f"Memory proposal '{proposal_id}' not found",
         )
     return updated
+
+
+# --- Quarantined Markdown Proposal Files (REQ-MEM-03) ---
+# Files live in <WHISKER_AI_ROOT>/12 memory-proposals/. Approve moves to 13 memory-logs/,
+# reject moves to 12 memory-proposals/rejected/. Nothing is deleted. Both append a JSONL
+# audit line to 13 memory-logs/proposal-audit.jsonl.
+
+PROPOSALS_SUBDIR = "12 memory-proposals"
+LOGS_SUBDIR = "13 memory-logs"
+AUDIT_FILENAME = "proposal-audit.jsonl"
+
+
+def get_ai_root(request: Request) -> Path:
+    """Return the configured ``00.05 AI`` root. Fails closed when unset."""
+    root: Path | None = request.app.state.ai_root
+    if root is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Memory root not configured (WHISKER_AI_ROOT)",
+        )
+    return root
+
+
+AiRootDep = Annotated[Path, Depends(get_ai_root)]
+
+
+def _proposal_path(root: Path, filename: str) -> Path:
+    """Resolve a proposal filename, rejecting anything that is not a plain .md name in the quarantine dir."""
+    if Path(filename).name != filename or not filename.endswith(".md") or filename.startswith("."):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid proposal filename")
+    path = root / PROPOSALS_SUBDIR / filename
+    if not path.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Proposal '{filename}' not found")
+    return path
+
+
+def _parse_proposal(path: Path) -> ProposalFileItem:
+    """Read optional YAML frontmatter (summary, sources, confidence); fall back to the first body line."""
+    text = path.read_text(encoding="utf-8")
+    meta: dict[str, Any] = {}
+    body = text
+    if text.startswith("---\n"):
+        head, sep, rest = text[4:].partition("\n---")
+        if sep:
+            loaded = yaml.safe_load(head)
+            meta = loaded if isinstance(loaded, dict) else {}
+            body = rest.lstrip("-\n")
+    first_line = next((ln.lstrip("# ").strip() for ln in body.splitlines() if ln.strip()), "")
+    sources = meta.get("sources", meta.get("source_citations", []))
+    confidence = meta.get("confidence")
+    return ProposalFileItem(
+        filename=path.name,
+        stem=path.stem,
+        content=text,
+        summary=str(meta.get("summary") or first_line),
+        source_citations=[str(s) for s in sources] if isinstance(sources, list) else [str(sources)],
+        confidence=float(confidence) if isinstance(confidence, int | float) else None,
+    )
+
+
+@proposals_router.get("", response_model=list[ProposalFileItem])
+def list_proposal_files(root: AiRootDep) -> list[ProposalFileItem]:
+    quarantine = root / PROPOSALS_SUBDIR
+    if not quarantine.is_dir():
+        return []
+    return [_parse_proposal(p) for p in sorted(quarantine.glob("*.md")) if not p.name.startswith(".")]
+
+
+@proposals_router.get("/{filename}", response_model=ProposalFileItem)
+def get_proposal_file(filename: str, root: AiRootDep) -> ProposalFileItem:
+    return _parse_proposal(_proposal_path(root, filename))
+
+
+@proposals_router.post("/{filename}/review")
+def review_proposal_file(
+    filename: str, payload: ProposalFileReviewRequest, root: AiRootDep
+) -> dict[str, str]:
+    source = _proposal_path(root, filename)
+    logs_dir = root / LOGS_SUBDIR
+    dest_dir = logs_dir if payload.action == "approve" else source.parent / "rejected"
+    dest = dest_dir / filename
+    if dest.exists():
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"'{filename}' already exists in destination")
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    source.rename(dest)
+    record = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        "action": payload.action,
+        "filename": filename,
+        "destination": str(dest.relative_to(root)),
+        "operator": payload.operator,
+        "reason": payload.reason,
+    }
+    with (logs_dir / AUDIT_FILENAME).open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return {"filename": filename, "action": payload.action, "destination": record["destination"]}
 
 
 # --- 6-Month Client Review Endpoints (Purge Gate) ---
@@ -436,6 +540,7 @@ def create_app(
     purge_shredder: PurgeShredder | None = None,
     system: System = System.P01,
     boundary_guard: BoundaryGuard | None = None,
+    ai_root: str | Path | None = None,
 ) -> FastAPI:
     """Create and configure FastAPI application instance.
 
@@ -466,6 +571,12 @@ def create_app(
     app_instance.state.boundary_guard = (
         boundary_guard if boundary_guard is not None else BoundaryGuard()
     )
+    env_ai_root = os.environ.get("WHISKER_AI_ROOT", "").strip()
+    app_instance.state.ai_root = (
+        Path(ai_root).expanduser().resolve()
+        if ai_root is not None
+        else (Path(env_ai_root).expanduser().resolve() if env_ai_root else None)
+    )
 
     @app_instance.exception_handler(ValueError)
     async def handle_value_error(request: Request, exc: ValueError) -> JSONResponse:
@@ -476,6 +587,7 @@ def create_app(
     app_instance.include_router(chat_router)
     app_instance.include_router(work_router)
     app_instance.include_router(backup_router)
+    app_instance.include_router(proposals_router)
 
     return app_instance
 

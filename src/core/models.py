@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -76,6 +76,24 @@ class TaskNode(BaseModel):
     agent_assigned: str | None = None
 
 
+class BubbledOption(BaseModel):
+    """One discrete choice offered on an escalation card."""
+
+    label: str
+    recommended: bool = False
+
+
+def _check_bubbled_options(options: list[BubbledOption]) -> list[BubbledOption]:
+    """Options are optional, but when given there must be 2 to 3 with one recommended default."""
+    if not options:
+        return options
+    if not 2 <= len(options) <= 3:
+        raise ValueError("A bubbled query needs 2 or 3 options")
+    if sum(opt.recommended for opt in options) != 1:
+        raise ValueError("Exactly one bubbled option must be recommended")
+    return options
+
+
 class BubbledQuery(BaseModel):
     """Operational ambiguity or blocker bubbled up the agent escalation hierarchy."""
 
@@ -86,6 +104,7 @@ class BubbledQuery(BaseModel):
     resolved_at: datetime | None = None
     appeal_thoughts: list[dict[str, Any]] = Field(default_factory=list)
     resolution: str | None = None
+    options: list[BubbledOption] = Field(default_factory=list)
 
     @field_validator("status")
     @classmethod
@@ -95,6 +114,11 @@ class BubbledQuery(BaseModel):
                 f"Invalid status '{v}'. Allowed: {sorted(VALID_BUBBLED_STATUSES)}"
             )
         return v
+
+    @field_validator("options")
+    @classmethod
+    def validate_options(cls, v: list[BubbledOption]) -> list[BubbledOption]:
+        return _check_bubbled_options(v)
 
 
 class MemoryProposal(BaseModel):
@@ -179,6 +203,12 @@ class BubbledQueryCreate(BaseModel):
 
     root_problem: str
     appeal_thoughts: list[dict[str, Any]] = Field(default_factory=list)
+    options: list[BubbledOption] = Field(default_factory=list)
+
+    @field_validator("options")
+    @classmethod
+    def validate_options(cls, v: list[BubbledOption]) -> list[BubbledOption]:
+        return _check_bubbled_options(v)
 
 
 class AppealThoughtCreate(BaseModel):
@@ -205,6 +235,25 @@ class BubbledQueryResolve(BaseModel):
                 f"Invalid resolution status '{v}'. Allowed: 'resolved', 'dismissed'"
             )
         return v
+
+
+class ProposalFileItem(BaseModel):
+    """Quarantined Markdown proposal file under 00.05 AI/12 memory-proposals/."""
+
+    filename: str
+    stem: str
+    content: str
+    summary: str
+    source_citations: list[str] = Field(default_factory=list)
+    confidence: float | None = None
+
+
+class ProposalFileReviewRequest(BaseModel):
+    """Payload to approve or reject a quarantined Markdown proposal file."""
+
+    action: Literal["approve", "reject"]
+    operator: str = "Lyra"
+    reason: str = ""
 
 
 class MemoryProposalCreate(BaseModel):

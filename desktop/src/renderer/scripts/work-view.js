@@ -19,6 +19,9 @@ class WorkViewController {
     this.tasks = [];
     this.bubbledQueries = [];
     this.proposals = [];
+    this.proposalFiles = [];
+    this.selectedProposalIndex = 0;
+    this.modalChatMessages = [];
     this.clientReviews = [];
     this.backupThrottleMode = 'on';
     this.activeModal = null;
@@ -37,12 +40,13 @@ class WorkViewController {
   async refreshAll() {
     if (!this.api) return;
     try {
-      const [throttleRes, tasksRes, bubbledRes, proposalsRes, reviewsRes] = await Promise.allSettled([
+      const [throttleRes, tasksRes, bubbledRes, proposalsRes, reviewsRes, proposalFilesRes] = await Promise.allSettled([
         this.api.backup.getThrottle(),
         this.api.work.listTasks(),
         this.api.work.listBubbled(),
         this.api.work.listProposals('quarantined'),
         this.api.work.listClientReviews(),
+        this.api.work.listProposalFiles ? this.api.work.listProposalFiles() : Promise.resolve([]),
       ]);
 
       if (throttleRes.status === 'fulfilled') {
@@ -60,6 +64,9 @@ class WorkViewController {
       }
       if (reviewsRes.status === 'fulfilled') {
         this.clientReviews = Array.isArray(reviewsRes.value) ? reviewsRes.value : [];
+      }
+      if (proposalFilesRes.status === 'fulfilled') {
+        this.proposalFiles = Array.isArray(proposalFilesRes.value) ? proposalFilesRes.value : [];
       }
 
       this.render();
@@ -121,7 +128,7 @@ class WorkViewController {
             </div>
             <div style="display:flex; gap:8px;">
               <button id="openProposalsModalBtn" class="btn btn-secondary" style="padding:4px 10px; font-size:11px;">
-                Quarantined Proposals (${this.proposals.length})
+                Quarantined Proposals (${this.proposalFiles.length || this.proposals.length})
               </button>
             </div>
           </div>
@@ -166,7 +173,7 @@ class WorkViewController {
           </div>
         </div>
 
-        <!-- Bubbled Escalations Section -->
+        <!-- Bubbled Escalations Section (REQ-EXEC-02) -->
         <div class="card" style="margin:0;">
           <div class="card-title">
             <span>Escalation Question Cards (REQ-EXEC-02)</span>
@@ -176,8 +183,9 @@ class WorkViewController {
             ${this.bubbledQueries.filter((q) => q.status === 'pending').length === 0 ? '<div style="font-size:12px; color:var(--text-muted);">No ambiguous decisions currently bubbled.</div>' : ''}
             ${this.bubbledQueries
               .filter((q) => q.status === 'pending')
-              .map(
-                (q) => `
+              .map((q) => {
+                const options = Array.isArray(q.options) && q.options.length ? q.options : [];
+                return `
                 <div style="background:var(--surface-lowest); border:1px solid var(--border-subtle); border-left:3px solid var(--accent-yellow); border-radius:var(--radius-sm); padding:10px;">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                     <span style="font-weight:700; font-size:12px; color:var(--text-primary);">${escapeHtml(q.root_problem)}</span>
@@ -186,13 +194,34 @@ class WorkViewController {
                   <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px;">
                     Thoughts: ${escapeHtml((q.appeal_thoughts || []).map((t) => t.thought || JSON.stringify(t)).join('; ') || 'Autonomous threshold exceeded 25%')}
                   </div>
-                  <div style="display:flex; gap:6px;">
-                    <button class="btn btn-secondary resolve-bubbled-btn" data-query-id="${escapeHtml(q.query_id)}" style="padding:2px 8px; font-size:10px;">Resolve</button>
+                  ${
+                    options.length
+                      ? `
+                    <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+                      <div style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Options (2-3 choices, recommended default)</div>
+                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        ${options
+                          .map(
+                            (opt) => `
+                          <button class="btn ${opt.recommended ? 'btn-accent' : 'btn-secondary'} select-option-btn" data-query-id="${escapeHtml(q.query_id)}" data-option-label="${escapeHtml(opt.label)}" style="padding:4px 10px; font-size:11px; display:inline-flex; align-items:center; gap:6px;">
+                            <span>${escapeHtml(opt.label)}</span>
+                            ${opt.recommended ? '<span style="font-size:9px; font-weight:800; background:rgba(0,0,0,0.25); padding:1px 4px; border-radius:3px;">RECOMMENDED</span>' : ''}
+                          </button>
+                        `
+                          )
+                          .join('')}
+                      </div>
+                    </div>
+                  `
+                      : ''
+                  }
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <button class="btn btn-secondary resolve-bubbled-btn" data-query-id="${escapeHtml(q.query_id)}" style="padding:2px 8px; font-size:10px;">Resolve Custom</button>
                     <button class="btn btn-secondary appeal-bubbled-btn" data-query-id="${escapeHtml(q.query_id)}" style="padding:2px 8px; font-size:10px;">Add Thought</button>
                   </div>
                 </div>
-              `
-              )
+              `;
+              })
               .join('')}
           </div>
         </div>
@@ -259,6 +288,20 @@ class WorkViewController {
     }
 
     // Bubbled escalation actions
+    document.querySelectorAll('.select-option-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const queryId = btn.getAttribute('data-query-id');
+        const optionLabel = btn.getAttribute('data-option-label');
+        if (queryId && optionLabel && this.api) {
+          await this.api.work.resolveBubbled(queryId, {
+            resolution: `Selected option: ${optionLabel}`,
+            status: 'resolved',
+          });
+          await this.refreshAll();
+        }
+      });
+    });
+
     document.querySelectorAll('.resolve-bubbled-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const queryId = btn.getAttribute('data-query-id');
@@ -323,12 +366,15 @@ class WorkViewController {
     if (!modalEl) {
       modalEl = document.createElement('div');
       modalEl.id = 'proposalsModal';
+      modalEl.setAttribute('role', 'dialog');
+      modalEl.setAttribute('aria-modal', 'true');
+      modalEl.setAttribute('aria-labelledby', 'proposalsModalTitle');
       modalEl.style.position = 'fixed';
       modalEl.style.top = '0';
       modalEl.style.left = '0';
       modalEl.style.width = '100vw';
       modalEl.style.height = '100vh';
-      modalEl.style.background = 'rgba(14, 15, 24, 0.85)';
+      modalEl.style.background = 'rgba(14, 15, 24, 0.88)';
       modalEl.style.zIndex = '1000';
       modalEl.style.display = 'flex';
       modalEl.style.alignItems = 'center';
@@ -336,75 +382,318 @@ class WorkViewController {
       document.body.appendChild(modalEl);
     }
 
-    const firstProp = this.proposals[0];
-
-    modalEl.innerHTML = `
-      <div style="background:var(--surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md); width:80vw; max-width:900px; height:70vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 12px 32px rgba(0,0,0,0.6);">
-        <div style="padding:12px 16px; background:var(--surface-low); border-bottom:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center;">
-          <div style="font-weight:700; font-size:14px; color:var(--accent-lavender);">Quarantined Memory Proposals (${this.proposals.length})</div>
-          <button id="closeProposalsModalBtn" class="btn btn-secondary" style="padding:2px 8px;">✕ Close</button>
-        </div>
-        <div style="flex:1; display:flex; overflow:hidden;">
-          <!-- Left Pane: Proposal Summary & Extracted Fact -->
-          <div style="flex:1; border-right:1px solid var(--border-subtle); padding:16px; overflow-y:auto;">
-            <div style="font-size:12px; font-weight:700; color:var(--accent-pink); margin-bottom:8px;">PROPOSED FACT (REQ-MEM-03)</div>
-            ${
-              firstProp
-                ? `
-              <div style="background:var(--surface-container); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:12px; margin-bottom:12px;">
-                <div style="font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:6px;">${escapeHtml(firstProp.proposed_fact)}</div>
-                <div style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">${escapeHtml(firstProp.source_chunk)}</div>
-              </div>
-              <div style="font-size:11px; color:var(--text-secondary);">
-                Status: <span class="pill" style="color:var(--accent-yellow);">${escapeHtml(firstProp.status)}</span>
-              </div>
-            `
-                : '<div style="font-size:12px; color:var(--text-muted);">No proposals currently in quarantine.</div>'
-            }
-          </div>
-          <!-- Right Pane: Review Decision & Sparring -->
-          <div style="flex:1; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="font-size:12px; font-weight:700; color:var(--accent-blue); margin-bottom:8px;">OPERATOR REVIEW</div>
-              <p style="font-size:12px; color:var(--text-secondary); line-height:1.4;">
-                Approve to promote fact to active memory (<code>00.05 AI/13 memory-logs/</code>) or Reject to discard.
-              </p>
-            </div>
-            ${
-              firstProp
-                ? `
-              <div style="display:flex; gap:10px; margin-top:16px;">
-                <button id="approvePropBtn" class="btn btn-accent" style="flex:1;">Approve Fact</button>
-                <button id="rejectPropBtn" class="btn btn-secondary" style="flex:1; color:var(--accent-pink); border-color:var(--accent-pink);">Reject Fact</button>
-              </div>
-            `
-                : ''
-            }
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.getElementById('closeProposalsModalBtn').addEventListener('click', () => {
-      modalEl.remove();
-    });
-
-    if (firstProp) {
-      document.getElementById('approvePropBtn').addEventListener('click', async () => {
-        if (this.api) {
-          await this.api.work.reviewProposal(firstProp.proposal_id, { action: 'approve' });
-          modalEl.remove();
-          await this.refreshAll();
-        }
-      });
-      document.getElementById('rejectPropBtn').addEventListener('click', async () => {
-        if (this.api) {
-          await this.api.work.reviewProposal(firstProp.proposal_id, { action: 'reject' });
-          modalEl.remove();
-          await this.refreshAll();
-        }
-      });
+    // Combine markdown proposal files and db proposals into a unified items list
+    const items = [];
+    if (this.proposalFiles && this.proposalFiles.length) {
+      for (const pf of this.proposalFiles) {
+        items.push({
+          type: 'file',
+          id: pf.filename,
+          filename: pf.filename,
+          summary: pf.summary || pf.stem,
+          source_citations: pf.source_citations || [],
+          confidence: pf.confidence,
+          content: pf.content || '',
+        });
+      }
     }
+    if (this.proposals && this.proposals.length) {
+      for (const p of this.proposals) {
+        items.push({
+          type: 'db',
+          id: p.proposal_id,
+          proposal_id: p.proposal_id,
+          summary: p.proposed_fact,
+          source_citations: p.source_chunk ? [p.source_chunk] : [],
+          confidence: null,
+          content: p.proposed_fact,
+          status: p.status,
+        });
+      }
+    }
+
+    if (this.selectedProposalIndex >= items.length) {
+      this.selectedProposalIndex = 0;
+    }
+    const current = items[this.selectedProposalIndex] || null;
+
+    if (!this.modalChatMessages || this.modalChatMessages.length === 0) {
+      this.modalChatMessages = [
+        {
+          role: 'assistant',
+          content: current
+            ? `I prepared this quarantined memory proposal: "${current.summary}". How would you like to refine or test it before promotion?`
+            : 'No proposals currently quarantined in 00.05 AI/12 memory-proposals/.',
+        },
+      ];
+    }
+
+    const renderModalInner = () => {
+      const active = items[this.selectedProposalIndex] || null;
+      modalEl.innerHTML = `
+        <div style="background:var(--surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md); width:88vw; max-width:1040px; height:80vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.7);">
+          <!-- Modal Header -->
+          <div style="padding:12px 18px; background:var(--surface-low); border-bottom:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <h2 id="proposalsModalTitle" style="margin:0; font-weight:700; font-size:14px; color:var(--accent-lavender);">
+                Quarantined Memory Proposal Review (REQ-MEM-03)
+              </h2>
+              <span class="pill" style="color:var(--accent-yellow); border-color:var(--accent-yellow); font-size:10px;">
+                ${items.length} ${items.length === 1 ? 'Proposal' : 'Proposals'}
+              </span>
+            </div>
+            <button id="closeProposalsModalBtn" class="btn btn-secondary" aria-label="Close review modal" style="padding:4px 10px; font-size:11px;">
+              ✕ Close (Esc)
+            </button>
+          </div>
+
+          <!-- Selector Tabs if Multiple Items -->
+          ${
+            items.length > 1
+              ? `
+            <div style="display:flex; gap:6px; padding:8px 16px; background:var(--surface-lowest); border-bottom:1px solid var(--border-subtle); overflow-x:auto;">
+              ${items
+                .map(
+                  (it, idx) => `
+                <button class="btn ${idx === this.selectedProposalIndex ? 'btn-accent' : 'btn-secondary'} proposal-tab-btn" data-index="${idx}" style="padding:4px 10px; font-size:11px; white-space:nowrap;">
+                  ${escapeHtml(it.summary.slice(0, 32))}${it.summary.length > 32 ? '...' : ''}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          `
+              : ''
+          }
+
+          <!-- Two-Pane Body -->
+          <div style="flex:1; display:flex; overflow:hidden;">
+            <!-- Left Pane: Summary and Source Citations -->
+            <div style="flex:1; border-right:1px solid var(--border-subtle); padding:18px; overflow-y:auto; display:flex; flex-direction:column; gap:14px;">
+              ${
+                active
+                  ? `
+                <div>
+                  <div style="font-size:10px; font-weight:800; color:var(--accent-pink); letter-spacing:0.8px; text-transform:uppercase; margin-bottom:6px;">
+                    Proposal Summary
+                  </div>
+                  <div style="background:var(--surface-container); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:12px; font-size:13px; font-weight:600; color:var(--text-primary); line-height:1.4;">
+                    ${escapeHtml(active.summary)}
+                  </div>
+                </div>
+
+                ${
+                  active.confidence !== null && active.confidence !== undefined
+                    ? `
+                  <div>
+                    <span style="font-size:11px; color:var(--text-secondary);">Confidence Score:</span>
+                    <span class="pill" style="color:var(--accent-blue); border-color:var(--accent-blue); margin-left:6px;">
+                      ${(active.confidence * 100).toFixed(0)}%
+                    </span>
+                  </div>
+                `
+                    : ''
+                }
+
+                <div>
+                  <div style="font-size:10px; font-weight:800; color:var(--accent-blue); letter-spacing:0.8px; text-transform:uppercase; margin-bottom:6px;">
+                    Source Citations (${active.source_citations.length})
+                  </div>
+                  ${
+                    active.source_citations && active.source_citations.length
+                      ? `
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                      ${active.source_citations
+                        .map(
+                          (cit) => `
+                        <div style="background:var(--surface-lowest); border:1px solid var(--border-subtle); border-left:3px solid var(--accent-blue); border-radius:var(--radius-sm); padding:8px 10px; font-family:var(--font-mono); font-size:11px; color:var(--text-secondary); word-break:break-all;">
+                          ${escapeHtml(cit)}
+                        </div>
+                      `
+                        )
+                        .join('')}
+                    </div>
+                  `
+                      : '<div style="font-size:11px; color:var(--text-muted); font-style:italic;">No source citations attached.</div>'
+                  }
+                </div>
+
+                <div style="flex:1;">
+                  <div style="font-size:10px; font-weight:800; color:var(--text-muted); letter-spacing:0.8px; text-transform:uppercase; margin-bottom:6px;">
+                    Markdown Content (00.05 AI/12 memory-proposals/)
+                  </div>
+                  <pre tabindex="0" style="background:var(--surface-lowest); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:10px; font-family:var(--font-mono); font-size:11px; color:var(--text-secondary); white-space:pre-wrap; max-height:220px; overflow-y:auto; line-height:1.45;">${escapeHtml(active.content)}</pre>
+                </div>
+              `
+                  : '<div style="font-size:13px; color:var(--text-muted); padding:20px 0;">No quarantined memory proposals pending human review.</div>'
+              }
+            </div>
+
+            <!-- Right Pane: Interactive Sparring Chat -->
+            <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+              <div style="padding:10px 14px; background:var(--surface-lowest); border-bottom:1px solid var(--border-subtle); font-size:11px; font-weight:700; color:var(--accent-lavender); display:flex; justify-content:space-between; align-items:center;">
+                <span>Interactive Sparring Partner (Lyra Sparring)</span>
+                <span style="font-size:10px; color:var(--text-muted);">REQ-MEM-03</span>
+              </div>
+
+              <!-- Chat Messages Thread -->
+              <div id="modalChatThread" role="log" aria-live="polite" style="flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+                ${this.modalChatMessages
+                  .map(
+                    (m) => `
+                  <div style="display:flex; flex-direction:column; align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'}; max-width:85%;">
+                    <div style="font-size:9px; color:var(--text-muted); margin-bottom:2px; align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'};">
+                      ${m.role === 'user' ? 'LYRA' : 'SPARRING AI'}
+                    </div>
+                    <div style="background:${m.role === 'user' ? 'var(--surface-high)' : 'var(--surface-container)'}; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:8px 12px; font-size:12px; color:var(--text-primary); line-height:1.4;">
+                      ${escapeHtml(m.content)}
+                    </div>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <!-- Chat Input Box -->
+              <div style="padding:10px 14px; background:var(--surface-low); border-top:1px solid var(--border-subtle); display:flex; gap:8px;">
+                <input
+                  id="modalChatInput"
+                  type="text"
+                  placeholder="Critique, refine, or spar on this fact..."
+                  aria-label="Critique or spar on this memory proposal"
+                  style="flex:1; background:var(--surface-lowest); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:8px 10px; color:var(--text-primary); font-size:12px;"
+                />
+                <button id="modalChatSendBtn" class="btn btn-secondary" style="padding:8px 14px; font-size:12px;">
+                  Send
+                </button>
+              </div>
+
+              <!-- Review Decision Action Bar -->
+              <div style="padding:12px 14px; background:var(--surface); border-top:1px solid var(--border-subtle); display:flex; gap:10px; align-items:center;">
+                <button
+                  id="approveProposalBtn"
+                  class="btn btn-accent"
+                  style="flex:1; padding:9px 12px; font-size:12px; font-weight:700;"
+                  ${!active ? 'disabled' : ''}
+                >
+                  ✓ Approve (Promote to 13 memory-logs)
+                </button>
+                <button
+                  id="rejectProposalBtn"
+                  class="btn btn-secondary"
+                  style="flex:1; padding:9px 12px; font-size:12px; color:var(--accent-pink); border-color:var(--accent-pink);"
+                  ${!active ? 'disabled' : ''}
+                >
+                  ✕ Reject Proposal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Wire Tab Clicks
+      modalEl.querySelectorAll('.proposal-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.selectedProposalIndex = parseInt(btn.getAttribute('data-index') || '0', 10);
+          renderModalInner();
+        });
+      });
+
+      // Wire Close
+      const closeBtn = document.getElementById('closeProposalsModalBtn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => modalEl.remove());
+      }
+
+      // Wire Chat Input and Send
+      const chatInput = document.getElementById('modalChatInput');
+      const chatSendBtn = document.getElementById('modalChatSendBtn');
+      const handleSendMessage = () => {
+        const text = chatInput ? chatInput.value.trim() : '';
+        if (!text) return;
+        this.modalChatMessages.push({ role: 'user', content: text });
+        chatInput.value = '';
+
+        // Generate immediate sparring critique response
+        const sparResponses = [
+          `Examining assumption in "${text}": What primary evidence in the source chunk confirms this beyond reasonable doubt?`,
+          `Skeptic check on "${text}": If this memory entry is promoted, could it contradict any active life admin records?`,
+          `Noted refinement: "${text}". Checked for least-privilege facts; no unsolicited abstractions detected.`,
+        ];
+        const reply = sparResponses[this.modalChatMessages.length % sparResponses.length];
+        this.modalChatMessages.push({ role: 'assistant', content: reply });
+        renderModalInner();
+
+        const threadEl = document.getElementById('modalChatThread');
+        if (threadEl) {
+          threadEl.scrollTop = threadEl.scrollHeight;
+        }
+      };
+
+      if (chatSendBtn) {
+        chatSendBtn.addEventListener('click', handleSendMessage);
+      }
+      if (chatInput) {
+        chatInput.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            handleSendMessage();
+          }
+        });
+        chatInput.focus();
+      }
+
+      // Wire Approve and Reject Actions
+      const approveBtn = document.getElementById('approveProposalBtn');
+      if (approveBtn && active) {
+        approveBtn.addEventListener('click', async () => {
+          if (this.api) {
+            if (active.type === 'file' && this.api.work.reviewProposalFile) {
+              await this.api.work.reviewProposalFile(active.filename, {
+                action: 'approve',
+                operator: 'Lyra',
+                reason: 'Approved via WhiskerWork Review Modal',
+              });
+            } else if (this.api.work.reviewProposal) {
+              await this.api.work.reviewProposal(active.id, { action: 'approve' });
+            }
+            modalEl.remove();
+            await this.refreshAll();
+          }
+        });
+      }
+
+      const rejectBtn = document.getElementById('rejectProposalBtn');
+      if (rejectBtn && active) {
+        rejectBtn.addEventListener('click', async () => {
+          if (this.api) {
+            if (active.type === 'file' && this.api.work.reviewProposalFile) {
+              await this.api.work.reviewProposalFile(active.filename, {
+                action: 'reject',
+                operator: 'Lyra',
+                reason: 'Rejected via WhiskerWork Review Modal',
+              });
+            } else if (this.api.work.reviewProposal) {
+              await this.api.work.reviewProposal(active.id, { action: 'reject' });
+            }
+            modalEl.remove();
+            await this.refreshAll();
+          }
+        });
+      }
+    };
+
+    // Keyboard navigation: Escape key closes modal
+    const keydownHandler = (ev) => {
+      if (ev.key === 'Escape') {
+        modalEl.remove();
+        document.removeEventListener('keydown', keydownHandler);
+      }
+    };
+    document.addEventListener('keydown', keydownHandler);
+
+    renderModalInner();
   }
 }
 

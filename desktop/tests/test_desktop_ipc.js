@@ -64,6 +64,30 @@ test('ApiBridgeClient routes requests to mock FastAPI server correctly', async (
         res.end(JSON.stringify([{ review_id: 'rev-01', repo_name: 'test-repo', status: 'pending' }]));
       } else if (req.url === '/api/v1/work/client-reviews/rev-01/action' && req.method === 'POST') {
         res.end(JSON.stringify({ review_id: 'rev-01', status: 'resolved', last_action: 'extend' }));
+      } else if (req.url === '/api/v1/proposals' && req.method === 'GET') {
+        res.end(JSON.stringify([{
+          filename: 'prop-001.md',
+          stem: 'prop-001',
+          content: '---\nsummary: Test Memory\nsources:\n  - 00.05/doc.md\nconfidence: 0.9\n---\nTest fact body',
+          summary: 'Test Memory',
+          source_citations: ['00.05/doc.md'],
+          confidence: 0.9,
+        }]));
+      } else if (req.url === '/api/v1/proposals/prop-001.md' && req.method === 'GET') {
+        res.end(JSON.stringify({
+          filename: 'prop-001.md',
+          stem: 'prop-001',
+          content: 'Test fact body',
+          summary: 'Test Memory',
+          source_citations: ['00.05/doc.md'],
+          confidence: 0.9,
+        }));
+      } else if (req.url === '/api/v1/proposals/prop-001.md/review' && req.method === 'POST') {
+        res.end(JSON.stringify({
+          filename: 'prop-001.md',
+          action: 'approve',
+          destination: '13 memory-logs/prop-001.md',
+        }));
       } else {
         res.end(JSON.stringify({ status: 'ok' }));
       }
@@ -90,6 +114,24 @@ test('ApiBridgeClient routes requests to mock FastAPI server correctly', async (
     const actionResult = await client.actionClientReview('rev-01', { action: 'extend', operator: 'Lyra' });
     assert.equal(actionResult.status, 'resolved');
     assert.equal(actionResult.last_action, 'extend');
+
+    // Test REQ-MEM-03 proposal files endpoints
+    const proposalFiles = await client.listProposalFiles();
+    assert.equal(proposalFiles.length, 1);
+    assert.equal(proposalFiles[0].filename, 'prop-001.md');
+    assert.equal(proposalFiles[0].summary, 'Test Memory');
+    assert.equal(proposalFiles[0].confidence, 0.9);
+
+    const singleProposal = await client.getProposalFile('prop-001.md');
+    assert.equal(singleProposal.filename, 'prop-001.md');
+
+    const reviewRes = await client.reviewProposalFile('prop-001.md', {
+      action: 'approve',
+      operator: 'Lyra',
+      reason: 'Approved via test',
+    });
+    assert.equal(reviewRes.action, 'approve');
+    assert.equal(reviewRes.destination, '13 memory-logs/prop-001.md');
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
@@ -118,6 +160,9 @@ test('registerApiIpc registers all required IPC channels', () => {
     'whisker:api:work:bubbled:resolve',
     'whisker:api:work:proposals:list',
     'whisker:api:work:proposals:review',
+    'whisker:api:proposals:files:list',
+    'whisker:api:proposals:files:get',
+    'whisker:api:proposals:files:review',
     'whisker:api:work:client-reviews:list',
     'whisker:api:work:client-reviews:action',
     'whisker:api:backup:throttle:get',

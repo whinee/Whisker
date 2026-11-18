@@ -8,6 +8,7 @@ from .models import (
     VALID_KANBAN_STATUSES,
     VALID_PROPOSAL_STATUSES,
     AppealThoughtCreate,
+    BubbledOption,
     BubbledQuery,
     BubbledQueryCreate,
     BubbledQueryResolve,
@@ -24,6 +25,8 @@ from .models import (
     MemoryProposal,
     MemoryProposalCreate,
     MemoryProposalReview,
+    ProposalFileItem,
+    ProposalFileReviewRequest,
     TaskNode,
 )
 
@@ -33,6 +36,7 @@ __all__ = [
     "VALID_KANBAN_STATUSES",
     "VALID_PROPOSAL_STATUSES",
     "AppealThoughtCreate",
+    "BubbledOption",
     "BubbledQuery",
     "BubbledQueryCreate",
     "BubbledQueryResolve",
@@ -50,6 +54,8 @@ __all__ = [
     "MemoryProposal",
     "MemoryProposalCreate",
     "MemoryProposalReview",
+    "ProposalFileItem",
+    "ProposalFileReviewRequest",
     "TaskNode",
     "app",
     "create_app",

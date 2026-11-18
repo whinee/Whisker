@@ -150,6 +150,23 @@ class ApiBridgeClient {
     });
   }
 
+  // --- Quarantined Markdown Proposal Files (REQ-MEM-03) ---
+
+  async listProposalFiles() {
+    return await this.request('/api/v1/proposals');
+  }
+
+  async getProposalFile(filename) {
+    return await this.request(`/api/v1/proposals/${encodeURIComponent(filename)}`);
+  }
+
+  async reviewProposalFile(filename, payload) {
+    return await this.request(`/api/v1/proposals/${encodeURIComponent(filename)}/review`, {
+      method: 'POST',
+      body: payload,
+    });
+  }
+
   // --- 6-Month Client Review Endpoints (Purge Gate) ---
 
   async listClientReviews(statusFilter = null) {
@@ -217,6 +234,9 @@ function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
   ipcMain.handle('whisker:api:work:proposals:list', (_, statusFilter) => client.listProposals(statusFilter));
   ipcMain.handle('whisker:api:work:proposals:create', (_, payload) => client.createProposal(payload));
   ipcMain.handle('whisker:api:work:proposals:review', (_, proposalId, payload) => client.reviewProposal(proposalId, payload));
+  ipcMain.handle('whisker:api:proposals:files:list', () => client.listProposalFiles());
+  ipcMain.handle('whisker:api:proposals:files:get', (_, filename) => client.getProposalFile(filename));
+  ipcMain.handle('whisker:api:proposals:files:review', (_, filename, payload) => client.reviewProposalFile(filename, payload));
 
   // 6-Month Client Review Cards IPC
   ipcMain.handle('whisker:api:work:client-reviews:list', (_, statusFilter) => client.listClientReviews(statusFilter));

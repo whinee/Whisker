@@ -13,6 +13,7 @@ from typing import Any, Self
 
 from ..db import sqlite_url, upgrade_head
 from .models import (
+    BubbledOption,
     BubbledQuery,
     ChatMessage,
     ChatSession,
@@ -340,8 +341,8 @@ class Database:
         with self._lock, self._conn:
             self._conn.execute(
                 """
-                INSERT INTO bubbled_queries (query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO bubbled_queries (query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     query.query_id,
@@ -351,6 +352,7 @@ class Database:
                     query.resolved_at.isoformat() if query.resolved_at else None,
                     json.dumps(query.appeal_thoughts),
                     query.resolution,
+                    json.dumps([opt.model_dump() for opt in query.options]),
                 ),
             )
         return query
@@ -358,7 +360,7 @@ class Database:
     def get_bubbled_query(self, query_id: str) -> BubbledQuery | None:
         with self._lock:
             cursor = self._conn.execute(
-                "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution FROM bubbled_queries WHERE query_id = ?",
+                "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json FROM bubbled_queries WHERE query_id = ?",
                 (query_id,),
             )
             row = cursor.fetchone()
@@ -374,18 +376,19 @@ class Database:
             else None,
             appeal_thoughts=json.loads(row["appeal_thoughts"]),
             resolution=row["resolution"],
+            options=[BubbledOption(**o) for o in json.loads(row["options_json"])],
         )
 
     def list_bubbled_queries(self, status: str | None = None) -> list[BubbledQuery]:
         with self._lock:
             if status is not None and status != "all":
                 cursor = self._conn.execute(
-                    "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution FROM bubbled_queries WHERE status = ? ORDER BY created_at DESC",
+                    "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json FROM bubbled_queries WHERE status = ? ORDER BY created_at DESC",
                     (status,),
                 )
             else:
                 cursor = self._conn.execute(
-                    "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution FROM bubbled_queries ORDER BY created_at DESC"
+                    "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json FROM bubbled_queries ORDER BY created_at DESC"
                 )
             rows = cursor.fetchall()
         return [
@@ -399,6 +402,7 @@ class Database:
                 else None,
                 appeal_thoughts=json.loads(r["appeal_thoughts"]),
                 resolution=r["resolution"],
+                options=[BubbledOption(**o) for o in json.loads(r["options_json"])],
             )
             for r in rows
         ]

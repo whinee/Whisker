@@ -633,3 +633,151 @@ def test_client_review_card_endpoints_and_purging_gate(client: TestClient, purge
     assert confirmed_purge.json()["status"] == "resolved"
     assert confirmed_purge.json()["last_action"] == "purge"
 
+
+def test_quarantined_markdown_proposals_listing_and_review(
+    temp_db_path: Path, tmp_path: Path
+) -> None:
+    ai_root = tmp_path / "00.05 AI"
+    proposals_dir = ai_root / "12 memory-proposals"
+    logs_dir = ai_root / "13 memory-logs"
+    proposals_dir.mkdir(parents=True)
+
+    # Seed two markdown proposal files
+    p1 = proposals_dir / "2026-11-18_test-fact.md"
+    p1.write_text(
+        "---\n"
+        "summary: Test Memory Fact\n"
+        "sources:\n"
+        "  - 41 Software Projects/41.42 Whisker/MASTER-SPEC.md\n"
+        "confidence: 0.92\n"
+        "---\n"
+        "# Test Fact Heading\n"
+        "Whisker quarantined proposals test line.\n",
+        encoding="utf-8",
+    )
+
+    p2 = proposals_dir / "2026-11-18_discard-fact.md"
+    p2.write_text(
+        "---\n"
+        "summary: Erroneous Fact to Discard\n"
+        "sources:\n"
+        "  - 10 Life Admin/notes.md\n"
+        "---\n"
+        "Erroneous observation to reject.\n",
+        encoding="utf-8",
+    )
+
+    app = create_app(temp_db_path, api_key=TEST_API_KEY, ai_root=ai_root)
+    client = TestClient(app, headers={"Authorization": f"Bearer {TEST_API_KEY}"})
+
+    # 1. Listing
+    res = client.get("/api/v1/proposals")
+    assert res.status_code == 200
+    items = res.json()
+    assert len(items) == 2
+    filenames = {it["filename"] for it in items}
+    assert filenames == {"2026-11-18_test-fact.md", "2026-11-18_discard-fact.md"}
+
+    p1_item = next(it for it in items if it["filename"] == "2026-11-18_test-fact.md")
+    assert p1_item["summary"] == "Test Memory Fact"
+    assert p1_item["confidence"] == 0.92
+    assert "MASTER-SPEC.md" in p1_item["source_citations"][0]
+
+    # 2. Approve moves file to 13 memory-logs/ and writes audit line
+    approve_res = client.post(
+        f"/api/v1/proposals/{p1.name}/review",
+        json={"action": "approve", "operator": "Lyra", "reason": "Verified against spec"},
+    )
+    assert approve_res.status_code == 200
+    assert approve_res.json()["action"] == "approve"
+    assert approve_res.json()["destination"] == f"13 memory-logs/{p1.name}"
+
+    assert not p1.exists()
+    promoted = logs_dir / p1.name
+    assert promoted.is_file()
+    assert "Test Fact Heading" in promoted.read_text(encoding="utf-8")
+
+    audit_file = logs_dir / "proposal-audit.jsonl"
+    assert audit_file.is_file()
+    audit_lines = audit_file.read_text(encoding="utf-8").strip().splitlines()
+    assert len(audit_lines) == 1
+    assert "2026-11-18_test-fact.md" in audit_lines[0]
+    assert "approve" in audit_lines[0]
+
+    # 3. Reject moves file to 12 memory-proposals/rejected/ and appends audit line
+    reject_res = client.post(
+        f"/api/v1/proposals/{p2.name}/review",
+        json={"action": "reject", "operator": "Lyra", "reason": "Erroneous observation"},
+    )
+    assert reject_res.status_code == 200
+    assert not p2.exists()
+    rejected_file = proposals_dir / "rejected" / p2.name
+    assert rejected_file.is_file()
+
+    audit_lines_after = audit_file.read_text(encoding="utf-8").strip().splitlines()
+    assert len(audit_lines_after) == 2
+    assert "reject" in audit_lines_after[1]
+
+    # 4. Listing now empty
+    empty_res = client.get("/api/v1/proposals")
+    assert empty_res.status_code == 200
+    assert len(empty_res.json()) == 0
+
+
+def test_bubbled_escalation_options_validation_and_resolution(
+    temp_db_path: Path, client: TestClient
+) -> None:
+    # Invalid: fewer than 2 options
+    bad_options = [{"label": "Option A", "recommended": True}]
+    res_bad = client.post(
+        "/api/v1/work/bubbled",
+        json={"root_problem": "Ambiguity test", "options": bad_options},
+    )
+    assert res_bad.status_code in {400, 422}
+
+    # Invalid: no recommended default
+    bad_rec = [
+        {"label": "Option A", "recommended": False},
+        {"label": "Option B", "recommended": False},
+    ]
+    res_bad_rec = client.post(
+        "/api/v1/work/bubbled",
+        json={"root_problem": "Ambiguity test", "options": bad_rec},
+    )
+    assert res_bad_rec.status_code in {400, 422}
+
+    # Valid: 3 options, exactly 1 recommended default
+    valid_options = [
+        {"label": "Promote as-is", "recommended": True},
+        {"label": "Request additional context", "recommended": False},
+        {"label": "Discard proposal", "recommended": False},
+    ]
+    create_res = client.post(
+        "/api/v1/work/bubbled",
+        json={
+            "root_problem": "Ambiguity > 25% on memory mutation",
+            "options": valid_options,
+        },
+    )
+    assert create_res.status_code == 201
+    card = create_res.json()
+    assert len(card["options"]) == 3
+    assert card["options"][0]["recommended"] is True
+
+    # Check persistence and listing
+    list_res = client.get("/api/v1/work/bubbled?status_filter=pending")
+    assert list_res.status_code == 200
+    retrieved = next(q for q in list_res.json() if q["query_id"] == card["query_id"])
+    assert len(retrieved["options"]) == 3
+    assert retrieved["options"][0]["label"] == "Promote as-is"
+
+    # Resolve with single tap option
+    resolve_res = client.post(
+        f"/api/v1/work/bubbled/{card['query_id']}/resolve",
+        json={"resolution": "Selected option: Promote as-is", "status": "resolved"},
+    )
+    assert resolve_res.status_code == 200
+    assert resolve_res.json()["status"] == "resolved"
+    assert "Promote as-is" in resolve_res.json()["resolution"]
+
+

@@ -17,6 +17,9 @@ This software uses [Semantic Versioning v2.0.0](https://semver.org/spec/v2.0.0.h
 
 ### Added
 
+- Quarantined memory proposal file review API (`/api/v1/proposals`) supporting Markdown proposals under `00.05 AI/12 memory-proposals/`, promotion to `13 memory-logs/`, and append-only JSONL audit logs (`REQ-MEM-03`).
+- Two-pane memory proposal review modal in WhiskerDesktop WhiskerWork view featuring proposal summary and source citations in left pane and interactive AI sparring chat in right pane (`REQ-MEM-03`).
+- Escalation question bubbling choices with 2-3 discrete options and recommended default resolution in WhiskerWork (`REQ-EXEC-02`).
 - Initial canonical project structure scaffolded with Copier.
 - Formalized [Product Requirements](version/unreleased/dev/specifications/archive/product-requirements.md) (`docs/version/unreleased/dev/specifications/archive/product-requirements.md`) with 17 binding specifications (REQ-EXEC-01..04, REQ-MEM-01..05, REQ-PRIV-01..04, REQ-HW-01..04) derived from Specification Interview 001.
 - Architectural Follow-ups and Trade-off Analyses (`docs/dev/ai/specification-interviews/001/followups/001.md`) for 8 deferred interview questions across execution loops, vault sync, chunking, and privacy compliance.

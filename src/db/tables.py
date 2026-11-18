@@ -77,6 +77,7 @@ class BubbledQueryRow(SQLModel, table=True):
     resolved_at: str | None = None
     appeal_thoughts: str
     resolution: str | None = None
+    options_json: str = "[]"
 
 
 class MemoryProposalRow(SQLModel, table=True):
