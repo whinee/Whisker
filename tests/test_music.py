@@ -17,6 +17,7 @@ from whisker.music.downloader import (
     purge_file,
     purge_from_205,
     sync_to_205,
+    validate_track_id,
 )
 from whisker.music.easyeffects import EffectsSwitcher, OutputKind, classify_sink
 from whisker.music.player import PlayerCtl
@@ -115,6 +116,14 @@ def test_build_command_strips_intro_outro_and_embeds_flac(tmp_path: Path) -> Non
 def test_build_command_rejects_unsafe_track_id(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         build_download_command("https://example.invalid/w", tmp_path, "../etc")
+
+
+def test_validate_track_id_rejects_mpris_path_and_slash() -> None:
+    with pytest.raises(ValueError):
+        validate_track_id("/org/mpris/MediaPlayer2/Track/1")
+    with pytest.raises(ValueError):
+        validate_track_id("/a/b")
+    validate_track_id("yt_abc-123")
 
 
 def test_download_track_returns_path_on_success(tmp_path: Path) -> None:
@@ -474,3 +483,18 @@ def test_get_effects_switcher_defaults() -> None:
     assert switcher.toggle() is OutputKind.SPEAKERS
     assert ["easyeffects", "-l", "Speaker-Preset"] in calls
 
+
+def test_default_runner_gives_yt_dlp_longer_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    from whisker.music import downloader
+
+    seen: dict[str, float] = {}
+
+    def fake_run(argv: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        seen[argv[0]] = float(kwargs["timeout"])  # type: ignore[arg-type]
+        return _done()
+
+    monkeypatch.setattr(downloader.subprocess, "run", fake_run)
+    downloader.default_runner(["yt-dlp", "--version"])
+    downloader.default_runner(["ssh", "host", "true"])
+    assert seen["yt-dlp"] >= 600.0
+    assert seen["ssh"] == 15.0

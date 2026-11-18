@@ -17,17 +17,23 @@ AUDIO_FORMAT = "flac"
 TARGET_205_HOST = "tapas-aoi-neko.local"
 TARGET_205_PATH = "/storage/emulated/0/systems/Music"
 
-SAFE_TRACK_ID_RE = re.compile(r"^(?!.*\.\.)[a-zA-Z0-9_\-\.:/]+$")
+SAFE_TRACK_ID_RE = re.compile(r"^(?!.*\.\.)[a-zA-Z0-9_\-\.:]+$")
 
 
 def validate_track_id(track_id: str) -> None:
-    """Validate track identifier. Accepts alphanumeric IDs, hyphens, colons, slashes, dots without traversal."""
+    """Validate track identifier. One path component: alphanumerics, hyphens, colons, dots, no slashes or traversal."""
     if not track_id or not SAFE_TRACK_ID_RE.match(track_id):
         raise ValueError(f"unsafe track id: {track_id!r}")
 
 
-def default_runner(argv: list[str], timeout: float = 15.0) -> subprocess.CompletedProcess[str]:
-    """Run a command without a shell. Arguments are passed as a list with timeout guard."""
+YT_DLP_TIMEOUT_S = 600.0
+DEFAULT_TIMEOUT_S = 15.0
+
+
+def default_runner(argv: list[str], timeout: float | None = None) -> subprocess.CompletedProcess[str]:
+    """Run a command without a shell. yt-dlp gets a long timeout (FLAC + SponsorBlock); others stay at 15 s."""
+    if timeout is None:
+        timeout = YT_DLP_TIMEOUT_S if argv[0] == "yt-dlp" else DEFAULT_TIMEOUT_S
     try:
         return subprocess.run(argv, capture_output=True, text=True, check=False, timeout=timeout)
     except subprocess.TimeoutExpired:

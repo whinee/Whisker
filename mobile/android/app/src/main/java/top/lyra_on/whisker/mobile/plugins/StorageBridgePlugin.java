@@ -124,8 +124,22 @@ public class StorageBridgePlugin extends Plugin {
         }
 
         try (FileInputStream fis = new FileInputStream(file)) {
-            byte[] data = new byte[(int) file.length()];
-            fis.read(data);
+            long size = file.length();
+            if (size > Integer.MAX_VALUE - 8) {
+                call.reject("File too large to read into memory: " + path);
+                return;
+            }
+            byte[] data = new byte[(int) size];
+            int offset = 0;
+            while (offset < data.length) {
+                int n = fis.read(data, offset, data.length - offset);
+                if (n < 0) break;
+                offset += n;
+            }
+            if (offset != data.length) {
+                call.reject("Short read on file: " + path);
+                return;
+            }
 
             JSObject ret = new JSObject();
             if ("base64".equalsIgnoreCase(encoding)) {
