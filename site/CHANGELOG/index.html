@@ -1834,6 +1834,12 @@
 <li>WhiskerMobile SvelteKit 5 + Capacitor offline storage bridge, hibi editor, FLAC player, and offline SQLite WAL reconciliation (<code>MOB-03</code>, <code>8f74e7f</code>).</li>
 <li>6-month client review card scanner and database migration adding review card title (<code>CARD-01</code>, <code>02b4830</code>).</li>
 <li>Headless <code>whisker serve</code> API server launcher reading mode 600 key from <code>~/.config/whisker/api-key</code> (<code>baf44f6</code>).</li>
+<li>Clinical visit packet endpoints <code>POST /api/v1/clinical/visit-packet/generate</code> and <code>GET /api/v1/clinical/visit-packet/{visit_id}/pdf</code> that compile the psychiatrist packet with <code>latexmk -xelatex</code> and return the PDF (SPEC-SWEEP-01).</li>
+<li>Backup status endpoint <code>GET /api/v1/backup/status</code> reporting mode, governor action, user idle time, and load ratio (SPEC-SWEEP-01).</li>
+<li>Backup throttle <code>POST /api/v1/backup/throttle</code> alias for the existing <code>PUT</code> route (SPEC-SWEEP-01).</li>
+<li>Client review scan endpoints <code>POST /api/v1/backup/review-scan</code> and <code>POST /api/v1/work/client-reviews/scan</code> that create 6-month review cards from restic snapshots (SPEC-SWEEP-01).</li>
+<li>Desktop IPC handles and preload methods <code>generatePacketPdf</code>, <code>getBackupStatus</code>, and <code>triggerReviewScan</code> for the new routes (SPEC-SWEEP-01).</li>
+<li>Clinical routes return 503 instead of an AttributeError when the clinical service is not attached, and the core app now attaches the clinical service and maps <code>AntiGuiltViolationError</code> to HTTP 422 (SPEC-SWEEP-01).</li>
 <li>Quarantined memory proposal file review API (<code>/api/v1/proposals</code>) supporting Markdown proposals under <code>00.05 AI/12 memory-proposals/</code>, promotion to <code>13 memory-logs/</code>, and append-only JSONL audit logs (<code>REQ-MEM-03</code>).</li>
 <li>Two-pane memory proposal review modal in WhiskerDesktop WhiskerWork view featuring proposal summary and source citations in left pane and interactive AI sparring chat in right pane (<code>REQ-MEM-03</code>).</li>
 <li>Escalation question bubbling choices with 2-3 discrete options and recommended default resolution in WhiskerWork (<code>REQ-EXEC-02</code>).</li>

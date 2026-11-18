@@ -274,6 +274,44 @@ def test_packet_pdf_compiles(client: TestClient) -> None:
     assert resp.content.startswith(b"%PDF")
 
 
+def test_visit_packet_unknown_appointment_is_404(client: TestClient) -> None:
+    res = client.post("/api/v1/clinical/visit-packet/generate", json={"appointment_id": "missing"})
+    assert res.status_code == 404
+    assert client.get("/api/v1/clinical/visit-packet/missing/pdf").status_code == 404
+
+
+def test_visit_packet_pdf_get_requires_existing_card(client: TestClient) -> None:
+    now = datetime.now(UTC)
+    appt = client.post(
+        "/api/v1/clinical/appointments",
+        json={"visit_date": _iso(now + timedelta(days=4)), "clinician_name": "Placeholder Clinician"},
+    ).json()
+    assert client.get(f"/api/v1/clinical/visit-packet/{appt['appointment_id']}/pdf").status_code == 404
+
+
+def test_visit_packet_rejects_bad_paper_size(client: TestClient) -> None:
+    assert client.post(
+        "/api/v1/clinical/visit-packet/generate",
+        json={"appointment_id": "x", "paper_size": "a5"},
+    ).status_code == 422
+
+
+@pytest.mark.skipif(shutil.which("latexmk") is None or shutil.which("xelatex") is None, reason="needs latexmk and xelatex")
+def test_visit_packet_generate_and_fetch_pdf(client: TestClient) -> None:
+    now = datetime.now(UTC)
+    appt = client.post(
+        "/api/v1/clinical/appointments",
+        json={"visit_date": _iso(now + timedelta(days=4)), "clinician_name": "Placeholder Clinician"},
+    ).json()
+    appt_id = appt["appointment_id"]
+    generated = client.post("/api/v1/clinical/visit-packet/generate", json={"appointment_id": appt_id})
+    assert generated.status_code == 200
+    assert generated.content.startswith(b"%PDF")
+    fetched = client.get(f"/api/v1/clinical/visit-packet/{appt_id}/pdf")
+    assert fetched.status_code == 200
+    assert fetched.content.startswith(b"%PDF")
+
+
 def test_migration_creates_tables_without_raw_ddl(tmp_path: Path) -> None:
     db = ClinicalDatabase(tmp_path / "migrated.db")
     try:

@@ -1743,6 +1743,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#7-follow-up-phase-2-async-store-conversion-2026-11-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Follow-Up: Phase 2 Async Store Conversion (2026-11-18)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1912,6 +1923,14 @@
 <td style="text-align: left;"><code>SRC-010-30</code>, <code>SRC-010-31</code>, <code>SRC-010-34</code>, <code>Q4.26</code>, <code>Q4.27</code>, <code>Q4.30</code></td>
 <td style="text-align: left;"><code>done</code></td>
 <td style="text-align: left;"><code>src/finance/cooling_off.py</code>, <code>src/finance/receipt_scraper.py</code>, <code>src/finance/subscriptions.py</code>, <code>src/finance/db.py</code> (<code>2312ca3</code>, <code>d362ff7</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>spec-sweep-01</code></td>
+<td style="text-align: left;"><code>SPEC-SWEEP-01</code></td>
+<td style="text-align: left;">MASTER-SPEC Route Sweep: Visit Packet PDF, Backup Throttle POST and Status, Client Review Scan API, Desktop IPC Handles</td>
+<td style="text-align: left;"><code>MASTER-SPEC.md</code> Domains 1-6, <code>LIFE-02A</code>, <code>CARD-01</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/clinical/routes.py</code>, <code>src/core/app.py</code>, <code>desktop/src/main/api-bridge.js</code>, <code>desktop/src/preload/preload.js</code>, <code>tests/test_api_core.py</code>, <code>tests/test_clinical_api.py</code> (commit on <code>main</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-12-jobs-homework-cal</code></td>
@@ -3181,6 +3200,14 @@
 <li><strong>Verma Invariant Violation in Unstaged Edits:</strong></li>
 <li>Uncommitted edits in 6 Verma files re-wrapped lines to arbitrary widths, violating AGENTS.md Invariant 1 (Absolute No-Word-Wrapping).</li>
 </ol>
+<h2 id="7-follow-up-phase-2-async-store-conversion-2026-11-18">7. Follow-Up: Phase 2 Async Store Conversion (2026-11-18)<a class="headerlink" href="#7-follow-up-phase-2-async-store-conversion-2026-11-18" title="Permanent link">&para;</a></h2>
+<p>Phase 1 made <code>Database</code> and its FastAPI routes async (<code>create_async_engine</code>, <code>NullPool</code> for file SQLite). These stores still use the sync engine from <code>WHISKER_DATABASE_URL</code>:</p>
+<ul>
+<li><code>src/music/db.py</code> <code>PlayTracker</code>: about 109 call sites across <code>src/music/downloader.py</code>, <code>src/core/app.py</code>, and <code>tests/test_music.py</code>.</li>
+<li><code>src/whiskerledger/src/whiskerledger/storage.py</code> <code>LexicalStore</code>: used by the indexer, nightly embed, and retrieval.</li>
+<li><code>src/finance/cooling_off.py</code> <code>CoolingOffVault</code>: about 45 call sites, including the 403 anti-bypass guard in <code>src/core/app.py</code>.</li>
+</ul>
+<p>Work: convert each store to <code>async</code> with <code>build_async_engine</code> and <code>async_transaction</code>, update callers to <code>await</code>, and drop the sync <code>EngineManager</code> path once nothing uses it.</p>
 
 
 

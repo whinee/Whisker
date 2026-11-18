@@ -436,6 +436,58 @@ def test_backup_throttle_endpoints(client: TestClient, monkeypatch: pytest.Monke
     assert res_invalid.status_code == 422
 
 
+def test_backup_throttle_post_alias_and_status(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from whisker.backup import governor
+
+    monkeypatch.setenv("WHISKER_BACKUP_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(governor, "user_idle_ms", lambda: 500)
+    monkeypatch.setattr(governor, "load_ratio", lambda: 0.1)
+
+    res_post = client.post("/api/v1/backup/throttle", json={"mode": "pause"})
+    assert res_post.status_code == 200
+    assert res_post.json() == {"mode": "pause"}
+
+    status = client.get("/api/v1/backup/status")
+    assert status.status_code == 200
+    body = status.json()
+    assert body["mode"] == "pause"
+    assert body["action"] == "pause"
+    assert body["user_idle_ms"] == 500
+    assert body["load_ratio"] == pytest.approx(0.1)
+
+
+def test_client_review_scan_fails_closed_without_restic_config(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("WHISKER_RESTIC_REPO_BASE", raising=False)
+    monkeypatch.delenv("WHISKER_RESTIC_PASSWORD_FILE", raising=False)
+    res = client.post("/api/v1/backup/review-scan", json={"repo_names": ["client-a"]})
+    assert res.status_code == 503
+    res_work = client.post("/api/v1/work/client-reviews/scan", json={"repo_names": ["client-a"]})
+    assert res_work.status_code == 503
+
+
+def test_client_review_scan_creates_card_via_api(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    old = datetime.now(UTC) - timedelta(days=200)
+    monkeypatch.setenv("WHISKER_RESTIC_REPO_BASE", "sftp:example:/restic")
+    monkeypatch.setenv("WHISKER_RESTIC_PASSWORD_FILE", "/run/tmp/none")
+    core_app_module = sys.modules["whisker.core.app"]
+    monkeypatch.setattr(core_app_module, "restic_snapshot_times", lambda base, repo, pw: [old])
+
+    res = client.post("/api/v1/work/client-reviews/scan", json={"repo_names": ["client-a"]})
+    assert res.status_code == 200
+    assert res.json() == {"created": ["Review client repo client-a (6-month mark)"]}
+
+    cards = client.get("/api/v1/work/client-reviews").json()
+    assert [c["repo_name"] for c in cards] == ["client-a"]
+
+
 def test_client_review_create_cannot_start_resolved_or_pick_id(client: TestClient) -> None:
     base = {
         "repo_name": "client-create-guard",

@@ -62,6 +62,8 @@ contextBridge.exposeInMainWorld('whiskerDesktop', {
       getThrottle: () => ipcRenderer.invoke('whisker:api:backup:throttle:get'),
       setThrottle: (mode) => ipcRenderer.invoke('whisker:api:backup:throttle:set', mode),
       getToken: () => ipcRenderer.invoke('whisker:api:backup:throttle:token'),
+      getStatus: () => ipcRenderer.invoke('whisker:api:backup:status'),
+      triggerReviewScan: (repoNames) => ipcRenderer.invoke('whisker:api:backup:review-scan', repoNames),
     },
     clinical: {
       listMoods: (start, end) => ipcRenderer.invoke('whisker:api:clinical:moods:list', start, end),
@@ -81,6 +83,7 @@ contextBridge.exposeInMainWorld('whiskerDesktop', {
       redactReviewCardField: (cardId, fieldId, payload) => ipcRenderer.invoke('whisker:api:clinical:review-cards:redact-field', cardId, fieldId, payload),
       annotateReviewCard: (cardId, payload) => ipcRenderer.invoke('whisker:api:clinical:review-cards:annotate', cardId, payload),
       generatePacketLatex: (cardId, paperSize) => ipcRenderer.invoke('whisker:api:clinical:review-cards:packet-latex', cardId, paperSize),
+      generatePacketPdf: (cardId, paperSize) => ipcRenderer.invoke('whisker:api:clinical:review-cards:packet-pdf', cardId, paperSize),
     },
   },
   getQueryParams: () => {

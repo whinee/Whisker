@@ -131,8 +131,12 @@ class AnnotationIn(BaseModel):
     annotations: str = ""
 
 
-def _service(request: Request):  # type: ignore[no-untyped-def]
-    return request.app.state.clinical_service
+def _service(request: Request) -> ClinicalService:
+    """Return the attached clinical service. Fails closed with 503 when the app never attached one."""
+    service: ClinicalService | None = getattr(request.app.state, "clinical_service", None)
+    if service is None:
+        raise HTTPException(status_code=503, detail="Clinical service not configured")
+    return service
 
 
 def _not_found(what: str) -> HTTPException:
@@ -493,13 +497,8 @@ def packet_latex(
     return PlainTextResponse(tex, media_type="application/x-tex")
 
 
-@router.post("/review-cards/{card_id}/packet/pdf")
-def packet_pdf(
-    card_id: str,
-    request: Request,
-    user_id: CurrentUser,
-    paper_size: Literal["a4", "letter"] = "a4",
-) -> FileResponse:
+def _compiled_pdf(request: Request, card_id: str, paper_size: str, user_id: str) -> FileResponse:
+    """Build the packet source, compile it headless with latexmk -xelatex, and return the PDF."""
     tex = _build_tex(request, card_id, paper_size, user_id)
     out_dir = Path(tempfile.mkdtemp(prefix="pebble-packet-"))
     try:
@@ -509,3 +508,47 @@ def packet_pdf(
     except RuntimeError as exc:
         raise HTTPException(status_code=500, detail="latexmk -xelatex failed; see server log") from exc
     return FileResponse(pdf, media_type="application/pdf", filename=pdf.name)
+
+
+@router.post("/review-cards/{card_id}/packet/pdf")
+def packet_pdf(
+    card_id: str,
+    request: Request,
+    user_id: CurrentUser,
+    paper_size: Literal["a4", "letter"] = "a4",
+) -> FileResponse:
+    return _compiled_pdf(request, card_id, paper_size, user_id)
+
+
+class VisitPacketIn(BaseModel):
+    appointment_id: str = Field(min_length=1)
+    paper_size: Literal["a4", "letter"] = "a4"
+    lookback_days: int = Field(default=PACKET_LOOKBACK_DAYS, ge=1, le=365)
+
+
+@router.post("/visit-packet/generate")
+def generate_visit_packet(payload: VisitPacketIn, request: Request, user_id: CurrentUser) -> FileResponse:
+    """Create the pre-visit review card if none exists for the appointment, then return its PDF packet."""
+    service = _service(request)
+    if service.db.get_appointment(payload.appointment_id, user_id=user_id) is None:
+        raise _not_found("Appointment")
+    card = service.db.get_review_card_for_appointment(payload.appointment_id, user_id=user_id)
+    if card is None:
+        card = service.generate_pre_visit_review_card(
+            appointment_id=payload.appointment_id, lookback_days=payload.lookback_days, user_id=user_id
+        )
+    return _compiled_pdf(request, card.card_id, payload.paper_size, user_id)
+
+
+@router.get("/visit-packet/{visit_id}/pdf")
+def get_visit_packet_pdf(
+    visit_id: str,
+    request: Request,
+    user_id: CurrentUser,
+    paper_size: Literal["a4", "letter"] = "a4",
+) -> FileResponse:
+    """Return the PDF packet for the existing review card of an appointment (``visit_id``)."""
+    card = _service(request).db.get_review_card_for_appointment(visit_id, user_id=user_id)
+    if card is None:
+        raise _not_found("Review card for visit")
+    return _compiled_pdf(request, card.card_id, paper_size, user_id)

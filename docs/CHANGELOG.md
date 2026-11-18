@@ -28,6 +28,12 @@ This software uses [Semantic Versioning v2.0.0](https://semver.org/spec/v2.0.0.h
 - WhiskerMobile SvelteKit 5 + Capacitor offline storage bridge, hibi editor, FLAC player, and offline SQLite WAL reconciliation (`MOB-03`, `8f74e7f`).
 - 6-month client review card scanner and database migration adding review card title (`CARD-01`, `02b4830`).
 - Headless `whisker serve` API server launcher reading mode 600 key from `~/.config/whisker/api-key` (`baf44f6`).
+- Clinical visit packet endpoints `POST /api/v1/clinical/visit-packet/generate` and `GET /api/v1/clinical/visit-packet/{visit_id}/pdf` that compile the psychiatrist packet with `latexmk -xelatex` and return the PDF (SPEC-SWEEP-01).
+- Backup status endpoint `GET /api/v1/backup/status` reporting mode, governor action, user idle time, and load ratio (SPEC-SWEEP-01).
+- Backup throttle `POST /api/v1/backup/throttle` alias for the existing `PUT` route (SPEC-SWEEP-01).
+- Client review scan endpoints `POST /api/v1/backup/review-scan` and `POST /api/v1/work/client-reviews/scan` that create 6-month review cards from restic snapshots (SPEC-SWEEP-01).
+- Desktop IPC handles and preload methods `generatePacketPdf`, `getBackupStatus`, and `triggerReviewScan` for the new routes (SPEC-SWEEP-01).
+- Clinical routes return 503 instead of an AttributeError when the clinical service is not attached, and the core app now attaches the clinical service and maps `AntiGuiltViolationError` to HTTP 422 (SPEC-SWEEP-01).
 - Quarantined memory proposal file review API (`/api/v1/proposals`) supporting Markdown proposals under `00.05 AI/12 memory-proposals/`, promotion to `13 memory-logs/`, and append-only JSONL audit logs (`REQ-MEM-03`).
 - Two-pane memory proposal review modal in WhiskerDesktop WhiskerWork view featuring proposal summary and source citations in left pane and interactive AI sparring chat in right pane (`REQ-MEM-03`).
 - Escalation question bubbling choices with 2-3 discrete options and recommended default resolution in WhiskerWork (`REQ-EXEC-02`).

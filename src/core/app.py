@@ -18,12 +18,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
-from ..backup import throttle
+from ..backup import governor, throttle
+from ..clinical import ClinicalDatabase, ClinicalService
+from ..clinical.models import AntiGuiltViolationError
 from ..clinical.routes import router as clinical_router
 from ..music import PlayerCtl, PlayTracker, get_effects_switcher
 from ..privacy import BoundaryGuard, BoundaryViolation, System
 from ..sync.routes import router as sync_router
 from .chat_failover import ChatProvider, stream_with_failover
+from .client_review_scan import restic_snapshot_times, run_scan
 from .database import Database
 from .models import (
     BubbledQuery,
@@ -626,9 +629,65 @@ def get_backup_throttle() -> dict[str, str]:
 
 
 @backup_router.put("/throttle")
+@backup_router.post("/throttle")
 def set_backup_throttle(payload: ThrottleUpdate) -> dict[str, str]:
     throttle.write_mode(payload.mode)
     return {"mode": payload.mode}
+
+
+@backup_router.get("/status")
+def get_backup_status() -> dict[str, Any]:
+    """Report the throttle mode, the action the governor would take now, and its two inputs."""
+    mode = throttle.read_mode()
+    idle_ms = governor.user_idle_ms()
+    load = governor.load_ratio()
+    return {
+        "mode": mode,
+        "action": throttle.decide(mode, idle_ms, load),
+        "user_idle_ms": idle_ms,
+        "load_ratio": load,
+    }
+
+
+class ReviewScanRequest(BaseModel):
+    """Client repo slugs to check for the 6-month review mark."""
+
+    repo_names: list[str]
+
+
+async def _run_client_review_scan(repo_names: list[str], db: Database) -> list[str]:
+    """Create 6-month review cards for client repos. Needs WHISKER_RESTIC_REPO_BASE and WHISKER_RESTIC_PASSWORD_FILE."""
+    repo_base = os.environ.get("WHISKER_RESTIC_REPO_BASE", "").strip()
+    password_file = os.environ.get("WHISKER_RESTIC_PASSWORD_FILE", "").strip()
+    if not (repo_base and password_file):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Client review scan not configured (WHISKER_RESTIC_REPO_BASE, WHISKER_RESTIC_PASSWORD_FILE)",
+        )
+    open_repos = [c.repo_name for c in await db.list_client_review_cards(status="open")]
+    payloads: list[dict[str, Any]] = []
+    # restic runs as a subprocess per repo, so the scan runs on a worker thread.
+    titles = await asyncio.to_thread(
+        run_scan,
+        repo_names=repo_names,
+        list_snapshots=lambda repo: restic_snapshot_times(repo_base, repo, password_file),
+        open_repo_names=open_repos,
+        post_card=payloads.append,
+        now=datetime.now(UTC),
+    )
+    for payload in payloads:
+        await db.create_client_review_card(ClientReviewCard(**payload))
+    return titles
+
+
+@backup_router.post("/review-scan")
+async def scan_client_reviews_backup(payload: ReviewScanRequest, db: DbDep) -> dict[str, list[str]]:
+    return {"created": await _run_client_review_scan(payload.repo_names, db)}
+
+
+@work_router.post("/client-reviews/scan")
+async def scan_client_reviews(payload: ReviewScanRequest, db: DbDep) -> dict[str, list[str]]:
+    return {"created": await _run_client_review_scan(payload.repo_names, db)}
 
 
 # --- Music Endpoints (WhiskerMusic) ---
@@ -721,6 +780,12 @@ def create_app(
     )
     app_instance.state.purge_shredder = (
         purge_shredder if purge_shredder is not None else purge_shredder_from_env()
+    )
+    clinical_db_path = os.environ.get("WHISKER_CLINICAL_DB_PATH", "whisker_clinical.db")
+    app_instance.state.clinical_service = ClinicalService(ClinicalDatabase(clinical_db_path))
+    app_instance.add_exception_handler(
+        AntiGuiltViolationError,
+        lambda _req, exc: JSONResponse(status_code=422, content={"detail": str(exc)}),
     )
     app_instance.state.system = system
     app_instance.state.boundary_guard = (

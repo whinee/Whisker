@@ -317,6 +317,36 @@ class ApiBridgeClient {
     });
   }
 
+  // Returns the compiled packet as base64, because IPC cannot carry a binary Response body.
+  async generatePacketPdf(cardId, paperSize = 'a4') {
+    const url = `${this.baseUrl}/api/v1/clinical/review-cards/${encodeURIComponent(cardId)}/packet/pdf?paper_size=${paperSize}`;
+    const headers = this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {};
+    const response = await fetch(url, { method: 'POST', headers });
+    if (!response.ok) {
+      let errorDetail = `HTTP ${response.status} ${response.statusText}`;
+      try {
+        const errorJson = await response.json();
+        if (errorJson && errorJson.detail) errorDetail = String(errorJson.detail);
+      } catch (_) {}
+      throw new Error(errorDetail);
+    }
+    const bytes = Buffer.from(await response.arrayBuffer());
+    return { contentType: 'application/pdf', base64: bytes.toString('base64') };
+  }
+
+  // --- Backup status and client review scan ---
+
+  async getBackupStatus() {
+    return await this.request('/api/v1/backup/status');
+  }
+
+  async triggerClientReviewScan(repoNames) {
+    return await this.request('/api/v1/backup/review-scan', {
+      method: 'POST',
+      body: { repo_names: repoNames },
+    });
+  }
+
   // WhiskerMusic routes
   async getMusicStaging() {
     return await this.request('/api/v1/music/staging');
@@ -381,6 +411,8 @@ function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
   ipcMain.handle('whisker:api:backup:throttle:get', () => client.getBackupThrottle());
   ipcMain.handle('whisker:api:backup:throttle:set', (_, mode) => client.setBackupThrottle(mode));
   ipcMain.handle('whisker:api:backup:throttle:token', () => client.getApiKey());
+  ipcMain.handle('whisker:api:backup:status', () => client.getBackupStatus());
+  ipcMain.handle('whisker:api:backup:review-scan', (_, repoNames) => client.triggerClientReviewScan(repoNames));
 
   // Clinical Pebble IPC (LIFE-02A & LIFE-03A)
   ipcMain.handle('whisker:api:clinical:moods:list', (_, start, end) => client.listMoods(start, end));
@@ -400,6 +432,7 @@ function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
   ipcMain.handle('whisker:api:clinical:review-cards:redact-field', (_, cardId, fieldId, payload) => client.redactReviewCardField(cardId, fieldId, payload));
   ipcMain.handle('whisker:api:clinical:review-cards:annotate', (_, cardId, payload) => client.annotateReviewCard(cardId, payload));
   ipcMain.handle('whisker:api:clinical:review-cards:packet-latex', (_, cardId, paperSize) => client.generatePacketLatex(cardId, paperSize));
+  ipcMain.handle('whisker:api:clinical:review-cards:packet-pdf', (_, cardId, paperSize) => client.generatePacketPdf(cardId, paperSize));
 
   // WhiskerMusic IPC
   ipcMain.handle('whisker:api:music:staging:list', () => client.getMusicStaging());
