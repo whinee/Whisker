@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
-from ..db import sqlite_url, upgrade_head
+from ..db import EngineManager
 
 COUNT_THRESHOLD = 0.5
 DOWNLOAD_PLAY_COUNT = 3
@@ -17,12 +16,10 @@ class PlayTracker:
     """Stores listens, play counts, likes, blacklist and the sync queue."""
 
     def __init__(self, path: str | Path = DEFAULT_DB_PATH) -> None:
-        upgrade_head(sqlite_url(path))
-        self._conn = sqlite3.connect(str(path))
-        self._conn.row_factory = sqlite3.Row
+        self._manager = EngineManager(path=path)
 
     def close(self) -> None:
-        self._conn.close()
+        self._manager.dispose()
 
     def ensure_track(
         self,
@@ -32,17 +29,18 @@ class PlayTracker:
         artist: str = "",
         duration_s: float = 0.0,
     ) -> None:
-        self._conn.execute(
-            "INSERT OR IGNORE INTO tracks (track_id, source, title, artist, duration_s)"
-            " VALUES (?, ?, ?, ?, ?)",
-            (track_id, source, title, artist, duration_s),
-        )
-        self._conn.commit()
+        with self._manager.begin() as tx:
+            tx.execute(
+                "INSERT OR IGNORE INTO tracks (track_id, source, title, artist, duration_s)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (track_id, source, title, artist, duration_s),
+            )
 
     def get_track(self, track_id: str) -> dict[str, object] | None:
-        row = self._conn.execute(
-            "SELECT * FROM tracks WHERE track_id = ?", (track_id,)
-        ).fetchone()
+        with self._manager.begin() as tx:
+            row = tx.execute(
+                "SELECT * FROM tracks WHERE track_id = ?", (track_id,)
+            ).fetchone()
         return dict(row) if row is not None else None
 
     def get_play_count(self, track_id: str) -> int:
@@ -74,33 +72,33 @@ class PlayTracker:
             and duration_s > 0
             and listened_s >= COUNT_THRESHOLD * duration_s
         )
-        self._conn.execute(
-            "INSERT INTO listens (track_id, listened_s, duration_s, skipped,"
-            " thumbs_down, counted, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (
-                track_id,
-                listened_s,
-                duration_s,
-                int(skipped),
-                int(thumbs_down),
-                int(counted),
-                datetime.now(UTC).isoformat(),
-            ),
-        )
-        if counted:
-            self._conn.execute(
-                "UPDATE tracks SET play_count = play_count + 1 WHERE track_id = ?",
-                (track_id,),
+        with self._manager.begin() as tx:
+            tx.execute(
+                "INSERT INTO listens (track_id, listened_s, duration_s, skipped,"
+                " thumbs_down, counted, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    track_id,
+                    listened_s,
+                    duration_s,
+                    int(skipped),
+                    int(thumbs_down),
+                    int(counted),
+                    datetime.now(UTC).isoformat(),
+                ),
             )
-        self._conn.commit()
+            if counted:
+                tx.execute(
+                    "UPDATE tracks SET play_count = play_count + 1 WHERE track_id = ?",
+                    (track_id,),
+                )
         return counted
 
     def set_liked(self, track_id: str, liked: bool, source: str = "unknown") -> None:
         self.ensure_track(track_id, source)
-        self._conn.execute(
-            "UPDATE tracks SET liked = ? WHERE track_id = ?", (int(liked), track_id)
-        )
-        self._conn.commit()
+        with self._manager.begin() as tx:
+            tx.execute(
+                "UPDATE tracks SET liked = ? WHERE track_id = ?", (int(liked), track_id)
+            )
 
     def should_download(self, track_id: str) -> bool:
         track = self.get_track(track_id)
@@ -113,15 +111,15 @@ class PlayTracker:
     ) -> None:
         self.ensure_track(track_id, source)
         now = datetime.now(UTC).isoformat()
-        self._conn.execute(
-            "UPDATE tracks SET file_path = ? WHERE track_id = ?", (file_path, track_id)
-        )
-        self._conn.execute(
-            "INSERT OR REPLACE INTO sync_queue (track_id, file_path, queued_at)"
-            " VALUES (?, ?, ?)",
-            (track_id, file_path, now),
-        )
-        self._conn.commit()
+        with self._manager.begin() as tx:
+            tx.execute(
+                "UPDATE tracks SET file_path = ? WHERE track_id = ?", (file_path, track_id)
+            )
+            tx.execute(
+                "INSERT OR REPLACE INTO sync_queue (track_id, file_path, queued_at)"
+                " VALUES (?, ?, ?)",
+                (track_id, file_path, now),
+            )
 
     def blacklist(self, track_id: str, source: str = "unknown") -> str | None:
         """Blacklist a track, clear its like and sync entry, and record in disliked_tracks. Returns its old file path."""
@@ -130,17 +128,17 @@ class PlayTracker:
         assert track is not None
         old_file = track["file_path"]
         now = datetime.now(UTC).isoformat()
-        self._conn.execute(
-            "UPDATE tracks SET blacklisted = 1, liked = 0, file_path = NULL"
-            " WHERE track_id = ?",
-            (track_id,),
-        )
-        self._conn.execute("DELETE FROM sync_queue WHERE track_id = ?", (track_id,))
-        self._conn.execute(
-            "INSERT OR REPLACE INTO disliked_tracks (track_id, created_at) VALUES (?, ?)",
-            (track_id, now),
-        )
-        self._conn.commit()
+        with self._manager.begin() as tx:
+            tx.execute(
+                "UPDATE tracks SET blacklisted = 1, liked = 0, file_path = NULL"
+                " WHERE track_id = ?",
+                (track_id,),
+            )
+            tx.execute("DELETE FROM sync_queue WHERE track_id = ?", (track_id,))
+            tx.execute(
+                "INSERT OR REPLACE INTO disliked_tracks (track_id, created_at) VALUES (?, ?)",
+                (track_id, now),
+            )
         return str(old_file) if old_file else None
 
     def dislike(self, track_id: str, source: str = "unknown") -> str | None:
@@ -149,35 +147,39 @@ class PlayTracker:
 
     def is_disliked(self, track_id: str) -> bool:
         """Check if a track is in the permanent disliked_tracks blacklist."""
-        row = self._conn.execute(
-            "SELECT 1 FROM disliked_tracks WHERE track_id = ?", (track_id,)
-        ).fetchone()
+        with self._manager.begin() as tx:
+            row = tx.execute(
+                "SELECT 1 FROM disliked_tracks WHERE track_id = ?", (track_id,)
+            ).fetchone()
         return row is not None
 
     def disliked_tracks(self) -> list[str]:
         """Return all track IDs in the disliked_tracks blacklist."""
-        rows = self._conn.execute(
-            "SELECT track_id FROM disliked_tracks ORDER BY created_at"
-        ).fetchall()
+        with self._manager.begin() as tx:
+            rows = tx.execute(
+                "SELECT track_id FROM disliked_tracks ORDER BY created_at"
+            ).fetchall()
         return [str(row["track_id"]) for row in rows]
 
     def pending_sync(self) -> list[str]:
-        rows = self._conn.execute(
-            "SELECT file_path FROM sync_queue ORDER BY queued_at"
-        ).fetchall()
+        with self._manager.begin() as tx:
+            rows = tx.execute(
+                "SELECT file_path FROM sync_queue ORDER BY queued_at"
+            ).fetchall()
         return [str(row["file_path"]) for row in rows]
 
     def staging_list(self) -> list[dict[str, object]]:
         """Return full staging queue records for phone 205 sync."""
-        rows = self._conn.execute(
-            "SELECT s.track_id, s.file_path, s.queued_at, "
-            "t.source, t.title, t.artist, t.duration_s "
-            "FROM sync_queue s "
-            "LEFT JOIN tracks t ON s.track_id = t.track_id "
-            "ORDER BY s.queued_at ASC"
-        ).fetchall()
+        with self._manager.begin() as tx:
+            rows = tx.execute(
+                "SELECT s.track_id, s.file_path, s.queued_at, "
+                "t.source, t.title, t.artist, t.duration_s "
+                "FROM sync_queue s "
+                "LEFT JOIN tracks t ON s.track_id = t.track_id "
+                "ORDER BY s.queued_at ASC"
+            ).fetchall()
         return [dict(row) for row in rows]
 
     def mark_synced(self, track_id: str) -> None:
-        self._conn.execute("DELETE FROM sync_queue WHERE track_id = ?", (track_id,))
-        self._conn.commit()
+        with self._manager.begin() as tx:
+            tx.execute("DELETE FROM sync_queue WHERE track_id = ?", (track_id,))

@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import json
 import re
-import sqlite3
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
+
+from sqlalchemy import Connection, Engine, create_engine
 
 
 class VectorDeleter(Protocol):
@@ -14,18 +17,47 @@ class VectorDeleter(Protocol):
     def delete_source(self, collection: str, corpus: str, source_path: str) -> None: ...
 
 
+class _Transaction:
+    """Statement runner over one SQLAlchemy connection. Rows come back as dicts."""
+
+    def __init__(self, connection: Connection) -> None:
+        self._connection = connection
+
+    def execute(self, sql: str, params: Sequence[Any] = ()) -> "_Cursor":
+        return _Cursor(self._connection.exec_driver_sql(sql, tuple(params)))
+
+    def executemany(self, sql: str, seq: Sequence[Sequence[Any]]) -> None:
+        for params in seq:
+            self.execute(sql, params)
+
+
+class _Cursor:
+    def __init__(self, result: Any) -> None:
+        self._rows = [dict(row) for row in result.mappings()] if result.returns_rows else []
+
+    def fetchone(self) -> dict[str, Any] | None:
+        return self._rows[0] if self._rows else None
+
+    def fetchall(self) -> list[dict[str, Any]]:
+        return list(self._rows)
+
+
 class LexicalStore:
     """Small local SQLite FTS5 index, used alongside Qdrant dense retrieval."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._engine: Engine = create_engine(
+            f"sqlite:///{path}", connect_args={"check_same_thread": False, "timeout": 30}
+        )
         self._initialise()
 
-    def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.path, timeout=30)
-        connection.row_factory = sqlite3.Row
-        return connection
+    @contextmanager
+    def _connect(self) -> Iterator[_Transaction]:
+        """One transaction: commits on clean exit, rolls back on error."""
+        with self._engine.begin() as connection:
+            yield _Transaction(connection)
 
     def _initialise(self) -> None:
         with self._connect() as db:

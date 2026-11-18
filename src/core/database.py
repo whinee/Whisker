@@ -1,9 +1,12 @@
-"""SQLite persistence engine for Whisker headless core backend."""
+"""Persistence engine for the Whisker headless core backend.
+
+The database comes from ``WHISKER_DATABASE_URL`` (see ``src/db/engine.py``). Without it,
+``db_path`` selects a SQLite file.
+"""
 
 from __future__ import annotations
 
 import json
-import sqlite3
 import threading
 import uuid
 from datetime import UTC, datetime
@@ -11,7 +14,9 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 
-from ..db import sqlite_url, upgrade_head
+from sqlalchemy import Engine
+
+from ..db import EngineManager
 from .models import (
     BubbledOption,
     BubbledQuery,
@@ -25,35 +30,27 @@ from .models import (
 
 
 class Database:
-    """Thread-safe SQLite database manager for chat, tasks, bubbled queries, and memory proposals."""
+    """Thread-safe database manager for chat, tasks, bubbled queries, and memory proposals."""
 
     def __init__(self, db_path: str | Path = "whisker.db") -> None:
         self.db_path = str(db_path)
         self._lock = threading.Lock()
         if self.db_path != ":memory:" and not self.db_path.startswith("file:"):
             Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(
-            self.db_path, check_same_thread=False, timeout=30.0
-        )
-        self._conn.row_factory = sqlite3.Row
-        self._configure_pragmas()
-        self.init_db()
+        self._manager = EngineManager(path=self.db_path)
 
-    def _configure_pragmas(self) -> None:
-        with self._lock:
-            self._conn.execute("PRAGMA foreign_keys = ON;")
-            if self.db_path != ":memory:" and not self.db_path.startswith("file:"):
-                self._conn.execute("PRAGMA journal_mode = WAL;")
-            self._conn.execute("PRAGMA busy_timeout = 5000;")
+    @property
+    def engine(self) -> Engine:
+        """Shared SQLAlchemy engine for this database. Other modules reuse it."""
+        return self._manager.engine
 
     def init_db(self) -> None:
-        """Upgrade the schema to Alembic head. Schema changes live in ``alembic/versions``."""
-        upgrade_head(sqlite_url(self.db_path))
+        """Schema is created by ``EngineManager`` at open, through ``alembic/versions``."""
 
     def close(self) -> None:
-        """Close SQLite database connection."""
+        """Dispose the connection pool."""
         with self._lock:
-            self._conn.close()
+            self._manager.dispose()
 
     def __enter__(self) -> Self:
         return self
@@ -69,8 +66,8 @@ class Database:
     # --- Chat Sessions CRUD ---
 
     def create_session(self, session: ChatSession) -> ChatSession:
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 """
                 INSERT INTO chat_sessions (session_id, title, created_at, updated_at, model, metadata)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -87,8 +84,8 @@ class Database:
         return session
 
     def get_session(self, session_id: str) -> ChatSession | None:
-        with self._lock:
-            cursor = self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            cursor = tx.execute(
                 "SELECT session_id, title, created_at, updated_at, model, metadata FROM chat_sessions WHERE session_id = ?",
                 (session_id,),
             )
@@ -105,8 +102,8 @@ class Database:
         )
 
     def list_sessions(self) -> list[ChatSession]:
-        with self._lock:
-            cursor = self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            cursor = tx.execute(
                 "SELECT session_id, title, created_at, updated_at, model, metadata FROM chat_sessions ORDER BY updated_at DESC"
             )
             rows = cursor.fetchall()
@@ -123,8 +120,8 @@ class Database:
         ]
 
     def delete_session(self, session_id: str) -> bool:
-        with self._lock, self._conn:
-            cursor = self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            cursor = tx.execute(
                 "DELETE FROM chat_sessions WHERE session_id = ?",
                 (session_id,),
             )
@@ -133,8 +130,8 @@ class Database:
     # --- Chat Messages CRUD ---
 
     def append_message(self, message: ChatMessage) -> ChatMessage:
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 """
                 INSERT INTO chat_messages (message_id, session_id, role, content, created_at, tokens, redacted)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -149,15 +146,15 @@ class Database:
                     1 if message.redacted else 0,
                 ),
             )
-            self._conn.execute(
+            tx.execute(
                 "UPDATE chat_sessions SET updated_at = ? WHERE session_id = ?",
                 (datetime.now(UTC).isoformat(), message.session_id),
             )
         return message
 
     def list_messages(self, session_id: str) -> list[ChatMessage]:
-        with self._lock:
-            cursor = self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            cursor = tx.execute(
                 "SELECT message_id, session_id, role, content, created_at, tokens, redacted FROM chat_messages WHERE session_id = ? ORDER BY created_at ASC",
                 (session_id,),
             )
@@ -178,8 +175,8 @@ class Database:
     # --- Kanban Cards & Tasks CRUD ---
 
     def create_card(self, card: KanbanCard) -> KanbanCard:
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 """
                 INSERT INTO kanban_cards (card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -199,8 +196,8 @@ class Database:
         return card
 
     def get_card(self, card_id: str) -> KanbanCard | None:
-        with self._lock:
-            cursor = self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            cursor = tx.execute(
                 "SELECT card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies FROM kanban_cards WHERE card_id = ?",
                 (card_id,),
             )
@@ -220,14 +217,14 @@ class Database:
         )
 
     def list_cards(self, status: str | None = None) -> list[KanbanCard]:
-        with self._lock:
+        with self._lock, self._manager.begin() as tx:
             if status is not None and status != "all":
-                cursor = self._conn.execute(
+                cursor = tx.execute(
                     "SELECT card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies FROM kanban_cards WHERE status = ? ORDER BY created_at ASC",
                     (status,),
                 )
             else:
-                cursor = self._conn.execute(
+                cursor = tx.execute(
                     "SELECT card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies FROM kanban_cards ORDER BY created_at ASC"
                 )
             rows = cursor.fetchall()
@@ -270,8 +267,8 @@ class Database:
             dependencies=dependencies,
         )
 
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 """
                 UPDATE kanban_cards
                 SET title = ?, description = ?, status = ?, priority = ?, assigned_tier = ?, updated_at = ?, dependencies = ?
@@ -294,15 +291,15 @@ class Database:
         return self.update_card(card_id, {"status": status})
 
     def delete_card(self, card_id: str) -> bool:
-        with self._lock, self._conn:
-            cursor = self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            cursor = tx.execute(
                 "DELETE FROM kanban_cards WHERE card_id = ?", (card_id,)
             )
             return cursor.rowcount > 0
 
     def create_task_node(self, node: TaskNode) -> TaskNode:
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 """
                 INSERT INTO task_nodes (node_id, card_id, name, status, agent_assigned)
                 VALUES (?, ?, ?, ?, ?)
@@ -318,8 +315,8 @@ class Database:
         return node
 
     def list_task_nodes(self, card_id: str) -> list[TaskNode]:
-        with self._lock:
-            cursor = self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            cursor = tx.execute(
                 "SELECT node_id, card_id, name, status, agent_assigned FROM task_nodes WHERE card_id = ?",
                 (card_id,),
             )
@@ -338,8 +335,8 @@ class Database:
     # --- Bubbled Queries CRUD ---
 
     def create_bubbled_query(self, query: BubbledQuery) -> BubbledQuery:
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 """
                 INSERT INTO bubbled_queries (query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -358,8 +355,8 @@ class Database:
         return query
 
     def get_bubbled_query(self, query_id: str) -> BubbledQuery | None:
-        with self._lock:
-            cursor = self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            cursor = tx.execute(
                 "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json FROM bubbled_queries WHERE query_id = ?",
                 (query_id,),
             )
@@ -380,14 +377,14 @@ class Database:
         )
 
     def list_bubbled_queries(self, status: str | None = None) -> list[BubbledQuery]:
-        with self._lock:
+        with self._lock, self._manager.begin() as tx:
             if status is not None and status != "all":
-                cursor = self._conn.execute(
+                cursor = tx.execute(
                     "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json FROM bubbled_queries WHERE status = ? ORDER BY created_at DESC",
                     (status,),
                 )
             else:
-                cursor = self._conn.execute(
+                cursor = tx.execute(
                     "SELECT query_id, root_problem, status, created_at, resolved_at, appeal_thoughts, resolution, options_json FROM bubbled_queries ORDER BY created_at DESC"
                 )
             rows = cursor.fetchall()
@@ -415,8 +412,8 @@ class Database:
             return None
         thoughts = list(query.appeal_thoughts)
         thoughts.append(thought)
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 "UPDATE bubbled_queries SET appeal_thoughts = ? WHERE query_id = ?",
                 (json.dumps(thoughts), query_id),
             )
@@ -429,8 +426,8 @@ class Database:
         if query is None:
             return None
         resolved_at = datetime.now(UTC)
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 "UPDATE bubbled_queries SET resolution = ?, status = ?, resolved_at = ? WHERE query_id = ?",
                 (resolution, status, resolved_at.isoformat(), query_id),
             )
@@ -439,8 +436,8 @@ class Database:
     # --- Memory Proposals CRUD ---
 
     def create_memory_proposal(self, proposal: MemoryProposal) -> MemoryProposal:
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 """
                 INSERT INTO memory_proposals (proposal_id, source_chunk, proposed_fact, status, created_at, reviewed_at)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -457,8 +454,8 @@ class Database:
         return proposal
 
     def get_memory_proposal(self, proposal_id: str) -> MemoryProposal | None:
-        with self._lock:
-            cursor = self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            cursor = tx.execute(
                 "SELECT proposal_id, source_chunk, proposed_fact, status, created_at, reviewed_at FROM memory_proposals WHERE proposal_id = ?",
                 (proposal_id,),
             )
@@ -477,14 +474,14 @@ class Database:
         )
 
     def list_memory_proposals(self, status: str | None = None) -> list[MemoryProposal]:
-        with self._lock:
+        with self._lock, self._manager.begin() as tx:
             if status is not None and status != "all":
-                cursor = self._conn.execute(
+                cursor = tx.execute(
                     "SELECT proposal_id, source_chunk, proposed_fact, status, created_at, reviewed_at FROM memory_proposals WHERE status = ? ORDER BY created_at DESC",
                     (status,),
                 )
             else:
-                cursor = self._conn.execute(
+                cursor = tx.execute(
                     "SELECT proposal_id, source_chunk, proposed_fact, status, created_at, reviewed_at FROM memory_proposals ORDER BY created_at DESC"
                 )
             rows = cursor.fetchall()
@@ -519,8 +516,8 @@ class Database:
             )
 
         reviewed_at = datetime.now(UTC)
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 "UPDATE memory_proposals SET status = ?, reviewed_at = ? WHERE proposal_id = ?",
                 (new_status, reviewed_at.isoformat(), proposal_id),
             )
@@ -529,8 +526,8 @@ class Database:
     # --- Client Review Card Operations (6-Month Purge Gate) ---
 
     def create_client_review_card(self, card: ClientReviewCard) -> ClientReviewCard:
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 """
                 INSERT INTO client_review_cards (
                     review_id, title, repo_name, first_snapshot_at, last_snapshot_at,
@@ -554,8 +551,8 @@ class Database:
         return card
 
     def get_client_review_card(self, review_id: str) -> ClientReviewCard | None:
-        with self._lock:
-            row = self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            row = tx.execute(
                 "SELECT * FROM client_review_cards WHERE review_id = ?;", (review_id,)
             ).fetchone()
         if row is None:
@@ -587,8 +584,8 @@ class Database:
             query += " WHERE status = ?"
             params.append(status)
         query += " ORDER BY created_at DESC;"
-        with self._lock:
-            rows = self._conn.execute(query, params).fetchall()
+        with self._lock, self._manager.begin() as tx:
+            rows = tx.execute(query, params).fetchall()
         return [
             ClientReviewCard(
                 review_id=row["review_id"],
@@ -625,8 +622,8 @@ class Database:
         audit_id = str(uuid.uuid4())
         new_status = "resolved" if action in {"extend", "purge"} else "open"
 
-        with self._lock, self._conn:
-            self._conn.execute(
+        with self._lock, self._manager.begin() as tx:
+            tx.execute(
                 """
                 UPDATE client_review_cards
                 SET status = ?, last_action = ?, resolved_at = ?
@@ -639,7 +636,7 @@ class Database:
                     review_id,
                 ),
             )
-            self._conn.execute(
+            tx.execute(
                 """
                 INSERT INTO client_review_audit (
                     audit_id, repo_name, action, timestamp, operator, notes
