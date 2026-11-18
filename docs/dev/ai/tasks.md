@@ -175,3 +175,65 @@
 3. **`DESK-02` (WhiskerDesktop End-to-End IPC Wiring):** Castlabs Electron desktop application shell exists with multi-window WM_CLASS spawners, but requires end-to-end IPC integration with FastAPI `/api/v1/` endpoints for real-time Kanban cards, bubbled query resolution, and 6-month client review cards.
 4. **`BACKUP-01` & `CARD-01` (Client Backup Isolation & 6-Month Review Card):** Dedicated per-client Restic repository provisioning and the human-gated 6-month WhiskerWork review card queue before cryptographic key destruction under RA 10173 Section 16 require active background scanning and card lifecycle management.
 5. **`REQ-PRIV-01` & `REQ-PRIV-03` (Tri-System Boundary Enforcement & Tombstone Erasure):** Multi-entity access guard between `P01`, `K11`, and `R41` (`override_until_session_close`) and automated cryptographic tombstone purging across Qdrant vector indices and SQLite FTS5 tables remain unintegrated.
+
+---
+
+## 6. SPEC-AUDIT-02: Wave 2 Evidence Matrix (2026-11-18)
+
+- **Scope:** Wave 2 rows from section 3 and the MASTER-SPEC Domains 1 to 6, `backup-review-card.md`, and `pebble-recall-clinical.md`, checked against `src/`, `desktop/`, `mobile/`, `deploy/`, and sibling repos 41.28, 41.38, 41.39, 41.41, 41.44, 41.45. No code changed.
+- **Method:** File and line evidence from grep and read only. Rows marked `partial` list the unverified part in the Gap column.
+- **Correction to section 3:** SRC-010-07 is `partial`, not `missing`, because three nftables allowlist files exist. The deadman rollback is still missing. Section 5 item 1 (raw `CREATE TABLE IF NOT EXISTS` in `src/core`, `src/music`, `src/clinical`) no longer matches the code. No such DDL exists outside `src/whiskerledger`.
+
+| ID | Requirement | Status | Evidence (file:line) | Gap |
+| :--- | :--- | :--- | :--- | :--- |
+| `DDL-BAN` | MASTER-SPEC D1 §1.2: no ad-hoc `CREATE TABLE IF NOT EXISTS` in app code | `done` | No hits in `src/` outside `src/whiskerledger` | None |
+| `SRC-010-01` | PostgreSQL + psycopg v3 + Alembic | `partial` | `alembic/env.py:62` (Postgres URL); `pyproject.toml:15` (psycopg); `src/core/database.py:14,35,51` (raw `sqlite3.connect`, `upgrade_head` on SQLite); `src/finance/db.py:19,24` and `src/clinical/db.py:21,28` (SQLAlchemy `create_engine`) | `src/core/database.py` never selects the Postgres URL. Core persistence stays SQLite-only. |
+| `SRC-010-02` | Stylesheets in `dev/templates/mkdocs/stylesheets/` | `done` | `dev/templates/mkdocs/stylesheets/extra.css` present; no `docs/stylesheets/` | None |
+| `SRC-010-07` | nftables allowlist with 60s deadman rollback | `partial` | `deploy/infra/firewall/015-allowlist.nft:4,13,22,25` (NetBird/LAN sets, public 80/443/33073); `003` and `030` `.nft` files also present | No deadman script (`find` for `*deadman*` and `*rollback*` returned nothing); no `systemd-run --on-active=60` anywhere in `deploy/` |
+| `SRC-010-13` | Backup throttle on `xprintidle` and CPU load | `done` | `src/backup/governor.py:25-27` (xprintidle); `src/backup/throttle.py:22` (`LOAD_RATIO_LIMIT = 0.40`); `deploy/backup/whisker-backup-governor.service` | None |
+| `SRC-010-14` | 6-month human-gated client review card before purge | `partial` | `src/core/client_review_scan.py:28` (`REVIEW_AFTER = 180 days`), `:146` (`run_scan`); `src/core/purge.py:48-59` (`ResticPurgeShredder`); `src/core/app.py:439-493`, `:480` (second confirmation gate); `src/cli.py:76-90` (`review-scan`) | No systemd timer for `review-scan` in `deploy/`. Card UI in desktop not verified. |
+| `SRC-010-17` | Embedded openvscode-server in WhiskerDesktop | `partial` | `desktop/src/main/ide-server.js:13` (127.0.0.1 bind), `:22-50` (binary discovery), `:113` (`--host`); `src/ide/sideloader.py:86-103` (VSIX fetch) | Pane embedding in `desktop/src/renderer/scripts/ide-view.js` not verified end to end |
+| `SRC-010-20` | Isolated WhiskerChat and WhiskerMail webviews | `done` | `desktop/src/main/comms-partition.js:26,35,44,53,62` (Discord, Messenger, Telegram, Gmail, ProtonMail `persist:` partitions); `desktop/src/renderer/styles/discord-custom.css` | None |
+| `SRC-010-23` | FLAC download at `play_count >= 3` or Like, with SponsorBlock | `done` | `src/music/downloader.py:15` (`flac`), `:42` (`--sponsorblock-remove`); `src/music/db.py:11` (`COUNT_THRESHOLD = 0.5`), `:102` (download predicate) | None |
+| `SRC-010-24` | Dislike purges local and phone copies, blacklists permanently | `partial` | `src/music/db.py:120-140` (`disliked_tracks` blacklist); `src/music/downloader.py:194` (dislike handler purges local file) | Phone `205` purge path not verified. `downloader.py:87` builds only the sync argv. |
+| `SRC-010-25` | Offline FLAC playback fallback on 205 and 204 | `partial` | `src/music/player.py` (MPRIS only, `:1`); `mobile/src/lib/plugins/storage-bridge.ts` exists | No offline fallback logic found in `player.py` |
+| `SRC-010-26` | EasyEffects switch between headphones and speakers | `partial` | `src/music/easyeffects.py:23-26` (sink classifier), `:64` (`on_sink_changed`), `:69` (`toggle`) | No sink-change listener verified as wired to `on_sink_changed` |
+| `SRC-010-27` | OpenCloud (21.036) client file sync | `missing` | Grep for `opencloud` in `deploy/` and `src/` returned no hits. `deploy/cloud/ladder/` is the ladder proxy, not OpenCloud. | Entire OpenCloud sync config absent. Ledger row `CLOUD-01` cites `deploy/cloud/ladder/compose.yaml`, which does not cover it. |
+| `SRC-010-28` | Lightweight 2-way CalDAV and Google Calendar sync | `partial` | `src/life/calendar_sync.py:34-63` (adapter protocol and Google adapter), `:71-73` (sync counters) | CalDAV adapter not found in the file |
+| `SRC-010-32` | Clean-room Pebble Recall port, 100% of features | `partial` | `src/clinical/service.py:35-148` (F1 to F5 and anti-guilt checks); `src/clinical/routes.py:3-4` (F9 auth "not ported") | F9 auth not ported. Spec requires 100%. Auth is in the "Open items" of `pebble-recall-clinical.md`. |
+| `SRC-010-33` | Editable XeLaTeX packet 3 to 5 days before appointment | `partial` | `src/clinical/latex_packet.py:52-54,269-308` (`latexmk -xelatex`); `src/clinical/service.py:150-169` (3 to 5 day window, review card) | No scheduler finds the 3 to 5 day trigger. Card editing at `service.py:272` only. |
+| `SRC-010-34` | Subscription alarms at T-72h, T-24h, T-2h | `done` | `src/finance/subscriptions.py:4,46-48,56` (three stages and flags) | None |
+| `SRC-010-35` | PDF-only homework, personal-experience seed box | `done` | `src/life/homework.py:30` (`personal_experience_seed`), `:45` (rejects non-PDF), `:150-160` (`latexmk -xelatex`) | None |
+| `SRC-010-36` | 3-notch job dial with principle blocklist | `done` | `src/life/jobs.py:22-24` (75/50/25 notches), `:44` (`PRINCIPLE_BLOCKLIST`), `:89-90` (`is_blocked_by_principles`) | None |
+| `SRC-010-37` | Nightly embedding on the backup idle schedule | `partial` | `src/sync/reindex.py:59-69` (scan and drain only) | No idle or governor coupling in `reindex.py` |
+| `SRC-010-38` | `00.05 AI` numbering 11 to 15 | `partial` | `src/life/voice_inbox.py:137-138` (11 to 12 paths in docstring) | Paths 13 to 15 not verified |
+| `SRC-010-40` | lyra-on.top SvelteKit site | `partial` | `41.28 lyra-on.top/src/privacy.py`, `scripts/publish_gate.py` exist; `package.json` present | SvelteKit adapter-static and mdsvex config not verified |
+| `SRC-010-43` | Verma Vaultwarden wrapper with Python extensions | `partial` | `41.45 Verma/src/vault.py`, `redact.py`, `extensions.py` | No SkillEvaluator or SkillSpector references. Extension entry points not verified. |
+| `SRC-010-44` | Anti-slop lint, AST analysis, Firefox hardening | `partial` | `scripts/ai/unslop_lint.py`, `tests/test_unslop_lint.py` | No Firefox `user.js` hardening found |
+| `SRC-010-45` | Quarantine skills under 80/100 | `partial` | `scripts/ai/audit_skills.py`, `tests/test_audit_skills.py`; `41.41 Personal Context/CORE-ALWAYS.md` (50 lines) | No SkillEvaluator or SkillSpector scoring. 80-point gate unverified. |
+| `SRC-010-46` | Ladder research proxy on 030 | `done` | `deploy/cloud/ladder/compose.yaml` | None |
+| `SRC-010-53` | Conflict triage cards with Keep 204, Keep 200, Merge with AI | `partial` | `src/sync/conflicts.py:18-28` (rename, no overwrite), `:39-54` (ntfy), `:88-107` (card actions) | Hub transport in `src/sync/hub.py` not verified |
+| `SRC-010-55` | Git auto-detection and Gitea sync | `done` | `src/sync/gitdetect.py`, `src/sync/git_sync.py` | None |
+| `SRC-010-56` | Client-side encrypted Restic, per-client repos | `partial` | `deploy/backup/restic-backup.sh:3,8` (single repo argument, key file required); `src/core/client_review_scan.py:119` (`plan_client_repo`) | No per-client provisioning in `deploy/`. System repos `repo-p01`, `repo-k11`, `repo-r41` not verified. |
+| `SRC-010-62` | LinkedIn and Indeed email-only job queue | `partial` | `src/life/jobs.py` (queue and dial) | Email parser and browser handoff tab not verified |
+| `SRC-010-63` | Voice memo intake to voice-inbox and Ideas Bin | `partial` | `src/life/voice_inbox.py:1,137-138` | WhiskerWork Ideas Bin pin not found |
+| `SRC-010-64` | WhiskerMobile SvelteKit 5 and Capacitor, MANAGE_EXTERNAL_STORAGE | `partial` | `mobile/capacitor.config.ts:4,6`; `mobile/android/app/src/main/AndroidManifest.xml:7` (MANAGE_EXTERNAL_STORAGE); `mobile/src/lib/plugins/storage-bridge.ts:87` (web fallback) | SAF bridge implementation not verified. Native plugin Kotlin code not located. |
+| `SRC-010-65` | Vaultwarden on phone and P01d sync | `partial` | `mobile/src/lib/sync/offline-wal.ts:45-46,156,188` (WAL backend) | Vaultwarden access and P01d sync routes not verified |
+| `SRC-010-66` | hibi.garden Markdown and LaTeX, no Typst, live latexmk | `partial` | `mobile/src/lib/hibi/renderer.ts:4` (Markdown and LaTeX render); no Typst hits in `mobile/src` | No live `latexmk -xelatex` compile found in `mobile/src/routes/hibi/+page.svelte` |
+| `SRC-010-67` | Castlabs Electron with split panes and WM_CLASS windows | `partial` | `desktop/package.json:4,15-16` (castlabs, widevine); `desktop/src/main/window-manager.js:46` (WM_CLASS); `desktop/src/renderer/scripts/panes.js:2-5` (split panes) | Castlabs runtime dependency not verified in `package.json` deps |
+| `SRC-010-68` | Zero-leak blog gate (redactor and gitleaks) | `partial` | `41.28 lyra-on.top/scripts/publish_gate.py` and `src/privacy.py` reference BidirectionalRedactor and gitleaks; `src/privacy.py:84` (`BidirectionalRedactor`) | Gate runs only in 41.28, not in this repo's publish path |
+| `REQ-EXEC-01` | WhiskerTalk and WhiskerWork web app with desktop fallback | `partial` | `desktop/src/main/api-bridge.js:7` (`http://127.0.0.1:8000`, `/api/v1/`); `desktop/src/main/main.js:87-108` (IPC handlers) | SSE chat stream (`POST /api/v1/chat/stream`) not verified |
+| `REQ-MEM-02` | Ephemeral vector re-index, zero debounce on primary | `partial` | `src/sync/reindex.py:40-69` (observe, invalidate, scan, drain) | No zero-debounce path verified for primary workstation |
+| `REQ-HW-02` | Offline SQLite WAL queue with idempotent replay | `partial` | `mobile/src/lib/sync/offline-wal.ts:156,328` (native WAL backend) | Idempotent replay to PostgreSQL API not verified |
+| `REQ-PRIV-01` | Tri-system boundary warning with session override | `partial` | `src/privacy.py:349` (`OVERRIDE_NAME`), `:379` (`override_until_session_close`); `src/core/app.py:88` (guard check) | No desktop warning UI (grep for `boundary` or `override_until` in `desktop/src` returned nothing). Section 3 marks this `missing`; the backend guard exists. |
+
+**Totals (40 rows):** done 10, partial 29, missing 1.
+
+**Top 5 Wave 2 gaps**
+
+1. `SEC-01` / `SRC-010-07`: no 60s deadman rollback. Add the rollback script and `systemd-run --on-active=60` arming to `deploy/infra/`.
+2. `DB-MIG-01` / `SRC-010-01`: `src/core/database.py:35` still opens SQLite directly. Route core through the Alembic and SQLModel path with a Postgres URL.
+3. `SRC-010-27`: no OpenCloud client sync config anywhere in the repo.
+4. `SRC-010-14`: `client_review_scan.py` has no systemd timer in `deploy/`. The review card never fires on schedule.
+5. `SRC-010-32`: Pebble F9 accounts and auth not ported (`src/clinical/routes.py:3-4`). The 100% port requirement fails.
+
