@@ -64,7 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     # --- Desktop Subcommand Group ---
     desktop_parser = subparsers.add_parser("desktop", help="Launch WhiskerDesktop Castlabs shell")
     desktop_parser.add_argument("--mode", default="split-horizontal", choices=["split-horizontal", "split-vertical", "single-work", "single-code", "single-chat"], help="Initial pane layout mode")
-    desktop_parser.add_argument("--window-type", choices=["WhiskerWork", "WhiskerChat", "WhiskerCode"], help="Directly spawn native window with designated WM_CLASS for i3wm")
+    desktop_parser.add_argument("--window-type", choices=["WhiskerWork", "WhiskerChat", "WhiskerCode", "WhiskerMusic"], help="Directly spawn native window with designated WM_CLASS for i3wm")
 
     # --- Backup Subcommand Group ---
     backup_parser = subparsers.add_parser("backup", help="Backup governor administration")

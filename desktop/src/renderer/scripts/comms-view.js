@@ -66,11 +66,11 @@ class CommsViewController {
       wv.style.display = 'flex';
       wv.style.border = 'none';
 
-      // Inject custom CSS when DOM is ready (e.g. for Discord)
-      if (svc.customCssEnabled && this.customCss) {
+      // Inject the service's blurple/pastel CSS when DOM is ready
+      if (svc.css) {
         wv.addEventListener('dom-ready', () => {
           try {
-            wv.insertCSS(this.customCss);
+            wv.insertCSS(svc.css);
           } catch (_) {}
         });
       }

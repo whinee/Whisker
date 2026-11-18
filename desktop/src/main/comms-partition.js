@@ -147,6 +147,43 @@ a, [class*="anchor_"] {
 `;
 
 /**
+ * Blurple/pastel base injected into non-Discord services. Webmail and third-party
+ * web clients use hashed or inline styles, so these rules are best-effort overrides
+ * on the document root, not full theme replacements.
+ */
+const PASTEL_BASE_CSS = `
+html, body {
+  background-color: #191a28 !important;
+  color: #e4e1ee !important;
+}
+
+a {
+  color: #75beff !important;
+}
+
+::selection {
+  background: rgba(174, 137, 255, 0.35) !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #353648 !important;
+  border-radius: 8px;
+}
+`;
+
+/**
+ * Per-service CSS injected into each webview on dom-ready. Discord gets its full
+ * override; the rest get the shared pastel base.
+ */
+const SERVICE_CSS = {
+  discord: DISCORD_CUSTOM_CSS,
+  messenger: PASTEL_BASE_CSS,
+  telegram: PASTEL_BASE_CSS,
+  gmail: PASTEL_BASE_CSS,
+  protonmail: PASTEL_BASE_CSS,
+};
+
+/**
  * Sets up isolated web sessions for each registered communication service.
  */
 function setupCommsPartitions() {
@@ -178,7 +215,9 @@ function setupCommsPartitions() {
  * Returns service list and partition definitions.
  */
 function getCommsServices() {
-  return COMMS_SERVICES;
+  return Object.fromEntries(
+    Object.entries(COMMS_SERVICES).map(([key, svc]) => [key, { ...svc, css: SERVICE_CSS[key] || '' }])
+  );
 }
 
 /**
@@ -191,6 +230,8 @@ function getDiscordCustomCss() {
 module.exports = {
   COMMS_SERVICES,
   DISCORD_CUSTOM_CSS,
+  PASTEL_BASE_CSS,
+  SERVICE_CSS,
   setupCommsPartitions,
   getCommsServices,
   getDiscordCustomCss,

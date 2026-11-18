@@ -58,14 +58,32 @@ test('window-manager.js defines distinct WM_CLASS hints for i3wm', () => {
   const wm = new WindowManager();
   const configs = wm.getWindowConfigs();
 
-  assert.equal(configs.WhiskerWork.wmClass, 'WhiskerWork');
+  assert.equal(configs.WhiskerWork.wmClass, 'whisker-work');
   assert.equal(configs.WhiskerWork.defaultWorkspace, 'WS 3');
 
-  assert.equal(configs.WhiskerChat.wmClass, 'WhiskerChat');
+  assert.equal(configs.WhiskerChat.wmClass, 'whisker-talk');
   assert.equal(configs.WhiskerChat.defaultWorkspace, 'WS 1');
+
+  assert.equal(configs.WhiskerMusic.wmClass, 'whisker-music');
+  assert.equal(configs.WhiskerMusic.defaultWorkspace, 'WS 8');
 
   assert.equal(configs.WhiskerCode.wmClass, 'WhiskerCode');
   assert.equal(configs.WhiskerCode.defaultWorkspace, 'WS 3');
+
+  const classes = ['WhiskerWork', 'WhiskerChat', 'WhiskerMusic'].map((k) => configs[k].wmClass);
+  assert.equal(new Set(classes).size, classes.length, 'WM_CLASS hints must be unique');
+});
+
+test('comms services expose per-service CSS and the Discord override is kept', () => {
+  const { getCommsServices, SERVICE_CSS, DISCORD_CUSTOM_CSS, PASTEL_BASE_CSS } = require('../src/main/comms-partition');
+  const services = getCommsServices();
+  for (const key of ['discord', 'messenger', 'telegram', 'gmail', 'protonmail']) {
+    assert.ok(services[key].css, `Service ${key} must have injected CSS`);
+    assert.equal(services[key].css, SERVICE_CSS[key]);
+  }
+  assert.equal(SERVICE_CSS.discord, DISCORD_CUSTOM_CSS);
+  assert.equal(SERVICE_CSS.gmail, PASTEL_BASE_CSS);
+  assert.ok(PASTEL_BASE_CSS.includes('#191a28'), 'Pastel base must use the blurple canvas');
 });
 
 test('index.html references all required view controllers and containers', () => {

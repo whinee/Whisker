@@ -55,7 +55,7 @@ app.whenReady().then(() => {
 
   const { mode, windowType } = parseStartupArgs();
 
-  if (windowType && ['WhiskerWork', 'WhiskerChat', 'WhiskerCode'].includes(windowType)) {
+  if (windowType && ['WhiskerWork', 'WhiskerChat', 'WhiskerCode', 'WhiskerMusic'].includes(windowType)) {
     windowManager.spawnWindow(windowType);
   } else {
     windowManager.createMainWindow(mode);

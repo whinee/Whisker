@@ -51,7 +51,7 @@ class WindowManager {
     return {
       WhiskerWork: {
         title: 'WhiskerWork - Operational Supervision',
-        wmClass: 'WhiskerWork',
+        wmClass: 'whisker-work',
         defaultWorkspace: 'WS 3',
         width: 1440,
         height: 900,
@@ -59,13 +59,22 @@ class WindowManager {
         minHeight: 600,
       },
       WhiskerChat: {
-        title: 'WhiskerChat - Unified Communications',
-        wmClass: 'WhiskerChat',
+        title: 'WhiskerTalk - Unified Communications',
+        wmClass: 'whisker-talk',
         defaultWorkspace: 'WS 1',
         width: 1200,
         height: 800,
         minWidth: 600,
         minHeight: 500,
+      },
+      WhiskerMusic: {
+        title: 'WhiskerMusic - Library and Playback',
+        wmClass: 'whisker-music',
+        defaultWorkspace: 'WS 8',
+        width: 1100,
+        height: 720,
+        minWidth: 640,
+        minHeight: 480,
       },
       WhiskerCode: {
         title: 'WhiskerCode - Embedded IDE Workbench',

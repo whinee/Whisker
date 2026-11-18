@@ -89,12 +89,35 @@ def test_cli_parser_ide_install_ext() -> None:
     assert args.dry_run is True
 
 
+def test_cli_parser_ide_install_ext_options() -> None:
+    parser = build_parser()
+    args = parser.parse_args([
+        "ide",
+        "install-ext",
+        "golang.go",
+        "--extensions-dir",
+        "/tmp/exts",
+        "--version",
+        "0.40.0",
+    ])
+    assert args.extension_id == "golang.go"
+    assert args.extensions_dir == "/tmp/exts"
+    assert args.version == "0.40.0"
+    assert args.dry_run is False
+
+
 def test_cli_parser_desktop() -> None:
     parser = build_parser()
     args = parser.parse_args(["desktop", "--mode", "single-work", "--window-type", "WhiskerWork"])
     assert args.command == "desktop"
     assert args.mode == "single-work"
     assert args.window_type == "WhiskerWork"
+
+
+def test_cli_parser_desktop_window_type_music() -> None:
+    parser = build_parser()
+    args = parser.parse_args(["desktop", "--window-type", "WhiskerMusic"])
+    assert args.window_type == "WhiskerMusic"
 
 
 def test_cli_main_dry_run(tmp_path: Path) -> None:
