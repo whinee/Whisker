@@ -17,6 +17,11 @@ This software uses [Semantic Versioning v2.0.0](https://semver.org/spec/v2.0.0.h
 
 ### Added
 
+- Ideas Bin pin for Kanban cards: `KanbanCard`, `KanbanCardCreate`, and `KanbanCardUpdate` gain `category` and `is_pinned`, persisted in `src/core/database.py` and returned by the work task routes (`SRC-010-63`).
+- Alembic migration `3d8f6a2c9e15` adding nullable `category` and `is_pinned` (default false) to `kanban_cards` (`SRC-010-63`).
+- `VoiceMemoProposal.to_kanban_card()` in `src/life/voice_inbox.py` builds a pinned `ideas_bin` backlog card from a voice memo (`SRC-010-63`).
+- WhiskerWork Ideas Bin shelf in `desktop/src/renderer/scripts/work-view.js` showing pinned memos with timestamp, source path, and a convert-to-backlog button that clears `is_pinned` (`SRC-010-63`).
+- Tri-system boundary warning banner in `desktop/src/renderer/scripts/work-view.js` shown on a 403 containing `override_until_session_close`, with an "Authorize Session Override" button and dismiss control (`REQ-PRIV-01`).
 - Tri-system boundary status and session override routes `GET /api/v1/system/boundary`, `POST /api/v1/system/override`, and `DELETE /api/v1/system/override` backed by `BoundaryGuard` (`REQ-PRIV-01`).
 - Desktop bridge methods `getBoundaryStatus` and `setBoundaryOverride`, IPC channels `whisker:api:system:boundary:get` and `whisker:api:system:boundary:override`, and matching preload exposure under `whiskerDesktop.api.system` (`REQ-PRIV-01`).
 - `CalDAVCalendarProvider` in `src/life/calendar_sync.py` implementing fetch, create, update, and delete over WebDAV REPORT and PUT/DELETE with httpx, with iCalendar VEVENT parsing and generation (`SRC-010-28`).

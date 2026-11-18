@@ -52,6 +52,8 @@ class KanbanCard(BaseModel):
     status: str = "backlog"
     priority: str = "medium"
     assigned_tier: str = "tier_1"
+    category: str | None = None
+    is_pinned: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     dependencies: list[str] = Field(default_factory=list)
@@ -173,6 +175,8 @@ class KanbanCardCreate(BaseModel):
     status: str = "backlog"
     priority: str = "medium"
     assigned_tier: str = "tier_1"
+    category: str | None = None
+    is_pinned: bool = False
     dependencies: list[str] = Field(default_factory=list)
 
     @field_validator("status")
@@ -193,6 +197,8 @@ class KanbanCardUpdate(BaseModel):
     status: str | None = None
     priority: str | None = None
     assigned_tier: str | None = None
+    category: str | None = None
+    is_pinned: bool | None = None
     dependencies: list[str] | None = None
 
     @field_validator("status")

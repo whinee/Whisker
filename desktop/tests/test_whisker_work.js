@@ -95,3 +95,73 @@ test('render exposes keyboard-focusable cards and the throttle group', () => {
   assert.ok(container.innerHTML.includes('role="group" aria-label="Backup Governor Throttle Mode"'));
   assert.ok(container.innerHTML.includes('aria-pressed="true"'));
 });
+
+test('Ideas Bin cards render in the pinned shelf and not in a Kanban column', () => {
+  const container = stubContainer();
+  const wv = new WorkViewController(container, { work: {}, backup: {} });
+  wv.tasks = [
+    { card_id: 'idea1', title: 'Voice idea alpha', description: 'Source: memo.md', status: 'backlog', priority: 'medium', category: 'ideas_bin', is_pinned: true, created_at: '2026-11-18T09:00:00+00:00' },
+    { card_id: 'idea2', title: 'Legacy pinned beta', status: 'backlog', priority: 'medium', pinned: true },
+    { card_id: 'plain', title: 'Plain backlog gamma', status: 'backlog', priority: 'medium' },
+  ];
+  wv.render();
+  const html = container.innerHTML;
+  const shelfStart = html.indexOf('Ideas Bin (pinned voice memos)');
+  assert.ok(shelfStart >= 0, 'pinned shelf must render');
+  const shelf = html.slice(shelfStart, html.indexOf('5-Column Supervision Kanban'));
+  assert.ok(shelf.includes('Voice idea alpha'), 'category ideas_bin card in shelf');
+  assert.ok(shelf.includes('Legacy pinned beta'), 'pinned === true card in shelf');
+  assert.ok(!shelf.includes('Plain backlog gamma'), 'unpinned card stays out of shelf');
+  assert.ok(shelf.includes('2 Pinned'));
+  assert.ok(shelf.includes('Captured: 2026-11-18T09:00:00+00:00'), 'timestamp shown');
+  assert.ok(shelf.includes('Source: memo.md'), 'source path shown');
+  assert.ok(shelf.includes('ideas-bin-unpin-btn'), 'convert button rendered');
+  const kanban = html.slice(html.indexOf('5-Column Supervision Kanban'));
+  assert.ok(!kanban.includes('Voice idea alpha'), 'pinned card not duplicated in Kanban');
+  assert.ok(kanban.includes('Plain backlog gamma'));
+});
+
+test('boundary banner renders with the authorization button only when gated', () => {
+  const container = stubContainer();
+  const wv = new WorkViewController(container, { work: {}, backup: {} });
+  wv.render();
+  assert.ok(!container.innerHTML.includes('Tri-System Boundary Gated'), 'hidden by default');
+
+  wv.noteApiError(new Error('{"detail":"BOUNDARY WARNING: P01 is accessing K11 data. Cross-system access is refused without override_until_session_close."}'));
+  wv.render();
+  const html = container.innerHTML;
+  assert.ok(html.includes('Tri-System Boundary Gated: Cross-system access between P01/K11/R41 requires session override.'));
+  assert.ok(html.includes('id="boundaryAuthorizeBtn"'));
+  assert.ok(html.includes('Authorize Session Override'));
+  assert.ok(html.includes('id="boundaryDismissBtn"'));
+});
+
+test('authorizing the boundary override calls the bridge and clears the banner', async () => {
+  const calls = [];
+  const api = {
+    system: { setBoundaryOverride: async (active) => { calls.push(active); return { override_active: true }; } },
+    work: { listTasks: async () => [] },
+  };
+  const wv = new WorkViewController(stubContainer(), api);
+  wv.boundaryGated = true;
+  await wv.authorizeBoundaryOverride();
+  assert.deepEqual(calls, [true]);
+  assert.equal(wv.boundaryGated, false);
+});
+
+test('dismissing the boundary banner hides it until the next 403', () => {
+  const container = stubContainer();
+  const wv = new WorkViewController(container, null);
+  wv.boundaryGated = true;
+  wv.dismissBoundaryBanner();
+  assert.ok(!container.innerHTML.includes('Tri-System Boundary Gated'));
+  wv.noteApiError(new Error('HTTP 403 Forbidden override_until_session_close'));
+  assert.equal(wv.boundaryBannerDismissed, false);
+  assert.equal(wv.boundaryGated, true);
+});
+
+test('non-boundary errors do not trigger the boundary banner', () => {
+  const wv = new WorkViewController(stubContainer(), null);
+  wv.noteApiError(new Error('HTTP 500 Internal Server Error'));
+  assert.equal(wv.boundaryGated, false);
+});

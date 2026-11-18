@@ -8,6 +8,9 @@
  * 6. 6-month client review cards with cryptographic purge gate
  */
 
+// Substring of the 403 detail returned when cross-system access needs a session override (src/privacy.py).
+const BOUNDARY_OVERRIDE_TOKEN = 'override_until_session_close';
+
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str)
@@ -28,6 +31,11 @@ class WorkViewController {
     this.proposalFiles = [];
     this.clientReviews = [];
     this.backupThrottleMode = 'on';
+
+    // Tri-System boundary banner state (REQ-PRIV-01)
+    this.boundaryGated = false;
+    this.boundaryBannerDismissed = false;
+    this.boundaryError = null;
 
     // 5-Minute Triage Bulletin state (High-Dopamine, Steady, Low-Energy)
     this.selectedEnergyTier = 'all'; // 'all', 'high_dopamine', 'steady', 'low_energy'
@@ -70,6 +78,32 @@ class WorkViewController {
       : null;
   }
 
+  noteApiError(err) {
+    const message = err && err.message ? String(err.message) : String(err || '');
+    if (message.includes(BOUNDARY_OVERRIDE_TOKEN)) {
+      this.boundaryGated = true;
+      this.boundaryBannerDismissed = false;
+    }
+  }
+
+  async authorizeBoundaryOverride() {
+    if (!this.api || !this.api.system || !this.api.system.setBoundaryOverride) return;
+    try {
+      await this.api.system.setBoundaryOverride(true);
+      this.boundaryGated = false;
+      this.boundaryBannerDismissed = false;
+      this.boundaryError = null;
+    } catch (err) {
+      this.boundaryError = `Authorization failed: ${err && err.message ? err.message : err}`;
+    }
+    await this.refreshAll();
+  }
+
+  dismissBoundaryBanner() {
+    this.boundaryBannerDismissed = true;
+    this.render();
+  }
+
   async refreshAll() {
     if (!this.api) return;
     try {
@@ -81,6 +115,10 @@ class WorkViewController {
         this.api.work && this.api.work.listClientReviews ? this.api.work.listClientReviews() : Promise.resolve([]),
         this.api.work && this.api.work.listProposalFiles ? this.api.work.listProposalFiles() : Promise.resolve([]),
       ]);
+
+      for (const res of [throttleRes, tasksRes, bubbledRes, proposalsRes, reviewsRes, proposalFilesRes]) {
+        if (res.status === 'rejected') this.noteApiError(res.reason);
+      }
 
       if (throttleRes.status === 'fulfilled' && throttleRes.value) {
         this.backupThrottleMode = throttleRes.value.mode || 'on';
@@ -227,6 +265,47 @@ class WorkViewController {
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   }
 
+  renderBoundaryBanner() {
+    if (!this.boundaryGated || this.boundaryBannerDismissed) return '';
+    const errorLine = this.boundaryError
+      ? `<div style="font-size:11px; color:var(--text-primary); margin-top:6px;">${escapeHtml(this.boundaryError)}</div>`
+      : '';
+    return `
+        <div class="card" role="alert" style="margin:0; border-left:3px solid var(--accent-yellow);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span style="font-size:12px; font-weight:700; color:var(--text-primary);">⚠️ Tri-System Boundary Gated: Cross-system access between P01/K11/R41 requires session override.</span>
+            <div style="display:flex; gap:8px;">
+              <button id="boundaryAuthorizeBtn" class="btn btn-secondary" style="padding:6px 12px; font-size:11px; min-height:36px;">Authorize Session Override</button>
+              <button id="boundaryDismissBtn" class="btn btn-secondary" style="padding:6px 12px; font-size:11px; min-height:36px;">Dismiss</button>
+            </div>
+          </div>
+          ${errorLine}
+        </div>`;
+  }
+
+  renderIdeasBinShelf(items) {
+    if (items.length === 0) return '';
+    const cards = items
+      .map(
+        (item) => `
+          <div class="ideas-bin-item" data-card-id="${escapeHtml(item.card_id)}" style="background:var(--surface-container); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:8px; display:flex; flex-direction:column; gap:6px;">
+            <div style="font-size:11px; font-weight:600; color:var(--text-primary);">${escapeHtml(item.title)}</div>
+            <div style="font-size:10px; color:var(--text-muted);">Captured: ${escapeHtml(item.created_at || 'unknown time')}</div>
+            <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono); overflow-wrap:anywhere;">Source: ${escapeHtml(item.description || 'no source path recorded')}</div>
+            <button class="btn btn-secondary ideas-bin-unpin-btn" data-card-id="${escapeHtml(item.card_id)}" aria-label="Convert ${escapeHtml(item.title)} to a standard backlog task" style="padding:4px 8px; font-size:10px; min-height:32px; align-self:flex-start;">Convert to Backlog Task</button>
+          </div>`
+      )
+      .join('');
+    return `
+        <div class="card" style="margin:0; border-left:3px solid var(--accent-lavender);">
+          <div class="card-title">
+            <span style="font-weight:700;">Ideas Bin (pinned voice memos)</span>
+            <span class="pill" style="color:var(--accent-lavender);">${items.length} Pinned</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;">${cards}</div>
+        </div>`;
+  }
+
   render() {
     if (!this.container) return;
 
@@ -239,7 +318,11 @@ class WorkViewController {
       done: { title: 'Verified Done', color: '#5af78e', items: [] },
     };
 
+    // Ideas Bin cards render in the pinned shelf, not in the Kanban columns.
+    const isIdeaPin = (task) => task.is_pinned === true || task.pinned === true || task.category === 'ideas_bin';
+    const pinnedIdeas = this.tasks.filter(isIdeaPin);
     for (const task of this.tasks) {
+      if (isIdeaPin(task)) continue;
       const col = columns[task.status] || columns.backlog;
       col.items.push(task);
     }
@@ -261,6 +344,7 @@ class WorkViewController {
 
     this.container.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:16px;">
+        ${this.renderBoundaryBanner()}
         <!-- 1. Top Control Bar: Backup Throttle Toggle & Quick Actions -->
         <div class="card" style="margin:0; padding:12px 16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -522,6 +606,7 @@ class WorkViewController {
           }
         </div>
 
+        ${this.renderIdeasBinShelf(pinnedIdeas)}
         <!-- 3. 5-Column Kanban Board -->
         <div class="card" style="margin:0;">
           <div class="card-title">
@@ -949,6 +1034,27 @@ class WorkViewController {
         }
       });
     });
+
+    // Ideas Bin: convert a pinned memo to a standard backlog task by clearing the pin
+    document.querySelectorAll('.ideas-bin-unpin-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const cardId = btn.getAttribute('data-card-id');
+        if (!cardId || !this.api || !this.api.work || !this.api.work.updateTask) return;
+        try {
+          await this.api.work.updateTask(cardId, { is_pinned: false });
+        } catch (err) {
+          this.noteApiError(err);
+          console.error('[WorkViewController] Unpin failed:', err);
+        }
+        await this.refreshAll();
+      });
+    });
+
+    // Tri-System boundary banner (REQ-PRIV-01)
+    const boundaryAuthBtn = document.getElementById('boundaryAuthorizeBtn');
+    if (boundaryAuthBtn) boundaryAuthBtn.addEventListener('click', () => this.authorizeBoundaryOverride());
+    const boundaryDismissBtn = document.getElementById('boundaryDismissBtn');
+    if (boundaryDismissBtn) boundaryDismissBtn.addEventListener('click', () => this.dismissBoundaryBanner());
 
     // 7. Kanban Card Keyboard Navigation & Interaction
     document.querySelectorAll('.kanban-item').forEach((card) => {

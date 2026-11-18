@@ -953,3 +953,33 @@ def test_boundary_routes_require_api_key(client: TestClient) -> None:
 
 
 
+
+
+def test_ideas_bin_pin_persists_and_unpins(client: TestClient) -> None:
+    res = client.post(
+        "/api/v1/work/tasks",
+        json={"title": "Voice idea", "category": "ideas_bin", "is_pinned": True},
+    )
+    assert res.status_code == 201
+    card = res.json()
+    assert card["category"] == "ideas_bin"
+    assert card["is_pinned"] is True
+    card_id = card["card_id"]
+
+    listed = client.get("/api/v1/work/tasks").json()
+    assert any(t["card_id"] == card_id and t["is_pinned"] is True for t in listed)
+
+    res = client.patch(f"/api/v1/work/tasks/{card_id}", json={"is_pinned": False})
+    assert res.status_code == 200
+    assert res.json()["is_pinned"] is False
+    assert res.json()["category"] == "ideas_bin"
+
+    res = client.get(f"/api/v1/work/tasks/{card_id}")
+    assert res.json()["is_pinned"] is False
+
+
+def test_plain_task_defaults_to_unpinned(client: TestClient) -> None:
+    res = client.post("/api/v1/work/tasks", json={"title": "Plain task"})
+    assert res.status_code == 201
+    assert res.json()["is_pinned"] is False
+    assert res.json()["category"] is None

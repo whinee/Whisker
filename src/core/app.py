@@ -297,6 +297,8 @@ async def create_kanban_task(payload: KanbanCardCreate, db: DbDep) -> KanbanCard
         status=payload.status,
         priority=payload.priority,
         assigned_tier=payload.assigned_tier,
+        category=payload.category,
+        is_pinned=payload.is_pinned,
         dependencies=payload.dependencies,
     )
     return await db.create_card(card)

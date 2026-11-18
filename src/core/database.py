@@ -182,8 +182,8 @@ class Database:
         async with async_transaction(self._engine) as tx:
             await tx.execute(
                 """
-                INSERT INTO kanban_cards (card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO kanban_cards (card_id, title, description, status, priority, assigned_tier, category, is_pinned, created_at, updated_at, dependencies)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     card.card_id,
@@ -192,6 +192,8 @@ class Database:
                     card.status,
                     card.priority,
                     card.assigned_tier,
+                    card.category,
+                    int(card.is_pinned),
                     card.created_at.isoformat(),
                     card.updated_at.isoformat(),
                     json.dumps(card.dependencies),
@@ -202,7 +204,7 @@ class Database:
     async def get_card(self, card_id: str) -> KanbanCard | None:
         async with async_transaction(self._engine) as tx:
             cursor = await tx.execute(
-                "SELECT card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies FROM kanban_cards WHERE card_id = ?",
+                "SELECT card_id, title, description, status, priority, assigned_tier, category, is_pinned, created_at, updated_at, dependencies FROM kanban_cards WHERE card_id = ?",
                 (card_id,),
             )
             row = cursor.fetchone()
@@ -215,6 +217,8 @@ class Database:
             status=row["status"],
             priority=row["priority"],
             assigned_tier=row["assigned_tier"],
+            category=row["category"],
+            is_pinned=bool(row["is_pinned"]),
             created_at=datetime.fromisoformat(row["created_at"]),
             updated_at=datetime.fromisoformat(row["updated_at"]),
             dependencies=json.loads(row["dependencies"]),
@@ -224,12 +228,12 @@ class Database:
         async with async_transaction(self._engine) as tx:
             if status is not None and status != "all":
                 cursor = await tx.execute(
-                    "SELECT card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies FROM kanban_cards WHERE status = ? ORDER BY created_at ASC",
+                    "SELECT card_id, title, description, status, priority, assigned_tier, category, is_pinned, created_at, updated_at, dependencies FROM kanban_cards WHERE status = ? ORDER BY created_at ASC",
                     (status,),
                 )
             else:
                 cursor = await tx.execute(
-                    "SELECT card_id, title, description, status, priority, assigned_tier, created_at, updated_at, dependencies FROM kanban_cards ORDER BY created_at ASC"
+                    "SELECT card_id, title, description, status, priority, assigned_tier, category, is_pinned, created_at, updated_at, dependencies FROM kanban_cards ORDER BY created_at ASC"
                 )
             rows = cursor.fetchall()
         return [
@@ -240,6 +244,8 @@ class Database:
                 status=r["status"],
                 priority=r["priority"],
                 assigned_tier=r["assigned_tier"],
+                category=r["category"],
+                is_pinned=bool(r["is_pinned"]),
                 created_at=datetime.fromisoformat(r["created_at"]),
                 updated_at=datetime.fromisoformat(r["updated_at"]),
                 dependencies=json.loads(r["dependencies"]),
@@ -257,6 +263,8 @@ class Database:
         status = updates.get("status", card.status)
         priority = updates.get("priority", card.priority)
         assigned_tier = updates.get("assigned_tier", card.assigned_tier)
+        category = updates.get("category", card.category)
+        is_pinned = updates.get("is_pinned", card.is_pinned)
         dependencies = updates.get("dependencies", card.dependencies)
 
         updated_card = KanbanCard(
@@ -266,6 +274,8 @@ class Database:
             status=status,
             priority=priority,
             assigned_tier=assigned_tier,
+            category=category,
+            is_pinned=is_pinned,
             created_at=card.created_at,
             updated_at=now_utc,
             dependencies=dependencies,
@@ -275,7 +285,7 @@ class Database:
             await tx.execute(
                 """
                 UPDATE kanban_cards
-                SET title = ?, description = ?, status = ?, priority = ?, assigned_tier = ?, updated_at = ?, dependencies = ?
+                SET title = ?, description = ?, status = ?, priority = ?, assigned_tier = ?, category = ?, is_pinned = ?, updated_at = ?, dependencies = ?
                 WHERE card_id = ?
                 """,
                 (
@@ -284,6 +294,8 @@ class Database:
                     updated_card.status,
                     updated_card.priority,
                     updated_card.assigned_tier,
+                    updated_card.category,
+                    int(updated_card.is_pinned),
                     updated_card.updated_at.isoformat(),
                     json.dumps(updated_card.dependencies),
                     card_id,

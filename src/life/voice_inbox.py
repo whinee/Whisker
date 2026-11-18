@@ -10,6 +10,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+try:
+    from whisker.core.models import KanbanCard
+except ImportError:
+    from src.core.models import KanbanCard
+
 SUPPORTED_AUDIO_EXTENSIONS: tuple[str, ...] = (
     ".wav",
     ".mp3",
@@ -131,6 +136,16 @@ class VoiceMemoProposal:
     proposal_file_path: Path | None = None
     whiskerwork_card: dict[str, Any] = field(default_factory=dict)
 
+    def to_kanban_card(self) -> KanbanCard:
+        """Build a pinned Ideas Bin Kanban card. Voice memos land in the backlog column."""
+        return KanbanCard(
+            title=self.title,
+            description=f"Voice memo from {self.source_audio}. Proposal: {self.proposal_file_path}",
+            status="backlog",
+            category="ideas_bin",
+            is_pinned=True,
+        )
+
 
 class VoiceInboxProcessor:
     """
@@ -209,6 +224,7 @@ class VoiceInboxProcessor:
             "category": "ideas_bin",
             "status": "unread",
             "pinned": True,
+            "is_pinned": True,
             "source_file": str(output_file),
             "timestamp": timestamp.isoformat(),
         }
