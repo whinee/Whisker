@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import re
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
@@ -280,13 +281,56 @@ def update_kanban_task(
     payload: KanbanCardUpdate,
     db: DbDep,
 ) -> KanbanCard:
-    updates = {k: v for k, v in payload.model_dump().items() if v is not None}
-    updated = db.update_card(card_id, updates)
-    if updated is None:
+    card = db.get_card(card_id)
+    if card is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Task card '{card_id}' not found",
         )
+
+    # Cooling-off anti-bypass guard: direct update to done must pass attempt_unlock
+    if payload.status == "done" and (
+        card.title.startswith("Cooling-Off: ") or "Cooling-Off Vault" in card.description
+    ):
+        # Imported here: cooling_off imports src.core.models, so a module-level import is circular.
+        from ..finance.cooling_off import CoolingOffActiveError, CoolingOffVault
+
+        vault_id_match = re.search(r"Vault ID:\*\*\s*([a-f0-9-]+)", card.description)
+        cooldown_until_match = re.search(r"Cooldown Until:\*\*\s*(\S+)", card.description)
+        now_utc = datetime.now(UTC)
+
+        if vault_id_match:
+            vault_db_path = os.environ.get("WHISKER_COOLING_OFF_DB", "cooling_off_vault.db")
+            vault = CoolingOffVault(db_path=vault_db_path)
+            try:
+                vault.attempt_unlock(vault_id_match.group(1), now=now_utc)
+            except CoolingOffActiveError as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=str(exc),
+                ) from exc
+            except KeyError as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Bypass prevented: linked vault item not found",
+                ) from exc
+            finally:
+                vault.close()
+        elif cooldown_until_match:
+            try:
+                cooldown_until = datetime.fromisoformat(cooldown_until_match.group(1))
+                if cooldown_until.tzinfo is None:
+                    cooldown_until = cooldown_until.replace(tzinfo=UTC)
+                if now_utc < cooldown_until:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail=f"Bypass prevented: cooling-off period active until {cooldown_until.isoformat()}",
+                    )
+            except ValueError:
+                pass
+
+    updates = {k: v for k, v in payload.model_dump().items() if v is not None}
+    updated = db.update_card(card_id, updates)
     return updated
 
 

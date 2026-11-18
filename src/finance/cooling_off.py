@@ -62,6 +62,7 @@ class VaultItem:
                 f"- **Item:** {self.title}\n"
                 f"- **Price:** {symbol}{self.price:.2f} {self.currency}\n"
                 f"- **Discipline:** {research_tag}\n"
+                f"- **Vault ID:** {self.item_id}\n"
                 f"- **Cooldown Until:** {self.cooldown_until.isoformat()}\n"
                 f"- **Status:** {self.status}\n"
                 f"- **Link:** [{self.url}]({self.url})\n"
