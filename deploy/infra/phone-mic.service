@@ -1,0 +1,16 @@
+[Unit]
+Description=Phone 205 scrcpy microphone bridge into PipeWire source phone_mic
+After=pipewire.service network-online.target
+Wants=pipewire.service network-online.target
+
+[Service]
+Type=simple
+Environment=PULSE_SINK=phone_mic_sink
+ExecStartPre=-/usr/bin/adb connect 10.0.0.206:5555
+ExecStart=/usr/bin/scrcpy --serial=10.0.0.206:5555 --no-video --no-control --no-window --audio-source=mic
+Restart=always
+RestartSec=5s
+Nice=10
+
+[Install]
+WantedBy=default.target
