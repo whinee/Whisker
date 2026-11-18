@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from ..backup import throttle
+from ..privacy import BoundaryGuard, BoundaryViolation, System
 from .database import Database
 from .models import (
     BubbledQuery,
@@ -61,7 +62,30 @@ def require_api_key(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid bearer token")
 
 
-AuthDeps = [Depends(require_api_key)]
+def require_boundary(
+    request: Request,
+    x_whisker_system: Annotated[str | None, Header()] = None,
+) -> None:
+    """Refuse cross-system access (P01/K11/R41) unless the session override is active.
+
+    The caller names the system it acts for in ``X-Whisker-System``. A missing header
+    means the instance's own system, so same-system access never needs an override.
+    """
+    owner: System = request.app.state.system
+    try:
+        accessor = System(x_whisker_system) if x_whisker_system else owner
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unknown system '{x_whisker_system}'",
+        ) from exc
+    try:
+        request.app.state.boundary_guard.check(accessor, owner)
+    except BoundaryViolation as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+
+
+AuthDeps = [Depends(require_api_key), Depends(require_boundary)]
 
 chat_router = APIRouter(prefix="/api/v1/chat", tags=["chat"], dependencies=AuthDeps)
 work_router = APIRouter(prefix="/api/v1/work", tags=["work"], dependencies=AuthDeps)
@@ -410,11 +434,15 @@ def create_app(
     db_path: str | Path | None = None,
     api_key: str | None = None,
     purge_shredder: PurgeShredder | None = None,
+    system: System = System.P01,
+    boundary_guard: BoundaryGuard | None = None,
 ) -> FastAPI:
     """Create and configure FastAPI application instance.
 
     ``api_key`` defaults to ``WHISKER_API_KEY``. ``purge_shredder`` defaults to the
     environment-configured shredder, which is None unless ``WHISKER_PURGE_ENABLED`` is set.
+    ``system`` is the entity whose data this database holds. ``boundary_guard`` gates
+    cross-system access; the operator opens an override on it in-process.
     """
     app_instance = FastAPI(title="Whisker Core", version="0.1.0")
 
@@ -433,6 +461,10 @@ def create_app(
     )
     app_instance.state.purge_shredder = (
         purge_shredder if purge_shredder is not None else purge_shredder_from_env()
+    )
+    app_instance.state.system = system
+    app_instance.state.boundary_guard = (
+        boundary_guard if boundary_guard is not None else BoundaryGuard()
     )
 
     @app_instance.exception_handler(ValueError)

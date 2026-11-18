@@ -5,7 +5,8 @@ from __future__ import annotations
 import ipaddress
 import re
 from collections import defaultdict
-from typing import Any
+from enum import StrEnum
+from typing import Any, Self
 
 DEFAULT_LAN_NETWORKS: tuple[ipaddress.IPv4Network, ...] = (
     ipaddress.IPv4Network("10.0.0.0/8"),
@@ -335,3 +336,65 @@ class BidirectionalRedactor:
         restore_pattern = re.compile("|".join(pattern_parts))
 
         return restore_pattern.sub(lambda m: lookup[m.group(0)], text)
+
+
+class System(StrEnum):
+    """Tri-system entities whose data must stay isolated from each other."""
+
+    P01 = "P01"  # personal
+    K11 = "K11"  # client photography and IDs
+    R41 = "R41"  # corporate SME software
+
+
+OVERRIDE_NAME = "override_until_session_close"
+
+
+class BoundaryViolation(PermissionError):
+    """Raised when access crosses from one tri-system entity to another without an override."""
+
+
+class BoundaryGuard:
+    """
+    Session-scoped gate for cross-system data access between P01, K11, and R41.
+
+    Same-system access always passes. Cross-system access is refused unless
+    `override_until_session_close()` was called on this guard. Leaving the guard's
+    `with` block (or calling `close_session()`) drops the override.
+    """
+
+    def __init__(self) -> None:
+        self._override_active = False
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self.close_session()
+
+    @property
+    def override_active(self) -> bool:
+        """True while the session override is in effect."""
+        return self._override_active
+
+    def override_until_session_close(self) -> None:
+        """Allow cross-system access for the rest of this session."""
+        self._override_active = True
+
+    def close_session(self) -> None:
+        """End the session and clear the override."""
+        self._override_active = False
+
+    def check(self, accessor: System, owner: System) -> None:
+        """
+        Raise BoundaryViolation when `accessor` reads `owner` data across systems without an override.
+
+        Args:
+        - accessor (`System`): System the caller acts for.
+        - owner (`System`): System that owns the data being accessed.
+        """
+        if accessor == owner or self._override_active:
+            return
+        raise BoundaryViolation(
+            f"BOUNDARY WARNING: {accessor} is accessing {owner} data. "
+            f"Cross-system access is refused without {OVERRIDE_NAME}."
+        )
