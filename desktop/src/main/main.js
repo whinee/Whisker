@@ -2,6 +2,7 @@ const { app, ipcMain } = require('electron');
 const path = require('node:path');
 const { WindowManager } = require('./window-manager');
 const { setupCommsPartitions, getCommsServices, getDiscordCustomCss } = require('./comms-partition');
+const { setupMusicPartitions, getMusicServices } = require('./music-partition');
 const { IdeServerManager } = require('./ide-server');
 const { OrcaSupervisor } = require('./orca-supervisor');
 const { registerApiIpc } = require('./api-bridge');
@@ -52,6 +53,7 @@ function parseStartupArgs() {
 app.whenReady().then(() => {
   // Setup isolated persist sessions for Discord, Messenger, Telegram, Gmail, ProtonMail
   setupCommsPartitions();
+  setupMusicPartitions();
 
   const { mode, windowType } = parseStartupArgs();
 
@@ -115,6 +117,10 @@ ipcMain.handle('whisker:comms:services', () => {
 
 ipcMain.handle('whisker:comms:custom-css', () => {
   return getDiscordCustomCss();
+});
+
+ipcMain.handle('whisker:music:services', () => {
+  return getMusicServices();
 });
 
 // Register FastAPI Core API (/api/v1/) Bridge IPC Handlers

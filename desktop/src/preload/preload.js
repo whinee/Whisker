@@ -20,7 +20,16 @@ contextBridge.exposeInMainWorld('whiskerDesktop', {
     getServices: () => ipcRenderer.invoke('whisker:comms:services'),
     getCustomCss: () => ipcRenderer.invoke('whisker:comms:custom-css'),
   },
+  music: {
+    getServices: () => ipcRenderer.invoke('whisker:music:services'),
+  },
   api: {
+    music: {
+      getStaging: () => ipcRenderer.invoke('whisker:api:music:staging:list'),
+      getEasyEffects: () => ipcRenderer.invoke('whisker:api:music:easyeffects:get'),
+      toggleEasyEffects: () => ipcRenderer.invoke('whisker:api:music:easyeffects:toggle'),
+      getNowPlaying: () => ipcRenderer.invoke('whisker:api:music:player:now-playing'),
+    },
     chat: {
       listSessions: () => ipcRenderer.invoke('whisker:api:chat:sessions:list'),
       createSession: (payload) => ipcRenderer.invoke('whisker:api:chat:sessions:create', payload),

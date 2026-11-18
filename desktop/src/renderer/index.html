@@ -67,12 +67,14 @@
         <div class="pane-tabs">
           <button id="rightTabCode" class="pane-tab active">WhiskerCode (IDE)</button>
           <button id="rightTabChat" class="pane-tab">WhiskerChat &amp; Mail</button>
+          <button id="rightTabMusic" class="pane-tab">WhiskerMusic</button>
         </div>
         <div id="commsTabsContainer" class="pane-tabs" style="display:none;"></div>
       </div>
       <div class="pane-body">
         <div id="whiskerCodeContainer" style="display:flex; flex-direction:column; width:100%; height:100%;"></div>
         <div id="whiskerChatContainer" class="comms-webview-container" style="display:none;"></div>
+        <div id="whiskerMusicContainer" class="music-view-container" style="display:none; flex-direction:column; width:100%; height:100%;"></div>
       </div>
     </section>
   </main>
@@ -83,6 +85,7 @@
   <script src="scripts/orca-view.js"></script>
   <script src="scripts/ide-view.js"></script>
   <script src="scripts/comms-view.js"></script>
+  <script src="scripts/music-view.js"></script>
   <script src="scripts/app.js"></script>
 </body>
 </html>

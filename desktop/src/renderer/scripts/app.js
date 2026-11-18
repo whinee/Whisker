@@ -116,6 +116,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     commsTabs.style.display = 'flex';
   });
 
+  // WhiskerMusic right-pane tab (YouTube Music, Spotify Web, Jellyfin, staging, EasyEffects)
+  const musicTab = document.getElementById('rightTabMusic');
+  const musicPane = document.getElementById('whiskerMusicContainer');
+  const musicView = new window.MusicViewController('whiskerMusicContainer');
+  await musicView.init();
+
+  if (musicTab && musicPane) {
+    musicTab.addEventListener('click', () => {
+      musicTab.classList.add('active');
+      codeTab.classList.remove('active');
+      chatTab.classList.remove('active');
+      codePane.style.display = 'none';
+      chatPane.style.display = 'none';
+      musicPane.style.display = 'flex';
+      commsTabs.style.display = 'none';
+    });
+    // Code and chat tabs must hide the music pane too.
+    for (const tab of [codeTab, chatTab]) {
+      tab.addEventListener('click', () => {
+        musicTab.classList.remove('active');
+        musicPane.style.display = 'none';
+      });
+    }
+  }
+
   // Initial tab selection
   if (params.mode === 'single-chat') {
     chatTab.click();

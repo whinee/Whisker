@@ -317,6 +317,23 @@ class ApiBridgeClient {
     });
   }
 
+  // WhiskerMusic routes
+  async getMusicStaging() {
+    return await this.request('/api/v1/music/staging');
+  }
+
+  async getEasyEffects() {
+    return await this.request('/api/v1/music/easyeffects');
+  }
+
+  async toggleEasyEffects() {
+    return await this.request('/api/v1/music/easyeffects/toggle', { method: 'POST' });
+  }
+
+  async getNowPlaying() {
+    return await this.request('/api/v1/music/player');
+  }
+
   getApiKey() {
     return this.apiKey;
   }
@@ -383,6 +400,12 @@ function registerApiIpc(ipcMain, client = new ApiBridgeClient()) {
   ipcMain.handle('whisker:api:clinical:review-cards:redact-field', (_, cardId, fieldId, payload) => client.redactReviewCardField(cardId, fieldId, payload));
   ipcMain.handle('whisker:api:clinical:review-cards:annotate', (_, cardId, payload) => client.annotateReviewCard(cardId, payload));
   ipcMain.handle('whisker:api:clinical:review-cards:packet-latex', (_, cardId, paperSize) => client.generatePacketLatex(cardId, paperSize));
+
+  // WhiskerMusic IPC
+  ipcMain.handle('whisker:api:music:staging:list', () => client.getMusicStaging());
+  ipcMain.handle('whisker:api:music:easyeffects:get', () => client.getEasyEffects());
+  ipcMain.handle('whisker:api:music:easyeffects:toggle', () => client.toggleEasyEffects());
+  ipcMain.handle('whisker:api:music:player:now-playing', () => client.getNowPlaying());
 
   return client;
 }
