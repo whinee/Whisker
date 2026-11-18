@@ -6,6 +6,7 @@ Wants=pipewire.service network-online.target
 [Service]
 Type=simple
 Environment=PULSE_SINK=phone_mic_sink
+ExecStartPre=/usr/bin/env bash "/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.42 Whisker/deploy/infra/phone-mic-setup.sh"
 ExecStartPre=-/usr/bin/adb connect 10.0.0.206:5555
 ExecStart=/usr/bin/scrcpy --serial=10.0.0.206:5555 --no-video --no-control --no-window --audio-source=mic
 Restart=always
