@@ -112,7 +112,7 @@ def build_parser() -> argparse.ArgumentParser:
     finance_parser = subparsers.add_parser("finance", help="Cooling-off vault and subscription alarms")
     finance_sub = finance_parser.add_subparsers(dest="finance_action", help="Finance actions")
     finance_vault = finance_sub.add_parser("vault", help="List cooling-off vault items")
-    finance_vault.add_argument("--db", type=Path, default=None, help="Vault database path (default: cooling_off_vault.db)")
+    finance_vault.add_argument("--db", type=Path, default=None, help="SQLite file for the shared database (default: WHISKER_DATABASE_URL, else whisker.db)")
     finance_vault.add_argument("--status", default=None, help="Only list items with this status")
     finance_alarms = finance_sub.add_parser("alarms", help="Emit due subscription renewal alarms")
     finance_alarms.add_argument("--db", type=Path, default=None, help="Subscription database path")
