@@ -9,6 +9,8 @@ from .cooling_off import (
 )
 from .db import make_engine, migrate
 from .models import (
+    CoolingOffAuditLog,
+    CoolingOffItem,
     MariBankAccount,
     MariBankTransaction,
     SubscriptionRow,
@@ -28,6 +30,8 @@ from .subscriptions import (
 
 __all__ = [
     "CoolingOffActiveError",
+    "CoolingOffAuditLog",
+    "CoolingOffItem",
     "CoolingOffVault",
     "EmailReceiptScraper",
     "GCashBlockedError",

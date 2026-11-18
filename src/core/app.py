@@ -302,7 +302,7 @@ def update_kanban_task(
         now_utc = datetime.now(UTC)
 
         if vault_id_match:
-            vault_db_path = os.environ.get("WHISKER_COOLING_OFF_DB", "cooling_off_vault.db")
+            vault_db_path = os.environ.get("WHISKER_COOLING_OFF_DB") or db.db_path
             vault = CoolingOffVault(db_path=vault_db_path)
             try:
                 vault.attempt_unlock(vault_id_match.group(1), now=now_utc)

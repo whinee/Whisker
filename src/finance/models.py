@@ -69,16 +69,16 @@ class SubscriptionRow(SQLModel, table=True):
     created_at: datetime = Field(sa_type=DateTime(timezone=True))
 
 
-class VaultItemRow(SQLModel, table=True):
+class CoolingOffItem(SQLModel, table=True):
     """Impulse-buy candidate held in the cooling-off vault."""
 
-    __tablename__ = "vault_items"
+    __tablename__ = "cooling_off_items"
     __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     item_id: str = Field(primary_key=True)
     title: str
     price: float
-    currency: str
+    currency: str = "PHP"
     url: str = ""
     researched: bool = False
     notes: str = ""
@@ -86,3 +86,22 @@ class VaultItemRow(SQLModel, table=True):
     cooldown_until: datetime = Field(sa_type=DateTime(timezone=True))
     status: str = Field(default="cooling_off", index=True)
     unlocked_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+
+
+class CoolingOffAuditLog(SQLModel, table=True):
+    """Audit log of actions performed on cooling-off vault items."""
+
+    __tablename__ = "cooling_off_audit_log"
+    __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
+
+    id: int | None = Field(default=None, primary_key=True)
+    item_id: str = Field(foreign_key="cooling_off_items.item_id", index=True)
+    action: str = Field(index=True)
+    timestamp: datetime = Field(sa_type=DateTime(timezone=True))
+    operator: str = "system"
+    notes: str = ""
+
+
+# Alias for backward compatibility
+VaultItemRow = CoolingOffItem
+

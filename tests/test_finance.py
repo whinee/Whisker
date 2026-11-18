@@ -311,6 +311,40 @@ def test_round_remaining_cooldown_rules() -> None:
     # Case 4: 7 days and 18 hours -> >= 12h -> rounded up to 8 days
     assert round_remaining_cooldown(timedelta(days=7, hours=18)) == timedelta(days=8)
 
+
+@pytest.mark.parametrize(
+    ("remaining", "expected"),
+    [
+        (timedelta(seconds=1), timedelta(hours=1)),
+        (timedelta(minutes=59, seconds=59), timedelta(hours=1)),
+        (timedelta(hours=1), timedelta(hours=1)),
+        (timedelta(hours=1, seconds=1), timedelta(hours=2)),
+        (timedelta(hours=11, minutes=59, seconds=59), timedelta(hours=12)),
+        (timedelta(hours=12), timedelta(days=1)),
+        (timedelta(hours=12, seconds=1), timedelta(days=1)),
+        (timedelta(hours=24), timedelta(days=1)),
+        (timedelta(hours=24, seconds=1), timedelta(days=2)),
+    ],
+)
+def test_round_remaining_cooldown_boundaries(remaining: timedelta, expected: timedelta) -> None:
+    assert round_remaining_cooldown(remaining) == expected
+
+
+@pytest.mark.parametrize(
+    ("price", "researched", "expected"),
+    [
+        (0.0, False, timedelta(days=9)),
+        (0.0, True, timedelta(days=5)),
+        (-500.0, False, timedelta(days=9)),
+        (-500.0, True, timedelta(days=5)),
+        (1000.0, False, timedelta(days=9)),
+        (1000.0, True, timedelta(days=5)),
+        (1001.0, False, timedelta(days=9) * (1.0 + 1.0 / 2000.0)),
+    ],
+)
+def test_calculate_cooldown_duration_boundaries(price: float, researched: bool, expected: timedelta) -> None:
+    assert calculate_cooldown_duration(price=price, researched=researched) == expected
+
     # Case 5: 11 hours 59 minutes (< 12 hours) -> rounded up to 12 hours
     assert round_remaining_cooldown(timedelta(hours=11, minutes=59)) == timedelta(hours=12)
 

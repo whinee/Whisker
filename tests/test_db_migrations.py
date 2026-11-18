@@ -27,7 +27,14 @@ def test_sqlite_upgrade_downgrade_upgrade_round_trip(tmp_path: Path) -> None:
 
     command.upgrade(cfg, "head")
     tables = set(inspect(create_engine(url)).get_table_names())
-    assert {"chat_sessions", "tracks", "medications", "maribank_account"} <= tables
+    assert {
+        "chat_sessions",
+        "tracks",
+        "medications",
+        "maribank_account",
+        "cooling_off_items",
+        "cooling_off_audit_log",
+    } <= tables
 
     command.downgrade(cfg, "base")
     remaining = set(inspect(create_engine(url)).get_table_names())

@@ -10,6 +10,8 @@ Timestamps stay ISO-8601 TEXT, as before.
 
 from __future__ import annotations
 
+from typing import Any, ClassVar
+
 from sqlalchemy import Column, String
 from sqlmodel import Field, SQLModel
 
@@ -168,6 +170,7 @@ class DislikedTrackRow(SQLModel, table=True):
 
 class MedicationRow(SQLModel, table=True):
     __tablename__ = "medications"
+    __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     medication_id: str = Field(primary_key=True)
     name: str
@@ -183,6 +186,7 @@ class MedicationRow(SQLModel, table=True):
 
 class MoodLogRow(SQLModel, table=True):
     __tablename__ = "mood_logs"
+    __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     log_id: str = Field(primary_key=True)
     timestamp: str = Field(index=True)
@@ -197,6 +201,7 @@ class MoodLogRow(SQLModel, table=True):
 
 class MedicationAdherenceRow(SQLModel, table=True):
     __tablename__ = "medication_adherence"
+    __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     log_id: str = Field(primary_key=True)
     medication_id: str | None = Field(
@@ -211,6 +216,7 @@ class MedicationAdherenceRow(SQLModel, table=True):
 
 class SideEffectLogRow(SQLModel, table=True):
     __tablename__ = "side_effect_logs"
+    __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     log_id: str = Field(primary_key=True)
     timestamp: str = Field(index=True)
@@ -222,6 +228,7 @@ class SideEffectLogRow(SQLModel, table=True):
 
 class EnergySleepLogRow(SQLModel, table=True):
     __tablename__ = "energy_sleep_logs"
+    __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     log_id: str = Field(primary_key=True)
     timestamp: str = Field(index=True)
@@ -233,6 +240,7 @@ class EnergySleepLogRow(SQLModel, table=True):
 
 class ClinicalAppointmentRow(SQLModel, table=True):
     __tablename__ = "clinical_appointments"
+    __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     appointment_id: str = Field(primary_key=True)
     visit_date: str = Field(index=True)
@@ -249,6 +257,7 @@ class ClinicalAppointmentRow(SQLModel, table=True):
 
 class ReviewCardRow(SQLModel, table=True):
     __tablename__ = "review_cards"
+    __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     card_id: str = Field(primary_key=True)
     appointment_id: str = Field(
@@ -270,6 +279,7 @@ class ReviewCardEditLogRow(SQLModel, table=True):
     """Append-only R1 edit log. The app never updates or deletes these rows."""
 
     __tablename__ = "review_card_edit_logs"
+    __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     edit_id: str = Field(primary_key=True)
     card_id: str = Field(
@@ -280,3 +290,43 @@ class ReviewCardEditLogRow(SQLModel, table=True):
     new_value_json: str
     annotation: str = Field(default="", sa_column_kwargs={"server_default": ""})
     timestamp: str = Field(index=True)
+
+
+# --- whiskerledger ---
+
+
+class FileStateRow(SQLModel, table=True):
+    __tablename__ = "file_state"
+
+    corpus: str = Field(primary_key=True)
+    source_path: str = Field(primary_key=True)
+    sha256: str
+    chunk_count: int
+    indexed_at: str
+
+
+class ChunkRow(SQLModel, table=True):
+    __tablename__ = "chunks"
+
+    point_id: str = Field(primary_key=True)
+    corpus: str = Field(index=True)
+    source_path: str = Field(index=True)
+    title: str
+    heading: str
+    text: str
+    tags_json: str
+    updated_at: str
+
+
+class LexicalAuditLogRow(SQLModel, table=True):
+    __tablename__ = "audit_log"
+
+    id: int | None = Field(default=None, primary_key=True)
+    occurred_at: str
+    action: str
+    corpus: str
+    source_path: str
+    point_ids_json: str
+    reason: str
+    actor: str
+
