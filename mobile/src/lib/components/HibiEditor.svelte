@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { renderMarkdownAndLatex, extractHeadings, type HeadingItem } from '$lib/hibi/renderer';
+  import { renderMarkdownAndLatex, extractHeadings } from '$lib/hibi/renderer';
   import { offlineWAL } from '$lib/sync/offline-wal';
   import { StorageBridge } from '$lib/plugins/storage-bridge';
+  import CodeMirrorEditor from '$lib/components/CodeMirrorEditor.svelte';
 
   interface Props {
     initialContent?: string;
@@ -17,6 +18,7 @@
   let showOutline = $state(false);
   let saveFeedback = $state('');
   let isSaving = $state(false);
+  let editorRef = $state<{ insertSnippet: (snip: string, offset?: number) => void; scrollToHeading: (text: string) => void; updateDoc: (doc: string) => void } | null>(null);
 
   let previewHtml = $derived(renderMarkdownAndLatex(content));
   let headings = $derived(extractHeadings(content));
@@ -24,6 +26,9 @@
   $effect(() => {
     if (!content && initialContent) {
       content = initialContent;
+      if (editorRef) {
+        editorRef.updateDoc(initialContent);
+      }
     }
   });
 
@@ -44,21 +49,18 @@
     { label: '\\lambda', insert: '\\lambda ', cursorOffset: 8 }
   ];
 
-  function insertSnippet(snippet: string) {
-    const textarea = document.getElementById('hibi-textarea') as HTMLTextAreaElement | null;
-    if (!textarea) {
+  function handleInsertSnippet(snippet: string, cursorOffset: number) {
+    if (editorRef) {
+      editorRef.insertSnippet(snippet, cursorOffset);
+    } else {
       content += snippet;
-      return;
     }
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const before = content.substring(0, start);
-    const after = content.substring(end);
-    content = before + snippet + after;
-    setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(start + snippet.length, start + snippet.length);
-    }, 10);
+  }
+
+  function handleHeadingClick(headingText: string) {
+    if (editorRef) {
+      editorRef.scrollToHeading(headingText);
+    }
   }
 
   async function handleSave() {
@@ -171,9 +173,9 @@
 
   {#if mode !== 'preview'}
     <div class="math-bar">
-      <span class="math-bar-label">LaTeX:</span>
+      <span class="math-bar-label">CodeMirror + LaTeX:</span>
       {#each mathSnippets as snip}
-        <button class="math-chip" onclick={() => insertSnippet(snip.insert)}>{snip.label}</button>
+        <button class="math-chip" onclick={() => handleInsertSnippet(snip.insert, snip.cursorOffset)}>{snip.label}</button>
       {/each}
     </div>
   {/if}
@@ -185,7 +187,7 @@
         <ul>
           {#each headings as h}
             <li style={`padding-left: ${(h.level - 1) * 8}px`}>
-              <button class="outline-item">{h.text}</button>
+              <button class="outline-item" onclick={() => handleHeadingClick(h.text)}>{h.text}</button>
             </li>
           {/each}
         </ul>
@@ -194,12 +196,11 @@
 
     {#if mode === 'edit' || mode === 'split'}
       <div class="editor-pane">
-        <textarea
-          id="hibi-textarea"
-          bind:value={content}
-          placeholder="Write plain-text Markdown and LaTeX equations ($...$ or $$...$$)..."
-          spellcheck="false"
-        ></textarea>
+        <CodeMirrorEditor
+          bind:this={editorRef}
+          doc={content}
+          onchange={(text) => { content = text; }}
+        />
       </div>
     {/if}
 
@@ -422,20 +423,7 @@
     flex: 1;
     height: 100%;
     display: flex;
-  }
-
-  .editor-pane textarea {
-    width: 100%;
-    height: 100%;
-    padding: 14px;
-    background-color: var(--md-sys-color-surface-dim);
-    color: var(--md-sys-color-on-surface);
-    border: none;
-    font-family: var(--font-mono);
-    font-size: 0.88rem;
-    line-height: 1.5;
-    resize: none;
-    outline: none;
+    overflow: hidden;
   }
 
   .preview-pane {

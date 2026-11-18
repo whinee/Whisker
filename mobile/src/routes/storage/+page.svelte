@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import { StorageBridge, type FileEntry, type StoragePermissionStatus } from '$lib/plugins/storage-bridge';
   import { offlineWAL } from '$lib/sync/offline-wal';
+  import FlacPlayer from '$lib/components/FlacPlayer.svelte';
+  import DocViewer from '$lib/components/DocViewer.svelte';
 
   let currentSubpath = $state('');
   let files = $state<FileEntry[]>([]);
@@ -12,6 +14,7 @@
   let selectedFile = $state<FileEntry | null>(null);
   let fileContent = $state<string>('');
   let isViewingFile = $state(false);
+  let showSlides = $state(false);
 
   onMount(async () => {
     await checkAndLoad();
@@ -69,6 +72,7 @@
     isViewingFile = false;
     selectedFile = null;
     fileContent = '';
+    showSlides = false;
   }
 
   let actionMessage = $state('');
@@ -86,15 +90,6 @@
     }
   }
 
-  async function playTrack(entry: FileEntry) {
-    try {
-      await StorageBridge.playAudio({ path: entry.path });
-      actionMessage = 'Opened in the system audio player.';
-    } catch (err: unknown) {
-      actionMessage = `Playback failed: ${errorText(err)}`;
-    }
-  }
-
   async function queueReview(entry: FileEntry) {
     try {
       await offlineWAL.enqueue('coursework_triage', entry.path, {
@@ -108,23 +103,9 @@
     }
   }
 
-  // Queue the blacklist first so the dislike survives if the delete fails.
-  async function dislikeAndPurge(entry: FileEntry) {
-    try {
-      await offlineWAL.enqueue('music_dislike', entry.name, {
-        path: entry.path,
-        trackArtist: entry.trackArtist ?? null,
-        trackAlbum: entry.trackAlbum ?? null,
-        action: 'blacklist_and_purge'
-      });
-      const res = await StorageBridge.deleteFile({ path: entry.path });
-      if (!res.success) throw new Error('file could not be deleted');
-      files = files.filter(f => f.path !== entry.path);
-      closeViewer();
-      actionMessage = 'Track purged from this device and blacklisted for 030.';
-    } catch (err: unknown) {
-      actionMessage = `Purge failed: ${errorText(err)}`;
-    }
+  function onTrackPurged(path: string) {
+    files = files.filter(f => f.path !== path);
+    actionMessage = 'Track purged from this device and blacklisted for 030.';
   }
 
   let filteredFiles = $derived(
@@ -270,7 +251,9 @@
         </div>
 
         <div class="modal-body">
-          {#if selectedFile.name.endsWith('.md')}
+          {#if selectedFile.name.endsWith('.md') && showSlides}
+            <DocViewer title={selectedFile.name} source={fileContent} onclose={() => (showSlides = false)} />
+          {:else if selectedFile.name.endsWith('.md')}
             <div class="modal-preview-text">
               <pre><code>{fileContent}</code></pre>
             </div>
@@ -278,19 +261,10 @@
               <a href={`/hibi/?path=${encodeURIComponent(selectedFile.path)}`} class="btn-primary">
                 Edit in hibi.garden &rarr;
               </a>
+              <button class="btn-primary" onclick={() => (showSlides = true)}>Present slides</button>
             </div>
           {:else if selectedFile.category === 'music'}
-            <div class="music-player-preview">
-              <div class="flac-badge">FLAC Lossless</div>
-              <div class="track-title">{selectedFile.trackArtist ?? 'Unknown artist'}: {selectedFile.name.replace(/\.[^/.]+$/, '')}</div>
-              <p class="audio-rule-hint">
-                {selectedFile.playCount ?? 0} plays{selectedFile.isLiked ? ', liked' : ''}{selectedFile.sponsorBlockClean ? ', SponsorBlock stripped' : ''}
-              </p>
-              <div class="modal-actions">
-                <button class="btn-primary" onclick={() => playTrack(selectedFile!)}>Play in system player</button>
-                <button class="btn-danger" onclick={() => dislikeAndPurge(selectedFile!)}>Dislike and purge</button>
-              </div>
-            </div>
+            <FlacPlayer entry={selectedFile} onpurged={onTrackPurged} onclose={closeViewer} />
           {:else if selectedFile.category === 'coursework'}
             <div class="generic-file-info">
               <p>Course: {selectedFile.courseCode ?? 'unassigned'}</p>

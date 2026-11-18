@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import { offlineWAL, type SyncState, type MutationRecord } from '$lib/sync/offline-wal';
+  import { reconciliation, type SyncConflict, type ConflictChoice } from '$lib/sync/reconciliation';
 
   interface TriageItem {
     id: string;
@@ -24,6 +25,9 @@
   let mutations = $state<MutationRecord[]>([]);
   let customEndpoint = $state('http://100.86.1.30:8000/api/v1/sync');
   let unsubscribe: (() => void) | null = null;
+  let conflicts = $state<SyncConflict[]>([]);
+  let reconcileStatus = $state('');
+  let unsubscribeConflicts: (() => void) | null = null;
 
   let triageItems = $state<TriageItem[]>([
     {
@@ -60,12 +64,36 @@
       syncState = s;
       customEndpoint = s.serverEndpoint;
     });
+    unsubscribeConflicts = reconciliation.subscribe((c) => {
+      conflicts = c;
+    });
     await loadMutations();
   });
 
   onDestroy(() => {
     if (unsubscribe) unsubscribe();
+    if (unsubscribeConflicts) unsubscribeConflicts();
   });
+
+  async function handleReconcile() {
+    reconcileStatus = 'Reconciling...';
+    try {
+      const r = await reconciliation.reconcile(customEndpoint);
+      reconcileStatus = `Sent ${r.drainedCount} mutations (${r.drainErrors} errors). Pulled ${r.pulledCount} remote changes. ${r.conflicts.length} open conflicts.`;
+    } catch (err: unknown) {
+      reconcileStatus = `Reconcile failed: ${err instanceof Error ? err.message : String(err)}`;
+    }
+    await loadMutations();
+  }
+
+  async function handleResolve(id: string, choice: ConflictChoice) {
+    try {
+      await reconciliation.resolveConflict(id, choice);
+      await loadMutations();
+    } catch (err: unknown) {
+      reconcileStatus = `Resolve failed: ${err instanceof Error ? err.message : String(err)}`;
+    }
+  }
 
   async function loadMutations() {
     mutations = await offlineWAL.getAllMutations();
@@ -130,6 +158,31 @@
         <div class="empty-triage">All 5-minute triage cards completed. Clean slate!</div>
       {/if}
     </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Reconciliation with 030</h2>
+    <button class="btn-drain" disabled={syncState.isSyncing} onclick={handleReconcile}>
+      Reconcile now
+    </button>
+    {#if reconcileStatus}
+      <p class="page-desc" role="status">{reconcileStatus}</p>
+    {/if}
+
+    {#each conflicts as c (c.id)}
+      <div class="triage-card">
+        <div class="card-top">
+          <span class="category-chip high-cognitive">conflict</span>
+          <span class="time-est">{c.path}</span>
+        </div>
+        <p class="card-desc">Local edit and 030 change both touch this file.</p>
+        <div class="card-actions">
+          <button class="action-btn done" onclick={() => handleResolve(c.id, 'keep_205')}>Keep 205</button>
+          <button class="action-btn park" onclick={() => handleResolve(c.id, 'keep_030')}>Keep 030</button>
+          <button class="action-btn reject" onclick={() => handleResolve(c.id, 'merge_ai')}>Merge with AI</button>
+        </div>
+      </div>
+    {/each}
   </section>
 
   <section class="section">
