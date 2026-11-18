@@ -2400,7 +2400,7 @@
 <td style="text-align: left;"><code>SRC-010-28</code></td>
 <td style="text-align: left;">Custom lightweight 2-way CalDAV and Google Calendar synchronization daemon.</td>
 <td style="text-align: left;"><code>docs/dev/ai/condom/layer-0/015.md:70</code></td>
-<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>done</code></td>
 <td style="text-align: left;"><code>src/life/calendar_sync.py</code></td>
 <td style="text-align: left;">Wave 2</td>
 </tr>
@@ -2664,8 +2664,8 @@
 <td style="text-align: left;"><code>SRC-010-63</code></td>
 <td style="text-align: left;">Voice memo intake pipeline routing transcribed audio to <code>00.05 AI/11 voice-inbox</code> and WhiskerWork Ideas Bin.</td>
 <td style="text-align: left;"><code>docs/dev/ai/condom/layer-0/014.md:28</code></td>
-<td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>src/life/voice_inbox.py</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/life/voice_inbox.py</code>, <code>src/core/models.py</code>, <code>src/core/database.py</code>, <code>alembic/versions/3d8f6a2c9e15_kanban_category_and_pin.py</code>, <code>desktop/src/renderer/scripts/work-view.js</code></td>
 <td style="text-align: left;">Wave 2</td>
 </tr>
 <tr>
@@ -2800,7 +2800,7 @@
 <td style="text-align: left;"><code>REQ-PRIV-01</code></td>
 <td style="text-align: left;">Tri-system boundary isolation warning across P01, K11, R41 requiring session-scoped override.</td>
 <td style="text-align: left;"><code>docs/dev/ai/condom/layer-0/010r1a1.md:1236</code></td>
-<td style="text-align: left;"><code>missing</code></td>
+<td style="text-align: left;"><code>done</code></td>
 <td style="text-align: left;"><code>src/privacy.py</code>, <code>src/core/app.py</code></td>
 <td style="text-align: left;">Wave 3</td>
 </tr>
@@ -3111,9 +3111,9 @@
 <tr>
 <td style="text-align: left;"><code>SRC-010-63</code></td>
 <td style="text-align: left;">Voice memo intake to voice-inbox and Ideas Bin</td>
-<td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>src/life/voice_inbox.py:1,137-138</code></td>
-<td style="text-align: left;">WhiskerWork Ideas Bin pin not found</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/life/voice_inbox.py</code> (<code>to_kanban_card</code>), <code>src/core/models.py</code> (<code>category</code>, <code>is_pinned</code>), <code>desktop/src/renderer/scripts/work-view.js</code> (<code>renderIdeasBinShelf</code>), <code>src/core/app.py</code> (<code>POST /api/v1/work/voice-inbox/process</code>), <code>desktop/src/main/api-bridge.js</code> (<code>processVoiceMemo</code>)</td>
+<td style="text-align: left;">Inbox scan persists cards only when <code>a_scan_inbox</code> gets a <code>db</code>. The route persists the pinned card via <code>a_process_audio</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>SRC-010-64</code></td>
@@ -3174,9 +3174,9 @@
 <tr>
 <td style="text-align: left;"><code>REQ-PRIV-01</code></td>
 <td style="text-align: left;">Tri-system boundary warning with session override</td>
-<td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>src/privacy.py:349</code> (<code>OVERRIDE_NAME</code>), <code>:379</code> (<code>override_until_session_close</code>); <code>src/core/app.py:88</code> (guard check)</td>
-<td style="text-align: left;">No desktop warning UI (grep for <code>boundary</code> or <code>override_until</code> in <code>desktop/src</code> returned nothing). Section 3 marks this <code>missing</code>; the backend guard exists.</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/privacy.py:349</code> (<code>OVERRIDE_NAME</code>), <code>:379</code> (<code>override_until_session_close</code>); <code>src/core/app.py:88</code> (guard check); <code>desktop/src/renderer/scripts/work-view.js</code> (<code>renderBoundaryBanner</code>, <code>authorizeBoundaryOverride</code>)</td>
+<td style="text-align: left;">Desktop banner is driven by <code>noteApiError</code>, which matches the 403 detail text. It does not poll <code>/system/boundary</code>.</td>
 </tr>
 </tbody>
 </table>
