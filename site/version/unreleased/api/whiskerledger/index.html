@@ -1458,6 +1458,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#hybrid_search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hybrid_search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reciprocal_rank_fusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reciprocal_rank_fusion
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2020,6 +2042,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#hybrid_search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hybrid_search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reciprocal_rank_fusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reciprocal_rank_fusion
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2275,6 +2319,7 @@
 <li><a href="policy/">whiskerledger.policy</a></li>
 <li><a href="providers/">whiskerledger.providers</a></li>
 <li><a href="qdrant_store/">whiskerledger.qdrant_store</a></li>
+<li><a href="retrieval/">whiskerledger.retrieval</a></li>
 <li><a href="settings/">whiskerledger.settings</a></li>
 <li><a href="storage/">whiskerledger.storage</a></li>
 </ul>
@@ -2282,54 +2327,64 @@
 <h3 id="create_app">create_app<a class="headerlink" href="#create_app" title="Permanent link">&para;</a></h3>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">create_app</span><span class="p">(</span><span class="n">app_settings</span><span class="p">:</span> <span class="n">Settings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">fastapi</span><span class="o">.</span><span class="n">applications</span><span class="o">.</span><span class="n">FastAPI</span>
 </span></code></pre></div>
+<h3 id="hybrid_search">hybrid_search<a class="headerlink" href="#hybrid_search" title="Permanent link">&para;</a></h3>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">hybrid_search</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">corpora</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">vectors</span><span class="p">:</span> <span class="n">VectorStore</span><span class="p">,</span> <span class="n">lexical</span><span class="p">:</span> <span class="n">LexicalStore</span><span class="p">,</span> <span class="n">embeddings</span><span class="p">:</span> <span class="n">EmbeddingProvider</span><span class="p">,</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">60</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]]</span>
+</span></code></pre></div>
+<p>Perform hybrid retrieval: dense vector search fused with FTS5 BM25 lexical search via RRF (k=60).</p>
+<h3 id="reciprocal_rank_fusion">reciprocal_rank_fusion<a class="headerlink" href="#reciprocal_rank_fusion" title="Permanent link">&para;</a></h3>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">reciprocal_rank_fusion</span><span class="p">(</span><span class="n">dense</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">lexical</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">60</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">]]</span>
+</span></code></pre></div>
+<p>Fuse dense vector results and lexical search results via Reciprocal Rank Fusion at k.</p>
+<p>RRF score = sum(1.0 / (k + rank)) across retrieval methods.
+Returns results sorted by fusion_score descending, capped at limit.</p>
 <h2 id="classes">Classes<a class="headerlink" href="#classes" title="Permanent link">&para;</a></h2>
 <h3 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h3>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">jdex_root</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">memory_root</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">tei_base_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">qdrant_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">embedding_model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">embedding_dimensions</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">memory_api_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">index_policy_file</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">chunk_max_chars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">chunk_overlap_chars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">max_file_bytes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">default_search_limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Settings</span><span class="p">(</span><span class="n">jdex_root</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">memory_root</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">tei_base_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">qdrant_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">embedding_model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">embedding_dimensions</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">memory_api_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">index_policy_file</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">chunk_max_chars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">chunk_overlap_chars</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">max_file_bytes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">default_search_limit</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Settings(jdex_root: 'Path', memory_root: 'Path', data_dir: 'Path', tei_base_url: 'str', qdrant_url: 'str', embedding_model: 'str', embedding_dimensions: 'int', memory_api_key: 'str', index_policy_file: 'Path', chunk_max_chars: 'int', chunk_overlap_chars: 'int', max_file_bytes: 'int', default_search_limit: 'int')</p>
 <h4 id="static-methods">Static methods<a class="headerlink" href="#static-methods" title="Permanent link">&para;</a></h4>
 <h5 id="from_env">from_env<a class="headerlink" href="#from_env" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_env</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">whiskerledger</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">Settings</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">from_env</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">whiskerledger</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">Settings</span>
 </span></code></pre></div>
 <h4 id="instance-variables">Instance variables<a class="headerlink" href="#instance-variables" title="Permanent link">&para;</a></h4>
 <h5 id="chunk_max_chars">chunk_max_chars<a class="headerlink" href="#chunk_max_chars" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">chunk_max_chars</span><span class="p">:</span> <span class="nb">int</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">chunk_max_chars</span><span class="p">:</span> <span class="nb">int</span>
 </span></code></pre></div>
 <h5 id="chunk_overlap_chars">chunk_overlap_chars<a class="headerlink" href="#chunk_overlap_chars" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">chunk_overlap_chars</span><span class="p">:</span> <span class="nb">int</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">chunk_overlap_chars</span><span class="p">:</span> <span class="nb">int</span>
 </span></code></pre></div>
 <h5 id="data_dir">data_dir<a class="headerlink" href="#data_dir" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">data_dir</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">_local</span><span class="o">.</span><span class="n">Path</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">data_dir</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">_local</span><span class="o">.</span><span class="n">Path</span>
 </span></code></pre></div>
 <h5 id="default_search_limit">default_search_limit<a class="headerlink" href="#default_search_limit" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">default_search_limit</span><span class="p">:</span> <span class="nb">int</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">default_search_limit</span><span class="p">:</span> <span class="nb">int</span>
 </span></code></pre></div>
 <h5 id="embedding_dimensions">embedding_dimensions<a class="headerlink" href="#embedding_dimensions" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">embedding_dimensions</span><span class="p">:</span> <span class="nb">int</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">embedding_dimensions</span><span class="p">:</span> <span class="nb">int</span>
 </span></code></pre></div>
 <h5 id="embedding_model">embedding_model<a class="headerlink" href="#embedding_model" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">embedding_model</span><span class="p">:</span> <span class="nb">str</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">embedding_model</span><span class="p">:</span> <span class="nb">str</span>
 </span></code></pre></div>
 <h5 id="index_policy_file">index_policy_file<a class="headerlink" href="#index_policy_file" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">index_policy_file</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">_local</span><span class="o">.</span><span class="n">Path</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">index_policy_file</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">_local</span><span class="o">.</span><span class="n">Path</span>
 </span></code></pre></div>
 <h5 id="jdex_root">jdex_root<a class="headerlink" href="#jdex_root" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">jdex_root</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">_local</span><span class="o">.</span><span class="n">Path</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">jdex_root</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">_local</span><span class="o">.</span><span class="n">Path</span>
 </span></code></pre></div>
 <h5 id="max_file_bytes">max_file_bytes<a class="headerlink" href="#max_file_bytes" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">max_file_bytes</span><span class="p">:</span> <span class="nb">int</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">max_file_bytes</span><span class="p">:</span> <span class="nb">int</span>
 </span></code></pre></div>
 <h5 id="memory_api_key">memory_api_key<a class="headerlink" href="#memory_api_key" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">memory_api_key</span><span class="p">:</span> <span class="nb">str</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">memory_api_key</span><span class="p">:</span> <span class="nb">str</span>
 </span></code></pre></div>
 <h5 id="memory_root">memory_root<a class="headerlink" href="#memory_root" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">memory_root</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">_local</span><span class="o">.</span><span class="n">Path</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">memory_root</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">_local</span><span class="o">.</span><span class="n">Path</span>
 </span></code></pre></div>
 <h5 id="qdrant_url">qdrant_url<a class="headerlink" href="#qdrant_url" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">qdrant_url</span><span class="p">:</span> <span class="nb">str</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">qdrant_url</span><span class="p">:</span> <span class="nb">str</span>
 </span></code></pre></div>
 <h5 id="tei_base_url">tei_base_url<a class="headerlink" href="#tei_base_url" title="Permanent link">&para;</a></h5>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">tei_base_url</span><span class="p">:</span> <span class="nb">str</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">tei_base_url</span><span class="p">:</span> <span class="nb">str</span>
 </span></code></pre></div>
 
 

@@ -17,6 +17,17 @@ This software uses [Semantic Versioning v2.0.0](https://semver.org/spec/v2.0.0.h
 
 ### Added
 
+- Firewall allowlist application script `deploy/infra/firewall/apply-with-rollback.sh` with 60-second `systemd-run --on-active=60` deadman rollback timer (`SEC-01`, `10babc5`).
+- SSE streaming chat endpoint `POST /api/v1/chat/stream` with transparent model failover from `lyra-claude-premium` to `lyra-gemini-premium` on HTTP 429 (`UI-TALK-01`, `d450a05`).
+- WhiskerTalk chat interface in `desktop/src/renderer/scripts/chat-view.js` with SSE chunk streaming, conversational branching, and active failover pill (`UI-TALK-01`, `65ceaae`).
+- WhiskerWork Kanban task board in `desktop/src/renderer/scripts/work-view.js` with bubbled query resolution cards, proposal review modal, and backup throttle control (`UI-WORK-01`, `e6a7c34`).
+- WhiskerMusic dislike-aware play tracking, staging queue, and EasyEffects auto-switcher in `src/music/` and `desktop/src/renderer/scripts/music-view.js` (`DESK-05`, `4b99b23`, `e8c26dd`).
+- Clean-room Pebble Recall clinical port (`src/clinical/`) with mood, sleep, and medication adherence logging, pre-visit summary card, and XeLaTeX packet generation (`LIFE-03A`, `a23d635`).
+- MariBank-first impulse-buy cooling-off vault and anti-bypass guard rejecting direct task completion without cooldown verification (`src/finance/cooling_off.py`, `2312ca3`, `d362ff7`).
+- Conflict triage card model (`TriageCard`) with Keep 204, Keep 200, and Merge with AI actions, plus reciprocal rank fusion (RRF k=60) hybrid vector/FTS5 retrieval module (`SYNC-03`, `e8909e1`).
+- WhiskerMobile SvelteKit 5 + Capacitor offline storage bridge, hibi editor, FLAC player, and offline SQLite WAL reconciliation (`MOB-03`, `8f74e7f`).
+- 6-month client review card scanner and database migration adding review card title (`CARD-01`, `02b4830`).
+- Headless `whisker serve` API server launcher reading mode 600 key from `~/.config/whisker/api-key` (`baf44f6`).
 - Quarantined memory proposal file review API (`/api/v1/proposals`) supporting Markdown proposals under `00.05 AI/12 memory-proposals/`, promotion to `13 memory-logs/`, and append-only JSONL audit logs (`REQ-MEM-03`).
 - Two-pane memory proposal review modal in WhiskerDesktop WhiskerWork view featuring proposal summary and source citations in left pane and interactive AI sparring chat in right pane (`REQ-MEM-03`).
 - Escalation question bubbling choices with 2-3 discrete options and recommended default resolution in WhiskerWork (`REQ-EXEC-02`).

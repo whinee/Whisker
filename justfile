@@ -64,7 +64,7 @@ bump level="patch":
     uv run python dev/scripts/py/bump.py {{level}}
 
 # Compile modular specs into MASTER-SPEC.md (alias: compile-specs)
-specs:
+specs *args:
     @ uv run python dev/scripts/py/compile_specs.py
 
 alias compile-specs := specs

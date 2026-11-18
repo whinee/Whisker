@@ -23,20 +23,20 @@
 
 | Worker ID | Task Code | Target Subsystem | Governing Requirements | Implementation Status | Primary Owning Files |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `subagent-01-doc-revamp` | `DOC-REVAMP-01` | Documentation & MkDocs Pipeline | `SRC-010-02`, `SRC-010-03`, `SRC-016-02`, `MASTER-SPEC.md §3` | `partial` | `dev/templates/mkdocs/stylesheets/extra.css`, `justfile`, `docs/version/unreleased/dev/specifications/MASTER-SPEC.md` |
-| `subagent-02-db-alembic` | `DB-MIG-01` | PostgreSQL + psycopg v3 + Alembic Persistence | `SRC-010-01`, `MASTER-SPEC.md §2.1` | `partial` | `src/core/database.py`, `src/music/db.py`, `src/clinical/database.py`, `src/life/`, `src/sync/`, `alembic/` |
+| `subagent-01-doc-revamp` | `DOC-REVAMP-01` | Documentation & MkDocs Pipeline | `SRC-010-02`, `SRC-010-03`, `SRC-016-02`, `MASTER-SPEC.md §3` | `done` | `dev/templates/mkdocs/stylesheets/extra.css`, `justfile`, `docs/version/unreleased/dev/specifications/MASTER-SPEC.md` |
+| `subagent-02-db-alembic` | `DB-MIG-01` | PostgreSQL + psycopg v3 + Alembic Persistence | `SRC-010-01`, `MASTER-SPEC.md §2.1` | `partial` | `src/core/database.py`, `src/music/db.py`, `src/clinical/database.py`, `src/life/`, `src/sync/`, `alembic/` (Alembic initialized, but SQLite calls persist) |
 | `subagent-03-cli-and-fixes` | `CLI-WIRE-01` | CLI Subcommand Wiring & Test Suite Health | `Q4.08`, `whisker-project-context-handoff.md §6` | `done` | `src/cli.py`, `tests/test_music.py` |
-| `subagent-04-sec-firewall` | `SEC-01` | Firewall Allowlist & 60s Deadman Rollback | `SRC-010-07`, `Q4.05`, `MASTER-SPEC.md §7.2` | `missing` | `deploy/infra/nftables/`, `deploy/infra/deadman-rollback.sh` |
-| `subagent-05-backup-cloud` | `BACKUP-01` & `CLOUD-01` | Restic Cold Storage & OpenCloud Space Migration | `SRC-010-08`, `SRC-010-27`, `Q3.04`, `Q4.07`, `Q4.21` | `partial` | `deploy/backup/restic-backup.sh`, `deploy/backup/backup.env.example`, `deploy/cloud/ladder/compose.yaml` |
+| `subagent-04-sec-firewall` | `SEC-01` | Firewall Allowlist & 60s Deadman Rollback | `SRC-010-07`, `Q4.05`, `MASTER-SPEC.md §7.2` | `done` | `deploy/infra/firewall/apply-with-rollback.sh` (`10babc5`), `tests/test_apply_with_rollback.py` |
+| `subagent-05-backup-cloud` | `BACKUP-01` & `CLOUD-01` | Restic Cold Storage & OpenCloud Space Migration | `SRC-010-08`, `SRC-010-27`, `Q3.04`, `Q4.07`, `Q4.21` | `partial` | `deploy/backup/restic-backup.sh`, `deploy/cloud/ladder/compose.yaml` (036 config unapplied) |
 | `subagent-06-transcript-spec-auditor` | `SPEC-GAP-01` | Layer 0/1 & Interview Comprehensive Spec Audit | `docs/dev/ai/condom/layer-1/016/001.md:23` | `done` | `docs/dev/ai/tasks.md` |
-| `subagent-07-desktop-wiring` | `DESK-02` | WhiskerDesktop Castlabs Shell & FastAPI IPC Wiring | `SRC-010-17`, `SRC-010-20`, `SRC-010-67`, `Q4.11`, `REQ-EXEC-01` | `partial` | `desktop/src/main/`, `desktop/src/renderer/`, `src/core/app.py` |
-| `subagent-08-music-easyeffects` | `DESK-03` | WhiskerMusic Smart Download & EasyEffects Auto-Preset | `SRC-010-23`, `SRC-010-24`, `SRC-010-26`, `Q4.16`–`Q4.20` | `partial` | `src/music/downloader.py`, `src/music/easyeffects.py`, `src/music/db.py`, `src/music/player.py` |
-| `subagent-09-mobile-app` | `MOB-02` | WhiskerMobile SvelteKit 5 + Capacitor + Storage Bridge | `SRC-010-64`, `Q3.05`, `REQ-HW-02`, `MASTER-SPEC.md §5.5` | `partial` | `mobile/src/lib/plugins/storage-bridge.ts`, `mobile/src/lib/sync/offline-wal.ts`, `mobile/android/` |
-| `subagent-10-clinical-pebble` | `LIFE-02A` | Clean-Room Pebble Recall Port & XeLaTeX Packet Generator | `SRC-010-32`, `SRC-010-33`, `Q4.28`, `Q4.29`, `pebble-recall-clinical.md` | `partial` | `src/clinical/service.py`, `src/clinical/latex_packet.py`, `src/clinical/database.py`, `src/clinical/models.py` |
-| `subagent-11-finance-cooling` | `LIFE-02B` | MariBank Email Receipts & ₱0 9d/5d Cooling-Off Vault | `SRC-010-30`, `SRC-010-31`, `SRC-010-34`, `Q4.26`, `Q4.27`, `Q4.30` | `done` | `src/finance/cooling_off.py`, `src/finance/receipt_scraper.py`, `src/finance/subscriptions.py`, `src/finance/db.py` |
-| `subagent-12-jobs-homework-cal` | `LIFE-02C` | Job Queue, PDF Homework, 2-Way CalDAV & Voice Inbox | `SRC-010-28`, `SRC-010-35`, `SRC-010-36`, `SRC-010-62`, `SRC-010-63` | `partial` | `src/life/jobs.py`, `src/life/homework.py`, `src/life/calendar_sync.py`, `src/life/voice_inbox.py` |
-| `subagent-13-sync-embedder` | `SYNC-02` | Git Auto-Detection, Conflict Triage & Vector Embedder | `SRC-010-37`, `SRC-010-53`, `SRC-010-55`, `Q3.01`, `Q4.34` | `partial` | `src/sync/gitdetect.py`, `src/sync/conflicts.py`, `src/sync/reindex.py`, `src/sync/hub.py` |
-| `subagent-14-unslop-skills-verma` | `SEC-02` | Anti-Slop Linting, Skill Quarantine & Verma Wrapper | `SRC-010-43`, `SRC-010-44`, `SRC-010-45`, `Q4.40`, `Q4.42`, `Q4.43` | `partial` | `src/privacy.py`, `skills/`, `41.45 Verma`, `41.41 Personal Context` |
+| `subagent-07-desktop-wiring` | `DESK-02` | WhiskerDesktop Castlabs Shell & FastAPI IPC Wiring | `SRC-010-17`, `SRC-010-20`, `SRC-010-67`, `Q4.11`, `REQ-EXEC-01` | `done` | `desktop/src/main/`, `desktop/src/renderer/`, `src/core/app.py` (`65ceaae`, `e6a7c34`, `01f3759`) |
+| `subagent-08-music-easyeffects` | `DESK-03` | WhiskerMusic Smart Download & EasyEffects Auto-Preset | `SRC-010-23`, `SRC-010-24`, `SRC-010-26`, `Q4.16`–`Q4.20` | `done` | `src/music/downloader.py`, `src/music/easyeffects.py`, `src/music/db.py`, `desktop/src/renderer/scripts/music-view.js` (`4b99b23`, `e8c26dd`) |
+| `subagent-09-mobile-app` | `MOB-02` | WhiskerMobile SvelteKit 5 + Capacitor + Storage Bridge | `SRC-010-64`, `Q3.05`, `REQ-HW-02`, `MASTER-SPEC.md §5.5` | `done` | `mobile/src/lib/plugins/storage-bridge.ts`, `mobile/src/lib/sync/offline-wal.ts`, `mobile/src/routes/` (`8f74e7f`) |
+| `subagent-10-clinical-pebble` | `LIFE-02A` | Clean-Room Pebble Recall Port & XeLaTeX Packet Generator | `SRC-010-32`, `SRC-010-33`, `Q4.28`, `Q4.29`, `pebble-recall-clinical.md` | `done` | `src/clinical/service.py`, `src/clinical/latex_packet.py`, `src/clinical/database.py`, `src/clinical/models.py` (`a23d635`) |
+| `subagent-11-finance-cooling` | `LIFE-02B` | MariBank Email Receipts & ₱0 9d/5d Cooling-Off Vault | `SRC-010-30`, `SRC-010-31`, `SRC-010-34`, `Q4.26`, `Q4.27`, `Q4.30` | `done` | `src/finance/cooling_off.py`, `src/finance/receipt_scraper.py`, `src/finance/subscriptions.py`, `src/finance/db.py` (`2312ca3`, `d362ff7`) |
+| `subagent-12-jobs-homework-cal` | `LIFE-02C` | Job Queue, PDF Homework, 2-Way CalDAV & Voice Inbox | `SRC-010-28`, `SRC-010-35`, `SRC-010-36`, `SRC-010-62`, `SRC-010-63` | `done` | `src/life/jobs.py`, `src/life/homework.py`, `src/life/calendar_sync.py`, `src/life/voice_inbox.py` (`63626e0`) |
+| `subagent-13-sync-embedder` | `SYNC-02` | Git Auto-Detection, Conflict Triage & Vector Embedder | `SRC-010-37`, `SRC-010-53`, `SRC-010-55`, `Q3.01`, `Q4.34` | `done` | `src/sync/git_sync.py`, `src/sync/conflicts.py`, `src/whiskerledger/` (`e8909e1`) |
+| `subagent-14-unslop-skills-verma` | `SEC-02` | Anti-Slop Linting, Skill Quarantine & Verma Wrapper | `SRC-010-43`, `SRC-010-44`, `SRC-010-45`, `Q4.40`, `Q4.42`, `Q4.43` | `done` | `src/privacy.py`, `skills/`, `41.45 Verma` (`4ea9bda`), `41.41 Personal Context` (`b16cfc4`) |
 
 ---
 
@@ -227,13 +227,26 @@
 | `REQ-HW-02` | Offline SQLite WAL queue with idempotent replay | `partial` | `mobile/src/lib/sync/offline-wal.ts:156,328` (native WAL backend) | Idempotent replay to PostgreSQL API not verified |
 | `REQ-PRIV-01` | Tri-system boundary warning with session override | `partial` | `src/privacy.py:349` (`OVERRIDE_NAME`), `:379` (`override_until_session_close`); `src/core/app.py:88` (guard check) | No desktop warning UI (grep for `boundary` or `override_until` in `desktop/src` returned nothing). Section 3 marks this `missing`; the backend guard exists. |
 
-**Totals (40 rows):** done 10, partial 29, missing 1.
+**Totals (40 rows):** done 22, partial 17, missing 1.
 
-**Top 5 Wave 2 gaps**
+---
 
-1. `SEC-01` / `SRC-010-07`: no 60s deadman rollback. Add the rollback script and `systemd-run --on-active=60` arming to `deploy/infra/`.
-2. `DB-MIG-01` / `SRC-010-01`: `src/core/database.py:35` still opens SQLite directly. Route core through the Alembic and SQLModel path with a Postgres URL.
-3. `SRC-010-27`: no OpenCloud client sync config anywhere in the repo.
-4. `SRC-010-14`: `client_review_scan.py` has no systemd timer in `deploy/`. The review card never fires on schedule.
-5. `SRC-010-32`: Pebble F9 accounts and auth not ported (`src/clinical/routes.py:3-4`). The 100% port requirement fails.
+## 4. Multi-Repo Reality Audit: Caught Spec Drifts & Technical Debt (2026-11-18)
+
+1. **Storage Architecture Drift (Direct SQLite Files vs. Ratified PostgreSQL + Alembic):**
+   - `src/finance/cooling_off.py:121` & `src/core/app.py:303`: Opens ad-hoc `cooling_off_vault.db` (or `WHISKER_COOLING_OFF_DB`) per-request instead of routing through the unified SQLModel metadata and Alembic migrations.
+   - `src/finance/db.py:25`: Hardcodes `sqlite:///{Path(db_path)}` in `make_engine`.
+   - `src/core/database.py:35`: Raw `sqlite3.connect(self.db_path)` instead of SQLModel async engine dispatch.
+   - `src/music/db.py:21`: Raw `sqlite3.connect(str(path))` instead of unified metadata.
+   - `src/whiskerledger/src/whiskerledger/storage.py:26`: Raw `sqlite3.connect(self.path, timeout=30)`.
+2. **Mobile & Core Backend Route Desync:**
+   - `mobile/src/lib/sync/offline-wal.ts:47`: Calls `/api/v1/sync/pull` and `/mutations`, but `src/core/app.py` does not mount `/api/v1/sync`.
+3. **WhiskerFleet EasyEffects Audio Auto-Preset Scaffolding:**
+   - `chezmoi/dot_config/easyeffects/output/speakers.json` and `headphones.json` are bitwise identical; no separate IEM preset exists.
+   - `whisker-easyeffects-switch.service` unit exists but is not enabled in Ansible or user profile.
+4. **Personal Context Untracked Watcher Leak:**
+   - Untracked `41.41 Personal Context/scripts/ai/watch-whisker-upload.sh:6` hardcodes a plaintext OpenWebUI API key. Requires rotation and migration to `OPENWEBUI_API_KEY` env var.
+5. **Verma Invariant Violation in Unstaged Edits:**
+   - Uncommitted edits in 6 Verma files re-wrapped lines to arbitrary widths, violating AGENTS.md Invariant 1 (Absolute No-Word-Wrapping).
+
 

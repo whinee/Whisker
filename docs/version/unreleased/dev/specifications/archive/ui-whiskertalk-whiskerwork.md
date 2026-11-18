@@ -17,7 +17,7 @@ Whisker decouples conversational intelligence from operational execution observa
 1. **Separation of Attention:** WhiskerTalk provides an uninterrupted conversational flow for high-cognition reasoning and intent formulation; high-frequency agent telemetry, tool invocation logs, and execution graphs are strictly confined to WhiskerWork to prevent cognitive overload.
 2. **Anti-Guilt Human-in-the-Loop Interaction:** Triage items, memory approvals, and escalated blockers are structured as bounded micro-decisions (2 to 5 minutes) without streak tracking, countdown anxiety, or absence shaming.
 3. **Verbatim Provenance:** Escalated ambiguities display the raw, unedited root problem verbatim alongside an append-only chain of manager appeal thoughts, preventing information loss from lossy summarization.
-4. **Resilient Local-First Execution:** Interfaces function seamlessly against the central server (`P01.21.030` / `ckn-omv-main`) or in standalone local mode, utilizing local SQLite storage (`whisker.db`) and optimistic UI updates during network dropouts.
+4. **Resilient Local-First Execution:** Interfaces function reliably against the central server (`P01.21.030` / `ckn-omv-main`) or in standalone local mode, utilizing local SQLite storage (`whisker.db`) and optimistic UI updates during network dropouts.
 
 ---
 
@@ -110,7 +110,7 @@ WhiskerTalk acts as the primary conversational interaction surface for direct di
 
 ### 3.1 Real-Time Conversational Mechanics
 - **Dialogue Persistence:** All conversation sessions and turns persist locally in SQLite (`whisker.db`) under table `chat_messages`. Turns are committed optimistically prior to streaming completions.
-- **Compute Split Routing:** WhiskerTalk connects over local LAN or NetBird VPN (`100.86.0.0/16`) to the central FastAPI backend on `P01.21.030` (`ckn-omv-main`). If server connectivity is unavailable, the standalone local processing engine assumes dialogue handling seamlessly.
+- **Compute Split Routing:** WhiskerTalk connects over local LAN or NetBird VPN (`100.86.0.0/16`) to the central FastAPI backend on `P01.21.030` (`ckn-omv-main`). If server connectivity is unavailable, the standalone local processing engine assumes dialogue handling directly.
 - **Input Bar Controls:** Multi-line auto-expanding textarea (expanding from 48px to 200px before scrolling) supporting file attachments, audio intake clips, and markdown syntax shortcuts.
 
 ### 3.2 Model Selector & Transparent Failover
@@ -120,7 +120,7 @@ WhiskerTalk acts as the primary conversational interaction surface for direct di
   - `lyra-local-qwen` (Qwen 2.5 7B/14B via local Ollama/vLLM on workstation/server) - Offline fallback.
 - **Failover Status Indicator:** If an external API returns HTTP 429 (Rate Limit) or quota exhaustion, WhiskerTalk triggers transparent model failover to `lyra-gemini-premium` (REQ-EXEC-04). The UI displays a non-intrusive ambient toast chip in the chat header:
   ```text
-  [!] Rate limit reached on lyra-claude-premium. Switched session seamlessly to lyra-gemini-premium.
+  [!] Rate limit reached on lyra-claude-premium. Switched session automatically to lyra-gemini-premium.
   ```
 
 ### 3.3 Markdown, Code, and LaTeX Rendering

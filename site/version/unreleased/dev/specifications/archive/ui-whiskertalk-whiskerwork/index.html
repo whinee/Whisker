@@ -2106,7 +2106,7 @@
 <li><strong>Separation of Attention:</strong> WhiskerTalk provides an uninterrupted conversational flow for high-cognition reasoning and intent formulation; high-frequency agent telemetry, tool invocation logs, and execution graphs are strictly confined to WhiskerWork to prevent cognitive overload.</li>
 <li><strong>Anti-Guilt Human-in-the-Loop Interaction:</strong> Triage items, memory approvals, and escalated blockers are structured as bounded micro-decisions (2 to 5 minutes) without streak tracking, countdown anxiety, or absence shaming.</li>
 <li><strong>Verbatim Provenance:</strong> Escalated ambiguities display the raw, unedited root problem verbatim alongside an append-only chain of manager appeal thoughts, preventing information loss from lossy summarization.</li>
-<li><strong>Resilient Local-First Execution:</strong> Interfaces function seamlessly against the central server (<code>P01.21.030</code> / <code>ckn-omv-main</code>) or in standalone local mode, utilizing local SQLite storage (<code>whisker.db</code>) and optimistic UI updates during network dropouts.</li>
+<li><strong>Resilient Local-First Execution:</strong> Interfaces function reliably against the central server (<code>P01.21.030</code> / <code>ckn-omv-main</code>) or in standalone local mode, utilizing local SQLite storage (<code>whisker.db</code>) and optimistic UI updates during network dropouts.</li>
 </ol>
 <hr />
 <h2 id="2-design-system-and-visual-tokens">2. Design System and Visual Tokens<a class="headerlink" href="#2-design-system-and-visual-tokens" title="Permanent link">&para;</a></h2>
@@ -2282,7 +2282,7 @@
 <h3 id="31-real-time-conversational-mechanics">3.1 Real-Time Conversational Mechanics<a class="headerlink" href="#31-real-time-conversational-mechanics" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Dialogue Persistence:</strong> All conversation sessions and turns persist locally in SQLite (<code>whisker.db</code>) under table <code>chat_messages</code>. Turns are committed optimistically prior to streaming completions.</li>
-<li><strong>Compute Split Routing:</strong> WhiskerTalk connects over local LAN or NetBird VPN (<code>100.86.0.0/16</code>) to the central FastAPI backend on <code>P01.21.030</code> (<code>ckn-omv-main</code>). If server connectivity is unavailable, the standalone local processing engine assumes dialogue handling seamlessly.</li>
+<li><strong>Compute Split Routing:</strong> WhiskerTalk connects over local LAN or NetBird VPN (<code>100.86.0.0/16</code>) to the central FastAPI backend on <code>P01.21.030</code> (<code>ckn-omv-main</code>). If server connectivity is unavailable, the standalone local processing engine assumes dialogue handling directly.</li>
 <li><strong>Input Bar Controls:</strong> Multi-line auto-expanding textarea (expanding from 48px to 200px before scrolling) supporting file attachments, audio intake clips, and markdown syntax shortcuts.</li>
 </ul>
 <h3 id="32-model-selector-transparent-failover">3.2 Model Selector &amp; Transparent Failover<a class="headerlink" href="#32-model-selector-transparent-failover" title="Permanent link">&para;</a></h3>
@@ -2292,7 +2292,7 @@
 <li><code>lyra-gemini-premium</code> (Google Gemini 1.5 Pro via Google AI Studio) - Secondary high-context reasoning tier.</li>
 <li><code>lyra-local-qwen</code> (Qwen 2.5 7B/14B via local Ollama/vLLM on workstation/server) - Offline fallback.</li>
 <li><strong>Failover Status Indicator:</strong> If an external API returns HTTP 429 (Rate Limit) or quota exhaustion, WhiskerTalk triggers transparent model failover to <code>lyra-gemini-premium</code> (REQ-EXEC-04). The UI displays a non-intrusive ambient toast chip in the chat header:
-  <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>[!] Rate limit reached on lyra-claude-premium. Switched session seamlessly to lyra-gemini-premium.
+  <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>[!] Rate limit reached on lyra-claude-premium. Switched session automatically to lyra-gemini-premium.
 </span></code></pre></div></li>
 </ul>
 <h3 id="33-markdown-code-and-latex-rendering">3.3 Markdown, Code, and LaTeX Rendering<a class="headerlink" href="#33-markdown-code-and-latex-rendering" title="Permanent link">&para;</a></h3>

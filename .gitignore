@@ -333,6 +333,9 @@ docs/dev/ai/*
 !docs/dev/ai/.gitkeep
 !docs/dev/ai/audit/
 !docs/dev/ai/audit/**
+!docs/dev/ai/tasks.md
+!docs/dev/ai/project-context-handoff/
+!docs/dev/ai/project-context-handoff/**
 docs/dev/ai/condom/
 docs/dev/ai/handoff/
 docs/dev/ai/recovery/

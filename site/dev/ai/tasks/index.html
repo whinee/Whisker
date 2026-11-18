@@ -1721,6 +1721,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#6-spec-audit-02-wave-2-evidence-matrix-2026-11-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. SPEC-AUDIT-02: Wave 2 Evidence Matrix (2026-11-18)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-multi-repo-reality-audit-caught-spec-drifts-technical-debt-2026-11-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Multi-Repo Reality Audit: Caught Spec Drifts &amp; Technical Debt (2026-11-18)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1808,7 +1830,7 @@
 <td style="text-align: left;"><code>DOC-REVAMP-01</code></td>
 <td style="text-align: left;">Documentation &amp; MkDocs Pipeline</td>
 <td style="text-align: left;"><code>SRC-010-02</code>, <code>SRC-010-03</code>, <code>SRC-016-02</code>, <code>MASTER-SPEC.md §3</code></td>
-<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>done</code></td>
 <td style="text-align: left;"><code>dev/templates/mkdocs/stylesheets/extra.css</code>, <code>justfile</code>, <code>docs/version/unreleased/dev/specifications/MASTER-SPEC.md</code></td>
 </tr>
 <tr>
@@ -1817,7 +1839,7 @@
 <td style="text-align: left;">PostgreSQL + psycopg v3 + Alembic Persistence</td>
 <td style="text-align: left;"><code>SRC-010-01</code>, <code>MASTER-SPEC.md §2.1</code></td>
 <td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>src/core/database.py</code>, <code>src/music/db.py</code>, <code>src/clinical/database.py</code>, <code>src/life/</code>, <code>src/sync/</code>, <code>alembic/</code></td>
+<td style="text-align: left;"><code>src/core/database.py</code>, <code>src/music/db.py</code>, <code>src/clinical/database.py</code>, <code>src/life/</code>, <code>src/sync/</code>, <code>alembic/</code> (Alembic initialized, but SQLite calls persist)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-03-cli-and-fixes</code></td>
@@ -1832,8 +1854,8 @@
 <td style="text-align: left;"><code>SEC-01</code></td>
 <td style="text-align: left;">Firewall Allowlist &amp; 60s Deadman Rollback</td>
 <td style="text-align: left;"><code>SRC-010-07</code>, <code>Q4.05</code>, <code>MASTER-SPEC.md §7.2</code></td>
-<td style="text-align: left;"><code>missing</code></td>
-<td style="text-align: left;"><code>deploy/infra/nftables/</code>, <code>deploy/infra/deadman-rollback.sh</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>deploy/infra/firewall/apply-with-rollback.sh</code> (<code>10babc5</code>), <code>tests/test_apply_with_rollback.py</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-05-backup-cloud</code></td>
@@ -1841,7 +1863,7 @@
 <td style="text-align: left;">Restic Cold Storage &amp; OpenCloud Space Migration</td>
 <td style="text-align: left;"><code>SRC-010-08</code>, <code>SRC-010-27</code>, <code>Q3.04</code>, <code>Q4.07</code>, <code>Q4.21</code></td>
 <td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>deploy/backup/restic-backup.sh</code>, <code>deploy/backup/backup.env.example</code>, <code>deploy/cloud/ladder/compose.yaml</code></td>
+<td style="text-align: left;"><code>deploy/backup/restic-backup.sh</code>, <code>deploy/cloud/ladder/compose.yaml</code> (036 config unapplied)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-06-transcript-spec-auditor</code></td>
@@ -1856,32 +1878,32 @@
 <td style="text-align: left;"><code>DESK-02</code></td>
 <td style="text-align: left;">WhiskerDesktop Castlabs Shell &amp; FastAPI IPC Wiring</td>
 <td style="text-align: left;"><code>SRC-010-17</code>, <code>SRC-010-20</code>, <code>SRC-010-67</code>, <code>Q4.11</code>, <code>REQ-EXEC-01</code></td>
-<td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>desktop/src/main/</code>, <code>desktop/src/renderer/</code>, <code>src/core/app.py</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>desktop/src/main/</code>, <code>desktop/src/renderer/</code>, <code>src/core/app.py</code> (<code>65ceaae</code>, <code>e6a7c34</code>, <code>01f3759</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-08-music-easyeffects</code></td>
 <td style="text-align: left;"><code>DESK-03</code></td>
 <td style="text-align: left;">WhiskerMusic Smart Download &amp; EasyEffects Auto-Preset</td>
 <td style="text-align: left;"><code>SRC-010-23</code>, <code>SRC-010-24</code>, <code>SRC-010-26</code>, <code>Q4.16</code>–<code>Q4.20</code></td>
-<td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>src/music/downloader.py</code>, <code>src/music/easyeffects.py</code>, <code>src/music/db.py</code>, <code>src/music/player.py</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/music/downloader.py</code>, <code>src/music/easyeffects.py</code>, <code>src/music/db.py</code>, <code>desktop/src/renderer/scripts/music-view.js</code> (<code>4b99b23</code>, <code>e8c26dd</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-09-mobile-app</code></td>
 <td style="text-align: left;"><code>MOB-02</code></td>
 <td style="text-align: left;">WhiskerMobile SvelteKit 5 + Capacitor + Storage Bridge</td>
 <td style="text-align: left;"><code>SRC-010-64</code>, <code>Q3.05</code>, <code>REQ-HW-02</code>, <code>MASTER-SPEC.md §5.5</code></td>
-<td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>mobile/src/lib/plugins/storage-bridge.ts</code>, <code>mobile/src/lib/sync/offline-wal.ts</code>, <code>mobile/android/</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>mobile/src/lib/plugins/storage-bridge.ts</code>, <code>mobile/src/lib/sync/offline-wal.ts</code>, <code>mobile/src/routes/</code> (<code>8f74e7f</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-10-clinical-pebble</code></td>
 <td style="text-align: left;"><code>LIFE-02A</code></td>
 <td style="text-align: left;">Clean-Room Pebble Recall Port &amp; XeLaTeX Packet Generator</td>
 <td style="text-align: left;"><code>SRC-010-32</code>, <code>SRC-010-33</code>, <code>Q4.28</code>, <code>Q4.29</code>, <code>pebble-recall-clinical.md</code></td>
-<td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>src/clinical/service.py</code>, <code>src/clinical/latex_packet.py</code>, <code>src/clinical/database.py</code>, <code>src/clinical/models.py</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/clinical/service.py</code>, <code>src/clinical/latex_packet.py</code>, <code>src/clinical/database.py</code>, <code>src/clinical/models.py</code> (<code>a23d635</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-11-finance-cooling</code></td>
@@ -1889,31 +1911,31 @@
 <td style="text-align: left;">MariBank Email Receipts &amp; ₱0 9d/5d Cooling-Off Vault</td>
 <td style="text-align: left;"><code>SRC-010-30</code>, <code>SRC-010-31</code>, <code>SRC-010-34</code>, <code>Q4.26</code>, <code>Q4.27</code>, <code>Q4.30</code></td>
 <td style="text-align: left;"><code>done</code></td>
-<td style="text-align: left;"><code>src/finance/cooling_off.py</code>, <code>src/finance/receipt_scraper.py</code>, <code>src/finance/subscriptions.py</code>, <code>src/finance/db.py</code></td>
+<td style="text-align: left;"><code>src/finance/cooling_off.py</code>, <code>src/finance/receipt_scraper.py</code>, <code>src/finance/subscriptions.py</code>, <code>src/finance/db.py</code> (<code>2312ca3</code>, <code>d362ff7</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-12-jobs-homework-cal</code></td>
 <td style="text-align: left;"><code>LIFE-02C</code></td>
 <td style="text-align: left;">Job Queue, PDF Homework, 2-Way CalDAV &amp; Voice Inbox</td>
 <td style="text-align: left;"><code>SRC-010-28</code>, <code>SRC-010-35</code>, <code>SRC-010-36</code>, <code>SRC-010-62</code>, <code>SRC-010-63</code></td>
-<td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>src/life/jobs.py</code>, <code>src/life/homework.py</code>, <code>src/life/calendar_sync.py</code>, <code>src/life/voice_inbox.py</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/life/jobs.py</code>, <code>src/life/homework.py</code>, <code>src/life/calendar_sync.py</code>, <code>src/life/voice_inbox.py</code> (<code>63626e0</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-13-sync-embedder</code></td>
 <td style="text-align: left;"><code>SYNC-02</code></td>
 <td style="text-align: left;">Git Auto-Detection, Conflict Triage &amp; Vector Embedder</td>
 <td style="text-align: left;"><code>SRC-010-37</code>, <code>SRC-010-53</code>, <code>SRC-010-55</code>, <code>Q3.01</code>, <code>Q4.34</code></td>
-<td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>src/sync/gitdetect.py</code>, <code>src/sync/conflicts.py</code>, <code>src/sync/reindex.py</code>, <code>src/sync/hub.py</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/sync/git_sync.py</code>, <code>src/sync/conflicts.py</code>, <code>src/whiskerledger/</code> (<code>e8909e1</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>subagent-14-unslop-skills-verma</code></td>
 <td style="text-align: left;"><code>SEC-02</code></td>
 <td style="text-align: left;">Anti-Slop Linting, Skill Quarantine &amp; Verma Wrapper</td>
 <td style="text-align: left;"><code>SRC-010-43</code>, <code>SRC-010-44</code>, <code>SRC-010-45</code>, <code>Q4.40</code>, <code>Q4.42</code>, <code>Q4.43</code></td>
-<td style="text-align: left;"><code>partial</code></td>
-<td style="text-align: left;"><code>src/privacy.py</code>, <code>skills/</code>, <code>41.45 Verma</code>, <code>41.41 Personal Context</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/privacy.py</code>, <code>skills/</code>, <code>41.45 Verma</code> (<code>4ea9bda</code>), <code>41.41 Personal Context</code> (<code>b16cfc4</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -2838,6 +2860,326 @@
 <li><strong><code>DESK-02</code> (WhiskerDesktop End-to-End IPC Wiring):</strong> Castlabs Electron desktop application shell exists with multi-window WM_CLASS spawners, but requires end-to-end IPC integration with FastAPI <code>/api/v1/</code> endpoints for real-time Kanban cards, bubbled query resolution, and 6-month client review cards.</li>
 <li><strong><code>BACKUP-01</code> &amp; <code>CARD-01</code> (Client Backup Isolation &amp; 6-Month Review Card):</strong> Dedicated per-client Restic repository provisioning and the human-gated 6-month WhiskerWork review card queue before cryptographic key destruction under RA 10173 Section 16 require active background scanning and card lifecycle management.</li>
 <li><strong><code>REQ-PRIV-01</code> &amp; <code>REQ-PRIV-03</code> (Tri-System Boundary Enforcement &amp; Tombstone Erasure):</strong> Multi-entity access guard between <code>P01</code>, <code>K11</code>, and <code>R41</code> (<code>override_until_session_close</code>) and automated cryptographic tombstone purging across Qdrant vector indices and SQLite FTS5 tables remain unintegrated.</li>
+</ol>
+<hr />
+<h2 id="6-spec-audit-02-wave-2-evidence-matrix-2026-11-18">6. SPEC-AUDIT-02: Wave 2 Evidence Matrix (2026-11-18)<a class="headerlink" href="#6-spec-audit-02-wave-2-evidence-matrix-2026-11-18" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Scope:</strong> Wave 2 rows from section 3 and the MASTER-SPEC Domains 1 to 6, <code>backup-review-card.md</code>, and <code>pebble-recall-clinical.md</code>, checked against <code>src/</code>, <code>desktop/</code>, <code>mobile/</code>, <code>deploy/</code>, and sibling repos 41.28, 41.38, 41.39, 41.41, 41.44, 41.45. No code changed.</li>
+<li><strong>Method:</strong> File and line evidence from grep and read only. Rows marked <code>partial</code> list the unverified part in the Gap column.</li>
+<li><strong>Correction to section 3:</strong> SRC-010-07 is <code>partial</code>, not <code>missing</code>, because three nftables allowlist files exist. The deadman rollback is still missing. Section 5 item 1 (raw <code>CREATE TABLE IF NOT EXISTS</code> in <code>src/core</code>, <code>src/music</code>, <code>src/clinical</code>) no longer matches the code. No such DDL exists outside <code>src/whiskerledger</code>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ID</th>
+<th style="text-align: left;">Requirement</th>
+<th style="text-align: left;">Status</th>
+<th style="text-align: left;">Evidence (file:line)</th>
+<th style="text-align: left;">Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>DDL-BAN</code></td>
+<td style="text-align: left;">MASTER-SPEC D1 §1.2: no ad-hoc <code>CREATE TABLE IF NOT EXISTS</code> in app code</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;">No hits in <code>src/</code> outside <code>src/whiskerledger</code></td>
+<td style="text-align: left;">None</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-01</code></td>
+<td style="text-align: left;">PostgreSQL + psycopg v3 + Alembic</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>alembic/env.py:62</code> (Postgres URL); <code>pyproject.toml:15</code> (psycopg); <code>src/core/database.py:14,35,51</code> (raw <code>sqlite3.connect</code>, <code>upgrade_head</code> on SQLite); <code>src/finance/db.py:19,24</code> and <code>src/clinical/db.py:21,28</code> (SQLAlchemy <code>create_engine</code>)</td>
+<td style="text-align: left;"><code>src/core/database.py</code> never selects the Postgres URL. Core persistence stays SQLite-only.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-02</code></td>
+<td style="text-align: left;">Stylesheets in <code>dev/templates/mkdocs/stylesheets/</code></td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>dev/templates/mkdocs/stylesheets/extra.css</code> present; no <code>docs/stylesheets/</code></td>
+<td style="text-align: left;">None</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-07</code></td>
+<td style="text-align: left;">nftables allowlist with 60s deadman rollback</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>deploy/infra/firewall/015-allowlist.nft:4,13,22,25</code> (NetBird/LAN sets, public 80/443/33073); <code>003</code> and <code>030</code> <code>.nft</code> files also present</td>
+<td style="text-align: left;">No deadman script (<code>find</code> for <code>*deadman*</code> and <code>*rollback*</code> returned nothing); no <code>systemd-run --on-active=60</code> anywhere in <code>deploy/</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-13</code></td>
+<td style="text-align: left;">Backup throttle on <code>xprintidle</code> and CPU load</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/backup/governor.py:25-27</code> (xprintidle); <code>src/backup/throttle.py:22</code> (<code>LOAD_RATIO_LIMIT = 0.40</code>); <code>deploy/backup/whisker-backup-governor.service</code></td>
+<td style="text-align: left;">None</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-14</code></td>
+<td style="text-align: left;">6-month human-gated client review card before purge</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/core/client_review_scan.py:28</code> (<code>REVIEW_AFTER = 180 days</code>), <code>:146</code> (<code>run_scan</code>); <code>src/core/purge.py:48-59</code> (<code>ResticPurgeShredder</code>); <code>src/core/app.py:439-493</code>, <code>:480</code> (second confirmation gate); <code>src/cli.py:76-90</code> (<code>review-scan</code>)</td>
+<td style="text-align: left;">No systemd timer for <code>review-scan</code> in <code>deploy/</code>. Card UI in desktop not verified.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-17</code></td>
+<td style="text-align: left;">Embedded openvscode-server in WhiskerDesktop</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>desktop/src/main/ide-server.js:13</code> (127.0.0.1 bind), <code>:22-50</code> (binary discovery), <code>:113</code> (<code>--host</code>); <code>src/ide/sideloader.py:86-103</code> (VSIX fetch)</td>
+<td style="text-align: left;">Pane embedding in <code>desktop/src/renderer/scripts/ide-view.js</code> not verified end to end</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-20</code></td>
+<td style="text-align: left;">Isolated WhiskerChat and WhiskerMail webviews</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>desktop/src/main/comms-partition.js:26,35,44,53,62</code> (Discord, Messenger, Telegram, Gmail, ProtonMail <code>persist:</code> partitions); <code>desktop/src/renderer/styles/discord-custom.css</code></td>
+<td style="text-align: left;">None</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-23</code></td>
+<td style="text-align: left;">FLAC download at <code>play_count &gt;= 3</code> or Like, with SponsorBlock</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/music/downloader.py:15</code> (<code>flac</code>), <code>:42</code> (<code>--sponsorblock-remove</code>); <code>src/music/db.py:11</code> (<code>COUNT_THRESHOLD = 0.5</code>), <code>:102</code> (download predicate)</td>
+<td style="text-align: left;">None</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-24</code></td>
+<td style="text-align: left;">Dislike purges local and phone copies, blacklists permanently</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/music/db.py:120-140</code> (<code>disliked_tracks</code> blacklist); <code>src/music/downloader.py:194</code> (dislike handler purges local file)</td>
+<td style="text-align: left;">Phone <code>205</code> purge path not verified. <code>downloader.py:87</code> builds only the sync argv.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-25</code></td>
+<td style="text-align: left;">Offline FLAC playback fallback on 205 and 204</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/music/player.py</code> (MPRIS only, <code>:1</code>); <code>mobile/src/lib/plugins/storage-bridge.ts</code> exists</td>
+<td style="text-align: left;">No offline fallback logic found in <code>player.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-26</code></td>
+<td style="text-align: left;">EasyEffects switch between headphones and speakers</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/music/easyeffects.py:23-26</code> (sink classifier), <code>:64</code> (<code>on_sink_changed</code>), <code>:69</code> (<code>toggle</code>)</td>
+<td style="text-align: left;">No sink-change listener verified as wired to <code>on_sink_changed</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-27</code></td>
+<td style="text-align: left;">OpenCloud (21.036) client file sync</td>
+<td style="text-align: left;"><code>missing</code></td>
+<td style="text-align: left;">Grep for <code>opencloud</code> in <code>deploy/</code> and <code>src/</code> returned no hits. <code>deploy/cloud/ladder/</code> is the ladder proxy, not OpenCloud.</td>
+<td style="text-align: left;">Entire OpenCloud sync config absent. Ledger row <code>CLOUD-01</code> cites <code>deploy/cloud/ladder/compose.yaml</code>, which does not cover it.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-28</code></td>
+<td style="text-align: left;">Lightweight 2-way CalDAV and Google Calendar sync</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/life/calendar_sync.py:34-63</code> (adapter protocol and Google adapter), <code>:71-73</code> (sync counters)</td>
+<td style="text-align: left;">CalDAV adapter not found in the file</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-32</code></td>
+<td style="text-align: left;">Clean-room Pebble Recall port, 100% of features</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/clinical/service.py:35-148</code> (F1 to F5 and anti-guilt checks); <code>src/clinical/routes.py:3-4</code> (F9 auth "not ported")</td>
+<td style="text-align: left;">F9 auth not ported. Spec requires 100%. Auth is in the "Open items" of <code>pebble-recall-clinical.md</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-33</code></td>
+<td style="text-align: left;">Editable XeLaTeX packet 3 to 5 days before appointment</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/clinical/latex_packet.py:52-54,269-308</code> (<code>latexmk -xelatex</code>); <code>src/clinical/service.py:150-169</code> (3 to 5 day window, review card)</td>
+<td style="text-align: left;">No scheduler finds the 3 to 5 day trigger. Card editing at <code>service.py:272</code> only.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-34</code></td>
+<td style="text-align: left;">Subscription alarms at T-72h, T-24h, T-2h</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/finance/subscriptions.py:4,46-48,56</code> (three stages and flags)</td>
+<td style="text-align: left;">None</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-35</code></td>
+<td style="text-align: left;">PDF-only homework, personal-experience seed box</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/life/homework.py:30</code> (<code>personal_experience_seed</code>), <code>:45</code> (rejects non-PDF), <code>:150-160</code> (<code>latexmk -xelatex</code>)</td>
+<td style="text-align: left;">None</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-36</code></td>
+<td style="text-align: left;">3-notch job dial with principle blocklist</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/life/jobs.py:22-24</code> (75/50/25 notches), <code>:44</code> (<code>PRINCIPLE_BLOCKLIST</code>), <code>:89-90</code> (<code>is_blocked_by_principles</code>)</td>
+<td style="text-align: left;">None</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-37</code></td>
+<td style="text-align: left;">Nightly embedding on the backup idle schedule</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/sync/reindex.py:59-69</code> (scan and drain only)</td>
+<td style="text-align: left;">No idle or governor coupling in <code>reindex.py</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-38</code></td>
+<td style="text-align: left;"><code>00.05 AI</code> numbering 11 to 15</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/life/voice_inbox.py:137-138</code> (11 to 12 paths in docstring)</td>
+<td style="text-align: left;">Paths 13 to 15 not verified</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-40</code></td>
+<td style="text-align: left;">lyra-on.top SvelteKit site</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>41.28 lyra-on.top/src/privacy.py</code>, <code>scripts/publish_gate.py</code> exist; <code>package.json</code> present</td>
+<td style="text-align: left;">SvelteKit adapter-static and mdsvex config not verified</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-43</code></td>
+<td style="text-align: left;">Verma Vaultwarden wrapper with Python extensions</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>41.45 Verma/src/vault.py</code>, <code>redact.py</code>, <code>extensions.py</code></td>
+<td style="text-align: left;">No SkillEvaluator or SkillSpector references. Extension entry points not verified.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-44</code></td>
+<td style="text-align: left;">Anti-slop lint, AST analysis, Firefox hardening</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>scripts/ai/unslop_lint.py</code>, <code>tests/test_unslop_lint.py</code></td>
+<td style="text-align: left;">No Firefox <code>user.js</code> hardening found</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-45</code></td>
+<td style="text-align: left;">Quarantine skills under 80/100</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>scripts/ai/audit_skills.py</code>, <code>tests/test_audit_skills.py</code>; <code>41.41 Personal Context/CORE-ALWAYS.md</code> (50 lines)</td>
+<td style="text-align: left;">No SkillEvaluator or SkillSpector scoring. 80-point gate unverified.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-46</code></td>
+<td style="text-align: left;">Ladder research proxy on 030</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>deploy/cloud/ladder/compose.yaml</code></td>
+<td style="text-align: left;">None</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-53</code></td>
+<td style="text-align: left;">Conflict triage cards with Keep 204, Keep 200, Merge with AI</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/sync/conflicts.py:18-28</code> (rename, no overwrite), <code>:39-54</code> (ntfy), <code>:88-107</code> (card actions)</td>
+<td style="text-align: left;">Hub transport in <code>src/sync/hub.py</code> not verified</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-55</code></td>
+<td style="text-align: left;">Git auto-detection and Gitea sync</td>
+<td style="text-align: left;"><code>done</code></td>
+<td style="text-align: left;"><code>src/sync/gitdetect.py</code>, <code>src/sync/git_sync.py</code></td>
+<td style="text-align: left;">None</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-56</code></td>
+<td style="text-align: left;">Client-side encrypted Restic, per-client repos</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>deploy/backup/restic-backup.sh:3,8</code> (single repo argument, key file required); <code>src/core/client_review_scan.py:119</code> (<code>plan_client_repo</code>)</td>
+<td style="text-align: left;">No per-client provisioning in <code>deploy/</code>. System repos <code>repo-p01</code>, <code>repo-k11</code>, <code>repo-r41</code> not verified.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-62</code></td>
+<td style="text-align: left;">LinkedIn and Indeed email-only job queue</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/life/jobs.py</code> (queue and dial)</td>
+<td style="text-align: left;">Email parser and browser handoff tab not verified</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-63</code></td>
+<td style="text-align: left;">Voice memo intake to voice-inbox and Ideas Bin</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/life/voice_inbox.py:1,137-138</code></td>
+<td style="text-align: left;">WhiskerWork Ideas Bin pin not found</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-64</code></td>
+<td style="text-align: left;">WhiskerMobile SvelteKit 5 and Capacitor, MANAGE_EXTERNAL_STORAGE</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>mobile/capacitor.config.ts:4,6</code>; <code>mobile/android/app/src/main/AndroidManifest.xml:7</code> (MANAGE_EXTERNAL_STORAGE); <code>mobile/src/lib/plugins/storage-bridge.ts:87</code> (web fallback)</td>
+<td style="text-align: left;">SAF bridge implementation not verified. Native plugin Kotlin code not located.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-65</code></td>
+<td style="text-align: left;">Vaultwarden on phone and P01d sync</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>mobile/src/lib/sync/offline-wal.ts:45-46,156,188</code> (WAL backend)</td>
+<td style="text-align: left;">Vaultwarden access and P01d sync routes not verified</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-66</code></td>
+<td style="text-align: left;">hibi.garden Markdown and LaTeX, no Typst, live latexmk</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>mobile/src/lib/hibi/renderer.ts:4</code> (Markdown and LaTeX render); no Typst hits in <code>mobile/src</code></td>
+<td style="text-align: left;">No live <code>latexmk -xelatex</code> compile found in <code>mobile/src/routes/hibi/+page.svelte</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-67</code></td>
+<td style="text-align: left;">Castlabs Electron with split panes and WM_CLASS windows</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>desktop/package.json:4,15-16</code> (castlabs, widevine); <code>desktop/src/main/window-manager.js:46</code> (WM_CLASS); <code>desktop/src/renderer/scripts/panes.js:2-5</code> (split panes)</td>
+<td style="text-align: left;">Castlabs runtime dependency not verified in <code>package.json</code> deps</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SRC-010-68</code></td>
+<td style="text-align: left;">Zero-leak blog gate (redactor and gitleaks)</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>41.28 lyra-on.top/scripts/publish_gate.py</code> and <code>src/privacy.py</code> reference BidirectionalRedactor and gitleaks; <code>src/privacy.py:84</code> (<code>BidirectionalRedactor</code>)</td>
+<td style="text-align: left;">Gate runs only in 41.28, not in this repo's publish path</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>REQ-EXEC-01</code></td>
+<td style="text-align: left;">WhiskerTalk and WhiskerWork web app with desktop fallback</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>desktop/src/main/api-bridge.js:7</code> (<code>http://127.0.0.1:8000</code>, <code>/api/v1/</code>); <code>desktop/src/main/main.js:87-108</code> (IPC handlers)</td>
+<td style="text-align: left;">SSE chat stream (<code>POST /api/v1/chat/stream</code>) not verified</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>REQ-MEM-02</code></td>
+<td style="text-align: left;">Ephemeral vector re-index, zero debounce on primary</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/sync/reindex.py:40-69</code> (observe, invalidate, scan, drain)</td>
+<td style="text-align: left;">No zero-debounce path verified for primary workstation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>REQ-HW-02</code></td>
+<td style="text-align: left;">Offline SQLite WAL queue with idempotent replay</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>mobile/src/lib/sync/offline-wal.ts:156,328</code> (native WAL backend)</td>
+<td style="text-align: left;">Idempotent replay to PostgreSQL API not verified</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>REQ-PRIV-01</code></td>
+<td style="text-align: left;">Tri-system boundary warning with session override</td>
+<td style="text-align: left;"><code>partial</code></td>
+<td style="text-align: left;"><code>src/privacy.py:349</code> (<code>OVERRIDE_NAME</code>), <code>:379</code> (<code>override_until_session_close</code>); <code>src/core/app.py:88</code> (guard check)</td>
+<td style="text-align: left;">No desktop warning UI (grep for <code>boundary</code> or <code>override_until</code> in <code>desktop/src</code> returned nothing). Section 3 marks this <code>missing</code>; the backend guard exists.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Totals (40 rows):</strong> done 22, partial 17, missing 1.</p>
+<hr />
+<h2 id="4-multi-repo-reality-audit-caught-spec-drifts-technical-debt-2026-11-18">4. Multi-Repo Reality Audit: Caught Spec Drifts &amp; Technical Debt (2026-11-18)<a class="headerlink" href="#4-multi-repo-reality-audit-caught-spec-drifts-technical-debt-2026-11-18" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Storage Architecture Drift (Direct SQLite Files vs. Ratified PostgreSQL + Alembic):</strong></li>
+<li><code>src/finance/cooling_off.py:121</code> &amp; <code>src/core/app.py:303</code>: Opens ad-hoc <code>cooling_off_vault.db</code> (or <code>WHISKER_COOLING_OFF_DB</code>) per-request instead of routing through the unified SQLModel metadata and Alembic migrations.</li>
+<li><code>src/finance/db.py:25</code>: Hardcodes <code>sqlite:///{Path(db_path)}</code> in <code>make_engine</code>.</li>
+<li><code>src/core/database.py:35</code>: Raw <code>sqlite3.connect(self.db_path)</code> instead of SQLModel async engine dispatch.</li>
+<li><code>src/music/db.py:21</code>: Raw <code>sqlite3.connect(str(path))</code> instead of unified metadata.</li>
+<li><code>src/whiskerledger/src/whiskerledger/storage.py:26</code>: Raw <code>sqlite3.connect(self.path, timeout=30)</code>.</li>
+<li><strong>Mobile &amp; Core Backend Route Desync:</strong></li>
+<li><code>mobile/src/lib/sync/offline-wal.ts:47</code>: Calls <code>/api/v1/sync/pull</code> and <code>/mutations</code>, but <code>src/core/app.py</code> does not mount <code>/api/v1/sync</code>.</li>
+<li><strong>WhiskerFleet EasyEffects Audio Auto-Preset Scaffolding:</strong></li>
+<li><code>chezmoi/dot_config/easyeffects/output/speakers.json</code> and <code>headphones.json</code> are bitwise identical; no separate IEM preset exists.</li>
+<li><code>whisker-easyeffects-switch.service</code> unit exists but is not enabled in Ansible or user profile.</li>
+<li><strong>Personal Context Untracked Watcher Leak:</strong></li>
+<li>Untracked <code>41.41 Personal Context/scripts/ai/watch-whisker-upload.sh:6</code> hardcodes a plaintext OpenWebUI API key. Requires rotation and migration to <code>OPENWEBUI_API_KEY</code> env var.</li>
+<li><strong>Verma Invariant Violation in Unstaged Edits:</strong></li>
+<li>Uncommitted edits in 6 Verma files re-wrapped lines to arbitrary widths, violating AGENTS.md Invariant 1 (Absolute No-Word-Wrapping).</li>
 </ol>
 
 

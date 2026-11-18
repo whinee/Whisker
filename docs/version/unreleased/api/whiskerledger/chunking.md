@@ -7,8 +7,16 @@
 ### chunk_markdown
 
 ```python
-def chunk_markdown(markdown: str, *, relative_path: str, max_chars: int = 1100, overlap_chars: int = 160) -> list[whiskerledger.chunking.MarkdownChunk]
+def chunk_markdown(markdown: str, *, relative_path: str, max_tokens: int = 400, max_chars: int | None = None, overlap_chars: int = 160) -> list[whiskerledger.chunking.MarkdownChunk]
 ```
+
+### estimate_tokens
+
+```python
+def estimate_tokens(text: str) -> int
+```
+
+Estimate token count for markdown text (~4 chars per token).
 
 ### split_frontmatter
 
@@ -21,10 +29,10 @@ def split_frontmatter(markdown: str) -> tuple[dict[str, typing.Any], str]
 ### MarkdownChunk
 
 ```python
-class MarkdownChunk(text: str, title: str, heading: str, tags: list[str], chunk_index: int)
+class MarkdownChunk(text: str, title: str, heading: str, tags: list[str], chunk_index: int, token_count: int = 0)
 ```
 
-MarkdownChunk(text: 'str', title: 'str', heading: 'str', tags: 'list[str]', chunk_index: 'int')
+MarkdownChunk(text: 'str', title: 'str', heading: 'str', tags: 'list[str]', chunk_index: 'int', token_count: 'int' = 0)
 
 #### Instance variables
 
@@ -56,6 +64,12 @@ text: str
 
 ```python
 title: str
+```
+
+##### token_count
+
+```python
+token_count: int
 ```
 
 ---

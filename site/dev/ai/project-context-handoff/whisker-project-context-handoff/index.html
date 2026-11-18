@@ -2027,37 +2027,37 @@ Compiled Master Spec: <code>docs/version/unreleased/dev/specifications/MASTER-SP
 <td style="text-align: center;"><strong>3</strong></td>
 <td style="text-align: left;"><strong><code>DB-MIG-01</code>: Migrate Backend Persistence (<code>core</code>, <code>music</code>, <code>finance</code>, <code>clinical</code>, <code>life</code>, <code>sync</code>) to PostgreSQL + <code>psycopg</code> (v3) + Alembic</strong></td>
 <td style="text-align: left;"><code>41.42 Whisker</code> (<code>main</code>)</td>
-<td style="text-align: left;"><strong>READY</strong> (Replace raw SQLite DDL with SQLModel + <code>psycopg</code> + Alembic migrations)</td>
+<td style="text-align: left;"><strong>PARTIAL</strong> (Alembic initialized, SQLModel tables defined, but raw SQLite calls persist in <code>cooling_off.py</code>, <code>database.py</code>, <code>music/db.py</code>)</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><strong><code>DOC-REVAMP-01</code>: Relocate <code>docs/stylesheets/extra.css</code> -&gt; <code>dev/templates/mkdocs/stylesheets/extra.css</code>, Scrub Draft Leaks, Fix <code>70-79</code>, Recompile <code>MASTER-SPEC.md</code></strong></td>
 <td style="text-align: left;"><code>41.42 Whisker</code> &amp; <code>41.38</code> (<code>main</code>)</td>
-<td style="text-align: left;"><strong>READY</strong> (Update <code>justfile</code> <code>docs</code> recipe &amp; verify <code>just docs</code> <code>exit 0</code>)</td>
+<td style="text-align: left;"><strong>DONE</strong> (<code>901f696</code>, <code>ad2bb12</code> — pure Markdown <code>docs/</code>, <code>just specs compile</code> &amp; <code>just docs</code> exit 0)</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>5</strong></td>
 <td style="text-align: left;"><strong><code>CLI-WIRE-01</code>: Wire <code>whisker backup throttle</code> into <code>src/cli.py</code>, Fix <code>test_music.py</code> Blacklist Assertion, &amp; Verify <code>28c55fa</code> in <code>lyra-on.top</code></strong></td>
 <td style="text-align: left;"><code>41.42</code> &amp; <code>41.28</code> (<code>main</code>)</td>
-<td style="text-align: left;"><strong>READY</strong> (Clean up open gaps from Wave 1B sub-agents)</td>
+<td style="text-align: left;"><strong>DONE</strong> (<code>baf44f6</code>, <code>569354a</code>)</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><strong><code>SEC-01</code>: Apply <code>nftables</code> Allowlist (<code>100.86.0.0/16</code> + <code>10.0.0.0/24</code>) on <code>015</code>/<code>003</code>/<code>030</code> with 60s Deadman Rollback</strong></td>
 <td style="text-align: left;"><code>015</code> / <code>003</code> / <code>030</code></td>
-<td style="text-align: left;"><strong>READY</strong> (External host check waived by Lyra; use 60s deadman rollback)</td>
+<td style="text-align: left;"><strong>DONE (REPO)</strong> (<code>10babc5</code> — <code>deploy/infra/firewall/apply-with-rollback.sh</code> + 5 unit tests; live host run deferred per rbw quarantine)</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>7</strong></td>
 <td style="text-align: left;"><strong><code>BACKUP-01</code> &amp; <code>CLOUD-01</code>: Deploy Restic Cold Backups (<code>030</code> -&gt; Pulsed Media), Configure <code>036 ckn-opencloud</code> Spaces, Retire <code>08002_copyparty</code>, Deploy <code>ladder</code></strong></td>
 <td style="text-align: left;"><code>030</code> / <code>036</code></td>
-<td style="text-align: left;"><strong>READY</strong> (Use Vaultwarden/env lookup or <code>.env.example</code> placeholders; <code>036</code> confirmed real VM)</td>
+<td style="text-align: left;"><strong>PARTIAL</strong> (<code>ladder</code> compose deployed; restic configs authored; 036 live provisioning quarantined)</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>8</strong></td>
 <td style="text-align: left;"><strong><code>E2E-INT-01</code>: Full End-to-End Integration &amp; Wiring Pass Across <code>WhiskerDesktop</code>, <code>WhiskerMobile</code>, <code>WhiskerFleet</code>, <code>FoldHer</code>, &amp; <code>Verma</code></strong></td>
 <td style="text-align: left;">All Repos (<code>main</code>)</td>
-<td style="text-align: left;"><strong>READY</strong> (Wire FastAPI routes to frontend views + Alembic DB + E2E pytest/playwright suite)</td>
+<td style="text-align: left;"><strong>IN PROGRESS</strong> (Desktop WhiskerTalk <code>65ceaae</code>, WhiskerWork <code>e6a7c34</code>, WhiskerMusic <code>e8c26dd</code>; Mobile <code>8f74e7f</code>; JDexer <code>84b428c</code>; Verma <code>4ea9bda</code>; Personal Context <code>b16cfc4</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -2075,7 +2075,14 @@ Compiled Master Spec: <code>docs/version/unreleased/dev/specifications/MASTER-SP
 <ul>
 <li><strong>Wave 0 &amp; Wave 1B Direct-to-<code>main</code> Reconciliation:</strong> Completed across <code>41.42 Whisker</code> (<code>c6c2a5c</code>), <code>41.29 JDexer</code> (<code>f90afbb</code>, 158 tests), <code>41.41 Personal Context</code> (<code>ab0e4e7</code>, 37 tests + SkillSpector 80+ gate), <code>41.44 WhiskerFleet</code> (<code>a1cf499</code>), and <code>41.39 FoldHer</code> (<code>af05012</code>, 24 tests).</li>
 <li><strong><code>INFRA-00</code> (<code>c12a3a8</code>) &amp; <code>INFRA-01</code> (<code>19eea63</code>):</strong> Proxmox <code>vzdump-qemu-300-2026_11_18-04_46_31.vma.zst</code> verified on <code>003</code>; Komodo MongoDB pruned to <code>559 MB</code> (<code>&lt;= 5GB</code>); <code>whisker-db-backup.timer</code> active on <code>030</code> retaining 3 rolling daily dump sets on <code>1TB HDD 1</code>.</li>
-<li><strong>Wave 2 Core Modules Committed on <code>main</code>:</strong> <code>SYNC-01</code>, <code>DESK-01A</code> (<code>762312c</code>), <code>DESK-01B</code> (<code>18ff796</code>), <code>MOB-01</code> (<code>9b9bbc1</code>), <code>LIFE-01A</code> (<code>c185234</code>), <code>LIFE-01B</code> (<code>0fd869a</code>), <code>LIFE-01C</code> (<code>95dab56</code>), <code>BACKUP-01</code> (<code>5b0ae1d</code> + <code>b420b74</code>), <code>WEB-01</code> (<code>25e9a9d</code>), and <code>VERMA-01</code> (<code>a350d3d</code>, 20 tests).</li>
+<li><strong>Wave 2 &amp; Wave 3 Modules Committed on <code>main</code> Across Repos:</strong></li>
+<li><code>41.42 Whisker</code>: <code>e8c26dd</code> (WhiskerMusic view &amp; partitions), <code>d362ff7</code> (finance rounding), <code>2312ca3</code> (cooling-off bypass guard), <code>e6a7c34</code> (WhiskerWork board), <code>a23d635</code> (clinical Pebble port &amp; R1/R2 cards), <code>4b99b23</code> (music play tracker &amp; API), <code>65ceaae</code> (WhiskerTalk chat UI &amp; SSE), <code>e8909e1</code> (sync triage cards &amp; RRF hybrid RAG), <code>8f74e7f</code> (WhiskerMobile hibi editor, FLAC player, WAL), <code>10babc5</code> (60s deadman rollback script &amp; unit tests), <code>d450a05</code> (SSE chat streaming route), <code>01f3759</code> (Castlabs multi-window shell), <code>63626e0</code> (LIFE-03C tests), <code>02b4830</code> (client review scan &amp; title), <code>366e01d</code> (proposal review modal), <code>baf44f6</code> (whisker serve key reader), <code>569354a</code> (route E2E tests). 499 pytest passed, ruff clean, gitleaks 0.</li>
+<li><code>41.29 JDexer</code>: <code>84b428c</code> (JHdS unbounded depth, JDJudge checks, 70-79 rules, 175 tests pass).</li>
+<li><code>41.41 Personal Context</code>: <code>52a7e8d</code> (CORE-ALWAYS token gate), <code>b16cfc4</code> (grill-me skill adoption, 97/100 NVIDIA audit pass, clean security).</li>
+<li><code>41.44 WhiskerFleet</code>: <code>600644c</code> (rbw config sanitization &amp; family-host exclusion check).</li>
+<li><code>41.45 Verma</code>: <code>4ea9bda</code> (mandatory --only, token scrub stream, 36 tests pass).</li>
+<li><code>41.28 lyra-on.top</code>: <code>a5ac69e</code> (redactor import from Whisker, publish leak gate, 8 tests pass).</li>
+<li><code>41.39 FoldHer</code>: <code>af05012</code> (AST evaluator, JSZip generator, 24 tests).</li>
 </ul>
 <hr />
 <h2 id="9-how-to-update-this-file-token-conservation-protocol">9. How to Update This File (Token-Conservation Protocol)<a class="headerlink" href="#9-how-to-update-this-file-token-conservation-protocol" title="Permanent link">&para;</a></h2>
