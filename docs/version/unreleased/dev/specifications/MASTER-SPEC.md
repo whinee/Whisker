@@ -158,7 +158,7 @@ Read only the line range for your domain. Machine-readable block:
       "anchor": "foundation-decisions-architectural-foundations-and-invariants",
       "source": "foundation-decisions.md",
       "start_line": 1107,
-      "end_line": 1214
+      "end_line": 1215
     },
     {
       "domain": "foundation-decisions",
@@ -286,7 +286,7 @@ Read only the line range for your domain. Machine-readable block:
       "anchor": "6-decision-5-operational-and-repository-invariants",
       "source": "foundation-decisions.md",
       "start_line": 1200,
-      "end_line": 1214
+      "end_line": 1215
     },
     {
       "domain": "foundation-decisions",
@@ -302,511 +302,511 @@ Read only the line range for your domain. Machine-readable block:
       "anchor": "decision",
       "source": "foundation-decisions.md",
       "start_line": 1206,
-      "end_line": 1214
+      "end_line": 1215
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), `FoldHer`, & Pure-Markdown Docs Pipeline",
       "anchor": "domain-specification-2-hyperdecimal-jhds-jdexer-jdamljdjudge-foldher-pure-markdown-docs-pipeline",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 1218,
-      "end_line": 1271
+      "start_line": 1219,
+      "end_line": 1272
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "1. Canonical Nomenclature & Pronunciations",
       "anchor": "1-canonical-nomenclature-pronunciations",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 1225,
-      "end_line": 1234
+      "start_line": 1226,
+      "end_line": 1235
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment",
       "anchor": "2-jhds-grammar-reserved-zeros-creative-area-alignment",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 1235,
-      "end_line": 1252
+      "start_line": 1236,
+      "end_line": 1253
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "3. Schema Privacy Overlays & Pure-Markdown `docs/` Invariant",
       "anchor": "3-schema-privacy-overlays-pure-markdown-docs-invariant",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 1253,
-      "end_line": 1266
+      "start_line": 1254,
+      "end_line": 1267
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "4. `41.39 FoldHer` Client-Side Folder Templating Service",
       "anchor": "4-4139-foldher-client-side-folder-templating-service",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 1267,
-      "end_line": 1271
+      "start_line": 1268,
+      "end_line": 1272
     },
     {
       "domain": "life-management-suite",
       "title": "Domain Specification 5: Life-Management Suite, Clinical `Pebble Recall`, Jobs, & Homework",
       "anchor": "domain-specification-5-life-management-suite-clinical-pebble-recall-jobs-homework",
       "source": "life-management-suite.md",
-      "start_line": 1275,
-      "end_line": 1318
+      "start_line": 1276,
+      "end_line": 1319
     },
     {
       "domain": "life-management-suite",
       "title": "1. Financial Guardrails (`MariBank` & `₱0` Proportional Cooling-Off Vault)",
       "anchor": "1-financial-guardrails-maribank-0-proportional-cooling-off-vault",
       "source": "life-management-suite.md",
-      "start_line": 1282,
-      "end_line": 1292
+      "start_line": 1283,
+      "end_line": 1293
     },
     {
       "domain": "life-management-suite",
       "title": "2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet",
       "anchor": "2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet",
       "source": "life-management-suite.md",
-      "start_line": 1293,
-      "end_line": 1299
+      "start_line": 1294,
+      "end_line": 1300
     },
     {
       "domain": "life-management-suite",
       "title": "3. LinkedIn/Indeed Job Queue & PDF-Only Homework Assistant",
       "anchor": "3-linkedinindeed-job-queue-pdf-only-homework-assistant",
       "source": "life-management-suite.md",
-      "start_line": 1300,
-      "end_line": 1312
+      "start_line": 1301,
+      "end_line": 1313
     },
     {
       "domain": "life-management-suite",
       "title": "4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders",
       "anchor": "4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders",
       "source": "life-management-suite.md",
-      "start_line": 1313,
-      "end_line": 1318
+      "start_line": 1314,
+      "end_line": 1319
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Pebble Recall Clinical Specification",
       "anchor": "pebble-recall-clinical-specification",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1322,
-      "end_line": 1460
+      "start_line": 1323,
+      "end_line": 1461
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Purpose",
       "anchor": "purpose",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1326,
-      "end_line": 1331
+      "start_line": 1327,
+      "end_line": 1332
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Users and roles",
       "anchor": "users-and-roles",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1332,
-      "end_line": 1338
+      "start_line": 1333,
+      "end_line": 1339
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Feature inventory",
       "anchor": "feature-inventory",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1339,
-      "end_line": 1411
+      "start_line": 1340,
+      "end_line": 1412
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F1. Mood logging (valence and arousal)",
       "anchor": "f1-mood-logging-valence-and-arousal",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1341,
-      "end_line": 1348
+      "start_line": 1342,
+      "end_line": 1349
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F2. Energy and sleep logging",
       "anchor": "f2-energy-and-sleep-logging",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1349,
-      "end_line": 1354
+      "start_line": 1350,
+      "end_line": 1355
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F3. Medication definitions",
       "anchor": "f3-medication-definitions",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1355,
-      "end_line": 1361
+      "start_line": 1356,
+      "end_line": 1362
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F4. Medication adherence (yes/no check-in)",
       "anchor": "f4-medication-adherence-yesno-check-in",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1362,
-      "end_line": 1368
+      "start_line": 1363,
+      "end_line": 1369
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F5. Side-effects journal",
       "anchor": "f5-side-effects-journal",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1369,
-      "end_line": 1374
+      "start_line": 1370,
+      "end_line": 1375
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F6. Recall prompts",
       "anchor": "f6-recall-prompts",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1375,
-      "end_line": 1380
+      "start_line": 1376,
+      "end_line": 1381
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F7. Calendar and history view",
       "anchor": "f7-calendar-and-history-view",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1381,
-      "end_line": 1386
+      "start_line": 1382,
+      "end_line": 1387
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F8. Exports",
       "anchor": "f8-exports",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1387,
-      "end_line": 1394
+      "start_line": 1388,
+      "end_line": 1395
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F9. Accounts and auth",
       "anchor": "f9-accounts-and-auth",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1395,
-      "end_line": 1401
+      "start_line": 1396,
+      "end_line": 1402
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F10. Anti-guilt design rules",
       "anchor": "f10-anti-guilt-design-rules",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1402,
-      "end_line": 1411
+      "start_line": 1403,
+      "end_line": 1412
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Round 4 requirements",
       "anchor": "round-4-requirements",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1412,
-      "end_line": 1435
+      "start_line": 1413,
+      "end_line": 1436
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "R1. Editable, source-cited review card in WhiskerWork",
       "anchor": "r1-editable-source-cited-review-card-in-whiskerwork",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1416,
-      "end_line": 1422
+      "start_line": 1417,
+      "end_line": 1423
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "R2. Printable XeLaTeX psychiatrist packet",
       "anchor": "r2-printable-xelatex-psychiatrist-packet",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1423,
-      "end_line": 1430
+      "start_line": 1424,
+      "end_line": 1431
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "R3. Source-cited export (proposed, not in the Round 4 brief)",
       "anchor": "r3-source-cited-export-proposed-not-in-the-round-4-brief",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1431,
-      "end_line": 1435
+      "start_line": 1432,
+      "end_line": 1436
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Data and privacy",
       "anchor": "data-and-privacy",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1436,
-      "end_line": 1443
+      "start_line": 1437,
+      "end_line": 1444
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Non-goals",
       "anchor": "non-goals",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1444,
-      "end_line": 1450
+      "start_line": 1445,
+      "end_line": 1451
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Open items",
       "anchor": "open-items",
       "source": "pebble-recall-clinical.md",
-      "start_line": 1451,
-      "end_line": 1460
+      "start_line": 1452,
+      "end_line": 1461
     },
     {
       "domain": "security-verma-and-web",
       "title": "Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, Anti-Slop & `lyra-on.top`",
       "anchor": "domain-specification-6-security-pentester-verma-context-tiering-anti-slop-lyra-ontop",
       "source": "security-verma-and-web.md",
-      "start_line": 1464,
-      "end_line": 1506
+      "start_line": 1465,
+      "end_line": 1507
     },
     {
       "domain": "security-verma-and-web",
       "title": "1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)",
       "anchor": "1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103",
       "source": "security-verma-and-web.md",
-      "start_line": 1471,
-      "end_line": 1478
+      "start_line": 1472,
+      "end_line": 1479
     },
     {
       "domain": "security-verma-and-web",
       "title": "2. `P01.9029.11 PenTester` Remediation & 60-Second Deadman Firewall",
       "anchor": "2-p01902911-pentester-remediation-60-second-deadman-firewall",
       "source": "security-verma-and-web.md",
-      "start_line": 1479,
-      "end_line": 1488
+      "start_line": 1480,
+      "end_line": 1489
     },
     {
       "domain": "security-verma-and-web",
       "title": "3. `41.45 Verma` Secrets Manager & Agent Ecosystem Hygiene",
       "anchor": "3-4145-verma-secrets-manager-agent-ecosystem-hygiene",
       "source": "security-verma-and-web.md",
-      "start_line": 1489,
-      "end_line": 1498
+      "start_line": 1490,
+      "end_line": 1499
     },
     {
       "domain": "security-verma-and-web",
       "title": "4. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`",
       "anchor": "4-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop",
       "source": "security-verma-and-web.md",
-      "start_line": 1499,
-      "end_line": 1506
+      "start_line": 1500,
+      "end_line": 1507
     },
     {
       "domain": "sync-and-storage",
       "title": "Domain Specification 1: Deterministic Sync, `030` Storage, PostgreSQL/Alembic Persistence & Cold Replication",
       "anchor": "domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication",
       "source": "sync-and-storage.md",
-      "start_line": 1510,
-      "end_line": 1568
+      "start_line": 1511,
+      "end_line": 1569
     },
     {
       "domain": "sync-and-storage",
       "title": "1. Relational Database & Schema Migration Standard (`PostgreSQL` + `Alembic` + `psycopg`)",
       "anchor": "1-relational-database-schema-migration-standard-postgresql-alembic-psycopg",
       "source": "sync-and-storage.md",
-      "start_line": 1517,
-      "end_line": 1524
+      "start_line": 1518,
+      "end_line": 1525
     },
     {
       "domain": "sync-and-storage",
       "title": "2. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003`, `030`, `036`)",
       "anchor": "2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036",
       "source": "sync-and-storage.md",
-      "start_line": 1525,
-      "end_line": 1536
+      "start_line": 1526,
+      "end_line": 1537
     },
     {
       "domain": "sync-and-storage",
       "title": "3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)",
       "anchor": "3-directory-level-deterministic-sync-204-030-200",
       "source": "sync-and-storage.md",
-      "start_line": 1537,
-      "end_line": 1550
+      "start_line": 1538,
+      "end_line": 1551
     },
     {
       "domain": "sync-and-storage",
       "title": "4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)",
       "anchor": "4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02",
       "source": "sync-and-storage.md",
-      "start_line": 1551,
-      "end_line": 1558
+      "start_line": 1552,
+      "end_line": 1559
     },
     {
       "domain": "sync-and-storage",
       "title": "5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups",
       "anchor": "5-unified-database-backup-service-dynamic-compute-throttled-cold-backups",
       "source": "sync-and-storage.md",
-      "start_line": 1559,
-      "end_line": 1568
+      "start_line": 1560,
+      "end_line": 1569
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "Domain Specification 4: `WhiskerDesktop`, `WhiskerMusic`, `WhiskerMobile`, & `hibi.garden`",
       "anchor": "domain-specification-4-whiskerdesktop-whiskermusic-whiskermobile-hibigarden",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1572,
-      "end_line": 1645
+      "start_line": 1573,
+      "end_line": 1646
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "1. `WhiskerDesktop` (Castlabs Electron Widevine Shell)",
       "anchor": "1-whiskerdesktop-castlabs-electron-widevine-shell",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1579,
-      "end_line": 1587
+      "start_line": 1580,
+      "end_line": 1588
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "2. `WhiskerTalk`: Conversational Interaction Surface (`REQ-EXEC-01`, `REQ-EXEC-04`)",
       "anchor": "2-whiskertalk-conversational-interaction-surface-req-exec-01-req-exec-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1588,
-      "end_line": 1601
+      "start_line": 1589,
+      "end_line": 1602
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "2.1 Interface Architecture & Streaming Protocol",
       "anchor": "21-interface-architecture-streaming-protocol",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1590,
-      "end_line": 1594
+      "start_line": 1591,
+      "end_line": 1595
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "2.2 Resilient Model Routing & Transparent Failover (`REQ-EXEC-04`)",
       "anchor": "22-resilient-model-routing-transparent-failover-req-exec-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1595,
-      "end_line": 1601
+      "start_line": 1596,
+      "end_line": 1602
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3. `WhiskerWork`: Operational Supervision Kanban & Triage (`REQ-EXEC-02`, `REQ-MEM-03`, `REQ-MEM-04`)",
       "anchor": "3-whiskerwork-operational-supervision-kanban-triage-req-exec-02-req-mem-03-req-mem-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1602,
-      "end_line": 1630
+      "start_line": 1603,
+      "end_line": 1631
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.1 5-Column Kanban Architecture",
       "anchor": "31-5-column-kanban-architecture",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1604,
-      "end_line": 1611
+      "start_line": 1605,
+      "end_line": 1612
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.2 Question Bubbling & Escalation Interface (`REQ-EXEC-02`)",
       "anchor": "32-question-bubbling-escalation-interface-req-exec-02",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1612,
-      "end_line": 1618
+      "start_line": 1613,
+      "end_line": 1619
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.3 Quarantined Memory Proposal Review Modal (`REQ-MEM-03`)",
       "anchor": "33-quarantined-memory-proposal-review-modal-req-mem-03",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1619,
-      "end_line": 1624
+      "start_line": 1620,
+      "end_line": 1625
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.4 5-Minute Triage Bulletin (`REQ-MEM-04`)",
       "anchor": "34-5-minute-triage-bulletin-req-mem-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1625,
-      "end_line": 1630
+      "start_line": 1626,
+      "end_line": 1631
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "4. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)",
       "anchor": "4-whiskermusic-3-plays-or-liked-flac-auto-downloader",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1631,
-      "end_line": 1641
+      "start_line": 1632,
+      "end_line": 1642
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "5. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`",
       "anchor": "5-whiskermobile-p0121205-tapas-aoi-neko-hibigarden",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 1642,
-      "end_line": 1645
+      "start_line": 1643,
+      "end_line": 1646
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "Domain Specification 3: `41.44 WhiskerFleet` (Ansible + `chezmoi`) & `i3wm` Workspace Topology",
       "anchor": "domain-specification-3-4144-whiskerfleet-ansible-chezmoi-i3wm-workspace-topology",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1649,
-      "end_line": 1712
+      "start_line": 1650,
+      "end_line": 1713
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "1. Repository Identity & `$HOME` vs. `/` Division of Labor",
       "anchor": "1-repository-identity-home-vs-division-of-labor",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1656,
-      "end_line": 1668
+      "start_line": 1657,
+      "end_line": 1669
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "2. Canonical `i3wm` Dual-Monitor Workspace Map (`P01.21.204`)",
       "anchor": "2-canonical-i3wm-dual-monitor-workspace-map-p0121204",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1669,
-      "end_line": 1683
+      "start_line": 1670,
+      "end_line": 1684
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "3. Mobile Audio Hardware Bridge & Laptop Parity Management (`REQ-HW-03`, `REQ-HW-04`)",
       "anchor": "3-mobile-audio-hardware-bridge-laptop-parity-management-req-hw-03-req-hw-04",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1684,
-      "end_line": 1697
+      "start_line": 1685,
+      "end_line": 1698
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "3.1 PipeWire-scrcpy Mobile Audio Bridge (`REQ-HW-03`)",
       "anchor": "31-pipewire-scrcpy-mobile-audio-bridge-req-hw-03",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1686,
-      "end_line": 1691
+      "start_line": 1687,
+      "end_line": 1692
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "3.2 Ansible Workstation & Laptop Parity (`REQ-HW-04`)",
       "anchor": "32-ansible-workstation-laptop-parity-req-hw-04",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1692,
-      "end_line": 1697
+      "start_line": 1693,
+      "end_line": 1698
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "4. Multi-Tier Agent Execution Hierarchy & Concurrency Governance (`REQ-EXEC-03`)",
       "anchor": "4-multi-tier-agent-execution-hierarchy-concurrency-governance-req-exec-03",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1698,
-      "end_line": 1712
+      "start_line": 1699,
+      "end_line": 1713
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "4.1 5-Layer Operational Supervision Loop",
       "anchor": "41-5-layer-operational-supervision-loop",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1700,
-      "end_line": 1706
+      "start_line": 1701,
+      "end_line": 1707
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "4.2 Sub-Agent Concurrency Limits & Blackbox Verification",
       "anchor": "42-sub-agent-concurrency-limits-blackbox-verification",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 1707,
-      "end_line": 1712
+      "start_line": 1708,
+      "end_line": 1713
     }
   ]
 }
@@ -832,7 +832,7 @@ Read only the line range for your domain. Machine-readable block:
   - [6.1. WhiskerTalk (Conversational Chat Interface)](#61-whiskertalk-conversational-chat-interface) (design-system-m3, lines 1079-1086)
   - [6.2. WhiskerWork (Agent Fleet Supervision and Telemetry Board)](#62-whiskerwork-agent-fleet-supervision-and-telemetry-board) (design-system-m3, lines 1087-1096)
 - [7. Accessibility and Component Safety Rules](#7-accessibility-and-component-safety-rules) (design-system-m3, lines 1097-1103)
-- [Foundation Decisions: Architectural Foundations and Invariants](#foundation-decisions-architectural-foundations-and-invariants) (foundation-decisions, lines 1107-1214)
+- [Foundation Decisions: Architectural Foundations and Invariants](#foundation-decisions-architectural-foundations-and-invariants) (foundation-decisions, lines 1107-1215)
 - [1. Context and Foundational Philosophy](#1-context-and-foundational-philosophy) (foundation-decisions, lines 1116-1123)
 - [2. Decision 1: Local-First Physical Cyberdeck Architecture (Raspberry Pi Zero 2W + SSD)](#2-decision-1-local-first-physical-cyberdeck-architecture-raspberry-pi-zero-2w-ssd) (foundation-decisions, lines 1124-1140)
   - [Context](#context) (foundation-decisions, lines 1126-1129)
@@ -848,72 +848,72 @@ Read only the line range for your domain. Machine-readable block:
 - [5. Decision 4: Privacy-First Data Isolation and Governance (RA 10173)](#5-decision-4-privacy-first-data-isolation-and-governance-ra-10173) (foundation-decisions, lines 1181-1199)
   - [Context](#context) (foundation-decisions, lines 1183-1186)
   - [Decision](#decision) (foundation-decisions, lines 1187-1199)
-- [6. Decision 5: Operational and Repository Invariants](#6-decision-5-operational-and-repository-invariants) (foundation-decisions, lines 1200-1214)
+- [6. Decision 5: Operational and Repository Invariants](#6-decision-5-operational-and-repository-invariants) (foundation-decisions, lines 1200-1215)
   - [Context](#context) (foundation-decisions, lines 1202-1205)
-  - [Decision](#decision) (foundation-decisions, lines 1206-1214)
-- [Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), `FoldHer`, & Pure-Markdown Docs Pipeline](#domain-specification-2-hyperdecimal-jhds-jdexer-jdamljdjudge-foldher-pure-markdown-docs-pipeline) (jhds-jdexer-foldher, lines 1218-1271)
-- [1. Canonical Nomenclature & Pronunciations](#1-canonical-nomenclature-pronunciations) (jhds-jdexer-foldher, lines 1225-1234)
-- [2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment](#2-jhds-grammar-reserved-zeros-creative-area-alignment) (jhds-jdexer-foldher, lines 1235-1252)
-- [3. Schema Privacy Overlays & Pure-Markdown `docs/` Invariant](#3-schema-privacy-overlays-pure-markdown-docs-invariant) (jhds-jdexer-foldher, lines 1253-1266)
-- [4. `41.39 FoldHer` Client-Side Folder Templating Service](#4-4139-foldher-client-side-folder-templating-service) (jhds-jdexer-foldher, lines 1267-1271)
-- [Domain Specification 5: Life-Management Suite, Clinical `Pebble Recall`, Jobs, & Homework](#domain-specification-5-life-management-suite-clinical-pebble-recall-jobs-homework) (life-management-suite, lines 1275-1318)
-- [1. Financial Guardrails (`MariBank` & `₱0` Proportional Cooling-Off Vault)](#1-financial-guardrails-maribank-0-proportional-cooling-off-vault) (life-management-suite, lines 1282-1292)
-- [2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet](#2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet) (life-management-suite, lines 1293-1299)
-- [3. LinkedIn/Indeed Job Queue & PDF-Only Homework Assistant](#3-linkedinindeed-job-queue-pdf-only-homework-assistant) (life-management-suite, lines 1300-1312)
-- [4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders](#4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders) (life-management-suite, lines 1313-1318)
-- [Pebble Recall Clinical Specification](#pebble-recall-clinical-specification) (pebble-recall-clinical, lines 1322-1460)
-- [Purpose](#purpose) (pebble-recall-clinical, lines 1326-1331)
-- [Users and roles](#users-and-roles) (pebble-recall-clinical, lines 1332-1338)
-- [Feature inventory](#feature-inventory) (pebble-recall-clinical, lines 1339-1411)
-  - [F1. Mood logging (valence and arousal)](#f1-mood-logging-valence-and-arousal) (pebble-recall-clinical, lines 1341-1348)
-  - [F2. Energy and sleep logging](#f2-energy-and-sleep-logging) (pebble-recall-clinical, lines 1349-1354)
-  - [F3. Medication definitions](#f3-medication-definitions) (pebble-recall-clinical, lines 1355-1361)
-  - [F4. Medication adherence (yes/no check-in)](#f4-medication-adherence-yesno-check-in) (pebble-recall-clinical, lines 1362-1368)
-  - [F5. Side-effects journal](#f5-side-effects-journal) (pebble-recall-clinical, lines 1369-1374)
-  - [F6. Recall prompts](#f6-recall-prompts) (pebble-recall-clinical, lines 1375-1380)
-  - [F7. Calendar and history view](#f7-calendar-and-history-view) (pebble-recall-clinical, lines 1381-1386)
-  - [F8. Exports](#f8-exports) (pebble-recall-clinical, lines 1387-1394)
-  - [F9. Accounts and auth](#f9-accounts-and-auth) (pebble-recall-clinical, lines 1395-1401)
-  - [F10. Anti-guilt design rules](#f10-anti-guilt-design-rules) (pebble-recall-clinical, lines 1402-1411)
-- [Round 4 requirements](#round-4-requirements) (pebble-recall-clinical, lines 1412-1435)
-  - [R1. Editable, source-cited review card in WhiskerWork](#r1-editable-source-cited-review-card-in-whiskerwork) (pebble-recall-clinical, lines 1416-1422)
-  - [R2. Printable XeLaTeX psychiatrist packet](#r2-printable-xelatex-psychiatrist-packet) (pebble-recall-clinical, lines 1423-1430)
-  - [R3. Source-cited export (proposed, not in the Round 4 brief)](#r3-source-cited-export-proposed-not-in-the-round-4-brief) (pebble-recall-clinical, lines 1431-1435)
-- [Data and privacy](#data-and-privacy) (pebble-recall-clinical, lines 1436-1443)
-- [Non-goals](#non-goals) (pebble-recall-clinical, lines 1444-1450)
-- [Open items](#open-items) (pebble-recall-clinical, lines 1451-1460)
-- [Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, Anti-Slop & `lyra-on.top`](#domain-specification-6-security-pentester-verma-context-tiering-anti-slop-lyra-ontop) (security-verma-and-web, lines 1464-1506)
-- [1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)](#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103) (security-verma-and-web, lines 1471-1478)
-- [2. `P01.9029.11 PenTester` Remediation & 60-Second Deadman Firewall](#2-p01902911-pentester-remediation-60-second-deadman-firewall) (security-verma-and-web, lines 1479-1488)
-- [3. `41.45 Verma` Secrets Manager & Agent Ecosystem Hygiene](#3-4145-verma-secrets-manager-agent-ecosystem-hygiene) (security-verma-and-web, lines 1489-1498)
-- [4. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`](#4-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop) (security-verma-and-web, lines 1499-1506)
-- [Domain Specification 1: Deterministic Sync, `030` Storage, PostgreSQL/Alembic Persistence & Cold Replication](#domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication) (sync-and-storage, lines 1510-1568)
-- [1. Relational Database & Schema Migration Standard (`PostgreSQL` + `Alembic` + `psycopg`)](#1-relational-database-schema-migration-standard-postgresql-alembic-psycopg) (sync-and-storage, lines 1517-1524)
-- [2. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003`, `030`, `036`)](#2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036) (sync-and-storage, lines 1525-1536)
-- [3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)](#3-directory-level-deterministic-sync-204-030-200) (sync-and-storage, lines 1537-1550)
-- [4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)](#4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02) (sync-and-storage, lines 1551-1558)
-- [5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups](#5-unified-database-backup-service-dynamic-compute-throttled-cold-backups) (sync-and-storage, lines 1559-1568)
-- [Domain Specification 4: `WhiskerDesktop`, `WhiskerMusic`, `WhiskerMobile`, & `hibi.garden`](#domain-specification-4-whiskerdesktop-whiskermusic-whiskermobile-hibigarden) (whiskerdesktop-mobile-apps, lines 1572-1645)
-- [1. `WhiskerDesktop` (Castlabs Electron Widevine Shell)](#1-whiskerdesktop-castlabs-electron-widevine-shell) (whiskerdesktop-mobile-apps, lines 1579-1587)
-- [2. `WhiskerTalk`: Conversational Interaction Surface (`REQ-EXEC-01`, `REQ-EXEC-04`)](#2-whiskertalk-conversational-interaction-surface-req-exec-01-req-exec-04) (whiskerdesktop-mobile-apps, lines 1588-1601)
-  - [2.1 Interface Architecture & Streaming Protocol](#21-interface-architecture-streaming-protocol) (whiskerdesktop-mobile-apps, lines 1590-1594)
-  - [2.2 Resilient Model Routing & Transparent Failover (`REQ-EXEC-04`)](#22-resilient-model-routing-transparent-failover-req-exec-04) (whiskerdesktop-mobile-apps, lines 1595-1601)
-- [3. `WhiskerWork`: Operational Supervision Kanban & Triage (`REQ-EXEC-02`, `REQ-MEM-03`, `REQ-MEM-04`)](#3-whiskerwork-operational-supervision-kanban-triage-req-exec-02-req-mem-03-req-mem-04) (whiskerdesktop-mobile-apps, lines 1602-1630)
-  - [3.1 5-Column Kanban Architecture](#31-5-column-kanban-architecture) (whiskerdesktop-mobile-apps, lines 1604-1611)
-  - [3.2 Question Bubbling & Escalation Interface (`REQ-EXEC-02`)](#32-question-bubbling-escalation-interface-req-exec-02) (whiskerdesktop-mobile-apps, lines 1612-1618)
-  - [3.3 Quarantined Memory Proposal Review Modal (`REQ-MEM-03`)](#33-quarantined-memory-proposal-review-modal-req-mem-03) (whiskerdesktop-mobile-apps, lines 1619-1624)
-  - [3.4 5-Minute Triage Bulletin (`REQ-MEM-04`)](#34-5-minute-triage-bulletin-req-mem-04) (whiskerdesktop-mobile-apps, lines 1625-1630)
-- [4. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)](#4-whiskermusic-3-plays-or-liked-flac-auto-downloader) (whiskerdesktop-mobile-apps, lines 1631-1641)
-- [5. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`](#5-whiskermobile-p0121205-tapas-aoi-neko-hibigarden) (whiskerdesktop-mobile-apps, lines 1642-1645)
-- [Domain Specification 3: `41.44 WhiskerFleet` (Ansible + `chezmoi`) & `i3wm` Workspace Topology](#domain-specification-3-4144-whiskerfleet-ansible-chezmoi-i3wm-workspace-topology) (whiskerfleet-and-hosts, lines 1649-1712)
-- [1. Repository Identity & `$HOME` vs. `/` Division of Labor](#1-repository-identity-home-vs-division-of-labor) (whiskerfleet-and-hosts, lines 1656-1668)
-- [2. Canonical `i3wm` Dual-Monitor Workspace Map (`P01.21.204`)](#2-canonical-i3wm-dual-monitor-workspace-map-p0121204) (whiskerfleet-and-hosts, lines 1669-1683)
-- [3. Mobile Audio Hardware Bridge & Laptop Parity Management (`REQ-HW-03`, `REQ-HW-04`)](#3-mobile-audio-hardware-bridge-laptop-parity-management-req-hw-03-req-hw-04) (whiskerfleet-and-hosts, lines 1684-1697)
-  - [3.1 PipeWire-scrcpy Mobile Audio Bridge (`REQ-HW-03`)](#31-pipewire-scrcpy-mobile-audio-bridge-req-hw-03) (whiskerfleet-and-hosts, lines 1686-1691)
-  - [3.2 Ansible Workstation & Laptop Parity (`REQ-HW-04`)](#32-ansible-workstation-laptop-parity-req-hw-04) (whiskerfleet-and-hosts, lines 1692-1697)
-- [4. Multi-Tier Agent Execution Hierarchy & Concurrency Governance (`REQ-EXEC-03`)](#4-multi-tier-agent-execution-hierarchy-concurrency-governance-req-exec-03) (whiskerfleet-and-hosts, lines 1698-1712)
-  - [4.1 5-Layer Operational Supervision Loop](#41-5-layer-operational-supervision-loop) (whiskerfleet-and-hosts, lines 1700-1706)
-  - [4.2 Sub-Agent Concurrency Limits & Blackbox Verification](#42-sub-agent-concurrency-limits-blackbox-verification) (whiskerfleet-and-hosts, lines 1707-1712)
+  - [Decision](#decision) (foundation-decisions, lines 1206-1215)
+- [Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), `FoldHer`, & Pure-Markdown Docs Pipeline](#domain-specification-2-hyperdecimal-jhds-jdexer-jdamljdjudge-foldher-pure-markdown-docs-pipeline) (jhds-jdexer-foldher, lines 1219-1272)
+- [1. Canonical Nomenclature & Pronunciations](#1-canonical-nomenclature-pronunciations) (jhds-jdexer-foldher, lines 1226-1235)
+- [2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment](#2-jhds-grammar-reserved-zeros-creative-area-alignment) (jhds-jdexer-foldher, lines 1236-1253)
+- [3. Schema Privacy Overlays & Pure-Markdown `docs/` Invariant](#3-schema-privacy-overlays-pure-markdown-docs-invariant) (jhds-jdexer-foldher, lines 1254-1267)
+- [4. `41.39 FoldHer` Client-Side Folder Templating Service](#4-4139-foldher-client-side-folder-templating-service) (jhds-jdexer-foldher, lines 1268-1272)
+- [Domain Specification 5: Life-Management Suite, Clinical `Pebble Recall`, Jobs, & Homework](#domain-specification-5-life-management-suite-clinical-pebble-recall-jobs-homework) (life-management-suite, lines 1276-1319)
+- [1. Financial Guardrails (`MariBank` & `₱0` Proportional Cooling-Off Vault)](#1-financial-guardrails-maribank-0-proportional-cooling-off-vault) (life-management-suite, lines 1283-1293)
+- [2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet](#2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet) (life-management-suite, lines 1294-1300)
+- [3. LinkedIn/Indeed Job Queue & PDF-Only Homework Assistant](#3-linkedinindeed-job-queue-pdf-only-homework-assistant) (life-management-suite, lines 1301-1313)
+- [4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders](#4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders) (life-management-suite, lines 1314-1319)
+- [Pebble Recall Clinical Specification](#pebble-recall-clinical-specification) (pebble-recall-clinical, lines 1323-1461)
+- [Purpose](#purpose) (pebble-recall-clinical, lines 1327-1332)
+- [Users and roles](#users-and-roles) (pebble-recall-clinical, lines 1333-1339)
+- [Feature inventory](#feature-inventory) (pebble-recall-clinical, lines 1340-1412)
+  - [F1. Mood logging (valence and arousal)](#f1-mood-logging-valence-and-arousal) (pebble-recall-clinical, lines 1342-1349)
+  - [F2. Energy and sleep logging](#f2-energy-and-sleep-logging) (pebble-recall-clinical, lines 1350-1355)
+  - [F3. Medication definitions](#f3-medication-definitions) (pebble-recall-clinical, lines 1356-1362)
+  - [F4. Medication adherence (yes/no check-in)](#f4-medication-adherence-yesno-check-in) (pebble-recall-clinical, lines 1363-1369)
+  - [F5. Side-effects journal](#f5-side-effects-journal) (pebble-recall-clinical, lines 1370-1375)
+  - [F6. Recall prompts](#f6-recall-prompts) (pebble-recall-clinical, lines 1376-1381)
+  - [F7. Calendar and history view](#f7-calendar-and-history-view) (pebble-recall-clinical, lines 1382-1387)
+  - [F8. Exports](#f8-exports) (pebble-recall-clinical, lines 1388-1395)
+  - [F9. Accounts and auth](#f9-accounts-and-auth) (pebble-recall-clinical, lines 1396-1402)
+  - [F10. Anti-guilt design rules](#f10-anti-guilt-design-rules) (pebble-recall-clinical, lines 1403-1412)
+- [Round 4 requirements](#round-4-requirements) (pebble-recall-clinical, lines 1413-1436)
+  - [R1. Editable, source-cited review card in WhiskerWork](#r1-editable-source-cited-review-card-in-whiskerwork) (pebble-recall-clinical, lines 1417-1423)
+  - [R2. Printable XeLaTeX psychiatrist packet](#r2-printable-xelatex-psychiatrist-packet) (pebble-recall-clinical, lines 1424-1431)
+  - [R3. Source-cited export (proposed, not in the Round 4 brief)](#r3-source-cited-export-proposed-not-in-the-round-4-brief) (pebble-recall-clinical, lines 1432-1436)
+- [Data and privacy](#data-and-privacy) (pebble-recall-clinical, lines 1437-1444)
+- [Non-goals](#non-goals) (pebble-recall-clinical, lines 1445-1451)
+- [Open items](#open-items) (pebble-recall-clinical, lines 1452-1461)
+- [Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, Anti-Slop & `lyra-on.top`](#domain-specification-6-security-pentester-verma-context-tiering-anti-slop-lyra-ontop) (security-verma-and-web, lines 1465-1507)
+- [1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)](#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103) (security-verma-and-web, lines 1472-1479)
+- [2. `P01.9029.11 PenTester` Remediation & 60-Second Deadman Firewall](#2-p01902911-pentester-remediation-60-second-deadman-firewall) (security-verma-and-web, lines 1480-1489)
+- [3. `41.45 Verma` Secrets Manager & Agent Ecosystem Hygiene](#3-4145-verma-secrets-manager-agent-ecosystem-hygiene) (security-verma-and-web, lines 1490-1499)
+- [4. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`](#4-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop) (security-verma-and-web, lines 1500-1507)
+- [Domain Specification 1: Deterministic Sync, `030` Storage, PostgreSQL/Alembic Persistence & Cold Replication](#domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication) (sync-and-storage, lines 1511-1569)
+- [1. Relational Database & Schema Migration Standard (`PostgreSQL` + `Alembic` + `psycopg`)](#1-relational-database-schema-migration-standard-postgresql-alembic-psycopg) (sync-and-storage, lines 1518-1525)
+- [2. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003`, `030`, `036`)](#2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036) (sync-and-storage, lines 1526-1537)
+- [3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)](#3-directory-level-deterministic-sync-204-030-200) (sync-and-storage, lines 1538-1551)
+- [4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)](#4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02) (sync-and-storage, lines 1552-1559)
+- [5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups](#5-unified-database-backup-service-dynamic-compute-throttled-cold-backups) (sync-and-storage, lines 1560-1569)
+- [Domain Specification 4: `WhiskerDesktop`, `WhiskerMusic`, `WhiskerMobile`, & `hibi.garden`](#domain-specification-4-whiskerdesktop-whiskermusic-whiskermobile-hibigarden) (whiskerdesktop-mobile-apps, lines 1573-1646)
+- [1. `WhiskerDesktop` (Castlabs Electron Widevine Shell)](#1-whiskerdesktop-castlabs-electron-widevine-shell) (whiskerdesktop-mobile-apps, lines 1580-1588)
+- [2. `WhiskerTalk`: Conversational Interaction Surface (`REQ-EXEC-01`, `REQ-EXEC-04`)](#2-whiskertalk-conversational-interaction-surface-req-exec-01-req-exec-04) (whiskerdesktop-mobile-apps, lines 1589-1602)
+  - [2.1 Interface Architecture & Streaming Protocol](#21-interface-architecture-streaming-protocol) (whiskerdesktop-mobile-apps, lines 1591-1595)
+  - [2.2 Resilient Model Routing & Transparent Failover (`REQ-EXEC-04`)](#22-resilient-model-routing-transparent-failover-req-exec-04) (whiskerdesktop-mobile-apps, lines 1596-1602)
+- [3. `WhiskerWork`: Operational Supervision Kanban & Triage (`REQ-EXEC-02`, `REQ-MEM-03`, `REQ-MEM-04`)](#3-whiskerwork-operational-supervision-kanban-triage-req-exec-02-req-mem-03-req-mem-04) (whiskerdesktop-mobile-apps, lines 1603-1631)
+  - [3.1 5-Column Kanban Architecture](#31-5-column-kanban-architecture) (whiskerdesktop-mobile-apps, lines 1605-1612)
+  - [3.2 Question Bubbling & Escalation Interface (`REQ-EXEC-02`)](#32-question-bubbling-escalation-interface-req-exec-02) (whiskerdesktop-mobile-apps, lines 1613-1619)
+  - [3.3 Quarantined Memory Proposal Review Modal (`REQ-MEM-03`)](#33-quarantined-memory-proposal-review-modal-req-mem-03) (whiskerdesktop-mobile-apps, lines 1620-1625)
+  - [3.4 5-Minute Triage Bulletin (`REQ-MEM-04`)](#34-5-minute-triage-bulletin-req-mem-04) (whiskerdesktop-mobile-apps, lines 1626-1631)
+- [4. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)](#4-whiskermusic-3-plays-or-liked-flac-auto-downloader) (whiskerdesktop-mobile-apps, lines 1632-1642)
+- [5. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`](#5-whiskermobile-p0121205-tapas-aoi-neko-hibigarden) (whiskerdesktop-mobile-apps, lines 1643-1646)
+- [Domain Specification 3: `41.44 WhiskerFleet` (Ansible + `chezmoi`) & `i3wm` Workspace Topology](#domain-specification-3-4144-whiskerfleet-ansible-chezmoi-i3wm-workspace-topology) (whiskerfleet-and-hosts, lines 1650-1713)
+- [1. Repository Identity & `$HOME` vs. `/` Division of Labor](#1-repository-identity-home-vs-division-of-labor) (whiskerfleet-and-hosts, lines 1657-1669)
+- [2. Canonical `i3wm` Dual-Monitor Workspace Map (`P01.21.204`)](#2-canonical-i3wm-dual-monitor-workspace-map-p0121204) (whiskerfleet-and-hosts, lines 1670-1684)
+- [3. Mobile Audio Hardware Bridge & Laptop Parity Management (`REQ-HW-03`, `REQ-HW-04`)](#3-mobile-audio-hardware-bridge-laptop-parity-management-req-hw-03-req-hw-04) (whiskerfleet-and-hosts, lines 1685-1698)
+  - [3.1 PipeWire-scrcpy Mobile Audio Bridge (`REQ-HW-03`)](#31-pipewire-scrcpy-mobile-audio-bridge-req-hw-03) (whiskerfleet-and-hosts, lines 1687-1692)
+  - [3.2 Ansible Workstation & Laptop Parity (`REQ-HW-04`)](#32-ansible-workstation-laptop-parity-req-hw-04) (whiskerfleet-and-hosts, lines 1693-1698)
+- [4. Multi-Tier Agent Execution Hierarchy & Concurrency Governance (`REQ-EXEC-03`)](#4-multi-tier-agent-execution-hierarchy-concurrency-governance-req-exec-03) (whiskerfleet-and-hosts, lines 1699-1713)
+  - [4.1 5-Layer Operational Supervision Loop](#41-5-layer-operational-supervision-loop) (whiskerfleet-and-hosts, lines 1701-1707)
+  - [4.2 Sub-Agent Concurrency Limits & Blackbox Verification](#42-sub-agent-concurrency-limits-blackbox-verification) (whiskerfleet-and-hosts, lines 1708-1713)
 
 ---
 
@@ -1207,6 +1207,7 @@ Uncontrolled agent execution can result in hanging terminals, corrupted git hist
 
 Enforce non-negotiable operational invariants across all tooling, human developers, and autonomous agents:
 
+0. **Cartesian Zero-Trust Invariant ("Unless You See It, Don't Believe It"):** Every agent, orchestrator, and collaborator must treat all prior completion claims, handoff tables, commit messages, test counts, and specification checkboxes as **UNVERIFIED / FALSE** until empirically reproduced and observed firsthand via live commands, file reads, AST/test execution (`exit code 0`), or runtime probes. Never parrot a prior agent's summary without re-verifying the underlying artifact on disk.
 1. **Absolute No-Word-Wrapping Policy:** Text, Markdown, docstrings, code, configuration files (YAML/TOML/JSON), changelogs, and shell scripts must never be hard-wrapped or reflowed solely to fit an arbitrary terminal width. Soft wrapping by editors and terminals is standard. Markdownlint rule MD013 is permanently disabled.
 2. **Explicit Git Staging:** Blanket staging commands (`git add .`, `git add -A`, `git commit -a`) are strictly prohibited. Every staged change must specify its exact file path to prevent accidental leakage of secrets, transient files, or unreviewed changes.
 3. **Sanctioned Push Cadence:** Raw `git push` commands are forbidden. Pushes are executed exclusively via sanctioned policy wrappers (`~/.config/agent-policy/bin/agent-push`) following human operator authorization.

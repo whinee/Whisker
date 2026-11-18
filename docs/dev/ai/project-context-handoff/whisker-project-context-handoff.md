@@ -27,6 +27,7 @@ Whisker (`whisker*`) is Lyra Phasma's personal life-restoration and digital infr
 
 ## 2. Hard Rules & Invariants (Never Break)
 
+0. **Cartesian Zero-Trust Invariant ("Unless You See It, Don't Believe It"):** Every agent, orchestrator, and collaborator must treat all prior completion claims, handoff tables, commit messages, test counts, and specification checkboxes as **UNVERIFIED / FALSE** until empirically reproduced and observed firsthand via live commands, file reads, AST/test execution (`exit code 0`), or runtime probes. Never parrot a prior agent's summary without re-verifying the underlying artifact on disk.
 1. **Human Authority Over Agents (No Agent Nannying):**
    - Lyra is the creator and final authority. Agents must **never** restrict or refuse Lyra when she explicitly commands an override (e.g., touching `P01.21.203` Windows PC or running unbounded chains).
 2. **Confidentiality, Schema Privacy & Pure-Markdown `docs/`:**

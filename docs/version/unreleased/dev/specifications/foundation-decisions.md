@@ -101,6 +101,7 @@ Uncontrolled agent execution can result in hanging terminals, corrupted git hist
 
 Enforce non-negotiable operational invariants across all tooling, human developers, and autonomous agents:
 
+0. **Cartesian Zero-Trust Invariant ("Unless You See It, Don't Believe It"):** Every agent, orchestrator, and collaborator must treat all prior completion claims, handoff tables, commit messages, test counts, and specification checkboxes as **UNVERIFIED / FALSE** until empirically reproduced and observed firsthand via live commands, file reads, AST/test execution (`exit code 0`), or runtime probes. Never parrot a prior agent's summary without re-verifying the underlying artifact on disk.
 1. **Absolute No-Word-Wrapping Policy:** Text, Markdown, docstrings, code, configuration files (YAML/TOML/JSON), changelogs, and shell scripts must never be hard-wrapped or reflowed solely to fit an arbitrary terminal width. Soft wrapping by editors and terminals is standard. Markdownlint rule MD013 is permanently disabled.
 2. **Explicit Git Staging:** Blanket staging commands (`git add .`, `git add -A`, `git commit -a`) are strictly prohibited. Every staged change must specify its exact file path to prevent accidental leakage of secrets, transient files, or unreviewed changes.
 3. **Sanctioned Push Cadence:** Raw `git push` commands are forbidden. Pushes are executed exclusively via sanctioned policy wrappers (`~/.config/agent-policy/bin/agent-push`) following human operator authorization.
