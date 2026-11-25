@@ -47,6 +47,8 @@ nav:
     - Specifications:
       - Overview: version/unreleased/dev/specifications/README.md
       - Master Specification: version/unreleased/dev/specifications/MASTER-SPEC.md
+      - System Nuances & Intake Archive: version/unreleased/dev/specifications/system-nuances-and-intake.md
+      - FoldHer Engine: version/unreleased/dev/specifications/foldher-engine.md
       - Domain 1 - Sync & Storage: version/unreleased/dev/specifications/sync-and-storage.md
       - Domain 2 - JHdS, JDexer & FoldHer: version/unreleased/dev/specifications/jhds-jdexer-foldher.md
       - Domain 3 - WhiskerFleet & Hosts: version/unreleased/dev/specifications/whiskerfleet-and-hosts.md

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
+from enum import Enum
 from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -347,3 +348,69 @@ class ClientReviewActionRequest(BaseModel):
                 f"Invalid action '{v}'. Allowed: {sorted(VALID_CLIENT_REVIEW_ACTIONS)}"
             )
         return v
+
+
+class CognitiveEnergyMode(str, Enum):
+    """Cognitive energy modes adapting UI and supervisor behavior."""
+
+    LOW_ENERGY = "low_energy"
+    STEADY = "steady"
+    HIGH_DOPAMINE = "high_dopamine"
+
+
+class CognitiveModeUpdate(BaseModel):
+    """Payload to update the supervisor's active cognitive energy mode."""
+
+    mode: CognitiveEnergyMode
+
+
+class SupervisorTransitionRequest(BaseModel):
+    """Payload to transition a Kanban card according to DAG dependency rules."""
+
+    card_id: str
+    target_status: str
+    actor: str = "supervisor"
+
+    @field_validator("target_status")
+    @classmethod
+    def validate_target_status(cls, v: str) -> str:
+        if v not in VALID_KANBAN_STATUSES:
+            raise ValueError(
+                f"Invalid status '{v}'. Allowed: {sorted(VALID_KANBAN_STATUSES)}"
+            )
+        return v
+
+
+class SupervisorEvaluateRequest(BaseModel):
+    """Payload to evaluate an ambiguity and bubble if uncertainty exceeds 25%."""
+
+    card_id: str | None = None
+    root_problem: str
+    uncertainty: float = Field(ge=0.0, le=1.0)
+    appeal_agent: str
+    appeal_thought: str
+    options: list[BubbledOption] = Field(default_factory=list)
+
+    @field_validator("options")
+    @classmethod
+    def validate_options(cls, v: list[BubbledOption]) -> list[BubbledOption]:
+        return _check_bubbled_options(v)
+
+
+class SupervisorFailureRequest(BaseModel):
+    """Payload to record an execution failure and trigger circuit breaking if threshold reached."""
+
+    card_id: str
+    error_message: str
+    agent_id: str | None = None
+
+
+class SupervisorStatusResponse(BaseModel):
+    """Status snapshot of the Oficina supervisor."""
+
+    cognitive_mode: str
+    active_cards_count: int
+    blocked_cards_count: int
+    open_bubbled_queries_count: int
+    circuit_breaker_trips: int
+
