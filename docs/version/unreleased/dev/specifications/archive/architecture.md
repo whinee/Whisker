@@ -2,7 +2,7 @@
 
 - **Status:** Approved / Binding
 - **Author:** Antigravity (requirements-engineer / Sub-Agent 1)
-- **Governing Sources:** Specification Interview 001 (`docs/dev/ai/specification-interviews/001.md`), Product Requirements ([`docs/version/unreleased/dev/specifications/product-requirements.md`](product-requirements.md)), and Ratified Follow-ups ([`docs/dev/ai/specification-interviews/001/followups/001.md`](../../../../../dev/ai/specification-interviews/001/followups/001.md))
+- **Governing Sources:** Specification Interview 001 (`docs/dev/ai/specification-interviews/001.md`), Product Requirements ([`docs/version/unreleased/dev/specifications/product-requirements.md`](product-requirements.md)), and Ratified Follow-ups (`docs/dev/ai/specification-interviews/001/followups/001.md`, not published on the site)
 - **Project Changelog:** [`docs/CHANGELOG.md`](../../../../../CHANGELOG.md)
 - **Target Release:** Unreleased (Phase 1 Synthesis -> Phase 5 Implementation)
 - **Version:** 1.0.0-unreleased
@@ -20,7 +20,7 @@ The system provides autonomous and semi-autonomous AI agent orchestration, unifi
 2. **Asymmetric Compute Split:** Heavy centralized processing (embeddings, vector store, orchestration coordination) runs on homelab server `P01.21.030` (`ckn-omv-main`), while agent file manipulations run directly on local client workstations (`P01.21.204` desktop or `P01.21.200` laptop).
 3. **Blackbox Factory with Deterministic Proofs:** Agents execute with high autonomy (<= 25% ambiguity threshold), but peer agents are never trusted on self-reported claims. Verification requires non-interactive automated test runners returning `exit code 0`, deterministic AST/linter passes, and independent auditor validation.
 4. **Anti-Guilt Human-in-the-Loop Interaction:** Conversational planning, proposal reviews, and task triages are decoupled from real-time attention. Micro-decisions are presented in 2-to-5 minute bounded increments, with zero streak tracking, zero absence guilt, and explicit cognitive energy adaptation.
-5. **Rigorous Data Protection & Entity Boundaries:** Strict logical and physical partitioning between personal life (`P01`), client business systems (`K11 Klik-A-Snap` / `SnapID`), and corporate ventures (`R41 Raizen Systems`), reinforced by local pre-flight PII redaction prior to external API dispatch.
+5. **Rigorous Data Protection & Entity Boundaries:** Strict logical and physical partitioning between personal life (`P01`), client business systems (`CLIENT-A Klik-A-Snap` / `SnapID`), and corporate ventures (`CLIENT-B Raizen Systems`), reinforced by local pre-flight PII redaction prior to external API dispatch.
 
 ---
 
@@ -147,7 +147,7 @@ As a certified Data Protection Officer, Lyra embeds formal data protection contr
         |
         v
 [ Multi-Entity Isolation Check (REQ-PRIV-01) ]
-        |---> Violation: Crosses P01 / K11 / R41 boundary?
+        |---> Violation: Crosses P01 / CLIENT-A / CLIENT-B boundary?
         |        |-- YES --> Halt & display persistent boundary warning (Session Override required)
         |        |-- NO  --> Proceed
         v
@@ -170,7 +170,7 @@ As a certified Data Protection Officer, Lyra embeds formal data protection contr
 ```
 
 ### Privacy Specification Details:
-- **Multi-Entity Sandboxing (REQ-PRIV-01):** Personal context (`P01`), client photography and student ID systems (`K11 Klik-A-Snap` / `SnapID`), and business venture infrastructure (`R41 Raizen Systems`) are strictly partitioned. Whisker intercepts any cross-entity file read or context retrieval. The system displays an explicit warning and requires a temporary, session-scoped override (`override_until_session_close`) to proceed, automatically expiring upon session close and logging the access in an audit trail.
+- **Multi-Entity Sandboxing (REQ-PRIV-01):** Personal context (`P01`), client photography and student ID systems (`CLIENT-A Klik-A-Snap` / `SnapID`), and business venture infrastructure (`CLIENT-B Raizen Systems`) are strictly partitioned. Whisker intercepts any cross-entity file read or context retrieval. The system displays an explicit warning and requires a temporary, session-scoped override (`override_until_session_close`) to proceed, automatically expiring upon session close and logging the access in an audit trail.
 - **Bidirectional Token Dictionary (REQ-PRIV-02):** Local pre-flight redaction middleware running on workstation hardware intercepts outbound prompts. A bidirectional substitution dictionary replaces real names, student numbers, home LAN IPs (`10.0.0.0/24`), VPN IPs (`100.86.0.0/16`), email addresses, and phone numbers with surrogate tokens. **Alphanumeric Token Mandate:** To ensure strict compatibility with LaTeX compilers (`XeLaTeX via latexmk`), markdown AST parsers, and strict JSON schemas, bracketed surrogate tokens (`[REDACTED_...]`) are prohibited. Surrogate tokens must be formatted strictly as alphanumeric programming identifiers (e.g., `VAR_USER_GOV_NAME_001`, `VAR_USER_EMAIL_001`, `VAR_LAN_IP_001`, `VAR_PHONE_NUM_001`). Inbound responses undergo inverse token restitution before rendering to Lyra or writing to disk.
 - **Pragmatic Frontier API Utilization (REQ-PRIV-04):** Commercial frontier APIs (Claude Sonnet/Opus, Google Gemini) are approved for high-cognition architectural reasoning despite vendor retention policies, provided that all outbound requests strictly pass through local PII tokenization and entity boundary validation. Raw unredacted personal identifiers or client SPI never cross the local network boundary.
 - **Atomic Erasure & Research Anonymization (REQ-PRIV-03):** Under RA 10173 Section 16, tagging a memory node or note with `status: tombstone` triggers an atomic purge across WhiskerLedger: (1) deletes embeddings from Qdrant; (2) drops entries from SQLite FTS5 lexical indexes; and (3) records the deletion event in an append-only audit trail. If the note is marked for research data collection under signed consent agreements, an anonymization filter strips all direct identifiers and retains only de-identified behavioral/interaction metrics for research before storage purge.
@@ -218,7 +218,7 @@ Layer 4: AI Sub-agents (Isolated workers: requirements-engineer, docs-verifier, 
   - Formal definitions for `REQ-EXEC-01` through `REQ-EXEC-04`, `REQ-MEM-01` through `REQ-MEM-05`, `REQ-PRIV-01` through `REQ-PRIV-04`, and `REQ-HW-01` through `REQ-HW-04`.
 - **Project Changelog:** [`docs/CHANGELOG.md`](../../../../../CHANGELOG.md)
   - Comprehensive chronological record of all changes, releases, and architectural ratifications following Keep a Changelog v1.1.0.
-- **Follow-ups & Open Decisions (Ratified / Approved):** [`docs/dev/ai/specification-interviews/001/followups/001.md`](../../../../../dev/ai/specification-interviews/001/followups/001.md)
+- **Follow-ups & Open Decisions (Ratified / Approved):** `docs/dev/ai/specification-interviews/001/followups/001.md` (not published on the site)
   - Formally ratified architectural decisions approved by Lyra across all 8 interview open items (A.03, A.05, A.07, B.03, B.07, C.01, C.04, C.05), establishing binding technical contracts for verification, cognitive modes, emergency recovery, mesh storage, hybrid RRF retrieval, DPO purpose ACLs, zero-egress networks, and canary-verified clean-room packaging.
 - **WhiskerDex P01 Frontmatter Contract v1:** [`contracts/whiskerdex-p01-frontmatter-v1.md`](../contracts/whiskerdex-p01-frontmatter-v1.md)
   - Device-keyed frontmatter metadata, schema enforcement, and Johnny.Decimal filesystem consistency rules.

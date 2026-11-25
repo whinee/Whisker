@@ -1904,7 +1904,7 @@
 <h2 id="2-jhds-grammar-reserved-zeros-creative-area-alignment">2. <code>JHdS</code> Grammar, Reserved Zeros &amp; Creative Area Alignment<a class="headerlink" href="#2-jhds-grammar-reserved-zeros-creative-area-alignment" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Unbounded Nesting:</strong> <code>SYS.AC.ID[.SUB1.SUB2...]</code> with arbitrary depth ($\infty$) and arbitrary numeric segment widths, inheriting Reserved Zeroes (<code>00–09</code>) and Management (<code>10</code>) at every level.</li>
-<li><strong>Explicit Cross-System Prefix Rule:</strong> Bare relative IDs (<code>21.030</code>) resolve to the enclosing system (<code>P01</code>); cross-system links (<code>P01</code> &lt;-&gt; <code>K11</code> &lt;-&gt; <code>R41</code> &lt;-&gt; <code>A01</code>) <strong>must</strong> include the explicit <code>SYS.</code> prefix.</li>
+<li><strong>Explicit Cross-System Prefix Rule:</strong> Bare relative IDs (<code>21.030</code>) resolve to the enclosing system (<code>P01</code>); cross-system links (<code>P01</code> &lt;-&gt; <code>CLIENT-A</code> &lt;-&gt; <code>CLIENT-B</code> &lt;-&gt; <code>CLIENT-C</code>) <strong>must</strong> include the explicit <code>SYS.</code> prefix.</li>
 <li><strong><code>+</code> Prefix ("Extend the End" — JD <code>14.21</code>):</strong> Folders prefixed with <code>+</code> (e.g., <code>+ITEC50 Web Systems and Technologies</code>) follow Johnny.Decimal's official <em>Extend the End</em> specification (<code>johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/</code>), hosting a full <code>00–99</code> sub-grid inside an unnumbered domain/course container.</li>
 <li><strong><code>00.05 AI</code> Subfolder Numbering Law:</strong> Per the Johnny.Decimal Handbook, items inside <code>00.05 AI</code> start at <strong><code>11</code></strong> (reserving <code>00–09</code> for standard zeros and <code>10</code> for management):</li>
 <li><code>11 voice-inbox</code></li>
@@ -1924,7 +1924,7 @@
 <li><code>systems/P01/schema.yaml</code>: Publicly shareable non-sensitive structure.</li>
 <li><code>systems/P01/.private.schema.yaml</code>: Gitignored overlay concealing <code>P01.1x</code> (<code>10-19 Life Admin</code>), encrypted via <code>chezmoi</code> <code>age</code> when synced.</li>
 <li><code>systems/P01/schema.example.yaml</code>: Sanitized starter template for public users.</li>
-<li>Proprietary system schemas (<code>K11</code>, <code>R41</code>, <code>A01</code>, <code>P01.1x</code>) are <strong>never</strong> stored inside <code>docs/</code> or tracked repositories.</li>
+<li>Proprietary system schemas (other entities' system IDs and P01 sub-system IDs) are <strong>never</strong> stored inside <code>docs/</code> or tracked repositories.</li>
 <li><strong>Pure-Markdown <code>docs/</code> Invariant (No CSS/JS Assets in <code>docs/</code>):</strong></li>
 <li><code>docs/</code> contains strictly human-authored Markdown documentation and generated pdoc3 API Markdown (<code>docs/version/unreleased/api/</code>).</li>
 <li>Custom MkDocs theme stylesheets live in <strong><code>dev/templates/mkdocs/stylesheets/extra.css</code></strong> (never <code>docs/stylesheets/extra.css</code>), and <code>just docs</code> copies <code>dev/templates/mkdocs/stylesheets/extra.css</code> into <code>site/stylesheets/extra.css</code> right after <code>mkdocs build -d site/</code>.</li>

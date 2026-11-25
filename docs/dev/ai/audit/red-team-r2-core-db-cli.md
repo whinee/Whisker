@@ -1,0 +1,73 @@
+# Red Team R2 Adversarial Audit: Domain 1 (Core, DB, Security and CLI)
+
+**Auditor**: Red Team R2 worker (task_56f72c4a700b, dispatch ctx_a238def512e8)
+**Date**: 2026-11-18 (repo clock)
+**Branch**: main. No worktrees or branches created. No push. Only this report was written. Scratch files live in `/tmp/rt01-alembic/`.
+**Standard**: Cartesian Zero-Trust. Every claim in `green-team-r1-core-db-cli.md` and the Domain 1 and Security sections of `MASTER-SPEC.md` was treated as false until reproduced.
+**Repo root**: `/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.42 Whisker`
+
+## 1. Summary
+
+- BROKEN: 7 (attack-table rows A1, A3, A4, A5, A6, A7, A8)
+- HELD: 10 (rows A2, A9, A10, A11, A12, A13, A14, A15, A16, A17)
+- UNVERIFIED: 5 (rows A18, A19, A20, A21, A22)
+
+The migration round trip (upgrade, downgrade, upgrade) passes on SQLite. `alembic check` exits 255, though, so the schema in `src/db/tables.py` has drifted from the migrations. Green R1's C-03 claim ("schema validation clean") is false. Auth holds on all 73 `/api/v1` operations at runtime, and CORS and fail-closed behavior hold. The redactor corrupts epoch timestamps, which contradicts Green R1's C-05 claim. Green R1's C-06 and C-07 descriptions do not match the code. The purge shredder is real logic, disabled by default, and it deletes only a local directory.
+
+## 2. Attack Table
+
+Commands run from the repo root unless noted. Probe scripts are in `/tmp/rt01-alembic/probe/` and are not committed. Probe output is quoted from the run.
+
+| # | Claim (source) | Exact Command | Observed Output | Verdict | file:line |
+|---|---|---|---|---|---|
+| A1 | Green R1 C-03: `alembic check` clean, schema drift fixed | `DATABASE_URL=sqlite:////tmp/rt01-alembic/rt.db uv run alembic check; echo exit=$?` (after upgrade head) | `exit=255`. Log: `Detected removed table 'vault_items'`, `Detected removed table 'chunks_fts*'`, `Detected removed column 'clinical_appointments.user_id'`, `Detected removed column 'kanban_cards.is_pinned'`, `Detected removed column 'kanban_cards.category'`, `ERROR ... New upgrade operations detected`, 8 tables with `user_id` in migrations are missing it from models | BROKEN (high) | src/db/tables.py:46-57 (KanbanCardRow lacks `category`, `is_pinned`); tables.py has 0 occurrences of `user_id`; alembic/versions/3d8f6a2c9e15_kanban_category_and_pin.py:23-26 |
+| A2 | Green R1 C-03: round trip works (`upgrade head`, `downgrade base`, `upgrade head`) | `rm -rf /tmp/rt01-alembic && mkdir -p /tmp/rt01-alembic && DATABASE_URL=sqlite:////tmp/rt01-alembic/rt.db uv run alembic upgrade head; ... downgrade base; ... upgrade head` | Upgrade runs 7 revisions `2cfe3a3ec64d` to `3d8f6a2c9e15`. Downgrade runs back to base. Second upgrade succeeds. Each step exit 0. Note: the earlier pipeline printed exit 0 because `tail` was the last command. The exit codes above come from the alembic commands. | HELD | alembic/env.py:50-62; alembic/versions/*.py (7 files) |
+| A3 | Green R1 C-03 and MASTER-SPEC: `tables.py` matches `SQLModel.metadata` for all tables | `sqlite3 /tmp/rt01-alembic/rt.db ".tables"` against `grep -n "class .*Row" src/db/tables.py` | DB has `vault_items`, `chunks_fts`, `chunks_fts_*`, `cooling_off_items`, `cooling_off_audit_log`, `audit_log`, `chunks`, `file_state`. `tables.py` has no model for `vault_items` or the `chunks_fts` virtual table, and no `user_id` on any table. Tables with `user_id` in migrations but not in models: `clinical_appointments`, `energy_sleep_logs`, `medication_adherence`, `medications`, `mood_logs`, `review_card_edit_logs`, `review_cards`, `side_effect_logs`. | BROKEN (high) | src/db/tables.py (whole file, 332 lines); alembic/versions/a9d3c18e47f2_clinical_user_id.py, f2a71d89b03e_cooling_off_vault_tables.py |
+| A4 | Redactor scrubs PII without corrupting data (Green R1 C-05, `\b` fix) | `uv run python -I /tmp/rt01-alembic/probe/probe_purge.py` (redact on `... ts 1709123456789 ...`) | Input `ts 1709123456789`. Output `ts 17VAR_PHONE_NUM_002`. Restore returns `ts 17VAR_PHONE_NUM_002`, so the epoch timestamp is lost. The phone regex still matches digits inside a longer number. | BROKEN (medium) | src/privacy.py:28 (PHONE_PATTERN, no word boundary on the digit run) |
+| A5 | Green R1 C-06: CLI accepts `0400` key file | `chmod 0400 $d/k; uv run python -I -c "from src.cli import load_api_key ..."` | `0400 rejected: API key file must be mode 600 (found 400)`. Green R1 says `0400` is accepted. The code accepts only `0600`. | BROKEN (low) | src/cli.py:24-45 (`if mode != 0o600`) |
+| A6 | Green R1 C-07: route-auth test parameterized over full `app.routes` (77 endpoints) | `grep -n "def test_auth_required_on_all_api_routes" -A14 tests/test_api_core.py` | Test is hand-written. It makes 5 requests to 3 routes (`/api/v1/chat/sessions`, `/api/v1/backup/throttle`, `/api/v1/work/tasks`). It does not iterate `app.routes` or `openapi()`. The app has 73 `/api/v1` operations, not 77. | BROKEN (medium) | tests/test_api_core.py:569-583 |
+| A7 | Backup stores secrets out of logs: BidirectionalRedactor scrubs secrets (task brief) | `uv run python -I /tmp/rt01-alembic/probe/probe_purge.py` (input contains `sk-abc123456789012345678901234`) | `token sk-abc123456789012345678901234` passes through unchanged. `grep -n "sk-\|AKIA\|ghp_\|bearer" src/privacy.py` returns nothing. Only email, IPv4, and phone are covered. The spec (MASTER-SPEC `REQ-PRIV-01`) names PII only, so the secret gap is a scope gap, not a spec violation. | BROKEN (medium) | src/privacy.py:20-30 (only IPV4, EMAIL, PHONE patterns) |
+| A8 | Raw DDL banned in app code (MASTER-SPEC Domain 1 rule 2: no `CREATE TABLE IF NOT EXISTS` in startup) | `grep -rn "CREATE TABLE\|IF NOT EXISTS\|sqlite3.connect" src --include=*.py \| grep -v whiskerledger` | Zero hits in core, db, backup, finance, music, clinical, sync. `src/whiskerledger/src/whiskerledger/storage.py` contains `CREATE TABLE IF NOT EXISTS file_state`, `chunks`, `chunks_fts` (FTS5), `audit_log`, plus two triggers, at lines 85-138. | BROKEN (medium, spec deviation) | src/whiskerledger/src/whiskerledger/storage.py:85-138 |
+| A9 | Every `/api/v1` operation rejects requests without a valid Bearer token | `uv run python -I /tmp/rt01-alembic/probe/probe_auth.py` (73 operations, no key and bad key) | `UNAUTH NON-REJECTED: []`. Every operation returns 401 for no key and for `Bearer nope`. Covers `/sync/*`, `/clinical/*`, `/music/*`, `/backup/throttle`. No `/api/v1/finance/*` routes are mounted; finance is CLI only. | HELD | src/core/app.py:63-78 (`require_api_key`), 104 (`AuthDeps`), 883-884 (sync and clinical mounted with `AuthDeps`); src/sync/routes.py:22-44 |
+| A10 | Auth fails closed when no key is configured | `probe_auth.py` with `api_key=""` | `EMPTY-KEY /api/v1/backup/throttle: 503`, `EMPTY-KEY /api/v1/chat/sessions: 503` | HELD | src/core/app.py:66-72 |
+| A11 | CORS allows only localhost and `*.lyra-on.top` | `probe_auth.py` OPTIONS preflight with various `Origin` values | `https://evil.example` → 400, no ACAO. `http://localhost:5173` → 200, ACAO echoed. `https://whisker.lyra-on.top` → 200. `https://evil.lyra-on.top.attacker.com` → 400. `https://xlyra-on.top` → 400. | HELD | src/core/app.py:138-139 (`CORS_ORIGIN_REGEX`), 842-847 |
+| A12 | Purge is double-confirmed and refuses when disabled | `POST /api/v1/work/client-reviews/{id}/action` path code read, plus `probe_purge.py` `purge_shredder_from_env({})` | `purge_shredder_from_env({})` → `None`. Route returns 503 when shredder is None (`app.py:664-668`), 400 when `confirmed` is false (`app.py:657-661`). | HELD | src/core/app.py:655-690; src/core/purge.py:96-97 |
+| A13 | Purge rejects path traversal and deletes nothing on key-command failure | `probe_purge.py`: `shred("../etc")`, `shred("client-b")` with `/bin/false` key command | `ValueError: Invalid repo name '../etc'`. `PurgeError: Key deletion failed for 'client-b'`. `client-b still exists after key fail: True`. Successful shred of `client-a` removes the directory (`exists: False`). | HELD | src/core/purge.py:24, 33-39, 59-82 |
+| A14 | Purge shreds the Restic repo and its key (MASTER-SPEC: destroy the Vaultwarden key and `rm -rf` the remote Restic repo on Eternal Väinämöinen) | `sed -n 59,82p src/core/purge.py` | Key deletion runs an operator-configured argv (`WHISKER_VAULTWARDEN_KEY_DELETE_CMD`), not a Vaultwarden call in code. Then `shutil.rmtree` runs on `WHISKER_RESTIC_REPO_ROOT/<slug>`, a local path. Nothing contacts the remote VPS. Whether the root is a mount of the remote is not visible from code. See A19. | HELD (with caveat) | src/core/purge.py:59-82; src/core/app.py:664-678 |
+| A15 | `whisker --help` and every subcommand `--help` run without crashing | `uv run whisker --help`, then `serve`, `sync`, `clinical`, `finance`, `music`, `backup`, `ide`, `client-review-scan` with `--help` | All exit 0 and print usage. Subcommands present: `serve`, `desktop`, `sync {git}`, `clinical {init,stats}`, `finance {vault,alarms}`, `music {status,play-pause,next,previous}`, `backup {governor,review-scan}`, `ide {install-ext}`, `client-review-scan`. | HELD | src/cli.py:46-130 (`build_parser`), 270 (`main`) |
+| A16 | `whisker serve` refuses to start without a key file | `HOME=/tmp/rt01-alembic/nohome uv run whisker serve; echo exit=$?` | `[whisker-serve] Refusing to start: API key file not found: /tmp/rt01-alembic/nohome/.config/whisker/api-key`, `exit=1`. | HELD | src/cli.py:15, 158-170 |
+| A17 | Green R1 CLI tests pass; 576 pass, ruff clean | `uv run ruff check .` and `uv run pytest -q -p no:cacheprovider` | `All checks passed!`. `576 passed, 1 skipped, 5 warnings in 36.73s`. Both match Green R1's figures. | HELD | tests/ (whole suite) |
+| A18 | `whisker clinical stats`, `finance vault`, `finance alarms`, `music status`, `backup review-scan`, `client-review-scan`, `sync git`, `ide install-ext` run real logic | `uv run whisker clinical stats` (no args), `finance vault`, `finance alarms`, `music player` (invalid), `backup review-scan`, `sync git <dir>`, `client-review-scan`, `ide install-ext` (no args) | `clinical stats` exits 2 with a required-arg error. `finance vault` and `finance alarms` exit 0 with no output and no data, so I could not confirm they read anything real. `backup review-scan` and `client-review-scan` exit 2 with a missing-env message. `sync git` exits 2 (`--remote` required). `ide install-ext` exits 2 (`extension_id` required). Arg-error paths work. Happy paths were not run with real data. | UNVERIFIED | src/cli.py:130-270 |
+| A19 | Purge deletes the remote Restic repository (MASTER-SPEC Domain 1 and `backup-review-card.md`) | Code read only: `src/core/purge.py:59-82` | No remote call. Depends on whether `WHISKER_RESTIC_REPO_ROOT` is an SSH or network mount to Eternal Väinämöinen. Not checked on the live host. | UNVERIFIED | src/core/purge.py:56, 79-82 |
+| A20 | Cross-system boundary blocks foreign-system access on all data routes (Green R1 C-02: "37 routes bypassed"; now "100% route coverage") | Code read: `app.py:81-101` (`require_boundary`) and `app.py:104` (`AuthDeps`). Runtime cross-system probe not run. | Data routers carry `AuthDeps` (includes boundary). `system_router` carries only the key, by design (`app.py:111-113`). Runtime `X-Whisker-System: K11` probe not executed. | UNVERIFIED | src/core/app.py:81-113 |
+| A21 | Green R1 C-04: `normalize_url()` accepts `postgresql://` and asyncpg dialects; blind exception narrowed | `grep -n "def normalize_url" -A25 src/db/engine.py` | Not executed. The R1 claim is left unverified. | UNVERIFIED | src/db/engine.py (`normalize_url`) |
+| A22 | Single-file audit of `/api/v1/finance/*` (task brief item 3) | `uv run python -I -c ... app.openapi()` | No `/api/v1/finance` path exists. Finance is CLI only. The brief's route list over-counts. | UNVERIFIED (scope note) | src/core/app.py:825-885 |
+
+## 3. Severity-Ranked BROKEN Items
+
+1. **High, A1 and A3: Alembic drift.** `alembic check` exits 255. `tables.py` is missing `user_id` on 8 clinical and review tables, `category` and `is_pinned` on `KanbanCardRow`, and the `vault_items` and `chunks_fts` models. Any autogenerate run will produce a bad migration or drop tables.
+2. **Medium, A4: redactor corrupts timestamps.** A 13-digit epoch in free text becomes `17VAR_PHONE_NUM_002` and does not restore. Green R1's C-05 fix did not take effect. `PHONE_PATTERN` at `src/privacy.py:28` needs `\b` or a digit-count bound.
+3. **Medium, A6: auth test is not exhaustive.** The test checks 3 routes out of 73 operations, which contradicts Green R1 C-07.
+4. **Medium, A7: secrets are not scrubbed.** Bearer tokens and `sk-` keys pass through `BidirectionalRedactor`. Add patterns for API keys and tokens if outbound payloads can carry them.
+5. **Medium, A8: spec deviation in whiskerledger.** `src/whiskerledger/src/whiskerledger/storage.py:85-138` runs raw `CREATE TABLE IF NOT EXISTS` and FTS5 DDL at startup, which MASTER-SPEC Domain 1 bans. Move it to Alembic or record a documented exception.
+6. **Low, A5: key-file claim inverted.** Green R1 says `0400` is accepted. `src/cli.py:24-45` accepts only `0600`. Decide the policy and align the docs and code.
+
+## 4. What Green Team R2 Must Fix
+
+1. Regenerate the Alembic baseline from `tables.py` or add the missing models. Make `uv run alembic check` exit 0 and add it to the test suite.
+2. Fix `PHONE_PATTERN` in `src/privacy.py:28` with a word boundary or digit bound. Add a regression test for `1709123456789` that round-trips losslessly.
+3. Rewrite `tests/test_api_core.py:569` to iterate `app.openapi()["paths"]` and assert 401 on every operation. Exclude only explicitly public routes.
+4. Add secret patterns to `BidirectionalRedactor` or document that secrets are out of scope for it.
+5. Move whiskerledger DDL to Alembic, or add an explicit exception to the spec.
+6. Correct Green R1's C-06 and C-07 text to match the code, or change the code to match.
+7. Run the UNVERIFIED items A18 to A22 against live data and a live remote Restic host before the next green claim.
+
+## 5. Commands Run
+
+- `uv run ruff check .`, `uv run pytest -q -p no:cacheprovider`
+- `DATABASE_URL=sqlite:////tmp/rt01-alembic/rt.db uv run alembic {upgrade head, downgrade base, check}`
+- `sqlite3 /tmp/rt01-alembic/rt.db .tables`
+- `uv run python -I /tmp/rt01-alembic/probe/probe_auth.py` (73 operations, no key, bad key, empty key, CORS)
+- `uv run python -I /tmp/rt01-alembic/probe/probe_purge.py` (shredder, traversal, key failure, redactor)
+- `uv run whisker {--help, serve, sync, clinical, finance, music, backup, ide, client-review-scan}` with help and no-arg forms
+- `grep -rn` over `src/` for raw DDL, `sqlite3.connect`, `user_id`, `sk-`, `purge`, `shred`

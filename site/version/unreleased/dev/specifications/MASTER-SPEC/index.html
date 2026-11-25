@@ -2759,7 +2759,7 @@
 <h1 id="specification-6-month-human-gated-client-review-card-before-cryptographic-purge">Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge<a class="headerlink" href="#specification-6-month-human-gated-client-review-card-before-cryptographic-purge" title="Permanent link">&para;</a></h1>
 <ul>
 <li><strong>Status:</strong> Ratified / Binding</li>
-<li><strong>Applies To:</strong> Per-client encrypted Restic repositories (<code>P01.9x</code>, <code>K11.9x</code>)</li>
+<li><strong>Applies To:</strong> Per-client encrypted Restic repositories (<code>P01.9x</code>, <code>CLIENT-A.9x</code>)</li>
 <li><strong>Governing Law:</strong> Philippine Data Privacy Act of 2012 (RA 10173), Section 16 (Right to Erasure and Blocking)</li>
 </ul>
 <hr />
@@ -3235,7 +3235,7 @@
 <h2 id="2-jhds-grammar-reserved-zeros-creative-area-alignment">2. <code>JHdS</code> Grammar, Reserved Zeros &amp; Creative Area Alignment<a class="headerlink" href="#2-jhds-grammar-reserved-zeros-creative-area-alignment" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Unbounded Nesting:</strong> <code>SYS.AC.ID[.SUB1.SUB2...]</code> with arbitrary depth ($\infty$) and arbitrary numeric segment widths, inheriting Reserved Zeroes (<code>00–09</code>) and Management (<code>10</code>) at every level.</li>
-<li><strong>Explicit Cross-System Prefix Rule:</strong> Bare relative IDs (<code>21.030</code>) resolve to the enclosing system (<code>P01</code>); cross-system links (<code>P01</code> &lt;-&gt; <code>K11</code> &lt;-&gt; <code>R41</code> &lt;-&gt; <code>A01</code>) <strong>must</strong> include the explicit <code>SYS.</code> prefix.</li>
+<li><strong>Explicit Cross-System Prefix Rule:</strong> Bare relative IDs (<code>21.030</code>) resolve to the enclosing system (<code>P01</code>); cross-system links (<code>P01</code> &lt;-&gt; <code>CLIENT-A</code> &lt;-&gt; <code>CLIENT-B</code> &lt;-&gt; <code>CLIENT-C</code>) <strong>must</strong> include the explicit <code>SYS.</code> prefix.</li>
 <li><strong><code>+</code> Prefix ("Extend the End" — JD <code>14.21</code>):</strong> Folders prefixed with <code>+</code> (e.g., <code>+ITEC50 Web Systems and Technologies</code>) follow Johnny.Decimal's official <em>Extend the End</em> specification (<code>johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/</code>), hosting a full <code>00–99</code> sub-grid inside an unnumbered domain/course container.</li>
 <li><strong><code>00.05 AI</code> Subfolder Numbering Law:</strong> Per the Johnny.Decimal Handbook, items inside <code>00.05 AI</code> start at <strong><code>11</code></strong> (reserving <code>00–09</code> for standard zeros and <code>10</code> for management):</li>
 <li><code>11 voice-inbox</code></li>
@@ -3255,7 +3255,7 @@
 <li><code>systems/P01/schema.yaml</code>: Publicly shareable non-sensitive structure.</li>
 <li><code>systems/P01/.private.schema.yaml</code>: Gitignored overlay concealing <code>P01.1x</code> (<code>10-19 Life Admin</code>), encrypted via <code>chezmoi</code> <code>age</code> when synced.</li>
 <li><code>systems/P01/schema.example.yaml</code>: Sanitized starter template for public users.</li>
-<li>Proprietary system schemas (<code>K11</code>, <code>R41</code>, <code>A01</code>, <code>P01.1x</code>) are <strong>never</strong> stored inside <code>docs/</code> or tracked repositories.</li>
+<li>Proprietary system schemas (other entities' system IDs and P01 sub-system IDs) are <strong>never</strong> stored inside <code>docs/</code> or tracked repositories.</li>
 <li><strong>Pure-Markdown <code>docs/</code> Invariant (No CSS/JS Assets in <code>docs/</code>):</strong></li>
 <li><code>docs/</code> contains strictly human-authored Markdown documentation and generated pdoc3 API Markdown (<code>docs/version/unreleased/api/</code>).</li>
 <li>Custom MkDocs theme stylesheets live in <strong><code>dev/templates/mkdocs/stylesheets/extra.css</code></strong> (never <code>docs/stylesheets/extra.css</code>), and <code>just docs</code> copies <code>dev/templates/mkdocs/stylesheets/extra.css</code> into <code>site/stylesheets/extra.css</code> right after <code>mkdocs build -d site/</code>.</li>
@@ -3307,7 +3307,7 @@
 <hr />
 <h2 id="4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders">4. Client Cloud (<code>21.036 ckn-opencloud</code>), Custom Calendar Sync, &amp; Groupmate Reminders<a class="headerlink" href="#4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Client/Worker Sync (<code>21.036 ckn-opencloud</code>):</strong> Use active <code>ckn-opencloud</code> (<code>21.036</code>) with native desktop sync clients for <code>K11</code>, <code>R41</code>, and <code>P01.9x</code> workers/clients (retiring broken <code>08002_copyparty</code> and rejecting Google Drive).</li>
+<li><strong>Client/Worker Sync (<code>21.036 ckn-opencloud</code>):</strong> Use active <code>ckn-opencloud</code> (<code>21.036</code>) with native desktop sync clients for <code>CLIENT-A</code>, <code>CLIENT-B</code>, and <code>P01.9x</code> workers/clients (retiring broken <code>08002_copyparty</code> and rejecting Google Drive).</li>
 <li><strong>Personal Calendar Sync:</strong> Reject Nextcloud as bloated; build Whisker's lightweight 2-way CalDAV / Google Calendar sync daemon.</li>
 <li><strong>Groupmate Reminders (<code>Discord</code> &amp; <code>Messenger</code> Only):</strong> 1-click Discord Webhook/Bot send; for Facebook Messenger, copy drafted message to clipboard and open the exact thread URL in <code>WhiskerDesktop</code> for 1-click human paste (preventing Meta anti-bot bans).</li>
 <li><strong>Voice Memo Pipeline (<code>00.05 AI/11 voice-inbox</code>):</strong> Local <code>faster-whisper</code> transcribes vocalized ideas, cleans filler words and phonetic terms via Personal Context glossary (preserving raw transcript in <code>&lt;details&gt;</code>), routes to <code>00.05 AI/11 voice-inbox</code> or matched folder, and always pins an unread card in WhiskerWork's Ideas Bin.</li>
@@ -3456,7 +3456,7 @@
 <hr />
 <h2 id="1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103">1. Multi-Entity Privacy Boundaries &amp; Local PII Redaction (<code>REQ-PRIV-01</code>–<code>03</code>)<a class="headerlink" href="#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Tri-System Isolation:</strong> Strict physical and logical isolation between <code>P01</code> (personal), <code>K11</code> (client photography/IDs), and <code>R41</code> (corporate SME software). Cross-entity access triggers an insistent boundary warning requiring a session-scoped override (<code>override_until_session_close</code>).</li>
+<li><strong>Tri-System Isolation:</strong> Strict physical and logical isolation between <code>P01</code> (personal), <code>CLIENT-A</code> (client photography/IDs), and <code>CLIENT-B</code> (corporate SME software). Cross-entity access triggers an insistent boundary warning requiring a session-scoped override (<code>override_until_session_close</code>).</li>
 <li><strong>Pre-Flight Alphanumeric PII Redactor (<code>src/privacy.py</code>):</strong> Outbound payloads to external LLM APIs pass through <code>BidirectionalRedactor</code> using pure alphanumeric tokens (<code>VAR_USER_GOV_NAME_001</code>, <code>VAR_USER_EMAIL_001</code>, <code>VAR_LAN_IP_001</code>). Bracketed tokens (<code>[REDACTED]</code>) are strictly banned to preserve XeLaTeX and JSON syntax.</li>
 <li><strong>RA 10173 Section 16 Cryptographic Erasure:</strong> Managed via the 6-month human-gated WhiskerWork review card (<code>backup-review-card.md</code>), destroying the client's dedicated Restic key in Vaultwarden and purging remote storage blocks upon operator confirmation.</li>
 </ul>
@@ -3509,7 +3509,7 @@
 <li><strong><code>P01.21.003</code> (<code>cezanne-kuro-neko</code>, <code>10.0.0.3</code>):</strong> AMD Ryzen 5 5600G hypervisor hosting Proxmox VE 9.</li>
 <li><strong><code>P01.21.030</code> (<code>ckn-omv-main</code>, <code>10.0.0.30</code>, VM 300):</strong> Central Docker, PostgreSQL, Qdrant, TEI, and storage processing host.</li>
 <li><strong>Root OS Virtual Disk (on <code>512GB NVMe SSD</code>):</strong> Hosts OS, <code>.78</code> Docker Compose/config files, PostgreSQL data volumes, active Qdrant vector indices, and <strong>Komodo MongoDB capped/pruned to <code>&lt;= 5GB</code></strong> (verified at <code>559 MB</code> after <code>INFRA-01</code> prune, backed by <code>04:46</code> <code>vzdump-qemu-300</code> snapshot on <code>003</code>). Enforces Docker JSON log rotation (<code>max-size: 10m</code>, <code>max-file: 3</code>), weekly <code>docker builder prune</code>, and <code>journald</code> <code>SystemMaxUse=500M</code>.</li>
-<li><strong><code>1TB HDD 1</code> (<code>/export/1tb-hdd-1</code>):</strong> Stores canonical <code>P01</code>, <code>R41</code>, and <code>K11</code> data trees, live <code>chezmoi</code> dotfile backups, full <code>vzdump 300</code> VM backup images (<code>P01.21.003.49.13</code>), NFS exports to <code>036</code>, and the <strong>last 3 rolling daily database dumps</strong> from <code>whisker-db-backup.timer</code>.</li>
+<li><strong><code>1TB HDD 1</code> (<code>/export/1tb-hdd-1</code>):</strong> Stores canonical <code>P01</code>, <code>CLIENT-B</code>, and <code>CLIENT-A</code> data trees, live <code>chezmoi</code> dotfile backups, full <code>vzdump 300</code> VM backup images (<code>P01.21.003.49.13</code>), NFS exports to <code>036</code>, and the <strong>last 3 rolling daily database dumps</strong> from <code>whisker-db-backup.timer</code>.</li>
 <li><strong><code>500GB HDD</code>:</strong> Stores cold/bulk <code>.28</code> service runtime blobs, media files, and heavy archives.</li>
 <li><strong>Decommissioned Drives:</strong> <code>320GB HDD</code> moved to <code>P01.21.203</code> (<code>acer-shiroi-fukurou</code>); <code>2TB HDD</code> dead and removed.</li>
 <li><strong><code>P01.21.036</code> (<code>ckn-opencloud</code>, <code>10.0.0.36</code>):</strong> Separate active Proxmox VM on <code>003</code> running OpenCloud for client/worker native desktop file sync, mounting <code>/export/Data</code> via NFS from <code>030</code>'s <code>1TB HDD 1</code>.</li>
@@ -3541,7 +3541,7 @@
 <li>Executes atomic hot dumps across PostgreSQL (<code>pg_dump</code> for Whisker, Authentik, Gitea), SQLite (<code>sqlite3 .backup</code> for Vaultwarden, OpenWebUI), MariaDB (<code>mariadb-dump</code>), and MongoDB (<code>mongodump</code> for Komodo), retaining the <strong>last 3 daily dump sets</strong> with <code>SHA256SUMS</code> on <code>1TB HDD 1</code>.</li>
 <li><strong>Client-Side Encrypted Restic to Pulsed Media (<code>Eternal Väinämöinen</code> 2TB VPS):</strong></li>
 <li><strong>3 System Repositories:</strong> <code>repo-p01</code>, <code>repo-k11</code>, <code>repo-r41</code> (separate AES-256-GCM keys in Vaultwarden).</li>
-<li><strong>Per-Client Isolated Repositories:</strong> Dedicated Restic repository and unique encryption key per client (<code>P01.9x</code> and <code>K11.9x</code>), governed by the <strong>6-Month Human-Gated Review Card</strong> (<code>backup-review-card.md</code>) before cryptographic erasure under RA 10173 Section 16.</li>
+<li><strong>Per-Client Isolated Repositories:</strong> Dedicated Restic repository and unique encryption key per client (<code>P01.9x</code> and <code>CLIENT-A.9x</code>), governed by the <strong>6-Month Human-Gated Review Card</strong> (<code>backup-review-card.md</code>) before cryptographic erasure under RA 10173 Section 16.</li>
 <li><strong>Dynamic Compute-Throttle &amp; Canary Restores:</strong></li>
 <li><code>whisker-backup-governor.service</code> throttles Restic and nightly <code>P01d</code> embedding jobs (<code>CPUQuota=15%</code>, <code>ionice -c 3</code>) whenever <code>xprintidle</code> on <code>204</code>/<code>200</code> is active or <code>030</code> CPU load exceeds <code>40%</code>, alongside <code>whisker backup throttle &lt;on|off|pause&gt;</code> CLI and <code>i3bar</code> status telemetry.</li>
 <li><strong>Tiered Canary Restores:</strong> Automated <strong>weekly</strong> canary restore + SHA-256 verification for codebase repositories; <strong>monthly</strong> canary restore verification for all other backup buckets.</li>

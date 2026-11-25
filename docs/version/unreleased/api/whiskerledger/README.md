@@ -77,7 +77,7 @@ chunk_overlap_chars: int
 ##### data_dir
 
 ```python
-data_dir: pathlib.Path
+data_dir: pathlib._local.Path
 ```
 
 ##### default_search_limit
@@ -101,13 +101,13 @@ embedding_model: str
 ##### index_policy_file
 
 ```python
-index_policy_file: pathlib.Path
+index_policy_file: pathlib._local.Path
 ```
 
 ##### jdex_root
 
 ```python
-jdex_root: pathlib.Path
+jdex_root: pathlib._local.Path
 ```
 
 ##### max_file_bytes
@@ -125,7 +125,7 @@ memory_api_key: str
 ##### memory_root
 
 ```python
-memory_root: pathlib.Path
+memory_root: pathlib._local.Path
 ```
 
 ##### qdrant_url

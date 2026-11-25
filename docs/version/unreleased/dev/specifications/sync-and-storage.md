@@ -18,7 +18,7 @@
 - **`P01.21.003` (`cezanne-kuro-neko`, `10.0.0.3`):** AMD Ryzen 5 5600G hypervisor hosting Proxmox VE 9.
 - **`P01.21.030` (`ckn-omv-main`, `10.0.0.30`, VM 300):** Central Docker, PostgreSQL, Qdrant, TEI, and storage processing host.
   - **Root OS Virtual Disk (on `512GB NVMe SSD`):** Hosts OS, `.78` Docker Compose/config files, PostgreSQL data volumes, active Qdrant vector indices, and **Komodo MongoDB capped/pruned to `<= 5GB`** (verified at `559 MB` after `INFRA-01` prune, backed by `04:46` `vzdump-qemu-300` snapshot on `003`). Enforces Docker JSON log rotation (`max-size: 10m`, `max-file: 3`), weekly `docker builder prune`, and `journald` `SystemMaxUse=500M`.
-  - **`1TB HDD 1` (`/export/1tb-hdd-1`):** Stores canonical `P01`, `R41`, and `K11` data trees, live `chezmoi` dotfile backups, full `vzdump 300` VM backup images (`P01.21.003.49.13`), NFS exports to `036`, and the **last 3 rolling daily database dumps** from `whisker-db-backup.timer`.
+  - **`1TB HDD 1` (`/export/1tb-hdd-1`):** Stores canonical `P01`, `CLIENT-B`, and `CLIENT-A` data trees, live `chezmoi` dotfile backups, full `vzdump 300` VM backup images (`P01.21.003.49.13`), NFS exports to `036`, and the **last 3 rolling daily database dumps** from `whisker-db-backup.timer`.
   - **`500GB HDD`:** Stores cold/bulk `.28` service runtime blobs, media files, and heavy archives.
   - **Decommissioned Drives:** `320GB HDD` moved to `P01.21.203` (`acer-shiroi-fukurou`); `2TB HDD` dead and removed.
 - **`P01.21.036` (`ckn-opencloud`, `10.0.0.36`):** Separate active Proxmox VM on `003` running OpenCloud for client/worker native desktop file sync, mounting `/export/Data` via NFS from `030`'s `1TB HDD 1`.
@@ -53,7 +53,7 @@
    - Executes atomic hot dumps across PostgreSQL (`pg_dump` for Whisker, Authentik, Gitea), SQLite (`sqlite3 .backup` for Vaultwarden, OpenWebUI), MariaDB (`mariadb-dump`), and MongoDB (`mongodump` for Komodo), retaining the **last 3 daily dump sets** with `SHA256SUMS` on `1TB HDD 1`.
 2. **Client-Side Encrypted Restic to Pulsed Media (`Eternal Väinämöinen` 2TB VPS):**
    - **3 System Repositories:** `repo-p01`, `repo-k11`, `repo-r41` (separate AES-256-GCM keys in Vaultwarden).
-   - **Per-Client Isolated Repositories:** Dedicated Restic repository and unique encryption key per client (`P01.9x` and `K11.9x`), governed by the **6-Month Human-Gated Review Card** (`backup-review-card.md`) before cryptographic erasure under RA 10173 Section 16.
+   - **Per-Client Isolated Repositories:** Dedicated Restic repository and unique encryption key per client (`P01.9x` and `CLIENT-A.9x`), governed by the **6-Month Human-Gated Review Card** (`backup-review-card.md`) before cryptographic erasure under RA 10173 Section 16.
 3. **Dynamic Compute-Throttle & Canary Restores:**
    - `whisker-backup-governor.service` throttles Restic and nightly `P01d` embedding jobs (`CPUQuota=15%`, `ionice -c 3`) whenever `xprintidle` on `204`/`200` is active or `030` CPU load exceeds `40%`, alongside `whisker backup throttle <on|off|pause>` CLI and `i3bar` status telemetry.
    - **Tiered Canary Restores:** Automated **weekly** canary restore + SHA-256 verification for codebase repositories; **monthly** canary restore verification for all other backup buckets.

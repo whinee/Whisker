@@ -18,7 +18,7 @@
 ## 2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment
 
 1. **Unbounded Nesting:** `SYS.AC.ID[.SUB1.SUB2...]` with arbitrary depth ($\infty$) and arbitrary numeric segment widths, inheriting Reserved Zeroes (`00–09`) and Management (`10`) at every level.
-2. **Explicit Cross-System Prefix Rule:** Bare relative IDs (`21.030`) resolve to the enclosing system (`P01`); cross-system links (`P01` <-> `K11` <-> `R41` <-> `A01`) **must** include the explicit `SYS.` prefix.
+2. **Explicit Cross-System Prefix Rule:** Bare relative IDs (`21.030`) resolve to the enclosing system (`P01`); cross-system links (`P01` <-> `CLIENT-A` <-> `CLIENT-B` <-> `CLIENT-C`) **must** include the explicit `SYS.` prefix.
 3. **`+` Prefix ("Extend the End" — JD `14.21`):** Folders prefixed with `+` (e.g., `+ITEC50 Web Systems and Technologies`) follow Johnny.Decimal's official *Extend the End* specification (`johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/`), hosting a full `00–99` sub-grid inside an unnumbered domain/course container.
 4. **`00.05 AI` Subfolder Numbering Law:** Per the Johnny.Decimal Handbook, items inside `00.05 AI` start at **`11`** (reserving `00–09` for standard zeros and `10` for management):
    - `11 voice-inbox`
@@ -39,7 +39,7 @@
    - `systems/P01/schema.yaml`: Publicly shareable non-sensitive structure.
    - `systems/P01/.private.schema.yaml`: Gitignored overlay concealing `P01.1x` (`10-19 Life Admin`), encrypted via `chezmoi` `age` when synced.
    - `systems/P01/schema.example.yaml`: Sanitized starter template for public users.
-   - Proprietary system schemas (`K11`, `R41`, `A01`, `P01.1x`) are **never** stored inside `docs/` or tracked repositories.
+   - Proprietary system schemas (other entities' system IDs and P01 sub-system IDs) are **never** stored inside `docs/` or tracked repositories.
 2. **Pure-Markdown `docs/` Invariant (No CSS/JS Assets in `docs/`):**
    - `docs/` contains strictly human-authored Markdown documentation and generated pdoc3 API Markdown (`docs/version/unreleased/api/`).
    - Custom MkDocs theme stylesheets live in **`dev/templates/mkdocs/stylesheets/extra.css`** (never `docs/stylesheets/extra.css`), and `just docs` copies `dev/templates/mkdocs/stylesheets/extra.css` into `site/stylesheets/extra.css` right after `mkdocs build -d site/`.

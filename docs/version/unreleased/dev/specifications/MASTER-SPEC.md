@@ -921,7 +921,7 @@ Read only the line range for your domain. Machine-readable block:
 # Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge
 
 - **Status:** Ratified / Binding
-- **Applies To:** Per-client encrypted Restic repositories (`P01.9x`, `K11.9x`)
+- **Applies To:** Per-client encrypted Restic repositories (`P01.9x`, `CLIENT-A.9x`)
 - **Governing Law:** Philippine Data Privacy Act of 2012 (RA 10173), Section 16 (Right to Erasure and Blocking)
 
 ---
@@ -1236,7 +1236,7 @@ Enforce non-negotiable operational invariants across all tooling, human develope
 ## 2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment
 
 1. **Unbounded Nesting:** `SYS.AC.ID[.SUB1.SUB2...]` with arbitrary depth ($\infty$) and arbitrary numeric segment widths, inheriting Reserved Zeroes (`00–09`) and Management (`10`) at every level.
-2. **Explicit Cross-System Prefix Rule:** Bare relative IDs (`21.030`) resolve to the enclosing system (`P01`); cross-system links (`P01` <-> `K11` <-> `R41` <-> `A01`) **must** include the explicit `SYS.` prefix.
+2. **Explicit Cross-System Prefix Rule:** Bare relative IDs (`21.030`) resolve to the enclosing system (`P01`); cross-system links (`P01` <-> `CLIENT-A` <-> `CLIENT-B` <-> `CLIENT-C`) **must** include the explicit `SYS.` prefix.
 3. **`+` Prefix ("Extend the End" — JD `14.21`):** Folders prefixed with `+` (e.g., `+ITEC50 Web Systems and Technologies`) follow Johnny.Decimal's official *Extend the End* specification (`johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/`), hosting a full `00–99` sub-grid inside an unnumbered domain/course container.
 4. **`00.05 AI` Subfolder Numbering Law:** Per the Johnny.Decimal Handbook, items inside `00.05 AI` start at **`11`** (reserving `00–09` for standard zeros and `10` for management):
    - `11 voice-inbox`
@@ -1257,7 +1257,7 @@ Enforce non-negotiable operational invariants across all tooling, human develope
    - `systems/P01/schema.yaml`: Publicly shareable non-sensitive structure.
    - `systems/P01/.private.schema.yaml`: Gitignored overlay concealing `P01.1x` (`10-19 Life Admin`), encrypted via `chezmoi` `age` when synced.
    - `systems/P01/schema.example.yaml`: Sanitized starter template for public users.
-   - Proprietary system schemas (`K11`, `R41`, `A01`, `P01.1x`) are **never** stored inside `docs/` or tracked repositories.
+   - Proprietary system schemas (other entities' system IDs and P01 sub-system IDs) are **never** stored inside `docs/` or tracked repositories.
 2. **Pure-Markdown `docs/` Invariant (No CSS/JS Assets in `docs/`):**
    - `docs/` contains strictly human-authored Markdown documentation and generated pdoc3 API Markdown (`docs/version/unreleased/api/`).
    - Custom MkDocs theme stylesheets live in **`dev/templates/mkdocs/stylesheets/extra.css`** (never `docs/stylesheets/extra.css`), and `just docs` copies `dev/templates/mkdocs/stylesheets/extra.css` into `site/stylesheets/extra.css` right after `mkdocs build -d site/`.
@@ -1313,7 +1313,7 @@ Enforce non-negotiable operational invariants across all tooling, human develope
 
 ## 4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders
 
-- **Client/Worker Sync (`21.036 ckn-opencloud`):** Use active `ckn-opencloud` (`21.036`) with native desktop sync clients for `K11`, `R41`, and `P01.9x` workers/clients (retiring broken `08002_copyparty` and rejecting Google Drive).
+- **Client/Worker Sync (`21.036 ckn-opencloud`):** Use active `ckn-opencloud` (`21.036`) with native desktop sync clients for `CLIENT-A`, `CLIENT-B`, and `P01.9x` workers/clients (retiring broken `08002_copyparty` and rejecting Google Drive).
 - **Personal Calendar Sync:** Reject Nextcloud as bloated; build Whisker's lightweight 2-way CalDAV / Google Calendar sync daemon.
 - **Groupmate Reminders (`Discord` & `Messenger` Only):** 1-click Discord Webhook/Bot send; for Facebook Messenger, copy drafted message to clipboard and open the exact thread URL in `WhiskerDesktop` for 1-click human paste (preventing Meta anti-bot bans).
 - **Voice Memo Pipeline (`00.05 AI/11 voice-inbox`):** Local `faster-whisper` transcribes vocalized ideas, cleans filler words and phonetic terms via Personal Context glossary (preserving raw transcript in `<details>`), routes to `00.05 AI/11 voice-inbox` or matched folder, and always pins an unread card in WhiskerWork's Ideas Bin.
@@ -1471,7 +1471,7 @@ These are requirements from the project owner. They are not built yet.
 
 ## 1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)
 
-- **Tri-System Isolation:** Strict physical and logical isolation between `P01` (personal), `K11` (client photography/IDs), and `R41` (corporate SME software). Cross-entity access triggers an insistent boundary warning requiring a session-scoped override (`override_until_session_close`).
+- **Tri-System Isolation:** Strict physical and logical isolation between `P01` (personal), `CLIENT-A` (client photography/IDs), and `CLIENT-B` (corporate SME software). Cross-entity access triggers an insistent boundary warning requiring a session-scoped override (`override_until_session_close`).
 - **Pre-Flight Alphanumeric PII Redactor (`src/privacy.py`):** Outbound payloads to external LLM APIs pass through `BidirectionalRedactor` using pure alphanumeric tokens (`VAR_USER_GOV_NAME_001`, `VAR_USER_EMAIL_001`, `VAR_LAN_IP_001`). Bracketed tokens (`[REDACTED]`) are strictly banned to preserve XeLaTeX and JSON syntax.
 - **RA 10173 Section 16 Cryptographic Erasure:** Managed via the 6-month human-gated WhiskerWork review card (`backup-review-card.md`), destroying the client's dedicated Restic key in Vaultwarden and purging remote storage blocks upon operator confirmation.
 
@@ -1528,7 +1528,7 @@ These are requirements from the project owner. They are not built yet.
 - **`P01.21.003` (`cezanne-kuro-neko`, `10.0.0.3`):** AMD Ryzen 5 5600G hypervisor hosting Proxmox VE 9.
 - **`P01.21.030` (`ckn-omv-main`, `10.0.0.30`, VM 300):** Central Docker, PostgreSQL, Qdrant, TEI, and storage processing host.
   - **Root OS Virtual Disk (on `512GB NVMe SSD`):** Hosts OS, `.78` Docker Compose/config files, PostgreSQL data volumes, active Qdrant vector indices, and **Komodo MongoDB capped/pruned to `<= 5GB`** (verified at `559 MB` after `INFRA-01` prune, backed by `04:46` `vzdump-qemu-300` snapshot on `003`). Enforces Docker JSON log rotation (`max-size: 10m`, `max-file: 3`), weekly `docker builder prune`, and `journald` `SystemMaxUse=500M`.
-  - **`1TB HDD 1` (`/export/1tb-hdd-1`):** Stores canonical `P01`, `R41`, and `K11` data trees, live `chezmoi` dotfile backups, full `vzdump 300` VM backup images (`P01.21.003.49.13`), NFS exports to `036`, and the **last 3 rolling daily database dumps** from `whisker-db-backup.timer`.
+  - **`1TB HDD 1` (`/export/1tb-hdd-1`):** Stores canonical `P01`, `CLIENT-B`, and `CLIENT-A` data trees, live `chezmoi` dotfile backups, full `vzdump 300` VM backup images (`P01.21.003.49.13`), NFS exports to `036`, and the **last 3 rolling daily database dumps** from `whisker-db-backup.timer`.
   - **`500GB HDD`:** Stores cold/bulk `.28` service runtime blobs, media files, and heavy archives.
   - **Decommissioned Drives:** `320GB HDD` moved to `P01.21.203` (`acer-shiroi-fukurou`); `2TB HDD` dead and removed.
 - **`P01.21.036` (`ckn-opencloud`, `10.0.0.36`):** Separate active Proxmox VM on `003` running OpenCloud for client/worker native desktop file sync, mounting `/export/Data` via NFS from `030`'s `1TB HDD 1`.
@@ -1563,7 +1563,7 @@ These are requirements from the project owner. They are not built yet.
    - Executes atomic hot dumps across PostgreSQL (`pg_dump` for Whisker, Authentik, Gitea), SQLite (`sqlite3 .backup` for Vaultwarden, OpenWebUI), MariaDB (`mariadb-dump`), and MongoDB (`mongodump` for Komodo), retaining the **last 3 daily dump sets** with `SHA256SUMS` on `1TB HDD 1`.
 2. **Client-Side Encrypted Restic to Pulsed Media (`Eternal Väinämöinen` 2TB VPS):**
    - **3 System Repositories:** `repo-p01`, `repo-k11`, `repo-r41` (separate AES-256-GCM keys in Vaultwarden).
-   - **Per-Client Isolated Repositories:** Dedicated Restic repository and unique encryption key per client (`P01.9x` and `K11.9x`), governed by the **6-Month Human-Gated Review Card** (`backup-review-card.md`) before cryptographic erasure under RA 10173 Section 16.
+   - **Per-Client Isolated Repositories:** Dedicated Restic repository and unique encryption key per client (`P01.9x` and `CLIENT-A.9x`), governed by the **6-Month Human-Gated Review Card** (`backup-review-card.md`) before cryptographic erasure under RA 10173 Section 16.
 3. **Dynamic Compute-Throttle & Canary Restores:**
    - `whisker-backup-governor.service` throttles Restic and nightly `P01d` embedding jobs (`CPUQuota=15%`, `ionice -c 3`) whenever `xprintidle` on `204`/`200` is active or `030` CPU load exceeds `40%`, alongside `whisker backup throttle <on|off|pause>` CLI and `i3bar` status telemetry.
    - **Tiered Canary Restores:** Automated **weekly** canary restore + SHA-256 verification for codebase repositories; **monthly** canary restore verification for all other backup buckets.

@@ -4,7 +4,7 @@ Welcome to the Whisker internal developer documentation tree. This directory hou
 
 ## Directory Structure
 
-- **[Specifications (`specifications/`)](specifications/README.md):** Specification index pointing to the active versioned specifications located at `docs/version/unreleased/dev/specifications/`.
+- **[Specifications (`specifications/`)](../version/unreleased/dev/specifications/README.md):** Specification index pointing to the active versioned specifications located at `docs/version/unreleased/dev/specifications/`.
 - **[Outputs (`outputs/`)](outputs/README.md):** Published releases, hardware models, public distribution assets, and platform posts (such as 3D-printable cyberdeck accessories on Thingiverse).
 - **[Translation Statistics (`translation-stats/`)](translation-stats/README.md):** Localization coverage reports, CLI string status, and Weblate synchronization telemetry.
 - **`ai/`:** AI agent orchestration logs, prompt archives (`condom/` Layer 0 through Layer 2), handoffs, audits, and recovery records.

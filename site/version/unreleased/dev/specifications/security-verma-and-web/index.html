@@ -1894,7 +1894,7 @@
 <hr />
 <h2 id="1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103">1. Multi-Entity Privacy Boundaries &amp; Local PII Redaction (<code>REQ-PRIV-01</code>–<code>03</code>)<a class="headerlink" href="#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Tri-System Isolation:</strong> Strict physical and logical isolation between <code>P01</code> (personal), <code>K11</code> (client photography/IDs), and <code>R41</code> (corporate SME software). Cross-entity access triggers an insistent boundary warning requiring a session-scoped override (<code>override_until_session_close</code>).</li>
+<li><strong>Tri-System Isolation:</strong> Strict physical and logical isolation between <code>P01</code> (personal), <code>CLIENT-A</code> (client photography/IDs), and <code>CLIENT-B</code> (corporate SME software). Cross-entity access triggers an insistent boundary warning requiring a session-scoped override (<code>override_until_session_close</code>).</li>
 <li><strong>Pre-Flight Alphanumeric PII Redactor (<code>src/privacy.py</code>):</strong> Outbound payloads to external LLM APIs pass through <code>BidirectionalRedactor</code> using pure alphanumeric tokens (<code>VAR_USER_GOV_NAME_001</code>, <code>VAR_USER_EMAIL_001</code>, <code>VAR_LAN_IP_001</code>). Bracketed tokens (<code>[REDACTED]</code>) are strictly banned to preserve XeLaTeX and JSON syntax.</li>
 <li><strong>RA 10173 Section 16 Cryptographic Erasure:</strong> Managed via the 6-month human-gated WhiskerWork review card (<code>backup-review-card.md</code>), destroying the client's dedicated Restic key in Vaultwarden and purging remote storage blocks upon operator confirmation.</li>
 </ul>

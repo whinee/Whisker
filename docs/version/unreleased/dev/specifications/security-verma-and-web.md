@@ -7,7 +7,7 @@
 
 ## 1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)
 
-- **Tri-System Isolation:** Strict physical and logical isolation between `P01` (personal), `K11` (client photography/IDs), and `R41` (corporate SME software). Cross-entity access triggers an insistent boundary warning requiring a session-scoped override (`override_until_session_close`).
+- **Tri-System Isolation:** Strict physical and logical isolation between `P01` (personal), `CLIENT-A` (client photography/IDs), and `CLIENT-B` (corporate SME software). Cross-entity access triggers an insistent boundary warning requiring a session-scoped override (`override_until_session_close`).
 - **Pre-Flight Alphanumeric PII Redactor (`src/privacy.py`):** Outbound payloads to external LLM APIs pass through `BidirectionalRedactor` using pure alphanumeric tokens (`VAR_USER_GOV_NAME_001`, `VAR_USER_EMAIL_001`, `VAR_LAN_IP_001`). Bracketed tokens (`[REDACTED]`) are strictly banned to preserve XeLaTeX and JSON syntax.
 - **RA 10173 Section 16 Cryptographic Erasure:** Managed via the 6-month human-gated WhiskerWork review card (`backup-review-card.md`), destroying the client's dedicated Restic key in Vaultwarden and purging remote storage blocks upon operator confirmation.
 

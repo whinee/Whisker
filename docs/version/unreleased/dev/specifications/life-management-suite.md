@@ -38,7 +38,7 @@
 
 ## 4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders
 
-- **Client/Worker Sync (`21.036 ckn-opencloud`):** Use active `ckn-opencloud` (`21.036`) with native desktop sync clients for `K11`, `R41`, and `P01.9x` workers/clients (retiring broken `08002_copyparty` and rejecting Google Drive).
+- **Client/Worker Sync (`21.036 ckn-opencloud`):** Use active `ckn-opencloud` (`21.036`) with native desktop sync clients for `CLIENT-A`, `CLIENT-B`, and `P01.9x` workers/clients (retiring broken `08002_copyparty` and rejecting Google Drive).
 - **Personal Calendar Sync:** Reject Nextcloud as bloated; build Whisker's lightweight 2-way CalDAV / Google Calendar sync daemon.
 - **Groupmate Reminders (`Discord` & `Messenger` Only):** 1-click Discord Webhook/Bot send; for Facebook Messenger, copy drafted message to clipboard and open the exact thread URL in `WhiskerDesktop` for 1-click human paste (preventing Meta anti-bot bans).
 - **Voice Memo Pipeline (`00.05 AI/11 voice-inbox`):** Local `faster-whisper` transcribes vocalized ideas, cleans filler words and phonetic terms via Personal Context glossary (preserving raw transcript in `<details>`), routes to `00.05 AI/11 voice-inbox` or matched folder, and always pins an unread card in WhiskerWork's Ideas Bin.

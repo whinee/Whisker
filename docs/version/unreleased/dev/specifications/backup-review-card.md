@@ -1,7 +1,7 @@
 # Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge
 
 - **Status:** Ratified / Binding
-- **Applies To:** Per-client encrypted Restic repositories (`P01.9x`, `K11.9x`)
+- **Applies To:** Per-client encrypted Restic repositories (`P01.9x`, `CLIENT-A.9x`)
 - **Governing Law:** Philippine Data Privacy Act of 2012 (RA 10173), Section 16 (Right to Erasure and Blocking)
 
 ---
