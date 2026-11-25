@@ -1,0 +1,68 @@
+// ==============================================================================
+// Syncthing Standard Ignore Patterns (.stignore)
+//
+// Prevents Git index corruption, lockfile thrashing, and cache pollution
+// across peer-to-peer synced nodes in the Whisker Constellation.
+// ==============================================================================
+
+// Version Control Systems
+(?d).git
+(?d).git/**
+(?d)*.lock
+(?d)*.tmp
+(?d).gitignore.swp
+
+// Python Virtual Environments & Bytecode
+(?d)__pycache__
+(?d)__pycache__/**
+(?d)*.pyc
+(?d)*.pyo
+(?d)*.pyd
+(?d).venv
+(?d).venv/**
+(?d)venv
+(?d)venv/**
+(?d).direnv
+(?d).direnv/**
+
+// Node.js & Web Tooling
+(?d)node_modules
+(?d)node_modules/**
+(?d).svelte-kit
+(?d).svelte-kit/**
+(?d).parcel-cache
+(?d).parcel-cache/**
+(?d).turbo
+(?d).turbo/**
+
+// Testing, Coverage & Linters
+(?d).pytest_cache
+(?d).pytest_cache/**
+(?d).ruff_cache
+(?d).ruff_cache/**
+(?d).mypy_cache
+(?d).mypy_cache/**
+(?d).coverage
+(?d).coverage.*
+(?d)htmlcov
+(?d)htmlcov/**
+
+// Build Outputs & Packaging
+(?d)dist
+(?d)dist/**
+(?d)build
+(?d)build/**
+(?d)*.egg-info
+(?d)*.egg-info/**
+(?d)site
+(?d)site/**
+(?d)target
+(?d)target/**
+
+// System, Editor & Temporary Files
+(?d).DS_Store
+(?d)Thumbs.db
+(?d).idea
+(?d).idea/**
+(?d)*~
+(?d).fuse_hidden*

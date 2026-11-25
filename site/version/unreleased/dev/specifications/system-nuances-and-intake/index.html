@@ -1,0 +1,3498 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Personal life and automation management system for Lyra Phasma">
+      
+      
+      
+      
+        <link rel="prev" href="../MASTER-SPEC/">
+      
+      
+        <link rel="next" href="../foldher-engine/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>System Nuances & Intake Archive - Whisker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#specification-system-nuances-intake-archive-and-gemini-extraction-inventory" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../../.." title="Whisker" class="md-header__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Whisker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              System Nuances & Intake Archive
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  Developer Docs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../../../CHANGELOG/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../.." title="Whisker" class="md-nav__button md-logo" aria-label="Whisker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Whisker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Docs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Docs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../GETTING-STARTED/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specifications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specifications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../MASTER-SPEC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Master Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Nuances & Intake Archive
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Nuances & Intake Archive
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-foundational-philosophy-and-architectural-axioms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Foundational Philosophy and Architectural Axioms
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Foundational Philosophy and Architectural Axioms">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-matrix-multiplication-vs-human-flourishing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Matrix Multiplication vs. Human Flourishing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-cartesian-zero-trust-invariant-unless-you-see-it-do-not-believe-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Cartesian Zero-Trust Invariant ("Unless You See It, Do Not Believe It")
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-generics-first-specifics-second" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Generics First, Specifics Second
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-absolute-no-word-wrapping-invariant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Absolute No-Word-Wrapping Invariant
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-audio-session-1-november-9-2026-specifications-and-nuances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Audio Session 1 (November 9, 2026) Specifications and Nuances
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Audio Session 1 (November 9, 2026) Specifications and Nuances">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-verma-sovereign-secrets-management-and-licensing-4145-verma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Verma Sovereign Secrets Management and Licensing (41.45 Verma)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-pentester-integration-p01902911" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 PenTester Integration (P01.9029.11)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-backrest-and-restic-backup-topology" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Backrest and Restic Backup Topology
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-hibigarden-integration-and-whdaml-indexing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Hibi.garden Integration and WhDaml Indexing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-hyperdecimal-jhds-superset-and-johnny-noble-collaboration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Hyperdecimal JHDS Superset and Johnny Noble Collaboration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-git-vs-syncthing-sync-tension" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 Git vs. Syncthing Sync Tension
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#27-whiskerfleet-multi-host-orchestration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.7 WhiskerFleet Multi-Host Orchestration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-audio-session-2-november-10-2026-specifications-and-nuances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Audio Session 2 (November 10, 2026) Specifications and Nuances
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Audio Session 2 (November 10, 2026) Specifications and Nuances">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-openmediavault-storage-migration-and-tiering-ckn-omv-main-p0121030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 OpenMediaVault Storage Migration and Tiering (ckn-omv-main / P01.21.030)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-pulsed-media-2tb-eternal-vainamoinen-vps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Pulsed Media 2TB Eternal Väinämöinen VPS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-personal-systems-hardware-and-network-mapping-p0121xxx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Personal Systems Hardware and Network Mapping (P01.21.xxx)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-universal-mobile-note-access-and-vaultwarden-p0121205" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Universal Mobile Note Access and Vaultwarden (P01.21.205)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-compulsive-shopping-impulse-cooling-off-vault-and-scheduling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Compulsive Shopping, Impulse Cooling-Off Vault and Scheduling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-automated-job-application-pipeline-with-1-click-captcha" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Automated Job Application Pipeline with 1-Click Captcha
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-personal-brand-identity-and-antislop-interface-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Personal Brand Identity and Antislop Interface Design
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#38-desktop-application-architecture-schmayterlingviquery-and-widevine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.8 Desktop Application Architecture (schmayterling/viquery and Widevine)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#39-phone-mic-hardware-loopback-audio-bridge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.9 Phone Mic Hardware Loopback Audio Bridge
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#310-sub-agent-chained-execution-and-context-survival" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.10 Sub-Agent Chained Execution and Context Survival
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-adhd-and-bipolar-cognitive-energy-scaling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. ADHD and Bipolar Cognitive Energy Scaling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. ADHD and Bipolar Cognitive Energy Scaling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-neurodivergent-energy-oscillation-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Neurodivergent Energy Oscillation Model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-tri-modal-operating-state-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Tri-Modal Operating State Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-low-energy-5-minute-bulletin-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Low-Energy 5-Minute Bulletin Contract
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-the-25-ambiguity-bubbling-and-appeal-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 The 25% Ambiguity Bubbling and Appeal Protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-complete-82-turn-gemini-extraction-inventory-fc3c10675bcdf462" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Complete 82-Turn Gemini Extraction Inventory (fc3c10675bcdf462)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Complete 82-Turn Gemini Extraction Inventory (fc3c10675bcdf462)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-extraction-overview-and-execution-phases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Extraction Overview and Execution Phases
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-turn-by-turn-inventory-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Turn-by-Turn Inventory Table
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-document-governance-and-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Document Governance and Lifecycle
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../foldher-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FoldHer Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sync-and-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 1 - Sync & Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../jhds-jdexer-foldher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 2 - JHdS, JDexer & FoldHer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../whiskerfleet-and-hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 3 - WhiskerFleet & Hosts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../whiskerdesktop-mobile-apps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 4 - WhiskerDesktop & Mobile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../life-management-suite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 5 - Life Management Suite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security-verma-and-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain 6 - Security, Verma & Web
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pebble-recall-clinical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pebble Recall Clinical
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backup-review-card/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client Review Card
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../foundation-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Foundation Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design-system-m3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System (M3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_15" id="__nav_2_4_15_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contracts/whiskerdex-p01-frontmatter-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerDex P01 Frontmatter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_16" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_16" id="__nav_2_4_16_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deployment
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/cloudflare-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4_17" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4_17" id="__nav_2_4_17_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deferred
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4_17">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deferred
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deferred/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deferred/architecture-and-tools-backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WhiskerLedger
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    WhiskerLedger
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/main/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Main
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/indexer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indexer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/chunking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chunking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/qdrant_store/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qdrant Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../api/whiskerledger/storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-foundational-philosophy-and-architectural-axioms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Foundational Philosophy and Architectural Axioms
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Foundational Philosophy and Architectural Axioms">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-matrix-multiplication-vs-human-flourishing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Matrix Multiplication vs. Human Flourishing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-cartesian-zero-trust-invariant-unless-you-see-it-do-not-believe-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Cartesian Zero-Trust Invariant ("Unless You See It, Do Not Believe It")
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-generics-first-specifics-second" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Generics First, Specifics Second
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-absolute-no-word-wrapping-invariant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Absolute No-Word-Wrapping Invariant
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-audio-session-1-november-9-2026-specifications-and-nuances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Audio Session 1 (November 9, 2026) Specifications and Nuances
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Audio Session 1 (November 9, 2026) Specifications and Nuances">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-verma-sovereign-secrets-management-and-licensing-4145-verma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Verma Sovereign Secrets Management and Licensing (41.45 Verma)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-pentester-integration-p01902911" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 PenTester Integration (P01.9029.11)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-backrest-and-restic-backup-topology" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Backrest and Restic Backup Topology
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-hibigarden-integration-and-whdaml-indexing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Hibi.garden Integration and WhDaml Indexing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-hyperdecimal-jhds-superset-and-johnny-noble-collaboration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Hyperdecimal JHDS Superset and Johnny Noble Collaboration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-git-vs-syncthing-sync-tension" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 Git vs. Syncthing Sync Tension
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#27-whiskerfleet-multi-host-orchestration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.7 WhiskerFleet Multi-Host Orchestration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-audio-session-2-november-10-2026-specifications-and-nuances" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Audio Session 2 (November 10, 2026) Specifications and Nuances
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Audio Session 2 (November 10, 2026) Specifications and Nuances">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-openmediavault-storage-migration-and-tiering-ckn-omv-main-p0121030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 OpenMediaVault Storage Migration and Tiering (ckn-omv-main / P01.21.030)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-pulsed-media-2tb-eternal-vainamoinen-vps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Pulsed Media 2TB Eternal Väinämöinen VPS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-personal-systems-hardware-and-network-mapping-p0121xxx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Personal Systems Hardware and Network Mapping (P01.21.xxx)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-universal-mobile-note-access-and-vaultwarden-p0121205" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Universal Mobile Note Access and Vaultwarden (P01.21.205)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-compulsive-shopping-impulse-cooling-off-vault-and-scheduling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Compulsive Shopping, Impulse Cooling-Off Vault and Scheduling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-automated-job-application-pipeline-with-1-click-captcha" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Automated Job Application Pipeline with 1-Click Captcha
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-personal-brand-identity-and-antislop-interface-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Personal Brand Identity and Antislop Interface Design
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#38-desktop-application-architecture-schmayterlingviquery-and-widevine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.8 Desktop Application Architecture (schmayterling/viquery and Widevine)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#39-phone-mic-hardware-loopback-audio-bridge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.9 Phone Mic Hardware Loopback Audio Bridge
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#310-sub-agent-chained-execution-and-context-survival" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.10 Sub-Agent Chained Execution and Context Survival
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-adhd-and-bipolar-cognitive-energy-scaling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. ADHD and Bipolar Cognitive Energy Scaling
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. ADHD and Bipolar Cognitive Energy Scaling">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-neurodivergent-energy-oscillation-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Neurodivergent Energy Oscillation Model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-tri-modal-operating-state-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Tri-Modal Operating State Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-low-energy-5-minute-bulletin-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Low-Energy 5-Minute Bulletin Contract
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-the-25-ambiguity-bubbling-and-appeal-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 The 25% Ambiguity Bubbling and Appeal Protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-complete-82-turn-gemini-extraction-inventory-fc3c10675bcdf462" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Complete 82-Turn Gemini Extraction Inventory (fc3c10675bcdf462)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Complete 82-Turn Gemini Extraction Inventory (fc3c10675bcdf462)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-extraction-overview-and-execution-phases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Extraction Overview and Execution Phases
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-turn-by-turn-inventory-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Turn-by-Turn Inventory Table
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-document-governance-and-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Document Governance and Lifecycle
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="specification-system-nuances-intake-archive-and-gemini-extraction-inventory">Specification: System Nuances, Intake Archive, and Gemini Extraction Inventory<a class="headerlink" href="#specification-system-nuances-intake-archive-and-gemini-extraction-inventory" title="Permanent link">&para;</a></h1>
+<ul>
+<li><strong>Status:</strong> Ratified / Canonical</li>
+<li><strong>Author:</strong> Lyra Phasma and Antigravity (Whisker Specification Pipeline)</li>
+<li><strong>Governing Sources:</strong> Audio Session 1 (2026-11-09), Audio Session 2 (2026-11-10), Layer 0 Prompts (<code>001.md</code> through <code>020-mega-dump-2026-11-18.md</code>), Offline Specification Interviews (<code>001.md</code> through <code>005-complete-archive.md</code>), and Gemini 82-Turn Extraction (<code>fc3c10675bcdf462</code>)</li>
+<li><strong>Target Systems:</strong> Whisker Core (<code>src/core/</code>), WhiskerLedger (<code>src/whiskerledger/</code>), WhiskerFleet, FoldHer (<code>41.39</code>), and Homelab Infrastructure (<code>ckn-omv-main</code>)</li>
+<li><strong>Target Release:</strong> Unreleased</li>
+<li><strong>Version:</strong> 1.0.0-unreleased</li>
+</ul>
+<hr />
+<h2 id="1-foundational-philosophy-and-architectural-axioms">1. Foundational Philosophy and Architectural Axioms<a class="headerlink" href="#1-foundational-philosophy-and-architectural-axioms" title="Permanent link">&para;</a></h2>
+<h3 id="11-matrix-multiplication-vs-human-flourishing">1.1 Matrix Multiplication vs. Human Flourishing<a class="headerlink" href="#11-matrix-multiplication-vs-human-flourishing" title="Permanent link">&para;</a></h3>
+<p>Artificial intelligence represents mathematical computation-specifically large-scale matrix multiplication. Whisker exists to automate digital infrastructure maintenance, file reconciliation, backup validation, and administrative chores so the human operator (Lyra Phasma) has time for interpersonal relationships, creative writing, poetry, and art. The system must eliminate cognitive friction rather than create new management overhead.</p>
+<h3 id="12-cartesian-zero-trust-invariant-unless-you-see-it-do-not-believe-it">1.2 Cartesian Zero-Trust Invariant ("Unless You See It, Do Not Believe It")<a class="headerlink" href="#12-cartesian-zero-trust-invariant-unless-you-see-it-do-not-believe-it" title="Permanent link">&para;</a></h3>
+<p>Every agent, supervisor, and orchestrator must treat all prior completion claims, handoff summaries, status badges, and test counts as unverified until empirically confirmed through direct inspection:
+1. Every file modification must be verified via filesystem inspection or automated test execution returning exit code 0.
+2. Agents must never parrot previous summaries without re-verifying the underlying artifact on disk.
+3. Automated test suites (<code>pytest</code>, linters, typecheckers, security scanners) provide non-negotiable verification gates between sequential execution phases.</p>
+<h3 id="13-generics-first-specifics-second">1.3 Generics First, Specifics Second<a class="headerlink" href="#13-generics-first-specifics-second" title="Permanent link">&para;</a></h3>
+<p>All core engines, schemas, and templates are generic by default. Personal identifiers (<code>P01</code>), hostnames (<code>cezanne-kuro-neko</code>), private IP ranges (<code>10.0.0.0/24</code>, <code>100.86.0.0/16</code>), and personal tokens belong exclusively in local environment files (<code>.env</code>), private overlays (<code>.private.schema.yaml</code>), or parameter dictionaries. Core codebases remain fully portable and shareable.</p>
+<h3 id="14-absolute-no-word-wrapping-invariant">1.4 Absolute No-Word-Wrapping Invariant<a class="headerlink" href="#14-absolute-no-word-wrapping-invariant" title="Permanent link">&para;</a></h3>
+<p>No text, markdown, docstrings, source code, configuration files, or changelogs may be hard-wrapped for visual column width. All paragraphs and list items remain continuous single lines, allowing editors and terminals to handle soft wrapping dynamically.</p>
+<hr />
+<h2 id="2-audio-session-1-november-9-2026-specifications-and-nuances">2. Audio Session 1 (November 9, 2026) Specifications and Nuances<a class="headerlink" href="#2-audio-session-1-november-9-2026-specifications-and-nuances" title="Permanent link">&para;</a></h2>
+<h3 id="21-verma-sovereign-secrets-management-and-licensing-4145-verma">2.1 Verma Sovereign Secrets Management and Licensing (<code>41.45 Verma</code>)<a class="headerlink" href="#21-verma-sovereign-secrets-management-and-licensing-4145-verma" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Adoption Framework:</strong> Adopted under the Whisker Constellation (<code>whisker*</code>) as a sovereign, independently versioned project co-owned by Phasmolysis.</li>
+<li><strong>Licensing and Decoupling:</strong> Assigned an open-source license (AGPL-3.0-or-later) prior to multi-party development. The Ana AI adapter is strictly decoupled into an external repository, keeping Verma core lean and focused.</li>
+<li><strong>Backend Architecture:</strong> Built as an authenticated wrapper around <code>rbw</code> (Unofficial Bitwarden CLI) connecting to Vaultwarden (<code>https://vaultwarden.lyra-on.top/</code>).</li>
+<li><strong>Encrypted Local Memory Cache:</strong> Utilizes <code>rbw</code> native encrypted cache (<code>~/.cache/rbw/</code>) for offline operational resilience, executing opportunistic background sync operations (<code>rbw sync</code>).</li>
+<li><strong>Secret Redaction and Injection:</strong> Injects secrets into subprocess memory via <code>verma run --only KEY1,KEY2 -- &lt;cmd&gt;</code> and pipes stdout/stderr through <code>BidirectionalRedactor</code> to prevent secret leakage in agent transcripts.</li>
+</ul>
+<h3 id="22-pentester-integration-p01902911">2.2 PenTester Integration (<code>P01.9029.11</code>)<a class="headerlink" href="#22-pentester-integration-p01902911" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Origin and Purpose:</strong> Developed as a security hackathon competition entry, adopted for continuous personal homelab security auditing and vulnerability mitigation.</li>
+<li><strong>Scope of Audit:</strong> Scans external-facing reverse proxies, Authentik endpoints, Komodo deployments, and open homelab ports to detect misconfigurations.</li>
+<li><strong>Output Contract:</strong> Findings write directly to standard output and versioned Markdown audit reports. PenTester never writes findings to SQLite databases.</li>
+<li><strong>Firewall Safeguards:</strong> Any automated remediation or port reconfiguration must deploy a 60-second systemd deadman switch (<code>systemd-run --on-active=60</code>) to automatically roll back <code>nftables</code> or <code>ufw</code> rules if SSH connectivity drops.</li>
+</ul>
+<h3 id="23-backrest-and-restic-backup-topology">2.3 Backrest and Restic Backup Topology<a class="headerlink" href="#23-backrest-and-restic-backup-topology" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Host Sync Baseline:</strong> Backups missing on desktop workstation <code>P01.21.204</code> (<code>Cezanne-Shiroi-Neko</code>) replicate to laptop <code>P01.21.200</code> (<code>Yoga-Akai-Neko</code>).</li>
+<li><strong>Web UI Management:</strong> Utilizes Backrest as a self-hosted web orchestration interface and scheduler for underlying Restic repositories.</li>
+<li><strong>Repository Isolation:</strong> Distinct Restic repositories and cryptographic keys are maintained for system roots (<code>P01</code>, <code>K11</code>, <code>R41</code>) and client tenant directories (<code>P01.9x</code>, <code>K11.9x</code>).</li>
+<li><strong>Automated Verification:</strong> Executes weekly automated canary restore passes for code repositories and monthly canary passes for complete system state snapshots.</li>
+</ul>
+<h3 id="24-hibigarden-integration-and-whdaml-indexing">2.4 Hibi.garden Integration and WhDaml Indexing<a class="headerlink" href="#24-hibigarden-integration-and-whdaml-indexing" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Platform Adoption:</strong> Hibi.garden (developed by May) integrated into Whisker Constellation as an extensible personal note-taking environment and alternative to Obsidian.</li>
+<li><strong>Syntax and Formatting:</strong> Strictly limited to standard GitHub-flavored Markdown and LaTeX equations. Typst syntax is excluded.</li>
+<li><strong>WhDaml Indexer Layer:</strong> The WhDaml ("What Damn Hell") indexing system connects Whisker agents to JDaml schemas and JDexer index stores, enabling bi-directional linking and metadata indexing inside Hibi.garden notes.</li>
+</ul>
+<h3 id="25-hyperdecimal-jhds-superset-and-johnny-noble-collaboration">2.5 Hyperdecimal JHDS Superset and Johnny Noble Collaboration<a class="headerlink" href="#25-hyperdecimal-jhds-superset-and-johnny-noble-collaboration" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Relationship and Encouragement:</strong> Conceived and implemented with the direct personal encouragement of Johnny Noble, creator of the Johnny.Decimal system.</li>
+<li><strong>Unbounded Hierarchical Depth:</strong> Extends standard Johnny.Decimal (<code>area.category.id</code>) to support unbounded decimal depth (<code>area.category.id.subid.leaf...</code>) whenever granular nesting is required.</li>
+<li><strong>The Extend-the-End Prefix (<code>+</code>):</strong> Preserves Johnny Noble's <code>+</code> prefix syntax (e.g. <code>14.21</code>) for extending category terminal ends without breaking parent category numbering.</li>
+<li><strong>AI Workspace Standard (<code>00.05 AI</code>):</strong> Adopts the canonical <code>00.05 AI</code> subfolder designation within Johnny.Decimal areas to store agent working notes, prompts, and temporary files.</li>
+<li><strong>Cross-System Syntax:</strong> Enforces explicit system prefixing (<code>SYS.P01</code>, <code>SYS.K11</code>, <code>SYS.R41</code>) for all cross-system decimal references.</li>
+</ul>
+<h3 id="26-git-vs-syncthing-sync-tension">2.6 Git vs. Syncthing Sync Tension<a class="headerlink" href="#26-git-vs-syncthing-sync-tension" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Git Repository Corruption:</strong> Peer-to-peer file synchronization engines (Syncthing) running on live Git worktrees cause race conditions, lock file collisions (<code>.git/index.lock</code>), and repository corruption.</li>
+<li><strong>Ignore Contract:</strong> Syncthing deployments must deploy a global <code>.stignore</code> policy strictly excluding <code>.git/</code>, <code>node_modules/</code>, <code>__pycache__/</code>, <code>.venv/</code>, <code>.pytest_cache/</code>, and build artifacts across all synced folders.</li>
+<li><strong>Git-Backed Fleet Sync:</strong> True code and documentation synchronization across workstations (<code>204 &lt;-&gt; 030 &lt;-&gt; 200</code>) operates via Gitea remote pushes and pulls rather than direct filesystem sync.</li>
+</ul>
+<h3 id="27-whiskerfleet-multi-host-orchestration">2.7 WhiskerFleet Multi-Host Orchestration<a class="headerlink" href="#27-whiskerfleet-multi-host-orchestration" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Naming Standard:</strong> Formal PascalCase designation <code>WhiskerFleet</code> (no hyphens) for the unified multi-host dotfile and system automation repository.</li>
+<li><strong>Layered Architecture:</strong> Employs Chezmoi for managing <code>$HOME</code> dotfiles and user configurations, layered over Ansible playbooks for system packages, portal daemons, and systemd service provisioning across all Linux workstations.</li>
+</ul>
+<hr />
+<h2 id="3-audio-session-2-november-10-2026-specifications-and-nuances">3. Audio Session 2 (November 10, 2026) Specifications and Nuances<a class="headerlink" href="#3-audio-session-2-november-10-2026-specifications-and-nuances" title="Permanent link">&para;</a></h2>
+<h3 id="31-openmediavault-storage-migration-and-tiering-ckn-omv-main-p0121030">3.1 OpenMediaVault Storage Migration and Tiering (<code>ckn-omv-main</code> / <code>P01.21.030</code>)<a class="headerlink" href="#31-openmediavault-storage-migration-and-tiering-ckn-omv-main-p0121030" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Root Volume Depletion:</strong> Host <code>030</code> (Proxmox VM 300 running OpenMediaVault) experiences recurring root disk exhaustion due to container volumes, log accumulation, and Docker bind-mounts.</li>
+<li><strong>Storage Tiering Architecture:</strong></li>
+<li><strong>Latency-Sensitive Tier (Fast NVMe SSD):</strong> SQLite databases in WAL mode (<code>whisker.db</code>, <code>whiskerledger.db</code>), Qdrant vector collections (<code>/storage</code>), and configuration YAML files remain on fast local SSD storage.</li>
+<li><strong>Bulk Capacity Tier (Secondary 1TB HDD):</strong> Container persistent bind-mounts (<code>/srv/dev-disk-by-uuid-.../services</code>), Docker image layers, media libraries, and cold backups reside on the secondary 1TB hard drive mount.</li>
+<li><strong>Non-Destructive Migration Script:</strong> <code>scripts/infra/migrate_omv_storage.sh</code> executes a safe 6-phase migration: pre-flight storage audits, graceful Docker shutdown, checksummed rsync transfers, configuration path updates, symlink generation, and health check validation.</li>
+</ul>
+<h3 id="32-pulsed-media-2tb-eternal-vainamoinen-vps">3.2 Pulsed Media 2TB Eternal Väinämöinen VPS<a class="headerlink" href="#32-pulsed-media-2tb-eternal-vainamoinen-vps" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Hosting Overview:</strong> 2TB storage VPS purchased from Pulsed Media under the "Eternal Väinämöinen" promotional tier ($1.99 - $3.99 USD/month).</li>
+<li><strong>Functional Role:</strong> Serves as an immutable offsite cold storage destination for encrypted Restic backup snapshots (<code>P01</code>, <code>K11</code>, <code>R41</code>) and compressed Proxmox VM snapshots (<code>vzdump 300</code>).</li>
+</ul>
+<h3 id="33-personal-systems-hardware-and-network-mapping-p0121xxx">3.3 Personal Systems Hardware and Network Mapping (<code>P01.21.xxx</code>)<a class="headerlink" href="#33-personal-systems-hardware-and-network-mapping-p0121xxx" title="Permanent link">&para;</a></h3>
+<p>All personal computing hardware adheres to the canonical <code>P01.21</code> Johnny.Decimal identifier hierarchy:
+- <code>P01.21.003</code> - <code>Cezanne-Kuro-Neko</code>: Primary Proxmox VE hypervisor host (<code>10.0.0.3</code>).
+- <code>P01.21.030</code> - <code>ckn-omv-main</code>: Proxmox VM 300 running OpenMediaVault (<code>10.0.0.30</code>).
+- <code>P01.21.200</code> - <code>Yoga-Akai-Neko</code>: Primary Lenovo Yoga mobile workstation laptop (<code>10.0.0.200</code>).
+- <code>P01.21.204</code> - <code>Cezanne-Shiroi-Neko</code>: Primary desktop engineering workstation (<code>10.0.0.204</code>).
+- <code>P01.21.205</code> - <code>Takapass-Aoi-Neko</code>: Primary Android mobile device (<code>10.0.0.205</code> / <code>10.0.0.206</code>).
+- <code>P01.21.212</code> - <code>WhiskerFrame</code>: Portable Raspberry Pi Zero 2W cyberdeck terminal device.</p>
+<h3 id="34-universal-mobile-note-access-and-vaultwarden-p0121205">3.4 Universal Mobile Note Access and Vaultwarden (<code>P01.21.205</code>)<a class="headerlink" href="#34-universal-mobile-note-access-and-vaultwarden-p0121205" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Mobile Imperative:</strong> Lyra carries <code>Takapass-Aoi-Neko</code> continuously, requiring real-time offline access to Vaultwarden credentials and academic coursework notes.</li>
+<li><strong>WhiskerMobile Architecture:</strong> Built with SvelteKit 5 and Ionic Capacitor, utilizing Android <code>MANAGE_EXTERNAL_STORAGE</code> to mirror notes directly from the home storage cluster.</li>
+</ul>
+<h3 id="35-compulsive-shopping-impulse-cooling-off-vault-and-scheduling">3.5 Compulsive Shopping, Impulse Cooling-Off Vault and Scheduling<a class="headerlink" href="#35-compulsive-shopping-impulse-cooling-off-vault-and-scheduling" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Financial Protection Loop:</strong> Compulsive shopping behaviors and impulse subscription sign-ups are managed via the automated Cooling-Off Vault.</li>
+<li><strong>Mathematical Cooldown Formula:</strong> Every impulse item undergoes a mandatory cooling period:
+  <code>Cooldown Hours = round_up(Base(24h) + (Price_PHP / 250 * 12h) * (1.5 if 0 alternatives else 0.75 if &gt;=2 alternatives), day if &gt;=12h else hour)</code></li>
+<li><strong>Base Threshold:</strong> Base threshold is 0 PHP, enforcing a 9-day wait on unresearched purchases versus 5 days for researched purchases with 2 or more vetted alternatives.</li>
+<li><strong>Life Scheduling:</strong> WhiskerWork maintains automated reminders for psychiatric appointments, subscription trial cancellation deadlines, and groupmate task deliverables.</li>
+</ul>
+<h3 id="36-automated-job-application-pipeline-with-1-click-captcha">3.6 Automated Job Application Pipeline with 1-Click Captcha<a class="headerlink" href="#36-automated-job-application-pipeline-with-1-click-captcha" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Intake Filter:</strong> Background scraper filters incoming employment emails and notifications from Indeed and LinkedIn.</li>
+<li><strong>Personalized Cover Letter:</strong> Core engine extracts job requirements and drafts personalized cover letters using Lyra's canonical LaTeX Resume Template.</li>
+<li><strong>Human-in-the-Loop Browser Popup:</strong> Automatically renders a browser window presenting the finalized application alongside any CAPTCHA challenge, allowing Lyra to solve the CAPTCHA and approve the submission with a single click.</li>
+</ul>
+<h3 id="37-personal-brand-identity-and-antislop-interface-design">3.7 Personal Brand Identity and Antislop Interface Design<a class="headerlink" href="#37-personal-brand-identity-and-antislop-interface-design" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Color System Tokens:</strong> Primary blurple background tokens (<code>#191a28</code>, <code>#222436</code>, <code>#3b3fa8</code>) paired with pastel accent tokens: Lavender (<code>#ae89ff</code>), Pink (<code>#fd7da6</code>), and Sky Blue (<code>#75beff</code>).</li>
+<li><strong>Accessibility Invariant:</strong> All UI elements comply strictly with W3C and WCAG AAA accessibility standards (minimum 4.5:1 contrast for regular text, visible focus rings, full keyboard navigability).</li>
+<li><strong>Anti-Slop Copy Rules:</strong> Total ban on em dashes, marketing buzzwords, rule-of-three formulas, signposting announcements, and conversational closers.</li>
+</ul>
+<h3 id="38-desktop-application-architecture-schmayterlingviquery-and-widevine">3.8 Desktop Application Architecture (<code>schmayterling/viquery</code> and Widevine)<a class="headerlink" href="#38-desktop-application-architecture-schmayterlingviquery-and-widevine" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Architecture Model:</strong> Follows the architectural lead from May (<code>schmayterling/viquery</code>), implementing a full-screen desktop workspace.</li>
+<li><strong>Media Playback:</strong> Uses Castlabs Electron with proprietary Widevine DRM integration to enable streaming playback directly inside the app shell.</li>
+<li><strong>Window Management:</strong> Supports both internal split-pane layouts and external native i3wm container positioning.</li>
+</ul>
+<h3 id="39-phone-mic-hardware-loopback-audio-bridge">3.9 Phone Mic Hardware Loopback Audio Bridge<a class="headerlink" href="#39-phone-mic-hardware-loopback-audio-bridge" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Purpose:</strong> Routes live voice audio from mobile phone <code>205</code> into desktop workstation <code>204</code> PipeWire audio graph for instant recording and transcription into <code>00.05 AI</code> / <code>P01.01 Inbox</code>.</li>
+<li><strong>Operational One-Liner:</strong>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'pkill -x pw-loopback; sleep 1; pw-loopback -n phone_mic_loop --capture-props="media.class=Audio/Sink node.name=phone_mic node.description=PhoneMic" --playback-props="media.class=Audio/Source node.name=phone_mic_src node.description=PhoneMicSource" &amp; LOOP=$!; trap "kill $LOOP" EXIT; adb -d tcpip 5555; sleep 2; until adb connect 10.0.0.206:5555 | grep -q connected; do sleep 1; done; PULSE_SINK=phone_mic PIPEWIRE_NODE=phone_mic scrcpy -s 10.0.0.206:5555 --no-video --no-window --audio-source=mic'</span>
+</span></code></pre></div></li>
+</ul>
+<h3 id="310-sub-agent-chained-execution-and-context-survival">3.10 Sub-Agent Chained Execution and Context Survival<a class="headerlink" href="#310-sub-agent-chained-execution-and-context-survival" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Concurrency Envelope:</strong> Supports up to 10 parallel sub-agents managed by the Layer 3 orchestrator, scaling to 20 when using lightweight local models (<code>lyra-low</code>) for mechanical linting and file scanning.</li>
+<li><strong>Loop-Kill-Resummon Cycle:</strong> Agents that hang or exceed retry limits are terminated via POSIX circuit breakers; the supervisor harvests git diffs and runtime logs into <code>docs/dev/ai/recovery/</code> before launching a fresh replacement agent.</li>
+</ul>
+<hr />
+<h2 id="4-adhd-and-bipolar-cognitive-energy-scaling">4. ADHD and Bipolar Cognitive Energy Scaling<a class="headerlink" href="#4-adhd-and-bipolar-cognitive-energy-scaling" title="Permanent link">&para;</a></h2>
+<h3 id="41-neurodivergent-energy-oscillation-model">4.1 Neurodivergent Energy Oscillation Model<a class="headerlink" href="#41-neurodivergent-energy-oscillation-model" title="Permanent link">&para;</a></h3>
+<p>The operator experiences significant oscillations in cognitive energy, alternating between rapid hyper-focus ideation bursts ("thoughts overriding each other in quick succession") and severe low-dopamine mental exhaustion following 2-hour physical bus commutes between Indang and Dasmariñas. Systems that assume constant neurotypical cognitive capacity induce executive dysfunction and notification paralysis.</p>
+<h3 id="42-tri-modal-operating-state-architecture">4.2 Tri-Modal Operating State Architecture<a class="headerlink" href="#42-tri-modal-operating-state-architecture" title="Permanent link">&para;</a></h3>
+<p>WhiskerWork and WhiskerTalk expose an explicit 3-state cognitive energy toggle:
+1. <strong>Mode Low-Energy / Grounding:</strong> Activated during physical exhaustion or depressive phases.
+   - Suppresses all non-critical notifications, chimes, and conversational follow-ups.
+   - Pauses all interactive clarification prompts.
+   - Automatically executes safe operational defaults for in-flight tasks.
+   - Converts blockers into silent, deferred Kanban cards.
+   - Enforces anti-guilt copy with zero streak metrics, zero gamification, and zero backlog accumulation shaming.
+2. <strong>Mode Steady:</strong> Standard operational baseline. Interactive approvals for high-impact actions, normal Kanban board flow, and standard 5-minute bulletin updates.
+3. <strong>Mode High-Dopamine / Deep Ideation:</strong> Activated during creative bursts and hypomanic focus phases.
+   - Opens low-friction stream-of-consciousness input capture into <code>P01.01 Inbox</code>.
+   - Automatically decomposes raw voice memos and text brain dumps into structured markdown specifications.
+   - Dispatches parallel background worker agents across available compute resources.</p>
+<h3 id="43-low-energy-5-minute-bulletin-contract">4.3 Low-Energy 5-Minute Bulletin Contract<a class="headerlink" href="#43-low-energy-5-minute-bulletin-contract" title="Permanent link">&para;</a></h3>
+<p>To maintain momentum without overwhelming working memory, WhiskerWork organizes backlog items into a dedicated 5-minute bulletin:
+- Low-Energy tasks require under 5 minutes of low-cognitive effort (e.g. approving a lint run, reviewing a single link, verifying a package name).
+- High-Energy tasks represent complex architectural decisions requiring deep synthesis.
+- Completing a low-energy task provides immediate dopamine reinforcement without triggering cognitive fatigue.</p>
+<h3 id="44-the-25-ambiguity-bubbling-and-appeal-protocol">4.4 The 25% Ambiguity Bubbling and Appeal Protocol<a class="headerlink" href="#44-the-25-ambiguity-bubbling-and-appeal-protocol" title="Permanent link">&para;</a></h3>
+<p>To eliminate micro-management while preventing autonomous agent hallucination:
+1. <strong>Autonomous Execution Zone:</strong> AI Middle Managers (Layer 2) are fully authorized to make decisions independently whenever the choice clearly aligns with the user's Personal Context (<code>41.41</code>) and project conventions.
+2. <strong>Bubbling Trigger (Uncertainty &gt; 25%):</strong> If an agent or middle manager encounters greater than 25% ambiguity, doubt, or subjective design tension, the decision must bubble up to the next authority.
+3. <strong>Lossless Escalation Invariant:</strong> The root problem description must never be rephrased, compressed, or diluted when bubbling up. The escalating agent appends its own analysis ("appeal thoughts") while leaving the original raw problem completely intact.
+4. <strong>Structured Escalation Cards:</strong> Bubbled queries appear on the WhiskerWork Kanban board as structured cards providing 2 to 3 discrete, mutually exclusive options with exactly one recommended default, enabling 1-click resolution.</p>
+<hr />
+<h2 id="5-complete-82-turn-gemini-extraction-inventory-fc3c10675bcdf462">5. Complete 82-Turn Gemini Extraction Inventory (<code>fc3c10675bcdf462</code>)<a class="headerlink" href="#5-complete-82-turn-gemini-extraction-inventory-fc3c10675bcdf462" title="Permanent link">&para;</a></h2>
+<h3 id="51-extraction-overview-and-execution-phases">5.1 Extraction Overview and Execution Phases<a class="headerlink" href="#51-extraction-overview-and-execution-phases" title="Permanent link">&para;</a></h3>
+<p>The extraction archive <code>fc3c10675bcdf462</code> records the end-to-end conversation between the human operator and Gemini orchestrators across 82 discrete turns (41 user turns and 41 model turns) between 2026-11-18 20:19:20 UTC and 2026-11-18 21:52:52 UTC. The extraction spans six distinct execution phases:
+- <strong>Phase 1: Ingestion and Adversarial Sparring (Turns 001-010):</strong> Intake of personal context, transcription of <code>video_1.mp4</code>, counter-sparring against previous architectural claims (<code>S1</code>-<code>S6</code>), and remediation of escaped 6-backtick artifacts.
+- <strong>Phase 2: MCP Bridge Discovery and PCH Retirement (Turns 011-020):</strong> Video attachment decode troubleshooting, initialization of the Orca CSN MCP Bridge, Python execution environment validation, and the explicit operator overrule permanently retiring repetitive chat PCH dumps.
+- <strong>Phase 3: Governance Ballots, Schema Alignment, and Wave 5 Ratification (Turns 021-030):</strong> Approval of core ballots (<code>INFRA-00</code>, <code>SEC-01</code>, <code>INFRA-01</code>, <code>BACKUP-01</code>, <code>CLOUD-01</code>), restructuring Johnny.Decimal <code>70-79</code> Creative Arts, resolving Claude Code Agent model enum restrictions, launching 14 parallel sub-agents, and ratifying Wave 5 decisions (<code>Q5.01</code>-<code>Q5.05</code>).
+- <strong>Phase 4: Secrets Simplification and Orchestrator Diagnostics (Turns 031-044):</strong> Overruling custom Vaultwarden crypto code in favor of native <code>rbw</code> caching, resolving desktop keyring issues, diagnosing queue stalls caused by 15-line summary limits, and correcting OMV native NFS management.
+- <strong>Phase 5: Reality Audit, 542 Tests Milestone, and Parallel Dispatch (Turns 045-056):</strong> Rationale for unified Alembic database migrations, EasyEffects audio curves extraction (<code>equalizerrc</code>), Fedora package collision fix in <code>WhiskerFleet</code>, reaching 542 passing tests, and dispatching 6 parallel worker agents.
+- <strong>Phase 6: Adversarial Red/Green Audit, Crash Recovery, and Bridge Revival (Turns 057-082):</strong> Enforcement of single-worktree execution, launching isolated Red Team / Green Team adversarial verification, surviving Orca IDE desktop crashes, and diagnosing MCP bridge reconnections.</p>
+<h3 id="52-turn-by-turn-inventory-table">5.2 Turn-by-Turn Inventory Table<a class="headerlink" href="#52-turn-by-turn-inventory-table" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Turn</th>
+<th style="text-align: left;">Role</th>
+<th style="text-align: left;">Turn ID</th>
+<th style="text-align: left;">Timestamp (UTC)</th>
+<th style="text-align: left;">Subject / Prompt</th>
+<th style="text-align: left;">Substantive Outcome / Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">01</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_0f5ad936cdf6e1f1</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:20</code></td>
+<td style="text-align: left;">read my personal context, as it will be your north start above all else. put tha</td>
+<td style="text-align: left;">Directs AI to adopt 41.41 Personal Context as supreme north star.</td>
+</tr>
+<tr>
+<td style="text-align: left;">02</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_0f5ad936cdf6e1f1</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:20</code></td>
+<td style="text-align: left;">Your Personal Context (<code>41.41</code>)[cite: 3], the Project Context Handoff (PCH)[cite</td>
+<td style="text-align: left;">Before we jump into Round 1 of the grilling, here is an important ground-truth catch on your `whiske</td>
+</tr>
+<tr>
+<td style="text-align: left;">03</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_f2659ba313b4341b</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:22</code></td>
+<td style="text-align: left;">These are the notes from before:</td>
+<td style="text-align: left;">Directs AI to adopt 41.41 Personal Context as supreme north star.</td>
+</tr>
+<tr>
+<td style="text-align: left;">04</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_f2659ba313b4341b</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:22</code></td>
+<td style="text-align: left;">### 1. Cleaned Transcript of Your Video Response (<code>video_1.mp4</code>)</td>
+<td style="text-align: left;">Transcribes video_1.mp4 covering schema splits, disk layouts, and sync rules.</td>
+</tr>
+<tr>
+<td style="text-align: left;">05</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_8be2f7c3af387e0a</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:24</code></td>
+<td style="text-align: left;">i have sent ur thingy to another AI... can u make it so that you argue against t</td>
+<td style="text-align: left;">i have sent ur thingy to another AI... can u make it so that you argue against t</td>
+</tr>
+<tr>
+<td style="text-align: left;">06</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_8be2f7c3af387e0a</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:24</code></td>
+<td style="text-align: left;">Here is the full counter-sparring teardown of <code>S1</code>-<code>S6</code> from the updated PCH[cit</td>
+<td style="text-align: left;">Transcribes video_1.mp4 covering schema splits, disk layouts, and sync rules.</td>
+</tr>
+<tr>
+<td style="text-align: left;">07</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_6c9dec700e072b11</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:25</code></td>
+<td style="text-align: left;">Please transcribe the recording ive sent you.</td>
+<td style="text-align: left;">Please make the file an artifact instead of something you write to the chat... message.md is what my</td>
+</tr>
+<tr>
+<td style="text-align: left;">08</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_6c9dec700e072b11</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:25</code></td>
+<td style="text-align: left;">First of all, Bestie-before we touch a single line of architecture or grill any</td>
+<td style="text-align: left;">Produces point-by-point counter-sparring rebuttal of S1-S6 proposals.</td>
+</tr>
+<tr>
+<td style="text-align: left;">09</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_89b52ca4bce89736</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:27</code></td>
+<td style="text-align: left;">bestieee... the guts escaped... please, enclose both of em in 6 ticks if need be</td>
+<td style="text-align: left;">bestieee... the guts escaped... please, enclose both of em in 6 ticks if need be</td>
+</tr>
+<tr>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_89b52ca4bce89736</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:27</code></td>
+<td style="text-align: left;">The inner triple-backticks (<code>```</code>) inside those artifacts broke the outer code</td>
+<td style="text-align: left;">Produces point-by-point counter-sparring rebuttal of S1-S6 proposals.</td>
+</tr>
+<tr>
+<td style="text-align: left;">11</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_983bcb6ee73961fb</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:27</code></td>
+<td style="text-align: left;">@Orca CSN MCP Bridge</td>
+<td style="text-align: left;">@Orca CSN MCP Bridge</td>
+</tr>
+<tr>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_983bcb6ee73961fb</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:27</code></td>
+<td style="text-align: left;">Both <code>.mkv</code> attachments (<code>2026-11-17_05-00-40.mkv</code> and <code>2026-11-17_06-05-25.mkv</code></td>
+<td style="text-align: left;">Reports video attachment decode failures and requests bridge authorization.</td>
+</tr>
+<tr>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_073ab705f00c0528</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:30</code></td>
+<td style="text-align: left;">there u goooo :3 :3 :3</td>
+<td style="text-align: left;">there u goooo :3 :3 :3</td>
+</tr>
+<tr>
+<td style="text-align: left;">14</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_073ab705f00c0528</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:30</code></td>
+<td style="text-align: left;">### Action Card: Orca CSN MCP Bridge Authorization Request</td>
+<td style="text-align: left;">Issues Orca MCP bridge permission action card for operator approval.</td>
+</tr>
+<tr>
+<td style="text-align: left;">15</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_c249fbee92ddd288</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:33</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">. ├── dev</td>
+</tr>
+<tr>
+<td style="text-align: left;">16</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_c249fbee92ddd288</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:33</code></td>
+<td style="text-align: left;">```python?code_reference&amp;code_event_index=1</td>
+<td style="text-align: left;">Transcribes video_1.mp4 covering schema splits, disk layouts, and sync rules.</td>
+</tr>
+<tr>
+<td style="text-align: left;">17</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_bdfef4b5f08e8373</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:35</code></td>
+<td style="text-align: left;">Mapping of files from</td>
+<td style="text-align: left;">docs/dev/ai/condom/layer-0/011.md -&gt; docs/dev/ai/condom/layer-0/014.md docs/dev/ai/condom/layer-0/01</td>
+</tr>
+<tr>
+<td style="text-align: left;">18</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_bdfef4b5f08e8373</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:35</code></td>
+<td style="text-align: left;">```python?code_reference&amp;code_event_index=1</td>
+<td style="text-align: left;">Transcribes video_1.mp4 covering schema splits, disk layouts, and sync rules.</td>
+</tr>
+<tr>
+<td style="text-align: left;">19</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_cbe140fe8a6bb404</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:37</code></td>
+<td style="text-align: left;">EXPLICIT OPERATOR OVERRULE: you need not do the PCH dump in our chat anymore...</td>
+<td style="text-align: left;">in any case, can you steer the orchestrator, as its not really orchestrating any tasks...</td>
+</tr>
+<tr>
+<td style="text-align: left;">20</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_cbe140fe8a6bb404</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:37</code></td>
+<td style="text-align: left;">Got it-<strong>PCH dumps in chat are permanently retired.</strong></td>
+<td style="text-align: left;">Locks operator overrule retiring repetitive PCH dumps in chat.</td>
+</tr>
+<tr>
+<td style="text-align: left;">21</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_a55bb676347ef230</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:37</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">Current Status Wave 0 and Wave 1B completed direct-to-main across all repositories. Zero leaks (gitl</td>
+</tr>
+<tr>
+<td style="text-align: left;">22</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_a55bb676347ef230</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:37</code></td>
+<td style="text-align: left;">All 5 ballot items (<code>INFRA-00</code>, <code>SEC-01</code>, <code>INFRA-01</code>, <code>BACKUP-01</code>, and `CLOUD-01</td>
+<td style="text-align: left;">Confirms approval of INFRA-00, SEC-01, INFRA-01, BACKUP-01, and CLOUD-01.</td>
+</tr>
+<tr>
+<td style="text-align: left;">23</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_3259a63405985ef4</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:37</code></td>
+<td style="text-align: left;">It put too much emphasis to Ikobetistan that it really made it its own 70-79 Are</td>
+<td style="text-align: left;">Reclassifies Ikobitestan under 71 Creative Writing instead of top-level 70-79.</td>
+</tr>
+<tr>
+<td style="text-align: left;">24</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_3259a63405985ef4</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:37</code></td>
+<td style="text-align: left;">```python?code_reference&amp;code_event_index=1</td>
+<td style="text-align: left;">Transcribes video_1.mp4 covering schema splits, disk layouts, and sync rules.</td>
+</tr>
+<tr>
+<td style="text-align: left;">25</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_bc2c96b222d425ee</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">Thought for 11s I haven't spawned the agents yet. Two things need your decision first.</td>
+</tr>
+<tr>
+<td style="text-align: left;">26</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_bc2c96b222d425ee</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">Claude Code's <code>Agent</code> tool has a hardcoded client-side JSON schema enum on its `</td>
+<td style="text-align: left;">Explains Agent tool client-side model enum limitation and fallback workaround.</td>
+</tr>
+<tr>
+<td style="text-align: left;">27</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_dc725d908287421d</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">Thought for 30s, read 3 files ● 14 background agents launched (↓ to manage)</td>
+</tr>
+<tr>
+<td style="text-align: left;">28</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_dc725d908287421d</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">All <strong>14 sub-agents</strong> launched cleanly on <code>lyra-code-gemini-premium</code>, and **13 o</td>
+<td style="text-align: left;">### Quick Status Read * <strong>Running in parallel (13 workers):</strong> <code>DOC-REVAMP-01</code> (pure-Markdown <code>docs/</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">29</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_d1c6d53c9b63fce0</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">Ideally, all services should be authenticated via authentik, but if its not poss</td>
+<td style="text-align: left;">honestly, idk what i wanna do with 70-79... can u suggest smth personally to me, bestiee? yes, i wan</td>
+</tr>
+<tr>
+<td style="text-align: left;">30</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_d1c6d53c9b63fce0</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">All five Wave 5 decisions (<code>Q5.01</code>-<code>Q5.05</code>) are locked in-and since you asked *"</td>
+<td style="text-align: left;">Locks in Wave 5 specs (Q5.01-Q5.05): Authentik SSO, 70-79 JD, webviews, Verma rbw.</td>
+</tr>
+<tr>
+<td style="text-align: left;">31</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_9925de8a140e1f9e</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">i would like rbw then... and also... fix the gnome-keyring issue in 200 and 204</td>
+<td style="text-align: left;">oh yes, ofc... isnt bitwarden already offline caching the passwords already?? yeppers, rbw yeppers!!</td>
+</tr>
+<tr>
+<td style="text-align: left;">32</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_9925de8a140e1f9e</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">You're 100% right on <strong><code>rbw</code></strong>-I over-engineered that one! <code>rbw</code> **already maint</td>
+<td style="text-align: left;">### Why <code>gnome-keyring</code> Breaks on <code>204</code> &amp; <code>200</code> (Fedora + i3wm) - And the Fix On Fedora + i3wm (`204</td>
+</tr>
+<tr>
+<td style="text-align: left;">33</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_a579f020beb6052a</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">Directs AI to adopt 41.41 Personal Context as supreme north star.</td>
+</tr>
+<tr>
+<td style="text-align: left;">34</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_a579f020beb6052a</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">I read the entire orchestrator log. Good news: most of the 14 sub-agents actuall</td>
+<td style="text-align: left;">Here are the <strong>only 6 real decisions/confirmations</strong> you need to give me so I can generate the exact</td>
+</tr>
+<tr>
+<td style="text-align: left;">35</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_57869504b1352651</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">okay, i have no problem with ALL of em, but nfs-server is managed my openmediava</td>
+<td style="text-align: left;">Enforces OMV native webgui management for NFS and halts rogue container exports.</td>
+</tr>
+<tr>
+<td style="text-align: left;">36</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_57869504b1352651</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">Paste this directly into your orchestrator to unblock all stalled workers, enfor</td>
+<td style="text-align: left;">```markdown OPERATOR APPROVALS &amp; DIRECTIVES (ALL ITEMS RESOLVED):</td>
+</tr>
+<tr>
+<td style="text-align: left;">37</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_982455f84bc18774</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">AI Output:</td>
+<td style="text-align: left;">Directs AI to adopt 41.41 Personal Context as supreme north star.</td>
+</tr>
+<tr>
+<td style="text-align: left;">38</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_982455f84bc18774</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">Here is where things actually stand after reading the full log-most of the codeb</td>
+<td style="text-align: left;">### 1. Why <code>rbw</code> Stalled (And How to Unblock It in 10 Seconds) * <strong>What happened:</strong> System `rbw 1.13</td>
+</tr>
+<tr>
+<td style="text-align: left;">39</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_0d4bac354dc8a53b</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">Nothing new landed on main this turn. The vault is still locked, so the credential and deploy work i</td>
+</tr>
+<tr>
+<td style="text-align: left;">40</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_0d4bac354dc8a53b</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">I encountered an error doing what you asked. Could you try again?</td>
+<td style="text-align: left;">I encountered an error doing what you asked. Could you try again?</td>
+</tr>
+<tr>
+<td style="text-align: left;">41</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_54610150babe60dd</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">Nothing new landed on main this turn. The vault is still locked, so the credential and deploy work i</td>
+</tr>
+<tr>
+<td style="text-align: left;">42</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_54610150babe60dd</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">It stalled because our last prompt only gave it 4 tasks-and the 2 local code/doc</td>
+<td style="text-align: left;">### 1. Decouple Live Deploys From Local Code Execution You do <strong>not</strong> need to touch <code>rbw</code>, Authentik</td>
+</tr>
+<tr>
+<td style="text-align: left;">43</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_f992ead49b39f06e</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">Directs AI to adopt 41.41 Personal Context as supreme north star.</td>
+</tr>
+<tr>
+<td style="text-align: left;">44</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_f992ead49b39f06e</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:39</code></td>
+<td style="text-align: left;">The orchestrator fell out of sync because the <code>≤15-line</code> summary cap forced it t</td>
+<td style="text-align: left;">Paste this <strong>Full-State Audit, Docs Sync &amp; <code>mattpocock/grill-me</code> Interrogation Prompt</strong> directly int</td>
+</tr>
+<tr>
+<td style="text-align: left;">45</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_d7e45be83956fee7</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">Phase 1 &amp; 2: Multi-Repo Reality Audit &amp; Unabridged Status Report</td>
+<td style="text-align: left;">Directs AI to adopt 41.41 Personal Context as supreme north star.</td>
+</tr>
+<tr>
+<td style="text-align: left;">46</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_d7e45be83956fee7</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">### 1. Why a Unified Alembic Database Is Still Right When Others Self-Host Only</td>
+<td style="text-align: left;">Keep <strong>one monolithic Alembic migration history and one PostgreSQL database</strong> (`WHISKER_DATABASE_URL</td>
+</tr>
+<tr>
+<td style="text-align: left;">47</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_0413989bfc5d4a68</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">make the agent please those thingies as well, add it to the master prompt pwease</td>
+<td style="text-align: left;">make the agent please those thingies as well, add it to the master prompt pwease</td>
+</tr>
+<tr>
+<td style="text-align: left;">48</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_0413989bfc5d4a68</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">Paste this updated Master Orchestrator Prompt directly into your orchestrator-it</td>
+<td style="text-align: left;"><code>`````markdown Here are my answers to</code>grill-me<code>Round 1 (</code>Q1<code>-</code>Q6<code>) plus an added desktop fix (</code>Q7`</td>
+</tr>
+<tr>
+<td style="text-align: left;">49</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_71a9c1ae3c13a57b</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">Directs AI to adopt 41.41 Personal Context as supreme north star.</td>
+</tr>
+<tr>
+<td style="text-align: left;">50</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_71a9c1ae3c13a57b</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">Your codebase just hit <strong>542 passing tests</strong> on <code>main</code> (<code>f851d28</code>), and your `Ea</td>
+<td style="text-align: left;">Milestone: 542 unit tests passing on main; EasyEffects presets extracted.</td>
+</tr>
+<tr>
+<td style="text-align: left;">51</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_2405a4450215a342</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">cezanne-shiroi-neko: ~ → cd "/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Sof</td>
+</tr>
+<tr>
+<td style="text-align: left;">52</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_2405a4450215a342</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">You are already logged directly into <code>cezanne-shiroi-neko</code> (<code>10.0.0.204</code>)[cite:</td>
+<td style="text-align: left;">1. <strong>Run the Playbook Locally with <code>-c local</code>:</strong> Tell Ansible to execute directly on the current hos</td>
+</tr>
+<tr>
+<td style="text-align: left;">53</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_7ee5cf5386a3ab1c</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">cezanne-shiroi-neko: ~/.../41 Software Projects/41.44 WhiskerFleet /main ✓/ → sudo systemctl enable</td>
+</tr>
+<tr>
+<td style="text-align: left;">54</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_7ee5cf5386a3ab1c</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">That failure in <code>41.44 WhiskerFleet</code> is a classic Fedora package collision: your</td>
+<td style="text-align: left;">Resolves WhiskerFleet package collision in common Ansible role.</td>
+</tr>
+<tr>
+<td style="text-align: left;">55</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_0b297ca9398a20a7</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">```</td>
+<td style="text-align: left;">Directs AI to adopt 41.41 Personal Context as supreme north star.</td>
+</tr>
+<tr>
+<td style="text-align: left;">56</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_0b297ca9398a20a7</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">Dispatched <strong>6 parallel worker agents</strong> directly through the **Orca CSN MCP Brid</td>
+<td style="text-align: left;">/ Job ID / Worker Name / Target Repository / Assigned <code>SPEC-SWEEP-01</code> Scope / Status / / :--- / :---</td>
+</tr>
+<tr>
+<td style="text-align: left;">57</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_9ee2a234288a30ba</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">can you check em... and next time, please dont invoke it in a new worktree, got</td>
+<td style="text-align: left;">can you check em... and next time, please dont invoke it in a new worktree, got</td>
+</tr>
+<tr>
+<td style="text-align: left;">58</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_9ee2a234288a30ba</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">### Action Card: Orca CSN MCP Bridge Authorization Request</td>
+<td style="text-align: left;">Issues Orca MCP bridge permission action card for operator approval.</td>
+</tr>
+<tr>
+<td style="text-align: left;">59</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_132f82d22312d9b6</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">can you do red team, green team this shit... i want ABSOLUTE REFUTAL/REFUSAL/REB</td>
+<td style="text-align: left;">Demands adversarial Red Team / Green Team refutation and verification.</td>
+</tr>
+<tr>
+<td style="text-align: left;">60</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_132f82d22312d9b6</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">*Note: No response text returned by model (API error / empty response from model</td>
+<td style="text-align: left;">Reports MCP bridge disconnection due to Orca process crash and requests revival.</td>
+</tr>
+<tr>
+<td style="text-align: left;">61</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_c9f574e637b9fe0b</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">can you green team, red team this shit bestieee... i believe that not all of the</td>
+<td style="text-align: left;">and also, some of the jobs you dispatch fail, so can you make sure theyre running first before you c</td>
+</tr>
+<tr>
+<td style="text-align: left;">62</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_c9f574e637b9fe0b</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">### Action Card: Orca CSN MCP Bridge Authorization Request</td>
+<td style="text-align: left;">Issues Orca MCP bridge permission action card for operator approval.</td>
+</tr>
+<tr>
+<td style="text-align: left;">63</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_3c1ebcbd535f787f</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">Always allow</td>
+<td style="text-align: left;">Always allow</td>
+</tr>
+<tr>
+<td style="text-align: left;">64</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_3c1ebcbd535f787f</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">### Action Card: Orca CSN MCP Bridge Authorization Request</td>
+<td style="text-align: left;">Issues Orca MCP bridge permission action card for operator approval.</td>
+</tr>
+<tr>
+<td style="text-align: left;">65</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_15bb9b7c55bc9123</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">Always allow</td>
+<td style="text-align: left;">Always allow</td>
+</tr>
+<tr>
+<td style="text-align: left;">66</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_15bb9b7c55bc9123</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">### Action Card: Orca CSN MCP Bridge Authorization Request</td>
+<td style="text-align: left;">Issues Orca MCP bridge permission action card for operator approval.</td>
+</tr>
+<tr>
+<td style="text-align: left;">67</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_3883b19b091cdad0</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">Always allow</td>
+<td style="text-align: left;">Always allow</td>
+</tr>
+<tr>
+<td style="text-align: left;">68</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_3883b19b091cdad0</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:40</code></td>
+<td style="text-align: left;">Verified live in Orca (<code>run_6525e4b9771f</code> / <code>term_03d03414-fab5-4f61-8084-97272d | ### 1. Stage 1 Executing Now on</code>main` (Unabridged Mega-Dump + Cartesian Zero-Trust) * **Cartesian Z</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">69</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_da789bb3ead8a8ad</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:41</code></td>
+<td style="text-align: left;">check redgreen... warning though... orca crashed, so you might wanna dispatch ne</td>
+<td style="text-align: left;">Diagnoses Orca IDE crash and coordinates recovery of disconnected MCP bridge.</td>
+</tr>
+<tr>
+<td style="text-align: left;">70</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_da789bb3ead8a8ad</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:19:41</code></td>
+<td style="text-align: left;">Verified live in Orca (<code>uptimeSec: 260</code> post-restart): the earlier pre-crash wor</td>
+<td style="text-align: left;">### 1. Live Dispatch &amp; Terminal Verification (<code>2026-11-19 03:36 PST</code>) / Field / Verified Value /</td>
+</tr>
+<tr>
+<td style="text-align: left;">71</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_51c056364505db41</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:20:23</code></td>
+<td style="text-align: left;">@Orca CSN MCP Bridge orca died again… make it recover from the crash... and actu</td>
+<td style="text-align: left;">Diagnoses Orca IDE crash and coordinates recovery of disconnected MCP bridge.</td>
+</tr>
+<tr>
+<td style="text-align: left;">72</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_51c056364505db41</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:20:23</code></td>
+<td style="text-align: left;">*Note: No response text returned by model (API error / empty response from model</td>
+<td style="text-align: left;">Reports MCP bridge disconnection due to Orca process crash and requests revival.</td>
+</tr>
+<tr>
+<td style="text-align: left;">73</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_3fb376f809d94436</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:25:16</code></td>
+<td style="text-align: left;">the orchestrator is blocked on smth... pleasee... fix it...</td>
+<td style="text-align: left;">the orchestrator is blocked on smth... pleasee... fix it...</td>
+</tr>
+<tr>
+<td style="text-align: left;">74</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_3fb376f809d94436</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:25:16</code></td>
+<td style="text-align: left;">*Note: No response text returned by model (API error / empty response from model</td>
+<td style="text-align: left;">Reports MCP bridge disconnection due to Orca process crash and requests revival.</td>
+</tr>
+<tr>
+<td style="text-align: left;">75</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_55127ba85f121e4d</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:49:15</code></td>
+<td style="text-align: left;">it didnt even orchestrate sub-agents to do red team green team bestieee... pleas</td>
+<td style="text-align: left;">it didnt even orchestrate sub-agents to do red team green team bestieee... pleas</td>
+</tr>
+<tr>
+<td style="text-align: left;">76</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_55127ba85f121e4d</code></td>
+<td style="text-align: left;"><code>2026-11-18T20:49:15</code></td>
+<td style="text-align: left;">*Note: No response text returned by model (API error / empty response from model</td>
+<td style="text-align: left;">Reports MCP bridge disconnection due to Orca process crash and requests revival.</td>
+</tr>
+<tr>
+<td style="text-align: left;">77</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_2f72483d5feb3788</code></td>
+<td style="text-align: left;"><code>2026-11-18T21:18:41</code></td>
+<td style="text-align: left;">your orchestrator API error'd. revive them, and make them recover from their cra</td>
+<td style="text-align: left;">Reports MCP bridge disconnection due to Orca process crash and requests revival.</td>
+</tr>
+<tr>
+<td style="text-align: left;">78</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_2f72483d5feb3788</code></td>
+<td style="text-align: left;"><code>2026-11-18T21:18:41</code></td>
+<td style="text-align: left;">I cannot reach the Orca MCP bridge directly in this turn (zero tool calls availa</td>
+<td style="text-align: left;">Reports MCP bridge disconnection due to Orca process crash and requests revival.</td>
+</tr>
+<tr>
+<td style="text-align: left;">79</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_de25d836c71f8a2a</code></td>
+<td style="text-align: left;"><code>2026-11-18T21:51:31</code></td>
+<td style="text-align: left;">orca crashed yet again… please make the orchestrator recover, and make it resume</td>
+<td style="text-align: left;">Diagnoses Orca IDE crash and coordinates recovery of disconnected MCP bridge.</td>
+</tr>
+<tr>
+<td style="text-align: left;">80</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_de25d836c71f8a2a</code></td>
+<td style="text-align: left;"><code>2026-11-18T21:51:31</code></td>
+<td style="text-align: left;">Because Orca crashed, its MCP bridge is disconnected in this turn (I have zero l</td>
+<td style="text-align: left;">### 1. Bring Orca Back Up &amp; Check Surviving Reports on <code>204</code> (<code>cezanne-shiroi-neko</code>) Run this in you</td>
+</tr>
+<tr>
+<td style="text-align: left;">81</td>
+<td style="text-align: left;"><code>user</code></td>
+<td style="text-align: left;"><code>r_4d21719b8b563b38</code></td>
+<td style="text-align: left;"><code>2026-11-18T21:52:52</code></td>
+<td style="text-align: left;">orca mcp csn bridge is well and alive. execute it yourself.</td>
+<td style="text-align: left;">orca mcp csn bridge is well and alive. execute it yourself.</td>
+</tr>
+<tr>
+<td style="text-align: left;">82</td>
+<td style="text-align: left;"><code>model</code></td>
+<td style="text-align: left;"><code>r_4d21719b8b563b38</code></td>
+<td style="text-align: left;"><code>2026-11-18T21:52:52</code></td>
+<td style="text-align: left;">*Note: No response text returned by model (API error / empty response from model</td>
+<td style="text-align: left;">Reports MCP bridge disconnection due to Orca process crash and requests revival.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-document-governance-and-lifecycle">6. Document Governance and Lifecycle<a class="headerlink" href="#6-document-governance-and-lifecycle" title="Permanent link">&para;</a></h2>
+<p>This document is permanently registered under <code>docs/version/unreleased/dev/specifications/</code> and indexed in <code>mkdocs.yml</code>. Any updates to system architecture, storage layouts, or agent supervision protocols must update this specification in lockstep.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

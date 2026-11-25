@@ -48,8 +48,15 @@ from .models import (
     MemoryProposalReview,
     ProposalFileItem,
     ProposalFileReviewRequest,
+    CognitiveEnergyMode,
+    CognitiveModeUpdate,
+    SupervisorEvaluateRequest,
+    SupervisorFailureRequest,
+    SupervisorStatusResponse,
+    SupervisorTransitionRequest,
 )
 from .purge import PurgeError, PurgeShredder, purge_shredder_from_env
+from .supervisor import OficinaSupervisor
 
 
 def get_db(request: Request) -> Database:
@@ -58,6 +65,14 @@ def get_db(request: Request) -> Database:
 
 
 DbDep = Annotated[Database, Depends(get_db)]
+
+
+def get_supervisor(request: Request) -> OficinaSupervisor:
+    """Extract Oficina supervisor instance from application state."""
+    return request.app.state.supervisor  # type: ignore[no-any-return]
+
+
+SupervisorDep = Annotated[OficinaSupervisor, Depends(get_supervisor)]
 
 
 def require_api_key(
@@ -470,6 +485,67 @@ async def resolve_bubbled_query(
     return updated
 
 
+# --- Oficina Supervisor Endpoints ---
+
+
+@work_router.get("/supervisor/status", response_model=SupervisorStatusResponse)
+async def get_supervisor_status(supervisor: SupervisorDep) -> SupervisorStatusResponse:
+    return await supervisor.get_status()
+
+
+@work_router.post("/supervisor/mode", response_model=SupervisorStatusResponse)
+async def set_supervisor_mode(
+    payload: CognitiveModeUpdate,
+    supervisor: SupervisorDep,
+) -> SupervisorStatusResponse:
+    supervisor.set_cognitive_mode(payload.mode)
+    return await supervisor.get_status()
+
+
+@work_router.post("/supervisor/transition")
+async def supervisor_transition_card(
+    payload: SupervisorTransitionRequest,
+    supervisor: SupervisorDep,
+) -> dict[str, Any]:
+    ok, message, card = await supervisor.transition_card(
+        card_id=payload.card_id,
+        target_status=payload.target_status,
+        actor=payload.actor,
+    )
+    if not ok:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=message)
+    return {"success": True, "message": message, "card": card}
+
+
+@work_router.post("/supervisor/evaluate")
+async def supervisor_evaluate_query(
+    payload: SupervisorEvaluateRequest,
+    supervisor: SupervisorDep,
+) -> dict[str, Any]:
+    action, query = await supervisor.evaluate_and_bubble(
+        card_id=payload.card_id,
+        root_problem=payload.root_problem,
+        uncertainty=payload.uncertainty,
+        appeal_agent=payload.appeal_agent,
+        appeal_thought=payload.appeal_thought,
+        options=payload.options,
+    )
+    return {"action": action, "query": query}
+
+
+@work_router.post("/supervisor/failure")
+async def supervisor_record_failure(
+    payload: SupervisorFailureRequest,
+    supervisor: SupervisorDep,
+) -> dict[str, Any]:
+    tripped, message, query = await supervisor.record_failure(
+        card_id=payload.card_id,
+        error_message=payload.error_message,
+        agent_id=payload.agent_id,
+    )
+    return {"circuit_tripped": tripped, "message": message, "query": query}
+
+
 # --- Memory Proposal Endpoints ---
 
 
@@ -849,6 +925,7 @@ def create_app(
 
     resolved_path = db_path or os.environ.get("WHISKER_DB_PATH", "whisker.db")
     app_instance.state.db = Database(resolved_path)
+    app_instance.state.supervisor = OficinaSupervisor(app_instance.state.db)
     app_instance.state.api_key = (
         api_key if api_key is not None else os.environ.get("WHISKER_API_KEY", "").strip()
     )
