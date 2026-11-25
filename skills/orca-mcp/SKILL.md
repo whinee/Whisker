@@ -21,6 +21,8 @@ This skill teaches AI coordinators (such as Gemini Connected Apps, Claude Deskto
 - NEVER run blocking synchronous actions that exceed 45 to 60 seconds (specifically `action="dispatch"` or `waitMs > 45000` via synchronous `orca_action`), as this triggers upstream HTTP client timeouts (such as Gemini's strict 60-second deadline).
 - NEVER release a worker terminal on a transient empty polling window or timeout while the worker is actively computing.
 - NEVER treat a template or unverified `worker_done` as successful completion without checking modified files or test results on disk.
+- NEVER create or spawn new git worktrees (`worktree="new-top-level"`) unless the human operator explicitly requests it. Coordinators must default to dispatching workers into the primary repository worktree (`worktree="existing"` or direct target path).
+- When the operator requests consolidation, reconcile all worktrees into main gracefully: commit in-flight work on worktree branches, merge cleanly into `main`, remove extra worktrees (`git worktree remove --force`), and prune merged branches.
 
 ## 2. Core Orchestration Philosophy & Tier Separation
 
@@ -71,7 +73,8 @@ Instead, invoke `dispatch_agent_job`:
 {
   "spec": "Goal: Refactor auth middleware to validate Bearer tokens.\nDefinition of Done: Tests in tests/test_auth.py pass with exit code 0.\nNon-goals: Do not touch database migrations.",
   "agent": "claude",
-  "worktree": "new-top-level",
+  "worktree": "existing",  # Invariant: do not create new worktrees unless operator asks
+
   "name": "auth-refactor",
   "repo": "/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.45 orca-mcp"
 }
@@ -232,7 +235,8 @@ Tool: `orca-csn_dispatch_agent_job` (or `dispatch_agent_job`)
 {
   "spec": "Goal: Add structured logging to bridge/bridge.py using Python logging module.\nDefinition of Done: All logger calls output JSON format. Existing tests pass.\nNon-goals: Do not modify auth.py or mint_token.py.",
   "agent": "claude",
-  "worktree": "new-top-level",
+  "worktree": "existing",  # Invariant: do not create new worktrees unless operator asks
+
   "name": "logging-refactor",
   "repo": "/home/lyra/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.45 orca-mcp"
 }
