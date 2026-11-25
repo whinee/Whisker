@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
-from sqlalchemy.pool import NullPool
+from sqlalchemy.pool import AsyncAdaptedQueuePool, NullPool
 
 from whisker.db.engine import (
     build_async_engine,
@@ -16,6 +16,9 @@ from whisker.db.engine import (
 )
 
 POSTGRES_URL = "postgresql+psycopg://whisker:secret@127.0.0.1:1/whisker"
+POSTGRES_ASYNCPG_URL = "postgresql+asyncpg://whisker:secret@127.0.0.1:1/whisker"
+POSTGRES_PSYCOPG2_URL = "postgresql+psycopg2://whisker:secret@127.0.0.1:1/whisker"
+POSTGRES_PLAIN_URL = "postgresql://whisker:secret@127.0.0.1:1/whisker"
 
 
 def test_postgres_url_builds_async_engine_without_connecting() -> None:
@@ -28,11 +31,52 @@ def test_postgres_url_builds_async_engine_without_connecting() -> None:
         engine.sync_engine.dispose(close=False)
 
 
+def test_postgres_asyncpg_builds_asyncpg_engine_with_pooling() -> None:
+    engine = build_async_engine(POSTGRES_ASYNCPG_URL, pool_size=8, max_overflow=16)
+    try:
+        assert isinstance(engine, AsyncEngine)
+        assert engine.dialect.name == "postgresql"
+        assert engine.driver == "asyncpg"
+        assert isinstance(engine.pool, AsyncAdaptedQueuePool)
+        assert engine.pool.size() == 8
+        assert engine.pool._max_overflow == 16
+    finally:
+        engine.sync_engine.dispose(close=False)
+
+
+def test_postgres_plain_url_defaults_to_asyncpg_for_async_engine() -> None:
+    engine = build_async_engine(POSTGRES_PLAIN_URL)
+    try:
+        assert isinstance(engine, AsyncEngine)
+        assert engine.dialect.name == "postgresql"
+        assert engine.driver == "asyncpg"
+    finally:
+        engine.sync_engine.dispose(close=False)
+
+
 def test_postgres_url_builds_sync_engine_without_connecting() -> None:
     engine = build_sync_engine(POSTGRES_URL)
     try:
         assert engine.dialect.name == "postgresql"
         assert engine.driver == "psycopg"
+    finally:
+        engine.dispose(close=False)
+
+
+def test_postgres_plain_url_defaults_to_psycopg2_for_sync_engine() -> None:
+    engine = build_sync_engine(POSTGRES_PLAIN_URL)
+    try:
+        assert engine.dialect.name == "postgresql"
+        assert engine.driver == "psycopg2"
+    finally:
+        engine.dispose(close=False)
+
+
+def test_postgres_psycopg2_url_builds_sync_engine() -> None:
+    engine = build_sync_engine(POSTGRES_PSYCOPG2_URL)
+    try:
+        assert engine.dialect.name == "postgresql"
+        assert engine.driver == "psycopg2"
     finally:
         engine.dispose(close=False)
 

@@ -39,54 +39,6 @@ def _run(argv: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(argv, capture_output=True, text=True, check=False)
 
 
-def _start_container() -> tuple[str, str]:
-    """Start a throwaway Postgres container. Returns (container_id, url)."""
-    started = _run(
-        [
-            "docker", "run", "-d", "--rm",
-            "-e", f"POSTGRES_USER={PG_USER}",
-            "-e", f"POSTGRES_PASSWORD={PG_PASSWORD}",
-            "-e", f"POSTGRES_DB={PG_DB}",
-            "-p", "127.0.0.1::5432",
-            POSTGRES_IMAGE,
-        ]
-    )
-    if started.returncode != 0:
-        pytest.skip(f"could not start ephemeral Postgres container: {started.stderr.strip()}")
-    container_id = started.stdout.strip()
-    port_line = _run(["docker", "port", container_id, "5432/tcp"]).stdout.strip().splitlines()
-    port = port_line[0].rsplit(":", 1)[-1]
-
-    deadline = time.monotonic() + 90
-    while time.monotonic() < deadline:
-        # The image's init phase runs a temporary server on the unix socket only. TCP on
-        # 127.0.0.1 inside the container answers only once the final server is up.
-        ready = _run(
-            ["docker", "exec", container_id, "pg_isready", "-h", "127.0.0.1", "-U", PG_USER, "-d", PG_DB]
-        )
-        if ready.returncode == 0:
-            return container_id, f"postgresql+psycopg://{PG_USER}:{PG_PASSWORD}@127.0.0.1:{port}/{PG_DB}"
-        time.sleep(1)
-    _run(["docker", "rm", "-f", container_id])
-    pytest.skip("ephemeral Postgres container did not become ready within 90 seconds")
-    raise AssertionError("unreachable")
-
-
-@pytest.fixture(scope="module")
-def postgres_url() -> Iterator[str]:
-    configured = os.environ.get(ENV_URL, "").strip()
-    if configured:
-        yield normalize_url(configured)
-        return
-    if not _docker_available():
-        pytest.skip(f"neither {ENV_URL} nor a Docker daemon is available")
-    container_id, url = _start_container()
-    try:
-        yield url
-    finally:
-        _run(["docker", "rm", "-f", container_id])
-
-
 def test_postgres_schema_compiles_for_every_table_without_server() -> None:
     engine = build_async_engine("postgresql+psycopg://whisker:x@127.0.0.1:1/whisker")
     try:

@@ -59,9 +59,20 @@ def _database_url() -> str:
     url = config.get_main_option("sqlalchemy.url") or ""
     if not url or url.startswith("driver://"):
         raise RuntimeError(
-            "No database URL. Set DATABASE_URL to postgresql+psycopg://... "
-            "or sqlite+aiosqlite:///..."
+            "No database URL. Set DATABASE_URL to postgresql+psycopg2://... "
+            "(or postgresql+asyncpg://...) or sqlite+aiosqlite:///..."
         )
+    return url
+
+
+def _migration_url(url: str) -> str:
+    """Return synchronous migration URL, ensuring PostgreSQL migrations use psycopg2."""
+    if url.startswith("postgresql+asyncpg://"):
+        return "postgresql+psycopg2://" + url[len("postgresql+asyncpg://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg2://" + url[len("postgresql://") :]
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg2://" + url[len("postgres://") :]
     return url
 
 
@@ -72,7 +83,7 @@ def include_object(obj, name, type_, reflected, compare_to):  # type: ignore[no-
 
 def run_migrations_offline() -> None:
     """Emit SQL for the migration chain without connecting."""
-    url = _database_url()
+    url = _migration_url(_database_url())
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -110,11 +121,13 @@ def run_migrations_online() -> None:
         _do_run_migrations(existing)
         return
 
-    if _database_url().startswith("sqlite+aiosqlite"):
+    raw_url = _database_url()
+    if raw_url.startswith("sqlite+aiosqlite"):
         asyncio.run(_run_async_migrations())
         return
 
-    engine = create_engine(_database_url(), poolclass=pool.NullPool)
+    mig_url = _migration_url(raw_url)
+    engine = create_engine(mig_url, poolclass=pool.NullPool)
     with engine.connect() as connection:
         _do_run_migrations(connection)
     engine.dispose()

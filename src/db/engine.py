@@ -34,23 +34,24 @@ ASYNC_SQLITE_PREFIX = "sqlite+aiosqlite:///"
 
 
 def normalize_url(url: str) -> str:
-    """Return the canonical URL: ``postgresql+psycopg://...`` or ``sqlite:///<file>``.
+    """Return the canonical URL for engine construction.
 
     ``sqlite+aiosqlite:///`` is accepted and mapped to ``sqlite:///``. Standard
-    ``postgresql://``, ``postgres://``, and ``postgresql+asyncpg://`` prefixes are
-    normalized to ``postgresql+psycopg://``.
+    ``postgresql://`` and ``postgres://`` prefixes default to ``postgresql+asyncpg://``.
+    Explicit driver prefixes ``postgresql+asyncpg://``, ``postgresql+psycopg2://``,
+    and ``postgresql+psycopg://`` are preserved.
     """
     if url.startswith(ASYNC_SQLITE_PREFIX):
-        url = SQLITE_PREFIX + url[len(ASYNC_SQLITE_PREFIX) :]
-    elif url.startswith("postgresql+asyncpg://"):
-        url = POSTGRES_PREFIX + url[len("postgresql+asyncpg://") :]
-    elif url.startswith("postgresql://"):
-        url = POSTGRES_PREFIX + url[len("postgresql://") :]
-    elif url.startswith("postgres://"):
-        url = POSTGRES_PREFIX + url[len("postgres://") :]
-    if url.startswith((POSTGRES_PREFIX, SQLITE_PREFIX)):
+        return SQLITE_PREFIX + url[len(ASYNC_SQLITE_PREFIX) :]
+    if url.startswith("postgres://"):
+        return "postgresql+asyncpg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+asyncpg://" + url[len("postgresql://") :]
+    if url.startswith(("postgresql+asyncpg://", "postgresql+psycopg2://", "postgresql+psycopg://")):
         return url
-    raise ValueError(f"{URL_ENV} must start with '{POSTGRES_PREFIX}' or '{SQLITE_PREFIX}'")
+    if url.startswith(SQLITE_PREFIX):
+        return url
+    raise ValueError(f"{URL_ENV} must start with 'postgresql...', 'postgres...', or '{SQLITE_PREFIX}'")
 
 
 def resolve_url(path: str | Path | None = None) -> str:
@@ -73,24 +74,49 @@ def _configure_sqlite_connection(dbapi_connection: Any, _record: Any) -> None:
 
 
 def build_sync_engine(url: str) -> Engine:
-    """Sync engine (psycopg v3 or sqlite3). Builds without connecting."""
+    """Sync engine (psycopg2 or psycopg for PostgreSQL, sqlite3 for SQLite). Builds without connecting."""
     url = normalize_url(url)
     if not is_sqlite(url):
-        return create_engine(url, pool_pre_ping=True)
+        sync_url = url
+        if sync_url.startswith("postgresql+asyncpg://"):
+            sync_url = "postgresql+psycopg2://" + sync_url[len("postgresql+asyncpg://") :]
+        elif sync_url.startswith("postgresql://"):
+            sync_url = "postgresql+psycopg2://" + sync_url[len("postgresql://") :]
+        return create_engine(sync_url, pool_pre_ping=True)
     engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
     event.listen(engine, "connect", _configure_sqlite_connection)
     return engine
 
 
-def build_async_engine(url: str) -> AsyncEngine:
-    """Async engine (psycopg async or aiosqlite). Builds without connecting.
+def build_async_engine(
+    url: str,
+    *,
+    pool_size: int = 10,
+    max_overflow: int = 20,
+    pool_recycle: int = 3600,
+) -> AsyncEngine:
+    """Async engine (asyncpg for PostgreSQL or aiosqlite for SQLite). Builds without connecting.
 
-    SQLite files use ``NullPool``: each checkout opens its own connection, so a pooled
-    aiosqlite connection never crosses into a different event loop.
+    PostgreSQL connection pooling is configured via AsyncAdaptedQueuePool with pre-ping,
+    pool_size, and max_overflow. SQLite files use ``NullPool``: each checkout opens its
+    own connection, so a pooled aiosqlite connection never crosses into a different event loop.
     """
     url = normalize_url(url)
     if not is_sqlite(url):
-        return create_async_engine(url, pool_pre_ping=True)
+        if url.startswith("postgresql+psycopg://"):
+            return create_async_engine(url, pool_pre_ping=True)
+        async_url = url
+        if async_url.startswith("postgresql+psycopg2://"):
+            async_url = "postgresql+asyncpg://" + async_url[len("postgresql+psycopg2://") :]
+        elif not async_url.startswith("postgresql+asyncpg://"):
+            async_url = "postgresql+asyncpg://" + async_url.split("://", 1)[-1]
+        return create_async_engine(
+            async_url,
+            pool_pre_ping=True,
+            pool_size=pool_size,
+            max_overflow=max_overflow,
+            pool_recycle=pool_recycle,
+        )
     async_url = ASYNC_SQLITE_PREFIX + url[len(SQLITE_PREFIX) :]
     engine = create_async_engine(async_url, poolclass=NullPool, connect_args={"timeout": 30})
     event.listen(engine.sync_engine, "connect", _configure_sqlite_connection)
