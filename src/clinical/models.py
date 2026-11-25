@@ -37,7 +37,9 @@ def assert_anti_guilt(text: str) -> None:
     lower_text = text.lower()
     for term in PROHIBITED_GUILT_TERMS:
         if term in lower_text:
-            raise AntiGuiltViolationError(f"Prohibited guilt/streak term detected in clinical copy: '{term}'")
+            raise AntiGuiltViolationError(
+                f"Prohibited guilt/streak term detected in clinical copy: '{term}'"
+            )
 
 
 # Russell Circumplex Emotion Coordinate Mapping (-1.0 to +1.0)
@@ -118,14 +120,28 @@ def get_closest_emotions(
         v = float(valence)
         a = float(arousal)
     except (ValueError, TypeError):
-        return EmotionResult(status="error", valence=0.0, arousal=0.0, message="Non-numeric coordinates provided")
+        return EmotionResult(
+            status="error",
+            valence=0.0,
+            arousal=0.0,
+            message="Non-numeric coordinates provided",
+        )
 
-    if allow_legacy_scale and (v > 1.0 or v < -1.0 or a > 1.0 or a < -1.0) and (0.0 <= v <= 100.0 and 0.0 <= a <= 100.0):
+    if (
+        allow_legacy_scale
+        and (v > 1.0 or v < -1.0 or a > 1.0 or a < -1.0)
+        and (0.0 <= v <= 100.0 and 0.0 <= a <= 100.0)
+    ):
         v = (v - 50.0) / 50.0
         a = (a - 50.0) / 50.0
 
     if not (-1.0 <= v <= 1.0 and -1.0 <= a <= 1.0):
-        return EmotionResult(status="error", valence=0.0, arousal=0.0, message="Coordinates outside [-1.0, 1.0] boundary")
+        return EmotionResult(
+            status="error",
+            valence=0.0,
+            arousal=0.0,
+            message="Coordinates outside [-1.0, 1.0] boundary",
+        )
 
     distances: list[tuple[str, float]] = []
     for word, (ref_v, ref_a) in EMOTION_COORDINATES.items():
@@ -180,6 +196,12 @@ class Medication(BaseModel):
     notes: str = ""
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
+    @field_validator("name", "notes")
+    @classmethod
+    def validate_anti_guilt_med(cls, v: str) -> str:
+        assert_anti_guilt(v)
+        return v
+
 
 class MoodLog(BaseModel):
     """Single 2D mood tracking entry."""
@@ -199,7 +221,15 @@ class MoodLog(BaseModel):
     @classmethod
     def validate_bounds(cls, v: float) -> float:
         if not (-1.0 <= v <= 1.0):
-            raise ValueError("Valence and arousal coordinates must be between -1.0 and +1.0")
+            raise ValueError(
+                "Valence and arousal coordinates must be between -1.0 and +1.0"
+            )
+        return v
+
+    @field_validator("note")
+    @classmethod
+    def validate_anti_guilt_note(cls, v: str) -> str:
+        assert_anti_guilt(v)
         return v
 
 
@@ -215,6 +245,12 @@ class MedicationAdherenceLog(BaseModel):
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     custom_date: str | None = None
 
+    @field_validator("side_effects_note")
+    @classmethod
+    def validate_anti_guilt_side_effects(cls, v: str) -> str:
+        assert_anti_guilt(v)
+        return v
+
 
 class SideEffectLog(BaseModel):
     """Matrix side effects journal entry associating symptoms with medications."""
@@ -227,6 +263,12 @@ class SideEffectLog(BaseModel):
     severity: str | None = None
     custom_date: str | None = None
 
+    @field_validator("side_effects_text")
+    @classmethod
+    def validate_anti_guilt_side_effects_text(cls, v: str) -> str:
+        assert_anti_guilt(v)
+        return v
+
 
 class EnergySleepLog(BaseModel):
     """Energy and sleep persistence record satisfying Pebble Recall gap requirements."""
@@ -238,6 +280,12 @@ class EnergySleepLog(BaseModel):
     sleep_hours: float = Field(default=8.0, ge=0.0, le=24.0)
     notes: str = ""
     custom_date: str | None = None
+
+    @field_validator("notes")
+    @classmethod
+    def validate_anti_guilt_energy_notes(cls, v: str) -> str:
+        assert_anti_guilt(v)
+        return v
 
 
 class Appointment(BaseModel):
@@ -253,6 +301,12 @@ class Appointment(BaseModel):
     reminder_window_max_days: int = 5
     notes: str = ""
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    @field_validator("notes")
+    @classmethod
+    def validate_anti_guilt_appointment_notes(cls, v: str) -> str:
+        assert_anti_guilt(v)
+        return v
 
 
 class SourceCitation(BaseModel):

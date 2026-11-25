@@ -126,7 +126,9 @@ class ClinicalDatabase:
             ):
                 existing = {col["name"] for col in inspector.get_columns(tbl)}
                 if "user_id" not in existing:
-                    conn.exec_driver_sql(f"ALTER TABLE {tbl} ADD COLUMN user_id VARCHAR DEFAULT 'default'")
+                    conn.exec_driver_sql(
+                        f"ALTER TABLE {tbl} ADD COLUMN user_id VARCHAR DEFAULT 'default'"
+                    )
 
     def _session(self) -> Session:
         return Session(self.engine, expire_on_commit=False)
@@ -162,13 +164,17 @@ class ClinicalDatabase:
             user_id=getattr(r, "user_id", "default"),
             name=r.name,
             dosage=Dosage(amount=r.dosage_amount, unit=r.dosage_unit),
-            frequency=Frequency(every=r.freq_every, unit=r.freq_unit, times_per=r.freq_times_per),
+            frequency=Frequency(
+                every=r.freq_every, unit=r.freq_unit, times_per=r.freq_times_per
+            ),
             is_active=bool(r.is_active),
             notes=r.notes,
             created_at=_parse_iso(r.created_at),
         )
 
-    def get_medication(self, med_id: str, user_id: str | None = None) -> Medication | None:
+    def get_medication(
+        self, med_id: str, user_id: str | None = None
+    ) -> Medication | None:
         statement = select(MedicationRow).where(MedicationRow.medication_id == med_id)
         uid = _resolve_user_id(user_id)
         if uid != "*":
@@ -177,7 +183,9 @@ class ClinicalDatabase:
             row = session.exec(statement).first()
             return self._medication_from_row(row) if row else None
 
-    def list_medications(self, active_only: bool = True, user_id: str | None = None) -> list[Medication]:
+    def list_medications(
+        self, active_only: bool = True, user_id: str | None = None
+    ) -> list[Medication]:
         statement = select(MedicationRow)
         if active_only:
             statement = statement.where(MedicationRow.is_active == True)
@@ -245,7 +253,9 @@ class ClinicalDatabase:
     # -------------------------------------------------------------------------
     # Medication Adherence Logging CRUD
     # -------------------------------------------------------------------------
-    def log_adherence(self, log: MedicationAdherenceLog, user_id: str | None = None) -> str:
+    def log_adherence(
+        self, log: MedicationAdherenceLog, user_id: str | None = None
+    ) -> str:
         uid = _resolve_user_id(user_id or log.user_id)
         with self._session() as session:
             session.add(
@@ -271,10 +281,14 @@ class ClinicalDatabase:
         user_id: str | None = None,
     ) -> list[MedicationAdherenceLog]:
         statement = select(MedicationAdherenceRow)
-        for clause in _range_clauses(MedicationAdherenceRow.timestamp, start_date, end_date):
+        for clause in _range_clauses(
+            MedicationAdherenceRow.timestamp, start_date, end_date
+        ):
             statement = statement.where(clause)
         if medication_id:
-            statement = statement.where(MedicationAdherenceRow.medication_id == medication_id)
+            statement = statement.where(
+                MedicationAdherenceRow.medication_id == medication_id
+            )
         uid = _resolve_user_id(user_id)
         if uid != "*":
             statement = statement.where(MedicationAdherenceRow.user_id == uid)
@@ -435,8 +449,12 @@ class ClinicalDatabase:
             created_at=_parse_iso(r.created_at),
         )
 
-    def get_appointment(self, appt_id: str, user_id: str | None = None) -> Appointment | None:
-        statement = select(ClinicalAppointmentRow).where(ClinicalAppointmentRow.appointment_id == appt_id)
+    def get_appointment(
+        self, appt_id: str, user_id: str | None = None
+    ) -> Appointment | None:
+        statement = select(ClinicalAppointmentRow).where(
+            ClinicalAppointmentRow.appointment_id == appt_id
+        )
         uid = _resolve_user_id(user_id)
         if uid != "*":
             statement = statement.where(ClinicalAppointmentRow.user_id == uid)
@@ -444,24 +462,85 @@ class ClinicalDatabase:
             row = session.exec(statement).first()
             return self._appointment_from_row(row) if row else None
 
-    def list_appointments(self, user_id: str | None = None) -> list[Appointment]:
+    def list_appointments(
+        self,
+        user_id: str | None = None,
+        upcoming_only: bool = False,
+        as_of: datetime | None = None,
+    ) -> list[Appointment]:
         statement = select(ClinicalAppointmentRow)
         uid = _resolve_user_id(user_id)
         if uid != "*":
             statement = statement.where(ClinicalAppointmentRow.user_id == uid)
+        if upcoming_only:
+            cutoff = _format_iso(as_of or datetime.now(UTC))
+            statement = statement.where(ClinicalAppointmentRow.visit_date >= cutoff)
         statement = statement.order_by(ClinicalAppointmentRow.visit_date)
         with self._session() as session:
-            return [self._appointment_from_row(r) for r in session.exec(statement).all()]
+            return [
+                self._appointment_from_row(r) for r in session.exec(statement).all()
+            ]
+
+    def update_appointment(
+        self,
+        appt_id: str,
+        updates: dict[str, Any],
+        user_id: str | None = None,
+    ) -> Appointment | None:
+        statement = select(ClinicalAppointmentRow).where(
+            ClinicalAppointmentRow.appointment_id == appt_id
+        )
+        uid = _resolve_user_id(user_id)
+        if uid != "*":
+            statement = statement.where(ClinicalAppointmentRow.user_id == uid)
+        with self._session() as session:
+            row = session.exec(statement).first()
+            if not row:
+                return None
+            for field, val in updates.items():
+                if val is not None and hasattr(row, field):
+                    if field in ("visit_date", "created_at") and isinstance(
+                        val, datetime
+                    ):
+                        setattr(row, field, _format_iso(val))
+                    else:
+                        setattr(row, field, val)
+            session.add(row)
+            session.commit()
+            session.refresh(row)
+            return self._appointment_from_row(row)
+
+    def delete_appointment(self, appt_id: str, user_id: str | None = None) -> bool:
+        statement = select(ClinicalAppointmentRow).where(
+            ClinicalAppointmentRow.appointment_id == appt_id
+        )
+        uid = _resolve_user_id(user_id)
+        if uid != "*":
+            statement = statement.where(ClinicalAppointmentRow.user_id == uid)
+        with self._session() as session:
+            row = session.exec(statement).first()
+            if not row:
+                return False
+            session.delete(row)
+            session.commit()
+            return True
 
     # -------------------------------------------------------------------------
     # Review Cards Persistence and Edit Log (R1)
     # -------------------------------------------------------------------------
-    def save_review_card(self, card: WhiskerWorkReviewCard, user_id: str | None = None) -> str:
+    def save_review_card(
+        self, card: WhiskerWorkReviewCard, user_id: str | None = None
+    ) -> str:
         uid = _resolve_user_id(user_id or card.user_id)
+        card.user_id = uid
         with self._session() as session:
-            existing = session.exec(select(ReviewCardRow).where(ReviewCardRow.card_id == card.card_id)).first()
+            existing = session.exec(
+                select(ReviewCardRow).where(ReviewCardRow.card_id == card.card_id)
+            ).first()
             if existing is not None and getattr(existing, "user_id", "default") != uid:
-                raise PermissionError(f"Cross-tenant access denied: review card {card.card_id!r} owned by another user")
+                raise PermissionError(
+                    f"Cross-tenant access denied: review card {card.card_id!r} owned by another user"
+                )
             if existing is not None:
                 existing.title = card.title
                 existing.status = card.status
@@ -485,28 +564,50 @@ class ClinicalDatabase:
             session.commit()
         return card.card_id
 
-    def get_review_card(self, card_id: str, user_id: str | None = None) -> WhiskerWorkReviewCard | None:
+    def get_review_card(
+        self, card_id: str, user_id: str | None = None
+    ) -> WhiskerWorkReviewCard | None:
         statement = select(ReviewCardRow).where(ReviewCardRow.card_id == card_id)
         uid = _resolve_user_id(user_id)
         if uid != "*":
             statement = statement.where(ReviewCardRow.user_id == uid)
         with self._session() as session:
             row = session.exec(statement).first()
-            return WhiskerWorkReviewCard.model_validate_json(row.card_data_json) if row else None
+            return (
+                WhiskerWorkReviewCard.model_validate_json(row.card_data_json)
+                if row
+                else None
+            )
 
-    def get_review_card_for_appointment(self, appointment_id: str, user_id: str | None = None) -> WhiskerWorkReviewCard | None:
-        statement = select(ReviewCardRow).where(ReviewCardRow.appointment_id == appointment_id)
+    def get_review_card_for_appointment(
+        self, appointment_id: str, user_id: str | None = None
+    ) -> WhiskerWorkReviewCard | None:
+        statement = select(ReviewCardRow).where(
+            ReviewCardRow.appointment_id == appointment_id
+        )
         uid = _resolve_user_id(user_id)
         if uid != "*":
             statement = statement.where(ReviewCardRow.user_id == uid)
         statement = statement.order_by(ReviewCardRow.updated_at.desc()).limit(1)  # type: ignore[attr-defined]
         with self._session() as session:
             row = session.exec(statement).first()
-            return WhiskerWorkReviewCard.model_validate_json(row.card_data_json) if row else None
+            return (
+                WhiskerWorkReviewCard.model_validate_json(row.card_data_json)
+                if row
+                else None
+            )
 
-    def log_review_card_edit(self, entry: ReviewCardEditEntry, user_id: str | None = None) -> str:
+    def log_review_card_edit(
+        self, entry: ReviewCardEditEntry, user_id: str | None = None
+    ) -> str:
         """Append one edit to the edit log. Rows are never updated or deleted."""
         uid = _resolve_user_id(user_id or entry.user_id)
+        card = self.get_review_card(entry.card_id, user_id=uid)
+        if card is None:
+            raise PermissionError(
+                f"Cross-tenant access denied: review card {entry.card_id!r} not found for user {uid!r}"
+            )
+        entry.user_id = uid
         with self._session() as session:
             session.add(
                 ReviewCardEditLogRow(
@@ -523,8 +624,12 @@ class ClinicalDatabase:
             session.commit()
         return entry.edit_id
 
-    def list_review_card_edits(self, card_id: str, user_id: str | None = None) -> list[ReviewCardEditEntry]:
-        statement = select(ReviewCardEditLogRow).where(ReviewCardEditLogRow.card_id == card_id)
+    def list_review_card_edits(
+        self, card_id: str, user_id: str | None = None
+    ) -> list[ReviewCardEditEntry]:
+        statement = select(ReviewCardEditLogRow).where(
+            ReviewCardEditLogRow.card_id == card_id
+        )
         uid = _resolve_user_id(user_id)
         if uid != "*":
             statement = statement.where(ReviewCardEditLogRow.user_id == uid)
@@ -554,9 +659,19 @@ class ClinicalDatabase:
         end_date: datetime | None = None,
         user_id: str | None = None,
     ) -> MoodStatistics:
-        logs = self.list_mood_logs(start_date=start_date, end_date=end_date, user_id=user_id)
-        start_str = start_date.strftime("%Y-%m-%d") if start_date else (logs[0].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
-        end_str = end_date.strftime("%Y-%m-%d") if end_date else (logs[-1].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
+        logs = self.list_mood_logs(
+            start_date=start_date, end_date=end_date, user_id=user_id
+        )
+        start_str = (
+            start_date.strftime("%Y-%m-%d")
+            if start_date
+            else (logs[0].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
+        )
+        end_str = (
+            end_date.strftime("%Y-%m-%d")
+            if end_date
+            else (logs[-1].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
+        )
 
         citation = SourceCitation(
             section_name="Mood Valence and Arousal 2D Analysis",
@@ -620,7 +735,7 @@ class ClinicalDatabase:
             if stdev_v > 0 and len(set(timestamps)) > 1:
                 try:
                     corr_vt = statistics.correlation(timestamps, valences)
-                    r_squared = (corr_vt ** 2) if corr_vt is not None else 0.0
+                    r_squared = (corr_vt**2) if corr_vt is not None else 0.0
                 except statistics.StatisticsError:
                     corr_vt = None
 
@@ -630,8 +745,16 @@ class ClinicalDatabase:
                 except statistics.StatisticsError:
                     corr_at = None
 
-        valence_desc = "Pleasant" if mean_v > 0.1 else ("Unpleasant" if mean_v < -0.1 else "Neutral")
-        arousal_desc = "Activated" if mean_a > 0.1 else ("Deactivated/Calm" if mean_a < -0.1 else "Moderate")
+        valence_desc = (
+            "Pleasant"
+            if mean_v > 0.1
+            else ("Unpleasant" if mean_v < -0.1 else "Neutral")
+        )
+        arousal_desc = (
+            "Activated"
+            if mean_a > 0.1
+            else ("Deactivated/Calm" if mean_a < -0.1 else "Moderate")
+        )
         accessible_summary = (
             f"Observed {len(logs)} mood records. Mean Valence: {mean_v:.2f} ({valence_desc}), "
             f"Mean Arousal: {mean_a:.2f} ({arousal_desc}). Longitudinal valence trend: {regression_trend}."
@@ -651,7 +774,9 @@ class ClinicalDatabase:
             regression_intercept=regression_intercept,
             regression_trend=regression_trend,
             r_squared=round(r_squared, 4),
-            correlation_valence_arousal=round(corr_va, 3) if corr_va is not None else None,
+            correlation_valence_arousal=(
+                round(corr_va, 3) if corr_va is not None else None
+            ),
             correlation_valence_time=round(corr_vt, 3) if corr_vt is not None else None,
             correlation_arousal_time=round(corr_at, 3) if corr_at is not None else None,
             source_citation=citation,
@@ -664,9 +789,19 @@ class ClinicalDatabase:
         end_date: datetime | None = None,
         user_id: str | None = None,
     ) -> AdherenceStatistics:
-        logs = self.list_adherence_logs(start_date=start_date, end_date=end_date, user_id=user_id)
-        start_str = start_date.strftime("%Y-%m-%d") if start_date else (logs[0].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
-        end_str = end_date.strftime("%Y-%m-%d") if end_date else (logs[-1].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
+        logs = self.list_adherence_logs(
+            start_date=start_date, end_date=end_date, user_id=user_id
+        )
+        start_str = (
+            start_date.strftime("%Y-%m-%d")
+            if start_date
+            else (logs[0].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
+        )
+        end_str = (
+            end_date.strftime("%Y-%m-%d")
+            if end_date
+            else (logs[-1].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
+        )
 
         citation = SourceCitation(
             section_name="Medication Intake & Adherence Record",
@@ -688,7 +823,9 @@ class ClinicalDatabase:
 
         per_med: dict[str, dict[str, Any]] = {}
         for log in logs:
-            med_entry = per_med.setdefault(log.medication_name, {"total": 0, "taken": 0, "not_taken": 0})
+            med_entry = per_med.setdefault(
+                log.medication_name, {"total": 0, "taken": 0, "not_taken": 0}
+            )
             med_entry["total"] += 1
             if log.taken:
                 med_entry["taken"] += 1
@@ -711,9 +848,19 @@ class ClinicalDatabase:
         end_date: datetime | None = None,
         user_id: str | None = None,
     ) -> SideEffectSummary:
-        logs = self.list_side_effects(start_date=start_date, end_date=end_date, user_id=user_id)
-        start_str = start_date.strftime("%Y-%m-%d") if start_date else (logs[0].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
-        end_str = end_date.strftime("%Y-%m-%d") if end_date else (logs[-1].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
+        logs = self.list_side_effects(
+            start_date=start_date, end_date=end_date, user_id=user_id
+        )
+        start_str = (
+            start_date.strftime("%Y-%m-%d")
+            if start_date
+            else (logs[0].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
+        )
+        end_str = (
+            end_date.strftime("%Y-%m-%d")
+            if end_date
+            else (logs[-1].timestamp.strftime("%Y-%m-%d") if logs else "N/A")
+        )
 
         citation = SourceCitation(
             section_name="Side Effects and Somatic Journal",
