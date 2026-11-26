@@ -226,7 +226,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     now = datetime.now(UTC)
     titles = run_scan(
         repo_names=repo_names,
-        list_snapshots=lambda repo: restic_snapshot_times(repo_base, repo, password_file),
+        list_snapshots=lambda repo: restic_snapshot_times(
+            repo_base, repo, password_file
+        ),
         open_repo_names=open_repos,
         post_card=post_card,
         now=now,

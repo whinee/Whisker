@@ -131,7 +131,9 @@ def test_run_scan_posts_one_card_per_match_and_is_idempotent() -> None:
     titles = run(open_repos=["repo-open"])
     assert titles == ["Review client repo repo-old (6-month mark)"]
     assert [p["repo_name"] for p in posted] == ["repo-old"]
-    assert [p["title"] for p in posted] == ["Review client repo repo-old (6-month mark)"]
+    assert [p["title"] for p in posted] == [
+        "Review client repo repo-old (6-month mark)"
+    ]
 
     # A second run that sees the created card as open posts nothing new.
     assert run(open_repos=["repo-open", "repo-old"]) == []

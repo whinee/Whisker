@@ -24,12 +24,17 @@ E2E_API_KEY = "e2e-route-test-key-only"  # gitleaks:allow
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setenv("WHISKER_BACKUP_STATE_DIR", str(tmp_path / "backup-state"))
     app = create_app(tmp_path / "e2e.db", api_key=E2E_API_KEY, purge_shredder=None)
-    with TestClient(app, headers={"Authorization": f"Bearer {E2E_API_KEY}"}) as test_client:
+    with TestClient(
+        app, headers={"Authorization": f"Bearer {E2E_API_KEY}"}
+    ) as test_client:
         yield test_client
 
 
 def test_chat_route_group_session_and_message_flow(client: TestClient) -> None:
-    created = client.post("/api/v1/chat/sessions", json={"title": "Chat test", "model": "lyra-claude-premium"})
+    created = client.post(
+        "/api/v1/chat/sessions",
+        json={"title": "Chat test", "model": "lyra-claude-premium"},
+    )
     assert created.status_code == 201
     session_id = created.json()["session_id"]
 
@@ -65,18 +70,27 @@ def test_work_kanban_route_group_create_filter_and_patch(client: TestClient) -> 
     backlog = client.get("/api/v1/work/tasks", params={"status_filter": "backlog"})
     assert [c["card_id"] for c in backlog.json()] == [card_id]
 
-    patched = client.patch(f"/api/v1/work/tasks/{card_id}", json={"status": "in_progress"})
+    patched = client.patch(
+        f"/api/v1/work/tasks/{card_id}", json={"status": "in_progress"}
+    )
     assert patched.status_code == 200
     assert patched.json()["status"] == "in_progress"
 
     assert client.get(f"/api/v1/work/tasks/{card_id}").json()["status"] == "in_progress"
-    assert client.get("/api/v1/work/tasks", params={"status_filter": "backlog"}).json() == []
+    assert (
+        client.get("/api/v1/work/tasks", params={"status_filter": "backlog"}).json()
+        == []
+    )
 
-    invalid = client.patch(f"/api/v1/work/tasks/{card_id}", json={"status": "not_a_column"})
+    invalid = client.patch(
+        f"/api/v1/work/tasks/{card_id}", json={"status": "not_a_column"}
+    )
     assert invalid.status_code == 422
 
 
-def test_bubbled_escalation_route_group_escalate_appeal_resolve(client: TestClient) -> None:
+def test_bubbled_escalation_route_group_escalate_appeal_resolve(
+    client: TestClient,
+) -> None:
     escalated = client.post(
         "/api/v1/work/bubbled",
         json={"root_problem": "Which backup target wins?", "appeal_thoughts": []},
@@ -90,7 +104,11 @@ def test_bubbled_escalation_route_group_escalate_appeal_resolve(client: TestClie
 
     appealed = client.post(
         f"/api/v1/work/bubbled/{query_id}/appeal",
-        json={"thought": "Pick the local target", "agent": "Operator", "timestamp": "2026-11-18T00:00:00Z"},
+        json={
+            "thought": "Pick the local target",
+            "agent": "Operator",
+            "timestamp": "2026-11-18T00:00:00Z",
+        },
     )
     assert appealed.status_code == 200
     assert appealed.json()["appeal_thoughts"][-1]["thought"] == "Pick the local target"
@@ -101,7 +119,10 @@ def test_bubbled_escalation_route_group_escalate_appeal_resolve(client: TestClie
     )
     assert resolved.status_code == 200
     assert resolved.json()["status"] == "resolved"
-    assert client.get("/api/v1/work/bubbled", params={"status_filter": "pending"}).json() == []
+    assert (
+        client.get("/api/v1/work/bubbled", params={"status_filter": "pending"}).json()
+        == []
+    )
 
     bad_status = client.post(
         f"/api/v1/work/bubbled/{query_id}/resolve",
@@ -122,17 +143,23 @@ def test_memory_proposal_route_group_submit_and_review(client: TestClient) -> No
     quarantined = client.get("/api/v1/work/proposals")
     assert [p["proposal_id"] for p in quarantined.json()] == [proposal_id]
 
-    reviewed = client.post(f"/api/v1/work/proposals/{proposal_id}/review", json={"action": "approve"})
+    reviewed = client.post(
+        f"/api/v1/work/proposals/{proposal_id}/review", json={"action": "approve"}
+    )
     assert reviewed.status_code == 200
     assert reviewed.json()["status"] == "approved"
     assert reviewed.json()["reviewed_at"] is not None
     assert client.get("/api/v1/work/proposals").json() == []
 
-    invalid = client.post(f"/api/v1/work/proposals/{proposal_id}/review", json={"action": "maybe"})
+    invalid = client.post(
+        f"/api/v1/work/proposals/{proposal_id}/review", json={"action": "maybe"}
+    )
     assert invalid.status_code == 400
 
 
-def test_client_review_route_group_open_action_and_purge_gate(client: TestClient) -> None:
+def test_client_review_route_group_open_action_and_purge_gate(
+    client: TestClient,
+) -> None:
     opened = client.post(
         "/api/v1/work/client-reviews",
         json={
@@ -147,12 +174,18 @@ def test_client_review_route_group_open_action_and_purge_gate(client: TestClient
     review_id = opened.json()["review_id"]
     assert opened.json()["status"] == "open"
 
-    open_cards = client.get("/api/v1/work/client-reviews", params={"status_filter": "open"})
+    open_cards = client.get(
+        "/api/v1/work/client-reviews", params={"status_filter": "open"}
+    )
     assert [c["review_id"] for c in open_cards.json()] == [review_id]
 
     extended = client.post(
         f"/api/v1/work/client-reviews/{review_id}/action",
-        json={"action": "extend", "operator": "Lyra", "notes": "Operator action: extend"},
+        json={
+            "action": "extend",
+            "operator": "Lyra",
+            "notes": "Operator action: extend",
+        },
     )
     assert extended.status_code == 200
     assert extended.json()["last_action"] == "extend"
@@ -181,11 +214,18 @@ def test_client_review_route_group_open_action_and_purge_gate(client: TestClient
         json={"action": "purge", "operator": "Lyra", "confirmed": True},
     )
     assert disabled.status_code == 503
-    assert client.get(f"/api/v1/work/client-reviews/{purge_card}").json()["status"] == "open"
+    assert (
+        client.get(f"/api/v1/work/client-reviews/{purge_card}").json()["status"]
+        == "open"
+    )
 
 
 def test_backup_throttle_route_group_get_and_put(client: TestClient) -> None:
-    assert client.get("/api/v1/backup/throttle").json()["mode"] in {"on", "off", "pause"}
+    assert client.get("/api/v1/backup/throttle").json()["mode"] in {
+        "on",
+        "off",
+        "pause",
+    }
 
     for mode in ("pause", "off", "on"):
         put = client.put("/api/v1/backup/throttle", json={"mode": mode})
@@ -193,4 +233,6 @@ def test_backup_throttle_route_group_get_and_put(client: TestClient) -> None:
         assert put.json() == {"mode": mode}
         assert client.get("/api/v1/backup/throttle").json() == {"mode": mode}
 
-    assert client.put("/api/v1/backup/throttle", json={"mode": "nope"}).status_code == 422
+    assert (
+        client.put("/api/v1/backup/throttle", json={"mode": "nope"}).status_code == 422
+    )

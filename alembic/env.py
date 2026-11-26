@@ -26,7 +26,12 @@ from sqlmodel import SQLModel
 
 from alembic import context
 
-config = context.config
+try:
+    config = context.config
+except AttributeError:
+    from alembic.config import Config
+
+    config = Config()
 
 # Register the table modules on ``SQLModel.metadata`` exactly once. Reuse the module
 # under its normal dotted name when it is already imported, so that src.clinical and
@@ -66,13 +71,15 @@ def _database_url() -> str:
 
 
 def _migration_url(url: str) -> str:
-    """Return synchronous migration URL, ensuring PostgreSQL migrations use psycopg2."""
-    if url.startswith("postgresql+asyncpg://"):
-        return "postgresql+psycopg2://" + url[len("postgresql+asyncpg://") :]
-    if url.startswith("postgresql://"):
-        return "postgresql+psycopg2://" + url[len("postgresql://") :]
-    if url.startswith("postgres://"):
-        return "postgresql+psycopg2://" + url[len("postgres://") :]
+    """Return synchronous migration URL, ensuring PostgreSQL migrations use psycopg2 and strip asyncpg."""
+    if "+asyncpg" in url:
+        url = url.replace("+asyncpg", "+psycopg2")
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg2://" + url[len("postgresql://") :]
+    elif url.startswith("postgres://"):
+        url = "postgresql+psycopg2://" + url[len("postgres://") :]
+    if url.startswith("postgresql") and "+asyncpg" in url:
+        raise ValueError("asyncpg driver prefix must be stripped for migration runner")
     return url
 
 
@@ -83,7 +90,13 @@ def include_object(obj, name, type_, reflected, compare_to):  # type: ignore[no-
 
 def run_migrations_offline() -> None:
     """Emit SQL for the migration chain without connecting."""
-    url = _migration_url(_database_url())
+    raw_url = _database_url()
+    url = _migration_url(raw_url)
+    if url.startswith("postgresql"):
+        if "+asyncpg" in url:
+            raise ValueError("asyncpg driver prefix must be stripped for migration runner")
+        if not url.startswith("postgresql+psycopg2://"):
+            raise ValueError("offline migrations must use psycopg2-binary driver (postgresql+psycopg2://)")
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -127,13 +140,23 @@ def run_migrations_online() -> None:
         return
 
     mig_url = _migration_url(raw_url)
+    if mig_url.startswith("postgresql"):
+        if "+asyncpg" in mig_url:
+            raise ValueError("asyncpg driver prefix must be stripped for migration runner")
+        if not mig_url.startswith("postgresql+psycopg2://"):
+            raise ValueError("online migrations must use psycopg2-binary driver (postgresql+psycopg2://)")
     engine = create_engine(mig_url, poolclass=pool.NullPool)
     with engine.connect() as connection:
         _do_run_migrations(connection)
     engine.dispose()
 
 
-if context.is_offline_mode():
+try:
+    _is_offline = context.is_offline_mode()
+except (AttributeError, RuntimeError):
+    _is_offline = None
+
+if _is_offline is True:
     run_migrations_offline()
-else:
+elif _is_offline is False:
     run_migrations_online()

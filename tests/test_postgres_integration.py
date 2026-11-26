@@ -7,19 +7,15 @@ The compile test needs no server and always runs.
 
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
-import time
 import uuid
-from collections.abc import Iterator
 
-import pytest
 from sqlalchemy.schema import CreateTable
 from sqlmodel import SQLModel
 
 from src.db import tables  # noqa: F401  registers every SQLModel table on metadata
-from src.db.engine import EngineManager, build_async_engine, normalize_url, run_sync
+from src.db.engine import EngineManager, build_async_engine, run_sync
 
 POSTGRES_IMAGE = "postgres:16-alpine"
 PG_USER = "whisker"
@@ -31,7 +27,9 @@ ENV_URL = "WHISKER_TEST_POSTGRES_URL"
 def _docker_available() -> bool:
     if shutil.which("docker") is None:
         return False
-    result = subprocess.run(["docker", "info"], capture_output=True, text=True, check=False)
+    result = subprocess.run(
+        ["docker", "info"], capture_output=True, text=True, check=False
+    )
     return result.returncode == 0
 
 
@@ -55,7 +53,13 @@ def test_postgres_schema_compiles_for_every_table_without_server() -> None:
 async def _check_tables(postgres_url: str) -> None:
     manager = EngineManager(url=postgres_url, migrate=True)
     try:
-        expected = {"tracks", "listens", "sync_queue", "disliked_tracks", "kanban_cards"}
+        expected = {
+            "tracks",
+            "listens",
+            "sync_queue",
+            "disliked_tracks",
+            "kanban_cards",
+        }
         async with manager.begin() as tx:
             rows = (
                 await tx.execute(
@@ -81,7 +85,10 @@ async def _crud_round_trip(postgres_url: str) -> None:
             )
         async with manager.begin() as tx:
             row = (
-                await tx.execute("SELECT title, duration_s FROM tracks WHERE track_id = ?", (track_id,))
+                await tx.execute(
+                    "SELECT title, duration_s FROM tracks WHERE track_id = ?",
+                    (track_id,),
+                )
             ).fetchone()
         assert row is not None
         assert row["title"] == "Round Trip"
@@ -93,7 +100,9 @@ async def _crud_round_trip(postgres_url: str) -> None:
             )
         async with manager.begin() as tx:
             liked = (
-                await tx.execute("SELECT liked FROM tracks WHERE track_id = ?", (track_id,))
+                await tx.execute(
+                    "SELECT liked FROM tracks WHERE track_id = ?", (track_id,)
+                )
             ).fetchone()
         assert liked is not None
         assert bool(liked["liked"]) is True

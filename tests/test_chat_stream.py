@@ -16,7 +16,9 @@ STREAM_API_KEY = "chat-stream-test-key-only"  # gitleaks:allow
 
 
 class FakeProvider:
-    def __init__(self, name: str, chunks: Iterable[str] = (), error: ProviderError | None = None) -> None:
+    def __init__(
+        self, name: str, chunks: Iterable[str] = (), error: ProviderError | None = None
+    ) -> None:
         self.name = name
         self._chunks = list(chunks)
         self._error = error
@@ -32,36 +34,56 @@ class FakeProvider:
 
 
 def parse_events(body: str) -> list[dict[str, object]]:
-    return [json.loads(line[len("data: ") :]) for line in body.split("\n\n") if line.startswith("data: ")]
+    return [
+        json.loads(line[len("data: ") :])
+        for line in body.split("\n\n")
+        if line.startswith("data: ")
+    ]
 
 
 @pytest.fixture
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setenv("WHISKER_BACKUP_STATE_DIR", str(tmp_path / "backup-state"))
-    app = create_app(tmp_path / "stream.db", api_key=STREAM_API_KEY, purge_shredder=None)
-    with TestClient(app, headers={"Authorization": f"Bearer {STREAM_API_KEY}"}) as test_client:
+    app = create_app(
+        tmp_path / "stream.db", api_key=STREAM_API_KEY, purge_shredder=None
+    )
+    with TestClient(
+        app, headers={"Authorization": f"Bearer {STREAM_API_KEY}"}
+    ) as test_client:
         yield test_client
 
 
 def make_session(client: TestClient) -> str:
-    response = client.post("/api/v1/chat/sessions", json={"title": "Stream", "model": "lyra-claude-premium"})
+    response = client.post(
+        "/api/v1/chat/sessions",
+        json={"title": "Stream", "model": "lyra-claude-premium"},
+    )
     assert response.status_code == 201
     return str(response.json()["session_id"])
 
 
 def test_stream_unknown_session_returns_404(client: TestClient) -> None:
-    response = client.post("/api/v1/chat/stream", json={"session_id": "missing", "content": "hi"})
+    response = client.post(
+        "/api/v1/chat/stream", json={"session_id": "missing", "content": "hi"}
+    )
     assert response.status_code == 404
 
 
-def test_stream_without_providers_emits_error_and_keeps_user_turn(client: TestClient) -> None:
+def test_stream_without_providers_emits_error_and_keeps_user_turn(
+    client: TestClient,
+) -> None:
     session_id = make_session(client)
-    response = client.post("/api/v1/chat/stream", json={"session_id": session_id, "content": "hello there"})
+    response = client.post(
+        "/api/v1/chat/stream", json={"session_id": session_id, "content": "hello there"}
+    )
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     events = parse_events(response.text)
     assert events[0]["type"] == "user"
-    assert events[-1] == {"type": "error", "detail": "No chat model provider configured"}
+    assert events[-1] == {
+        "type": "error",
+        "detail": "No chat model provider configured",
+    }
 
     messages = client.get(f"/api/v1/chat/sessions/{session_id}/messages").json()
     assert [m["role"] for m in messages] == ["user"]
@@ -73,25 +95,39 @@ def test_stream_persists_assistant_reply_after_tokens(client: TestClient) -> Non
     provider = FakeProvider("lyra-claude-premium", chunks=["Hel", "lo"])
     client.app.state.chat_providers = [provider]  # type: ignore[attr-defined]
 
-    response = client.post("/api/v1/chat/stream", json={"session_id": session_id, "content": "hi"})
+    response = client.post(
+        "/api/v1/chat/stream", json={"session_id": session_id, "content": "hi"}
+    )
     events = parse_events(response.text)
     assert [e["type"] for e in events] == ["user", "start", "token", "token", "done"]
     assert events[-1] == {"type": "done", "model": "lyra-claude-premium"}
 
     messages = client.get(f"/api/v1/chat/sessions/{session_id}/messages").json()
-    assert [(m["role"], m["content"]) for m in messages] == [("user", "hi"), ("assistant", "Hello")]
+    assert [(m["role"], m["content"]) for m in messages] == [
+        ("user", "hi"),
+        ("assistant", "Hello"),
+    ]
     assert provider.seen[0] == [{"role": "user", "content": "hi"}]
 
 
 def test_failover_from_claude_to_gemini_on_429(client: TestClient) -> None:
     session_id = make_session(client)
-    primary = FakeProvider("lyra-claude-premium", error=ProviderError("rate limited", status=429))
+    primary = FakeProvider(
+        "lyra-claude-premium", error=ProviderError("rate limited", status=429)
+    )
     fallback = FakeProvider("lyra-gemini-premium", chunks=["ok"])
     client.app.state.chat_providers = [primary, fallback]  # type: ignore[attr-defined]
 
-    response = client.post("/api/v1/chat/stream", json={"session_id": session_id, "content": "hi"})
+    response = client.post(
+        "/api/v1/chat/stream", json={"session_id": session_id, "content": "hi"}
+    )
     events = parse_events(response.text)
-    assert {"type": "failover", "from": "lyra-claude-premium", "to": "lyra-gemini-premium", "reason": "429"} in events
+    assert {
+        "type": "failover",
+        "from": "lyra-claude-premium",
+        "to": "lyra-gemini-premium",
+        "reason": "429",
+    } in events
     assert events[-1] == {"type": "done", "model": "lyra-gemini-premium"}
 
 
@@ -99,17 +135,28 @@ def test_failover_engine_rules() -> None:
     gemini = FakeProvider("lyra-gemini-premium", chunks=["x"])
 
     # Quota exhaustion and 5xx fail over before the first token.
-    for error in (ProviderError("quota", quota=True), ProviderError("boom", status=503)):
-        events = list(stream_with_failover([FakeProvider("a", error=error), gemini], []))
+    for error in (
+        ProviderError("quota", quota=True),
+        ProviderError("boom", status=503),
+    ):
+        events = list(
+            stream_with_failover([FakeProvider("a", error=error), gemini], [])
+        )
         assert any(e["type"] == "failover" for e in events)
 
     # A 400 is not retryable and is reported without failover.
-    events = list(stream_with_failover([FakeProvider("a", error=ProviderError("bad", status=400)), gemini], []))
+    events = list(
+        stream_with_failover(
+            [FakeProvider("a", error=ProviderError("bad", status=400)), gemini], []
+        )
+    )
     assert events[-1]["type"] == "error"
     assert not any(e["type"] == "failover" for e in events)
 
     # A failure after tokens started is not retried, so the client never sees two model replies mixed.
-    partial = FakeProvider("a", chunks=["part"], error=ProviderError("drop", status=500))
+    partial = FakeProvider(
+        "a", chunks=["part"], error=ProviderError("drop", status=500)
+    )
     events = list(stream_with_failover([partial, gemini], []))
     assert events[-1]["type"] == "error"
     assert not any(e["type"] == "failover" for e in events)

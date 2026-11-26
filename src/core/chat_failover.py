@@ -15,7 +15,9 @@ from typing import Any, Protocol
 class ProviderError(Exception):
     """A provider call failed. ``status`` is the HTTP status when known."""
 
-    def __init__(self, message: str, status: int | None = None, quota: bool = False) -> None:
+    def __init__(
+        self, message: str, status: int | None = None, quota: bool = False
+    ) -> None:
         super().__init__(message)
         self.status = status
         self.quota = quota

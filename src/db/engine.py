@@ -47,16 +47,23 @@ def normalize_url(url: str) -> str:
         return "postgresql+asyncpg://" + url[len("postgres://") :]
     if url.startswith("postgresql://"):
         return "postgresql+asyncpg://" + url[len("postgresql://") :]
-    if url.startswith(("postgresql+asyncpg://", "postgresql+psycopg2://", "postgresql+psycopg://")):
+    if url.startswith(
+        ("postgresql+asyncpg://", "postgresql+psycopg2://", "postgresql+psycopg://")
+    ):
         return url
     if url.startswith(SQLITE_PREFIX):
         return url
-    raise ValueError(f"{URL_ENV} must start with 'postgresql...', 'postgres...', or '{SQLITE_PREFIX}'")
+    raise ValueError(
+        f"{URL_ENV} must start with 'postgresql...', 'postgres...', or '{SQLITE_PREFIX}'"
+    )
 
 
 def resolve_url(path: str | Path | None = None) -> str:
-    """Return ``WHISKER_DATABASE_URL`` when it is set, else a SQLite file for ``path``."""
-    configured = os.environ.get(URL_ENV, "").strip()
+    """Return ``WHISKER_DATABASE_URL`` or ``DATABASE_URL`` when set, else a SQLite file for ``path``."""
+    configured = (
+        os.environ.get(URL_ENV, "").strip()
+        or os.environ.get("DATABASE_URL", "").strip()
+    )
     if configured:
         return normalize_url(configured)
     return SQLITE_PREFIX + (str(path) if path else DEFAULT_SQLITE_PATH)
@@ -68,6 +75,7 @@ def is_sqlite(url: str) -> bool:
 
 def _configure_sqlite_connection(dbapi_connection: Any, _record: Any) -> None:
     cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA journal_mode = WAL")
     cursor.execute("PRAGMA foreign_keys = ON")
     cursor.execute("PRAGMA busy_timeout = 5000")
     cursor.close()
@@ -79,11 +87,15 @@ def build_sync_engine(url: str) -> Engine:
     if not is_sqlite(url):
         sync_url = url
         if sync_url.startswith("postgresql+asyncpg://"):
-            sync_url = "postgresql+psycopg2://" + sync_url[len("postgresql+asyncpg://") :]
+            sync_url = (
+                "postgresql+psycopg2://" + sync_url[len("postgresql+asyncpg://") :]
+            )
         elif sync_url.startswith("postgresql://"):
             sync_url = "postgresql+psycopg2://" + sync_url[len("postgresql://") :]
         return create_engine(sync_url, pool_pre_ping=True)
-    engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+    engine = create_engine(
+        url, connect_args={"check_same_thread": False, "timeout": 30}
+    )
     event.listen(engine, "connect", _configure_sqlite_connection)
     return engine
 
@@ -94,6 +106,7 @@ def build_async_engine(
     pool_size: int = 10,
     max_overflow: int = 20,
     pool_recycle: int = 3600,
+    pool_pre_ping: bool = True,
 ) -> AsyncEngine:
     """Async engine (asyncpg for PostgreSQL or aiosqlite for SQLite). Builds without connecting.
 
@@ -104,21 +117,25 @@ def build_async_engine(
     url = normalize_url(url)
     if not is_sqlite(url):
         if url.startswith("postgresql+psycopg://"):
-            return create_async_engine(url, pool_pre_ping=True)
+            return create_async_engine(url, pool_pre_ping=pool_pre_ping)
         async_url = url
         if async_url.startswith("postgresql+psycopg2://"):
-            async_url = "postgresql+asyncpg://" + async_url[len("postgresql+psycopg2://") :]
+            async_url = (
+                "postgresql+asyncpg://" + async_url[len("postgresql+psycopg2://") :]
+            )
         elif not async_url.startswith("postgresql+asyncpg://"):
             async_url = "postgresql+asyncpg://" + async_url.split("://", 1)[-1]
         return create_async_engine(
             async_url,
-            pool_pre_ping=True,
+            pool_pre_ping=pool_pre_ping,
             pool_size=pool_size,
             max_overflow=max_overflow,
             pool_recycle=pool_recycle,
         )
     async_url = ASYNC_SQLITE_PREFIX + url[len(SQLITE_PREFIX) :]
-    engine = create_async_engine(async_url, poolclass=NullPool, connect_args={"timeout": 30})
+    engine = create_async_engine(
+        async_url, poolclass=NullPool, connect_args={"timeout": 30}
+    )
     event.listen(engine.sync_engine, "connect", _configure_sqlite_connection)
     return engine
 
@@ -144,7 +161,9 @@ def ensure_schema(url: str) -> None:
         _MIGRATED.add(url)
 
 
-def _named(sql: str, params: Sequence[Any] | Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
+def _named(
+    sql: str, params: Sequence[Any] | Mapping[str, Any]
+) -> tuple[str, dict[str, Any]]:
     """Turn ``?`` placeholders into named binds so ``text()`` runs them on every driver.
 
     Leaves string literals, comments, and postgres operators (??, ?|, ?&) untouched.
@@ -270,7 +289,9 @@ class Tx:
     def __init__(self, connection: Connection) -> None:
         self._connection = connection
 
-    def execute(self, sql: str, params: Sequence[Any] | Mapping[str, Any] = ()) -> Cursor:
+    def execute(
+        self, sql: str, params: Sequence[Any] | Mapping[str, Any] = ()
+    ) -> Cursor:
         statement, binds = _named(sql, params)
         return Cursor(self._connection.execute(text(statement), binds))
 
@@ -285,7 +306,9 @@ class AsyncTx:
     def __init__(self, connection: AsyncConnection) -> None:
         self._connection = connection
 
-    async def execute(self, sql: str, params: Sequence[Any] | Mapping[str, Any] = ()) -> Cursor:
+    async def execute(
+        self, sql: str, params: Sequence[Any] | Mapping[str, Any] = ()
+    ) -> Cursor:
         statement, binds = _named(sql, params)
         return Cursor(await self._connection.execute(text(statement), binds))
 
@@ -346,8 +369,6 @@ async def async_transaction(engine: AsyncEngine) -> AsyncIterator[AsyncTx]:
         yield AsyncTx(connection)
 
 
-
-
 def run_sync[T](coro: Coroutine[Any, Any, T]) -> T:
     """Run an async coroutine synchronously, safe even when an event loop is already running."""
     try:
@@ -375,7 +396,10 @@ def is_caller_awaiting() -> bool:
         for index, instr in enumerate(instructions):
             if instr.offset == frame.f_lasti:
                 if index + 1 < len(instructions):
-                    return instructions[index + 1].opname in ("GET_AWAITABLE", "BEFORE_ASYNC_WITH")
+                    return instructions[index + 1].opname in (
+                        "GET_AWAITABLE",
+                        "BEFORE_ASYNC_WITH",
+                    )
                 break
     except (AttributeError, IndexError, TypeError, ValueError):
         return False

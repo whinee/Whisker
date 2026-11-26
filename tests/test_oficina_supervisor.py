@@ -405,6 +405,11 @@ def test_supervisor_api_endpoints(client: TestClient) -> None:
         json={"card_id": card_id, "error_message": "Network reset by peer"},
     )
     assert fail_res.status_code == 200
+    fail_data = fail_res.json()
+    assert "circuit_tripped" in fail_data
+    assert "message" in fail_data
+    assert fail_data["circuit_tripped"] is False
+    assert "Failure recorded" in fail_data["message"]
 
     # 6. Supervisor Tasks API
     sup_task_res = client.post(

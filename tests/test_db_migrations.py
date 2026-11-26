@@ -10,9 +10,10 @@ Verifies:
 from __future__ import annotations
 
 import asyncio
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
-import sys
+from typing import Self
 
 import pytest
 from alembic.config import Config
@@ -21,9 +22,11 @@ from sqlalchemy.pool import AsyncAdaptedQueuePool, NullPool
 
 from alembic import command
 from src.core.database import Database
-from src.core.models import ChatMessage, ChatSession, KanbanCard
+from src.core.models import ChatSession, KanbanCard
 from src.db import ALEMBIC_DIR, sqlite_url, upgrade_head
-from src.db.engine import build_async_engine, build_sync_engine, normalize_url, resolve_url
+from src.db.engine import (
+    build_async_engine,
+)
 
 
 def _config(url: str) -> Config:
@@ -84,9 +87,9 @@ def test_postgres_upgrade_downgrade_upgrade_round_trip(postgres_url: str) -> Non
     # Ensure URL is migrated using psycopg2
     sync_url = postgres_url
     if sync_url.startswith("postgresql+asyncpg://"):
-        sync_url = "postgresql+psycopg2://" + sync_url[len("postgresql+asyncpg://"):]
+        sync_url = "postgresql+psycopg2://" + sync_url[len("postgresql+asyncpg://") :]
     elif sync_url.startswith("postgresql://"):
-        sync_url = "postgresql+psycopg2://" + sync_url[len("postgresql://"):]
+        sync_url = "postgresql+psycopg2://" + sync_url[len("postgresql://") :]
 
     cfg = _config(sync_url)
     command.upgrade(cfg, "head")
@@ -120,13 +123,15 @@ def test_postgres_upgrade_downgrade_upgrade_round_trip(postgres_url: str) -> Non
 
 
 @pytest.mark.anyio
-async def test_postgres_runtime_connection_pooling_via_asyncpg(postgres_url: str) -> None:
+async def test_postgres_runtime_connection_pooling_via_asyncpg(
+    postgres_url: str,
+) -> None:
     """Test PostgreSQL runtime connection pooling using asyncpg driver."""
     async_url = postgres_url
     if async_url.startswith("postgresql+psycopg2://"):
-        async_url = "postgresql+asyncpg://" + async_url[len("postgresql+psycopg2://"):]
+        async_url = "postgresql+asyncpg://" + async_url[len("postgresql+psycopg2://") :]
     elif async_url.startswith("postgresql://"):
-        async_url = "postgresql+asyncpg://" + async_url[len("postgresql://"):]
+        async_url = "postgresql+asyncpg://" + async_url[len("postgresql://") :]
     elif not async_url.startswith("postgresql+asyncpg://"):
         async_url = "postgresql+asyncpg://" + async_url.split("://", 1)[1]
 
@@ -142,7 +147,12 @@ async def test_postgres_runtime_connection_pooling_via_asyncpg(postgres_url: str
         # Run concurrent database transactions to verify connection pool checkout/checkin
         async def worker(worker_id: int) -> None:
             async with engine.begin() as conn:
-                res = await conn.execute(text("SELECT CAST(:worker_id AS integer) AS id, pg_backend_pid() AS pid"), {"worker_id": worker_id})
+                res = await conn.execute(
+                    text(
+                        "SELECT CAST(:worker_id AS integer) AS id, pg_backend_pid() AS pid"
+                    ),
+                    {"worker_id": worker_id},
+                )
                 row = res.mappings().fetchone()
                 assert row is not None
                 assert row["id"] == worker_id
@@ -154,7 +164,9 @@ async def test_postgres_runtime_connection_pooling_via_asyncpg(postgres_url: str
 
 
 @pytest.mark.anyio
-async def test_sqlite_fallback_when_postgresql_absent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_sqlite_fallback_when_postgresql_absent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Ensure SQLite fallback remains fully operational when PostgreSQL is absent."""
     monkeypatch.delenv("WHISKER_DATABASE_URL", raising=False)
     fallback_db_file = tmp_path / "fallback_offline.db"
@@ -203,3 +215,83 @@ async def test_sqlite_fallback_when_postgresql_absent(tmp_path: Path, monkeypatc
         assert any(c.card_id == "card-fallback-1" for c in cards)
     finally:
         await db.close()
+
+
+def _load_alembic_env():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("whisker_alembic_env", ALEMBIC_DIR / "env.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_migration_url_strips_asyncpg_and_enforces_psycopg2() -> None:
+    """Verify that alembic migration URL handler strips +asyncpg and converts to psycopg2."""
+    env = _load_alembic_env()
+    _migration_url = env._migration_url
+
+    # Strips +asyncpg
+    res = _migration_url("postgresql+asyncpg://user:pass@localhost:5432/whisker")
+    assert res == "postgresql+psycopg2://user:pass@localhost:5432/whisker"
+    assert "+asyncpg" not in res
+
+    # Converts plain postgresql://
+    res_plain = _migration_url("postgresql://user:pass@localhost:5432/whisker")
+    assert res_plain == "postgresql+psycopg2://user:pass@localhost:5432/whisker"
+
+    # Preserves sqlite
+    res_sqlite = _migration_url("sqlite:///whisker.db")
+    assert res_sqlite == "sqlite:///whisker.db"
+
+
+def test_offline_migration_enforces_psycopg2_binary_and_strips_asyncpg(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Verify offline migration configuration enforces psycopg2-binary and rejects unstripped asyncpg."""
+    from alembic.config import Config
+
+    env = _load_alembic_env()
+    _migration_url = env._migration_url
+    run_migrations_offline = env.run_migrations_offline
+
+    # Test that _migration_url strips asyncpg
+    url = _migration_url("postgresql+asyncpg://whisker:pass@localhost/whisker")
+    assert url.startswith("postgresql+psycopg2://")
+    assert "+asyncpg" not in url
+
+    # Test offline configuration with postgresql+psycopg2 URL
+    cfg = Config()
+    cfg.set_main_option("script_location", str(ALEMBIC_DIR))
+    cfg.set_main_option("sqlalchemy.url", url)
+    monkeypatch.setattr(env, "config", cfg)
+
+    configured_urls: list[str] = []
+
+    def fake_configure(*args: object, **kwargs: object) -> None:
+        if "url" in kwargs:
+            configured_urls.append(str(kwargs["url"]))
+
+    class FakeTx:
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+    class FakeContext:
+        @staticmethod
+        def configure(*args: object, **kwargs: object) -> None:
+            fake_configure(*args, **kwargs)
+
+        @staticmethod
+        def begin_transaction() -> FakeTx:
+            return FakeTx()
+
+        @staticmethod
+        def run_migrations() -> None:
+            pass
+
+    monkeypatch.setattr(env, "context", FakeContext)
+    run_migrations_offline()
+    assert len(configured_urls) == 1
+    assert configured_urls[0].startswith("postgresql+psycopg2://")
+    assert "+asyncpg" not in configured_urls[0]

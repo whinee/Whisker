@@ -91,15 +91,17 @@ def test_cli_parser_ide_install_ext() -> None:
 
 def test_cli_parser_ide_install_ext_options() -> None:
     parser = build_parser()
-    args = parser.parse_args([
-        "ide",
-        "install-ext",
-        "golang.go",
-        "--extensions-dir",
-        "/tmp/exts",
-        "--version",
-        "0.40.0",
-    ])
+    args = parser.parse_args(
+        [
+            "ide",
+            "install-ext",
+            "golang.go",
+            "--extensions-dir",
+            "/tmp/exts",
+            "--version",
+            "0.40.0",
+        ]
+    )
     assert args.extension_id == "golang.go"
     assert args.extensions_dir == "/tmp/exts"
     assert args.version == "0.40.0"
@@ -108,7 +110,9 @@ def test_cli_parser_ide_install_ext_options() -> None:
 
 def test_cli_parser_desktop() -> None:
     parser = build_parser()
-    args = parser.parse_args(["desktop", "--mode", "single-work", "--window-type", "WhiskerWork"])
+    args = parser.parse_args(
+        ["desktop", "--mode", "single-work", "--window-type", "WhiskerWork"]
+    )
     assert args.command == "desktop"
     assert args.mode == "single-work"
     assert args.window_type == "WhiskerWork"
@@ -121,7 +125,16 @@ def test_cli_parser_desktop_window_type_music() -> None:
 
 
 def test_cli_main_dry_run(tmp_path: Path) -> None:
-    code = main(["ide", "install-ext", "charliermarsh.ruff", "--extensions-dir", str(tmp_path), "--dry-run"])
+    code = main(
+        [
+            "ide",
+            "install-ext",
+            "charliermarsh.ruff",
+            "--extensions-dir",
+            str(tmp_path),
+            "--dry-run",
+        ]
+    )
     assert code == 0
 
 
@@ -133,7 +146,9 @@ def test_cli_parser_backup_throttle() -> None:
     assert args.mode == "pause"
 
 
-def test_cli_backup_throttle_execution(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_cli_backup_throttle_execution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("WHISKER_BACKUP_STATE_DIR", str(tmp_path))
     code = main(["backup", "throttle", "pause"])
     assert code == 0
@@ -160,21 +175,28 @@ def test_cli_parser_client_review_scan_top_level() -> None:
 
 def test_cli_backup_review_scan_execution(monkeypatch: pytest.MonkeyPatch) -> None:
     called_with: list[list[str]] = []
-    monkeypatch.setattr("whisker.core.client_review_scan.main", lambda repos: (called_with.append(repos), 0)[1])
+    monkeypatch.setattr(
+        "whisker.core.client_review_scan.main",
+        lambda repos: (called_with.append(repos), 0)[1],
+    )
     code = main(["backup", "review-scan", "repo1"])
     assert code == 0
     assert called_with == [["repo1"]]
 
 
 def test_cli_parser_sync_git() -> None:
-    args = build_parser().parse_args(["sync", "git", "/tmp/root", "--remote", "gitea", "--apply"])
+    args = build_parser().parse_args(
+        ["sync", "git", "/tmp/root", "--remote", "gitea", "--apply"]
+    )
     assert args.command == "sync"
     assert args.sync_action == "git"
     assert args.remote == "gitea"
     assert args.apply is True
 
 
-def test_cli_sync_git_delegates_to_run_git_sync(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_cli_sync_git_delegates_to_run_git_sync(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     calls: list[dict] = []
 
     def fake_run(root: Path, *, remote: str, apply: bool, run: object = None) -> dict:
@@ -187,7 +209,9 @@ def test_cli_sync_git_delegates_to_run_git_sync(monkeypatch: pytest.MonkeyPatch,
 
 
 def test_cli_parser_clinical_stats_requires_user() -> None:
-    args = build_parser().parse_args(["clinical", "stats", "--db", "x.db", "--user-id", "sub-1"])
+    args = build_parser().parse_args(
+        ["clinical", "stats", "--db", "x.db", "--user-id", "sub-1"]
+    )
     assert args.clinical_action == "stats"
     assert args.user_id == "sub-1"
     with pytest.raises(SystemExit):
@@ -202,7 +226,10 @@ def test_cli_clinical_init_creates_schema(tmp_path: Path) -> None:
 
 def test_cli_parser_finance_vault_and_alarms() -> None:
     parser = build_parser()
-    assert parser.parse_args(["finance", "vault", "--status", "cooling"]).finance_action == "vault"
+    assert (
+        parser.parse_args(["finance", "vault", "--status", "cooling"]).finance_action
+        == "vault"
+    )
     assert parser.parse_args(["finance", "alarms"]).finance_action == "alarms"
 
 
@@ -219,6 +246,9 @@ def test_cli_parser_music_actions() -> None:
 
 def test_cli_music_next_delegates_to_playerctl(monkeypatch: pytest.MonkeyPatch) -> None:
     called: list[str] = []
-    monkeypatch.setattr("whisker.music.player.PlayerCtl.next", lambda self: called.append("next") or True)
+    monkeypatch.setattr(
+        "whisker.music.player.PlayerCtl.next",
+        lambda self: called.append("next") or True,
+    )
     assert main(["music", "next"]) == 0
     assert called == ["next"]

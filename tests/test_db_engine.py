@@ -40,6 +40,8 @@ def test_postgres_asyncpg_builds_asyncpg_engine_with_pooling() -> None:
         assert isinstance(engine.pool, AsyncAdaptedQueuePool)
         assert engine.pool.size() == 8
         assert engine.pool._max_overflow == 16
+        assert engine.pool._recycle == 3600
+        assert engine.pool._pre_ping is True
     finally:
         engine.sync_engine.dispose(close=False)
 
@@ -91,7 +93,10 @@ def test_sqlite_file_async_engine_uses_null_pool(tmp_path: Path) -> None:
 
 
 def test_aiosqlite_scheme_is_accepted_and_normalized() -> None:
-    assert normalize_url("sqlite+aiosqlite:///var/whisker.db") == "sqlite:///var/whisker.db"
+    assert (
+        normalize_url("sqlite+aiosqlite:///var/whisker.db")
+        == "sqlite:///var/whisker.db"
+    )
 
 
 def test_unknown_scheme_is_rejected() -> None:
@@ -102,3 +107,41 @@ def test_unknown_scheme_is_rejected() -> None:
 def test_env_var_wins_over_path(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("WHISKER_DATABASE_URL", POSTGRES_URL)
     assert resolve_url("ignored.db") == POSTGRES_URL
+
+
+def test_database_preserves_sqlite_nullpool_when_url_starts_with_sqlite(tmp_path: Path) -> None:
+    from whisker.core.database import Database
+
+    db = Database(tmp_path / "core_test.db")
+    try:
+        assert db.url.startswith("sqlite:///")
+        assert isinstance(db.engine.sync_engine.pool, NullPool)
+    finally:
+        import asyncio
+        asyncio.run(db.close())
+
+
+def test_postgres_engine_pool_recycle_and_pre_ping_defaults() -> None:
+    engine = build_async_engine(POSTGRES_ASYNCPG_URL)
+    try:
+        assert isinstance(engine.pool, AsyncAdaptedQueuePool)
+        assert engine.pool._recycle == 3600
+        assert engine.pool._pre_ping is True
+    finally:
+        engine.sync_engine.dispose(close=False)
+
+
+@pytest.mark.anyio
+async def test_sqlite_wal_pragma_on_connection_hook(tmp_path: Path) -> None:
+    from sqlalchemy import text
+
+    from whisker.core.database import Database
+
+    db = Database(tmp_path / "wal_hook_test.db")
+    try:
+        async with db.engine.connect() as conn:
+            res = await conn.execute(text("PRAGMA journal_mode;"))
+            mode = res.scalar()
+            assert str(mode).lower() == "wal"
+    finally:
+        await db.close()
