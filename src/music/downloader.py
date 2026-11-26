@@ -92,6 +92,12 @@ def build_download_command(
         str(library_dir),
         "--output",
         f"{track_id}.%(ext)s",
+        "--retries",
+        "3",
+        "--fragment-retries",
+        "3",
+        "--socket-timeout",
+        "30",
     ]
     if cookies is not None:
         argv += ["--cookies", str(cookies)]
@@ -148,10 +154,13 @@ def embed_vorbis_comments(
         year=year,
         bpm=bpm,
     )
-    result = runner(cmd)
-    if result.returncode == 0 and tmp_output.exists():
-        tmp_output.replace(file_path)
-        return True
+    try:
+        result = runner(cmd)
+        if result.returncode == 0 and tmp_output.exists():
+            tmp_output.replace(file_path)
+            return True
+    except (subprocess.SubprocessError, OSError):
+        pass
     if tmp_output.exists():
         tmp_output.unlink()
     return False
@@ -169,14 +178,45 @@ def download_track(
     title: str = "",
     year: str | int = "",
     bpm: str | float = "",
+    max_retries: int = 2,
+    retry_delay_s: float = 0.0,
 ) -> Path | None:
-    """Download one track as FLAC. Returns the file path, or None on failure."""
+    """Download one track as FLAC with network drop recovery. Returns the file path, or None on failure."""
     library_dir.mkdir(parents=True, exist_ok=True)
-    result = runner(build_download_command(url, library_dir, track_id, cookies))
-    if result.returncode != 0:
-        return None
     target = library_dir / f"{track_id}.{AUDIO_FORMAT}"
-    if not target.exists():
+    part_file = library_dir / f"{track_id}.{AUDIO_FORMAT}.part"
+    cmd = build_download_command(url, library_dir, track_id, cookies)
+
+    success = False
+    for attempt in range(max_retries + 1):
+        try:
+            result = runner(cmd)
+            if result.returncode == 0 and target.exists() and target.stat().st_size > 0:
+                success = True
+                break
+        except (subprocess.SubprocessError, OSError):
+            pass
+        # Clean up partial or empty files left by network drop before potential retry
+        if part_file.exists():
+            try:
+                part_file.unlink()
+            except OSError:
+                pass
+        if target.exists() and target.stat().st_size == 0:
+            try:
+                target.unlink()
+            except OSError:
+                pass
+        if attempt < max_retries and retry_delay_s > 0:
+            import time
+            time.sleep(retry_delay_s)
+
+    if not success or not target.exists():
+        if part_file.exists():
+            try:
+                part_file.unlink()
+            except OSError:
+                pass
         return None
     if any([artist, album, title, year, bpm]):
         embed_vorbis_comments(
@@ -235,8 +275,11 @@ def purge_from_205(
     cmd = build_purge_from_205_command(
         track_id, target_host, target_path, method=method
     )
-    result = runner(cmd)
-    return result.returncode == 0
+    try:
+        result = runner(cmd)
+        return result.returncode == 0
+    except (subprocess.SubprocessError, OSError):
+        return False
 
 
 class WhiskerMusic:
@@ -275,7 +318,7 @@ class WhiskerMusic:
             self.on_dislike(track_id, source=source)
             return False
 
-        counted = self.tracker.record_listen(
+        counted = bool(self.tracker.record_listen(
             track_id,
             source,
             duration_s,
@@ -284,7 +327,7 @@ class WhiskerMusic:
             thumbs_down=thumbs_down,
             title=title,
             artist=artist,
-        )
+        ))
         if counted and self.tracker.should_download(track_id) and url:
             self.download_and_sync(track_id, url, title=title, artist=artist)
         return counted
@@ -350,7 +393,7 @@ class WhiskerMusic:
 
     def staging_list(self) -> list[dict[str, object]]:
         """Return full staging queue records for phone 205 sync."""
-        return self.tracker.staging_list()
+        return list(self.tracker.staging_list())
 
     def sync_pending(self) -> list[str]:
         """Sync any pending files in sync_queue to 205. Matches by exact track_id and cleans missing files."""

@@ -75,8 +75,11 @@ def sync_to_205(
 ) -> bool:
     """Sync a single file to device 205 (tapas-aoi-neko). Returns True on success."""
     cmd = build_sync_to_205_command(file_path, target_host, target_path, method=method)
-    result = runner(cmd)
-    return result.returncode == 0
+    try:
+        result = runner(cmd)
+        return result.returncode == 0
+    except (subprocess.SubprocessError, OSError):
+        return False
 
 
 def incremental_sync_flac(
@@ -93,8 +96,11 @@ def incremental_sync_flac(
         target_path=target_path,
         include_flac_only=True,
     )
-    result = runner(cmd)
-    return result.returncode == 0
+    try:
+        result = runner(cmd)
+        return result.returncode == 0
+    except (subprocess.SubprocessError, OSError):
+        return False
 
 
 def sync_pending_tracks(

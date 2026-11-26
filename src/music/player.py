@@ -19,15 +19,15 @@ Runner = Callable[[list[str]], subprocess.CompletedProcess[str]]
 
 try:
     from gi.repository import GLib  # type: ignore
-except Exception:
+except (ImportError, ModuleNotFoundError):
     class _GLib:
         class Error(Exception):
             """GLib Error placeholder."""
-    GLib = _GLib()  # type: ignore
+    GLib = _GLib()
 
 try:
     from dbus.exceptions import DBusException  # type: ignore
-except Exception:
+except (ImportError, ModuleNotFoundError):
     class DBusException(Exception):  # type: ignore
         """DBus Exception placeholder."""
 
@@ -93,7 +93,9 @@ class PlaybackMonitor:
         """Process current track position; return True if track just reached >= 50% threshold and was logged."""
         if now is None and self.player is not None:
             now = self.player.now_playing()
-        if now is None or not now.track_id:
+        if now is None:
+            return False
+        if not now.track_id:
             self.current_track_id = None
             self.logged_for_current = False
             return False
@@ -400,7 +402,10 @@ class PlayerCtl:
         raw = self._text("metadata", "--format", fmt)
         if not raw:
             return None
-        parts = raw.split("\t")
+        line = raw.strip().splitlines()[0] if raw.strip() else ""
+        if not line:
+            return None
+        parts = line.split("\t")
         url = ""
         if len(parts) == 8:
             player, track_id, title, artist, length_us, position_us, status, url = parts
@@ -478,4 +483,4 @@ class PlayerCtl:
 
 
 def _micro_to_s(value: str) -> float:
-    return int(value) / 1_000_000
+    return float(value) / 1_000_000

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -61,9 +62,12 @@ class EffectsSwitcher:
         return self._manual is not None
 
     def default_sink(self) -> str | None:
-        result = self.runner(["pactl", "get-default-sink"])
-        name = result.stdout.strip()
-        return name if result.returncode == 0 and name else None
+        try:
+            result = self.runner(["pactl", "get-default-sink"])
+            name = result.stdout.strip()
+            return name if result.returncode == 0 and name else None
+        except (subprocess.SubprocessError, OSError):
+            return None
 
     def detected_kind(self) -> OutputKind:
         sink = self.default_sink()
@@ -76,18 +80,24 @@ class EffectsSwitcher:
 
     def apply(self) -> bool:
         """Load the preset for the active output kind. Returns True on success."""
-        preset = self.presets[self.active_kind()]
-        result = self.runner(["easyeffects", "-l", preset])
-        return result.returncode == 0
+        try:
+            preset = self.presets[self.active_kind()]
+            result = self.runner(["easyeffects", "-l", preset])
+            return result.returncode == 0
+        except (subprocess.SubprocessError, OSError):
+            return False
 
     def on_sink_changed(self, sink_name: str | None = None) -> bool:
         """Call when the default sink changes. Drops any manual override first."""
         self._manual = None
         if sink_name is not None:
             self._last_sink = sink_name
-            preset = self.presets[classify_sink(sink_name, self.headphone_markers)]
-            result = self.runner(["easyeffects", "-l", preset])
-            return result.returncode == 0
+            try:
+                preset = self.presets[classify_sink(sink_name, self.headphone_markers)]
+                result = self.runner(["easyeffects", "-l", preset])
+                return result.returncode == 0
+            except (subprocess.SubprocessError, OSError):
+                return False
         self._last_sink = self.default_sink()
         return self.apply()
 
@@ -98,11 +108,14 @@ class EffectsSwitcher:
 
     def sync_sink(self) -> bool:
         """Poll the default sink and trigger on_sink_changed() if the physical sink changed."""
-        current = self.default_sink()
-        if current != self._last_sink:
-            self._last_sink = current
-            return self.on_sink_changed()
-        return False
+        try:
+            current = self.default_sink()
+            if current != self._last_sink:
+                self._last_sink = current
+                return self.on_sink_changed()
+            return False
+        except (subprocess.SubprocessError, OSError):
+            return False
 
     def toggle(self) -> OutputKind:
         """Manual override: flip to the other output kind and load its preset."""
@@ -138,8 +151,9 @@ class EffectsSwitcher:
                         and self.sync_sink()
                         and on_change
                     ):
-                        on_change(self.default_sink())
-        except (FileNotFoundError, OSError):
+                        with contextlib.suppress(Exception):
+                            on_change(self.default_sink())
+        except (subprocess.SubprocessError, FileNotFoundError, OSError):
             return
 
 

@@ -10,6 +10,7 @@ import re
 from datetime import UTC, datetime
 from typing import Any, ClassVar
 
+from pydantic import field_validator
 from sqlalchemy import DateTime
 from sqlmodel import Field, SQLModel
 
@@ -140,6 +141,11 @@ class PaymentCard(SQLModel):
     card_type: str = "debit"
     bank: str = "MariBank"
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    @field_validator("card_number", mode="before")
+    @classmethod
+    def _validate_card_number(cls, v: Any) -> str:
+        return mask_card_number(str(v))
 
     def __init__(self, **data: Any) -> None:
         if "card_number" in data:

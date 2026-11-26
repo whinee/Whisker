@@ -78,6 +78,15 @@ class MariBankTracker:
         """Deducts expense amount from MariBank balance and records the transaction."""
         now = datetime.now(UTC)
         with Session(self._engine) as session:
+            if tx.transaction_id:
+                existing = session.exec(
+                    select(MariBankTransaction).where(
+                        MariBankTransaction.transaction_id == tx.transaction_id
+                    )
+                ).first()
+                if existing is not None:
+                    account = session.get(MariBankAccount, 1)
+                    return account.balance if account else 0.0
             account = session.get(MariBankAccount, 1)
             current = account.balance if account else 0.0
             new_balance = current - tx.amount
