@@ -22,10 +22,14 @@ def parse_extension_id(extension_id: str) -> tuple[str, str]:
     """Parse publisher and extension name from an identifier string (e.g. 'ms-python.python')."""
     cleaned = extension_id.strip()
     if "." not in cleaned:
-        raise ValueError(f"Invalid extension ID format '{extension_id}'. Expected 'publisher.extension_name'.")
+        raise ValueError(
+            f"Invalid extension ID format '{extension_id}'. Expected 'publisher.extension_name'."
+        )
     publisher, _, extension = cleaned.partition(".")
     if not publisher or not extension:
-        raise ValueError(f"Invalid extension ID format '{extension_id}'. Expected 'publisher.extension_name'.")
+        raise ValueError(
+            f"Invalid extension ID format '{extension_id}'. Expected 'publisher.extension_name'."
+        )
     return publisher, extension
 
 
@@ -83,9 +87,13 @@ def resolve_inherited_env(workspace_path: Path | str) -> dict[str, str]:
     return inherited
 
 
-def fetch_vsix_payload(publisher: str, extension: str, version: str = "latest") -> bytes:
+def fetch_vsix_payload(
+    publisher: str, extension: str, version: str = "latest"
+) -> bytes:
     """Download .vsix package bytes from Visual Studio Marketplace or OpenVSX fallback."""
-    url = MARKETPLACE_VSIX_URL.format(publisher=publisher, extension=extension, version=version)
+    url = MARKETPLACE_VSIX_URL.format(
+        publisher=publisher, extension=extension, version=version
+    )
     req = urllib.request.Request(
         url,
         headers={
@@ -101,7 +109,9 @@ def fetch_vsix_payload(publisher: str, extension: str, version: str = "latest") 
         if err.code == 404:
             # Fallback to OpenVSX download URL
             openvsx_url = f"https://open-vsx.org/api/{publisher}/{extension}/latest/file/{publisher}.{extension}.vsix"
-            fallback_req = urllib.request.Request(openvsx_url, headers={"User-Agent": "Whisker-Desktop-Sideloader/0.1.0"})
+            fallback_req = urllib.request.Request(
+                openvsx_url, headers={"User-Agent": "Whisker-Desktop-Sideloader/0.1.0"}
+            )
             with urllib.request.urlopen(fallback_req, timeout=30) as resp:
                 return resp.read()  # type: ignore[no-any-return]
         raise

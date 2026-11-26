@@ -50,7 +50,9 @@ END:VCALENDAR</C:calendar-data>
 
 def _provider(handler) -> CalDAVCalendarProvider:  # type: ignore[no-untyped-def]
     client = httpx.Client(transport=httpx.MockTransport(handler))
-    return CalDAVCalendarProvider(COLLECTION, "lyra", "app-password", calendar_name="work", client=client)
+    return CalDAVCalendarProvider(
+        COLLECTION, "lyra", "app-password", calendar_name="work", client=client
+    )
 
 
 def _event(event_id: str = "task-9") -> CalendarEvent:
@@ -141,7 +143,9 @@ def test_update_uses_href_recorded_by_fetch() -> None:
     event = _event("meet-1")
     provider.update_event(event)
 
-    assert str(seen[-1].url) == "https://dav.example.test/calendars/lyra/work/meet-1.ics"
+    assert (
+        str(seen[-1].url) == "https://dav.example.test/calendars/lyra/work/meet-1.ics"
+    )
 
 
 def test_delete_event_returns_true_then_false_when_missing() -> None:

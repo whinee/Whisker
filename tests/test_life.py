@@ -488,6 +488,45 @@ class TestVoiceInboxFasterWhisperPipeline:
         archived_file = archive_dir / "thought_001.wav"
         assert archived_file.exists()
 
+    def test_faster_whisper_fallback_when_unavailable(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """Verifies unmocked faster-whisper fallback and graceful degradation when faster-whisper is not installed."""
+        from src.life import voice_inbox as voice_module
+        from src.life.voice_inbox import (
+            FasterWhisperTranscriber,
+            transcribe_audio,
+        )
+
+        monkeypatch.setattr(voice_module, "FASTER_WHISPER_AVAILABLE", False)
+        monkeypatch.setattr(voice_module, "WhisperModel", None)
+
+        dummy_audio = tmp_path / "test_audio.wav"
+        dummy_audio.write_bytes(b"RIFFWAVEfmt dummy")
+
+        # 1. transcribe_audio with fallback returns typed TranscriptionResult
+        result = transcribe_audio(
+            dummy_audio, fallback_transcription="Fallback transcript test"
+        )
+        assert result.text == "Fallback transcript test"
+        assert result.language == "en"
+        assert result.duration == 0.0
+
+        # 2. transcribe_audio without fallback raises clean RuntimeError
+        with pytest.raises(
+            RuntimeError,
+            match=r"faster-whisper is not installed\. Install with 'uv pip install faster-whisper'",
+        ):
+            transcribe_audio(dummy_audio)
+
+        # 3. FasterWhisperTranscriber unmocked transcribe raises clean RuntimeError without crashing daemon
+        transcriber = FasterWhisperTranscriber()
+        with pytest.raises(
+            RuntimeError,
+            match=r"faster-whisper is not installed\. Install with 'uv pip install faster-whisper'",
+        ):
+            transcriber.transcribe(dummy_audio)
+
 
 class TestDeliverableDesperationDial:
     """Tests for academic deliverable scaling via Desperation Dial (LIFE-001, LIFE-002, LIFE-003)."""

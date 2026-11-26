@@ -44,10 +44,17 @@ def _default_transport(request: urllib.request.Request, timeout: float) -> int:
 class DiscordWebhookSender:
     """Posts a reminder payload to a Discord webhook URL. Requires an allowlisted Discord host."""
 
-    def __init__(self, webhook_url: str, transport: Transport | None = None, timeout: float = 10.0) -> None:
+    def __init__(
+        self,
+        webhook_url: str,
+        transport: Transport | None = None,
+        timeout: float = 10.0,
+    ) -> None:
         parsed = urlparse(webhook_url)
         if parsed.scheme != "https" or parsed.hostname not in DISCORD_WEBHOOK_HOSTS:
-            raise ValueError("Discord webhook URL must be an https URL on discord.com or discordapp.com")
+            raise ValueError(
+                "Discord webhook URL must be an https URL on discord.com or discordapp.com"
+            )
         if not parsed.path.startswith("/api/webhooks/"):
             raise ValueError("Discord webhook URL must point at /api/webhooks/")
         self._url = webhook_url
@@ -60,7 +67,10 @@ class DiscordWebhookSender:
         request = urllib.request.Request(
             self._url,
             data=body,
-            headers={"Content-Type": "application/json", "User-Agent": "whisker-reminders/1"},
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "whisker-reminders/1",
+            },
             method="POST",
         )
         status = self._transport(request, self._timeout)
@@ -84,12 +94,19 @@ class MessengerClipboardHelper:
         for cmd in CLIPBOARD_COMMANDS:
             if self._which(cmd[0]):
                 return list(cmd)
-        raise FileNotFoundError("No clipboard tool found (install wl-clipboard, xclip, or xsel)")
+        raise FileNotFoundError(
+            "No clipboard tool found (install wl-clipboard, xclip, or xsel)"
+        )
 
-    def copy_and_open(self, text: str, thread_url: str, dry_run: bool = True) -> dict[str, Any]:
+    def copy_and_open(
+        self, text: str, thread_url: str, dry_run: bool = True
+    ) -> dict[str, Any]:
         """Copy text, then open thread_url in the browser for manual paste. dry_run skips the browser launch."""
         parsed = urlparse(thread_url)
-        if parsed.scheme != "https" or parsed.hostname not in ("www.messenger.com", "messenger.com"):
+        if parsed.scheme != "https" or parsed.hostname not in (
+            "www.messenger.com",
+            "messenger.com",
+        ):
             raise ValueError("Messenger thread URL must be an https messenger.com URL")
         cmd = self._clipboard_command()
         self._run(cmd, text)
@@ -97,7 +114,12 @@ class MessengerClipboardHelper:
         if not dry_run:
             self._open(["xdg-open", thread_url])
             opened = True
-        return {"status": "copied", "clipboard_tool": cmd[0], "thread_url": thread_url, "opened": opened}
+        return {
+            "status": "copied",
+            "clipboard_tool": cmd[0],
+            "thread_url": thread_url,
+            "opened": opened,
+        }
 
 
 def _run_clipboard(cmd: list[str], text: str) -> None:
@@ -143,7 +165,9 @@ class DeliverableDial:
     Desperation Dial logic scaling deliverables to 75% depth, 50% core-only, and 25% emergency survival mode.
     """
 
-    def __init__(self, notch: DeliverableNotch | float | str = DeliverableNotch.NOTCH_1_DEPTH_75) -> None:
+    def __init__(
+        self, notch: DeliverableNotch | float | str = DeliverableNotch.NOTCH_1_DEPTH_75
+    ) -> None:
         self.notch = self.parse_notch(notch)
 
     @classmethod
@@ -159,14 +183,33 @@ class DeliverableDial:
                 return DeliverableNotch.NOTCH_2_CORE_50
             if value in (3, 0.25):
                 return DeliverableNotch.NOTCH_3_SURVIVAL_25
-            raise ValueError(f"Unsupported numeric deliverable notch: {value}. Expected 1 (0.75), 2 (0.50), or 3 (0.25).")
+            raise ValueError(
+                f"Unsupported numeric deliverable notch: {value}. Expected 1 (0.75), 2 (0.50), or 3 (0.25)."
+            )
 
         normalized = str(value).strip().lower()
         if normalized in ("1", "0.75", "75%", "75", "depth", "depth_75", "selective"):
             return DeliverableNotch.NOTCH_1_DEPTH_75
-        if normalized in ("2", "0.5", "0.50", "50%", "50", "core", "core_50", "balanced"):
+        if normalized in (
+            "2",
+            "0.5",
+            "0.50",
+            "50%",
+            "50",
+            "core",
+            "core_50",
+            "balanced",
+        ):
             return DeliverableNotch.NOTCH_2_CORE_50
-        if normalized in ("3", "0.25", "25%", "25", "survival", "survival_25", "emergency"):
+        if normalized in (
+            "3",
+            "0.25",
+            "25%",
+            "25",
+            "survival",
+            "survival_25",
+            "emergency",
+        ):
             return DeliverableNotch.NOTCH_3_SURVIVAL_25
 
         raise ValueError(f"Unrecognized deliverable notch descriptor: '{value}'")
@@ -189,7 +232,9 @@ class DeliverableDial:
         active_notch = self.parse_notch(notch) if notch is not None else self.notch
 
         if isinstance(deliverable, list):
-            obj = AcademicDeliverable(title="Deliverable", requirements=list(deliverable))
+            obj = AcademicDeliverable(
+                title="Deliverable", requirements=list(deliverable)
+            )
         elif isinstance(deliverable, dict):
             obj = AcademicDeliverable(**deliverable)
         else:
@@ -256,7 +301,9 @@ class CommuteFlashcard:
 class CommuteFlashcardGenerator:
     """Generates 5-minute commute micro-learning flash review cards from notes and study outlines."""
 
-    def generate(self, content: str, topic: str = "Commute Review", max_cards: int = 5) -> list[CommuteFlashcard]:
+    def generate(
+        self, content: str, topic: str = "Commute Review", max_cards: int = 5
+    ) -> list[CommuteFlashcard]:
         """Extract bite-sized question/answer cards bounded to 5-minute micro-learning sessions."""
         cards: list[CommuteFlashcard] = []
         lines = [line.strip() for line in content.strip().splitlines() if line.strip()]
@@ -267,7 +314,11 @@ class CommuteFlashcardGenerator:
                 break
 
             # Format: Q: Question | A: Answer
-            qa_match = re.search(r"(?:Q:|Question:)\s*(.+?)\s*\|\s*(?:A:|Answer:)\s*(.+)", line, re.IGNORECASE)
+            qa_match = re.search(
+                r"(?:Q:|Question:)\s*(.+?)\s*\|\s*(?:A:|Answer:)\s*(.+)",
+                line,
+                re.IGNORECASE,
+            )
             if qa_match:
                 cards.append(
                     CommuteFlashcard(
@@ -299,7 +350,11 @@ class CommuteFlashcardGenerator:
 
         # Fallback if no specific pattern matched: chunk sentences
         if not cards and content.strip():
-            sentences = [s.strip() for s in re.split(r"[.!?]\s+", content.strip()) if len(s.strip()) > 15]
+            sentences = [
+                s.strip()
+                for s in re.split(r"[.!?]\s+", content.strip())
+                if len(s.strip()) > 15
+            ]
             for idx, s in enumerate(sentences[:max_cards], 1):
                 cards.append(
                     CommuteFlashcard(
@@ -320,7 +375,9 @@ def generate_commute_flashcards(
     max_cards: int = 5,
 ) -> list[CommuteFlashcard]:
     """Helper function to generate 5-minute commute micro-learning flash review cards."""
-    return CommuteFlashcardGenerator().generate(content, topic=topic, max_cards=max_cards)
+    return CommuteFlashcardGenerator().generate(
+        content, topic=topic, max_cards=max_cards
+    )
 
 
 PROHIBITED_HABIT_GUILT_TERMS: frozenset[str] = frozenset(
@@ -358,7 +415,9 @@ class AntiGuiltHabitChecklist:
     def __init__(self, habits: list[HabitItem] | None = None) -> None:
         self.habits: list[HabitItem] = list(habits) if habits is not None else []
 
-    def add_habit(self, title: str, habit_id: str | None = None, notes: str = "") -> HabitItem:
+    def add_habit(
+        self, title: str, habit_id: str | None = None, notes: str = ""
+    ) -> HabitItem:
         """Add habit to checklist."""
         item = HabitItem(
             id=habit_id or f"habit-{uuid.uuid4().hex[:8]}",
@@ -405,6 +464,8 @@ class AntiGuiltHabitChecklist:
         lower = summary.lower()
         for term in PROHIBITED_HABIT_GUILT_TERMS:
             if term in lower:
-                raise ValueError(f"Prohibited guilt term detected in habit summary: '{term}'")
+                raise ValueError(
+                    f"Prohibited guilt term detected in habit summary: '{term}'"
+                )
 
         return summary

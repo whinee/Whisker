@@ -88,7 +88,12 @@ def _unfold(ics: str) -> list[str]:
 
 
 def _escape(text: str) -> str:
-    return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+    return (
+        text.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\n", "\\n")
+    )
 
 
 def _unescape(text: str) -> str:
@@ -109,7 +114,14 @@ def _ical_datetime(params: str, value: str) -> datetime:
         return datetime.strptime(value, "%Y%m%d").replace(tzinfo=UTC)
     if value.endswith("Z"):
         return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
-    tzid = next((p.partition("=")[2] for p in params.split(";")[1:] if p.upper().startswith("TZID=")), None)
+    tzid = next(
+        (
+            p.partition("=")[2]
+            for p in params.split(";")[1:]
+            if p.upper().startswith("TZID=")
+        ),
+        None,
+    )
     naive = datetime.strptime(value, "%Y%m%dT%H%M%S")
     return naive.replace(tzinfo=ZoneInfo(tzid) if tzid else UTC).astimezone(UTC)
 
@@ -346,7 +358,9 @@ class CalendarSyncDaemon:
             if not c_event and g_event.remote_id:
                 c_event = caldav_events.get(g_event.remote_id)
 
-            if not c_event and not any(self.id_mapping.get(cid) == g_id for cid in caldav_events):
+            if not c_event and not any(
+                self.id_mapping.get(cid) == g_id for cid in caldav_events
+            ):
                 new_c = CalendarEvent(
                     id=f"c-{g_event.id}",
                     title=g_event.title,
@@ -406,11 +420,21 @@ class GroupmateReminderGenerator:
         content = f"Reminder for {project_name}: {mentions}"
 
         fields = [
-            {"name": "Assigned", "value": ", ".join(assigned_members) if assigned_members else "Team", "inline": True},
+            {
+                "name": "Assigned",
+                "value": ", ".join(assigned_members) if assigned_members else "Team",
+                "inline": True,
+            },
             {"name": "Due Date", "value": due_date_str, "inline": True},
         ]
         if deliverables:
-            fields.append({"name": "Deliverables / Action Items", "value": deliverables, "inline": False})
+            fields.append(
+                {
+                    "name": "Deliverables / Action Items",
+                    "value": deliverables,
+                    "inline": False,
+                }
+            )
 
         embed = {
             "title": f"{prefix}Project Deadline: {project_name} - {task_name}",

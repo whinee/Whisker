@@ -83,12 +83,16 @@ def test_messenger_helper_opens_thread_only_when_not_dry_run() -> None:
 
 
 def test_messenger_helper_rejects_non_messenger_url() -> None:
-    helper = MessengerClipboardHelper(clipboard_runner=lambda c, t: None, which=lambda n: "/x")
+    helper = MessengerClipboardHelper(
+        clipboard_runner=lambda c, t: None, which=lambda n: "/x"
+    )
     with pytest.raises(ValueError):
         helper.copy_and_open("hi", "https://example.com/t/1")
 
 
 def test_messenger_helper_errors_without_clipboard_tool() -> None:
-    helper = MessengerClipboardHelper(clipboard_runner=lambda c, t: None, which=lambda n: None)
+    helper = MessengerClipboardHelper(
+        clipboard_runner=lambda c, t: None, which=lambda n: None
+    )
     with pytest.raises(FileNotFoundError):
         helper.copy_and_open("hi", THREAD)

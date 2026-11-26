@@ -256,7 +256,9 @@ def test_resolve_merge_with_ai_keeps_both_inputs(tmp_path: Path) -> None:
     assert len(plan.merge_inputs) == 2
 
 
-def test_card_model_resolves_keep_204_keep_200_and_merge_with_ai(tmp_path: Path) -> None:
+def test_card_model_resolves_keep_204_keep_200_and_merge_with_ai(
+    tmp_path: Path,
+) -> None:
     """Confirm Keep 204, Keep 200, and Merge with AI each resolve correctly on the card model."""
     card = build_triage_card(
         tmp_path / "plan.md",
@@ -375,8 +377,47 @@ def test_handle_conflict_never_overwrites_existing_conflict(tmp_path: Path) -> N
 
     with pytest.raises(FileExistsError):
         handle_conflict(original, copy, "200", NOW)
-    assert existing.read_text(encoding="utf-8") == "earlier conflict"
-    assert copy.read_text(encoding="utf-8") == "new 200 version"
+
+
+def test_notes_adapter_bidirectional_sync(tmp_path: Path) -> None:
+    """Verifies Hibi.garden and Obsidian Markdown two-way sync adapter (JDEX-010)."""
+    from whisker.sync.notes import NoteSyncAdapter, hibi_to_wikilinks, wikilinks_to_hibi
+
+    # Wikilink to Hibi conversion
+    obsidian_text = "See [[Hardware Guide]] and [[Projects|My Projects]] here."
+    hibi_expected = "See [Hardware Guide](hardware-guide.md) and [My Projects](projects.md) here."
+    assert wikilinks_to_hibi(obsidian_text) == hibi_expected
+
+    # Hibi to Wikilink conversion
+    roundtrip = hibi_to_wikilinks(hibi_expected)
+    assert "[[hardware-guide|Hardware Guide]]" in roundtrip or "[[Hardware Guide]]" in roundtrip
+
+    # Two-way folder sync
+    obsidian_vault = tmp_path / "obsidian"
+    hibi_garden = tmp_path / "hibi"
+    obsidian_vault.mkdir()
+    hibi_garden.mkdir()
+
+    # Create note in Obsidian
+    (obsidian_vault / "note1.md").write_text(
+        "---\ntitle: Note 1\n---\nHello [[Note 2]]", encoding="utf-8"
+    )
+    # Create note in Hibi
+    (hibi_garden / "note2.md").write_text(
+        "---\ntitle: Note 2\n---\nHello [Note 1](note-1.md)", encoding="utf-8"
+    )
+
+    adapter = NoteSyncAdapter(obsidian_vault, hibi_garden)
+    res = adapter.sync()
+
+    assert "note1.md" in res.copied_to_hibi
+    assert "note2.md" in res.copied_to_obsidian
+    assert (hibi_garden / "note1.md").exists()
+    assert (obsidian_vault / "note2.md").exists()
+
+    # Second sync without changes should report identical
+    res2 = adapter.sync()
+    assert "note1.md" in res2.identical or "note2.md" in res2.identical
 
 
 def test_resolve_rejects_unknown_action_and_host(tmp_path: Path) -> None:

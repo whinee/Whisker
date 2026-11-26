@@ -15,6 +15,13 @@ try:
 except ImportError:
     from src.core.models import KanbanCard
 
+try:
+    from faster_whisper import WhisperModel
+    FASTER_WHISPER_AVAILABLE = True
+except ImportError:
+    WhisperModel = None
+    FASTER_WHISPER_AVAILABLE = False
+
 SUPPORTED_AUDIO_EXTENSIONS: tuple[str, ...] = (
     ".wav",
     ".mp3",
@@ -95,23 +102,26 @@ class FasterWhisperTranscriber:
 
     def _load_model(self) -> Any:
         if self._model is None:
-            try:
-                from faster_whisper import WhisperModel
-                self._model = WhisperModel(
-                    self.model_size,
-                    device=self.device,
-                    compute_type=self.compute_type,
+            if not FASTER_WHISPER_AVAILABLE or WhisperModel is None:
+                raise RuntimeError(
+                    "faster-whisper is not installed. Install with 'uv pip install faster-whisper'"
                 )
-            except ImportError as err:
-                raise ImportError(
-                    "faster-whisper is not installed in the active environment. Provide a custom transcribe_fn for testing."
-                ) from err
+            self._model = WhisperModel(
+                self.model_size,
+                device=self.device,
+                compute_type=self.compute_type,
+            )
         return self._model
 
     def transcribe(self, audio_path: Path) -> TranscriptionResult:
         """Transcribe an audio file into text."""
         if self.transcribe_fn is not None:
             return self.transcribe_fn(audio_path)
+
+        if not FASTER_WHISPER_AVAILABLE or WhisperModel is None:
+            raise RuntimeError(
+                "faster-whisper is not installed. Install with 'uv pip install faster-whisper'"
+            )
 
         model = self._load_model()
         segments, info = model.transcribe(str(audio_path), beam_size=5)
@@ -121,6 +131,33 @@ class FasterWhisperTranscriber:
             language=getattr(info, "language", "en"),
             duration=getattr(info, "duration", 0.0),
         )
+
+
+def transcribe_audio(
+    audio_path: Path | str,
+    model_size: str = "base",
+    device: str = "cpu",
+    compute_type: str = "int8",
+    fallback_transcription: str | None = None,
+) -> TranscriptionResult:
+    """Convenience function to transcribe audio using faster-whisper with graceful degradation."""
+    if not FASTER_WHISPER_AVAILABLE or WhisperModel is None:
+        if fallback_transcription is not None:
+            return TranscriptionResult(
+                text=fallback_transcription,
+                language="en",
+                duration=0.0,
+            )
+        raise RuntimeError(
+            "faster-whisper is not installed. Install with 'uv pip install faster-whisper'"
+        )
+
+    transcriber = FasterWhisperTranscriber(
+        model_size=model_size,
+        device=device,
+        compute_type=compute_type,
+    )
+    return transcriber.transcribe(Path(audio_path))
 
 
 @dataclass
@@ -295,7 +332,9 @@ class VoiceInboxProcessor:
         proposals: list[VoiceMemoProposal] = []
         for file in sorted(inbox_path.iterdir()):
             if file.is_file() and file.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
-                proposal, _ = await self.a_process_audio(file, proposals_dir, archive_dir, db=db)
+                proposal, _ = await self.a_process_audio(
+                    file, proposals_dir, archive_dir, db=db
+                )
                 proposals.append(proposal)
 
         return proposals
@@ -347,7 +386,9 @@ class VoiceInboxProcessor:
 def extract_action_items(text: str) -> list[str]:
     """Extract actionable bullet items from transcribed voice notes."""
     items: list[str] = []
-    lines = [line.strip() for line in re.split(r"(?<=[.!?])\s+|\n+", text) if line.strip()]
+    lines = [
+        line.strip() for line in re.split(r"(?<=[.!?])\s+|\n+", text) if line.strip()
+    ]
     action_keywords = (
         "need to",
         "needs to",
@@ -373,7 +414,9 @@ def extract_action_items(text: str) -> list[str]:
     for line in lines:
         lower = line.lower()
         if any(kw in lower for kw in action_keywords) or len(lines) <= 2:
-            clean_item = re.sub(r"^[-*•]?\s*(please\s+|to\s+)?", "", line, flags=re.IGNORECASE).strip()
+            clean_item = re.sub(
+                r"^[-*•]?\s*(please\s+|to\s+)?", "", line, flags=re.IGNORECASE
+            ).strip()
             if clean_item and clean_item not in items:
                 items.append(clean_item)
 
@@ -392,9 +435,17 @@ def format_action_draft(
 ) -> str:
     """Format transcribed voice notes into bulleted action drafts in P01.01 Inbox."""
     ts = timestamp or datetime.now(UTC)
-    items = action_items if action_items is not None else extract_action_items(cleaned_text or raw_text)
+    items = (
+        action_items
+        if action_items is not None
+        else extract_action_items(cleaned_text or raw_text)
+    )
 
-    bullet_lines = "\n".join(f"- [ ] {item}" for item in items) if items else "- [ ] Review voice note"
+    bullet_lines = (
+        "\n".join(f"- [ ] {item}" for item in items)
+        if items
+        else "- [ ] Review voice note"
+    )
 
     return (
         f"---\n"
@@ -403,7 +454,7 @@ def format_action_draft(
         f'source_audio: "{audio_filename}"\n'
         f'inbox: "P01.01 Inbox"\n'
         f'category: "action_draft"\n'
-        f"status: \"inbox_draft\"\n"
+        f'status: "inbox_draft"\n'
         f"tags:\n"
         f'  - "voice-inbox"\n'
         f'  - "action-draft"\n'
@@ -419,4 +470,3 @@ def format_action_draft(
         f"{raw_text}\n"
         f"</details>\n"
     )
-

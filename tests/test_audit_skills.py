@@ -151,7 +151,9 @@ def test_quarantine_copies_skill_and_writes_report(tmp_path: Path) -> None:
 def test_clean_skill_is_not_quarantined(tmp_path: Path) -> None:
     skill = write_skill(tmp_path, "sample-skill", CLEAN_SKILL)
     qdir = tmp_path / "suggestions"
-    result = aus.SkillAuditor(quarantine_dir=qdir).audit_skill(skill, do_quarantine=True)
+    result = aus.SkillAuditor(quarantine_dir=qdir).audit_skill(
+        skill, do_quarantine=True
+    )
     assert result.passed is True
     assert result.quarantined is False
     assert not qdir.exists()

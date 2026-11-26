@@ -126,14 +126,22 @@ class HomeworkAssistant:
         Injects the personal experience seed box into the paper context.
         """
         source = LATEX_COURSEWORK_TEMPLATE
-        source = source.replace("<COURSE_CODE>", self._escape_latex(submission.course_code))
-        source = source.replace("<ASSIGNMENT_NAME>", self._escape_latex(submission.assignment_name))
+        source = source.replace(
+            "<COURSE_CODE>", self._escape_latex(submission.course_code)
+        )
+        source = source.replace(
+            "<ASSIGNMENT_NAME>", self._escape_latex(submission.assignment_name)
+        )
         source = source.replace("<TITLE>", self._escape_latex(submission.title))
-        source = source.replace("<STUDENT_NAME>", self._escape_latex(submission.student_name))
+        source = source.replace(
+            "<STUDENT_NAME>", self._escape_latex(submission.student_name)
+        )
 
         if submission.abstract_or_summary:
             abstract_text = self._escape_latex(submission.abstract_or_summary)
-            abstract_block = f"\\begin{{abstract}}\n{abstract_text}\n\\end{{abstract}}\n"
+            abstract_block = (
+                f"\\begin{{abstract}}\n{abstract_text}\n\\end{{abstract}}\n"
+            )
         else:
             abstract_block = ""
         source = source.replace("<ABSTRACT_BLOCK>", abstract_block)
@@ -164,7 +172,9 @@ class HomeworkAssistant:
         source = source.replace("<SECTIONS_BLOCK>", "\n".join(sections_code))
 
         if submission.references:
-            ref_items = "\n".join(f"    \\item {self._escape_latex(ref)}" for ref in submission.references)
+            ref_items = "\n".join(
+                f"    \\item {self._escape_latex(ref)}" for ref in submission.references
+            )
             ref_block = f"\\section*{{References}}\n\\begin{{enumerate}}\n{ref_items}\n\\end{{enumerate}}"
         else:
             ref_block = ""
@@ -172,7 +182,12 @@ class HomeworkAssistant:
 
         return source
 
-    def compile_pdf(self, submission: CourseworkSubmission, output_pdf: Path | str, timeout: int = 60) -> Path:
+    def compile_pdf(
+        self,
+        submission: CourseworkSubmission,
+        output_pdf: Path | str,
+        timeout: int = 60,
+    ) -> Path:
         """
         Compile submission directly into PDF via latexmk -xelatex.
         Enforces strict zero .docx policy.
@@ -180,7 +195,9 @@ class HomeworkAssistant:
         validate_clean_room_format(output_pdf)
         pdf_path = Path(output_pdf).resolve()
         if pdf_path.suffix.lower() != ".pdf":
-            raise ValueError(f"Output path must have .pdf extension, got: {pdf_path.name}")
+            raise ValueError(
+                f"Output path must have .pdf extension, got: {pdf_path.name}"
+            )
 
         pdf_path.parent.mkdir(parents=True, exist_ok=True)
         latex_code = self.generate_latex(submission)
@@ -236,10 +253,25 @@ class HomeworkAssistant:
             timeout=timeout,
         )
 
-    def export(self, submission: CourseworkSubmission, target_format: str, output_path: Path | str) -> Path:
+    def export(
+        self,
+        submission: CourseworkSubmission,
+        target_format: str,
+        output_path: Path | str,
+    ) -> Path:
         """Export submission enforcing format policy (never submit raw drafts)."""
         fmt = target_format.lower().lstrip(".")
-        if fmt in ("docx", "doc", "rtf", "odt", "md", "markdown", "txt", "draft", "raw"):
+        if fmt in (
+            "docx",
+            "doc",
+            "rtf",
+            "odt",
+            "md",
+            "markdown",
+            "txt",
+            "draft",
+            "raw",
+        ):
             raise ValueError(
                 "Strictly zero .docx policy: academic writing only exports directly to PDF via latexmk -xelatex (never submit raw drafts)."
             )
@@ -262,7 +294,9 @@ class LatexPacketCompiler:
         """Generate complete XeLaTeX source code containing the university rubric evaluation block."""
         base_latex = self.assistant.generate_latex(submission)
         active_rubric = rubric if rubric is not None else submission.rubric
-        active_institution = institution or getattr(submission, "university", "Cavite State University")
+        active_institution = institution or getattr(
+            submission, "university", "Cavite State University"
+        )
 
         rubric_rows: list[str] = []
         if active_rubric:
@@ -277,7 +311,9 @@ class LatexPacketCompiler:
                     name, pts, desc = str(item), 10, ""
                 escaped_name = self.assistant._escape_latex(name)
                 escaped_desc = self.assistant._escape_latex(desc)
-                rubric_rows.append(f"\\textbf{{{escaped_name}}} & {pts} pts & {escaped_desc} \\\\ \\hline")
+                rubric_rows.append(
+                    f"\\textbf{{{escaped_name}}} & {pts} pts & {escaped_desc} \\\\ \\hline"
+                )
 
         escaped_inst = self.assistant._escape_latex(active_institution)
         if rubric_rows:
@@ -302,7 +338,9 @@ class LatexPacketCompiler:
 
         # Insert before \maketitle or after \maketitle
         if "\\maketitle" in base_latex:
-            return base_latex.replace("\\maketitle", f"\\maketitle\n\n{rubric_latex_block}")
+            return base_latex.replace(
+                "\\maketitle", f"\\maketitle\n\n{rubric_latex_block}"
+            )
         return base_latex + "\n" + rubric_latex_block
 
     def compile(
@@ -317,10 +355,14 @@ class LatexPacketCompiler:
         validate_clean_room_format(output_pdf)
         pdf_path = Path(output_pdf).resolve()
         if pdf_path.suffix.lower() != ".pdf":
-            raise ValueError(f"Output path must have .pdf extension, got: {pdf_path.name}")
+            raise ValueError(
+                f"Output path must have .pdf extension, got: {pdf_path.name}"
+            )
 
         pdf_path.parent.mkdir(parents=True, exist_ok=True)
-        latex_code = self.generate_packet_latex(submission, rubric=rubric, institution=institution)
+        latex_code = self.generate_packet_latex(
+            submission, rubric=rubric, institution=institution
+        )
 
         latexmk_bin = shutil.which("latexmk")
         if not latexmk_bin:
@@ -409,14 +451,21 @@ class LectureAudioSegmenter:
             target = out_path / f"segment_001{src_path.suffix}"
             shutil.copy2(src_path, target)
             dur = (nframes / framerate) * 1000.0 if framerate else 0.0
-            return [AudioSegment(index=1, start_ms=0.0, end_ms=dur, duration_ms=dur, file_path=target)]
+            return [
+                AudioSegment(
+                    index=1, start_ms=0.0, end_ms=dur, duration_ms=dur, file_path=target
+                )
+            ]
 
         num_samples = len(raw_frames) // 2
         samples = struct.unpack(f"<{num_samples}h", raw_frames)
 
         # Combine channels to mono for energy measurement if needed
         if nchannels > 1:
-            mono_samples = [sum(samples[i : i + nchannels]) // nchannels for i in range(0, len(samples), nchannels)]
+            mono_samples = [
+                sum(samples[i : i + nchannels]) // nchannels
+                for i in range(0, len(samples), nchannels)
+            ]
         else:
             mono_samples = list(samples)
 
@@ -445,7 +494,10 @@ class LectureAudioSegmenter:
                 if (idx - silence_start) >= chunks_needed:
                     silent_intervals.append((silence_start, idx))
                 silence_start = None
-        if silence_start is not None and (len(chunk_is_silence) - silence_start) >= chunks_needed:
+        if (
+            silence_start is not None
+            and (len(chunk_is_silence) - silence_start) >= chunks_needed
+        ):
             silent_intervals.append((silence_start, len(chunk_is_silence)))
 
         # Split audio into non-silent regions
@@ -478,7 +530,9 @@ class LectureAudioSegmenter:
             seg_mono = mono_samples[frame_start:frame_end]
             if seg_mono:
                 seg_rms = math.sqrt(sum(s * s for s in seg_mono) / len(seg_mono))
-                seg_db = 20.0 * math.log10(seg_rms / 32768.0) if seg_rms > 0.0 else -100.0
+                seg_db = (
+                    20.0 * math.log10(seg_rms / 32768.0) if seg_rms > 0.0 else -100.0
+                )
                 if seg_db < thresh_db and len(segments) > 0:
                     continue  # skip pure-silence segment
 
@@ -591,9 +645,20 @@ class SyllabusParser:
                     desc = ""
 
                     for k, v in row_dict.items():
-                        if any(term in k for term in ("title", "event", "assessment", "milestone", "topic")):
+                        if any(
+                            term in k
+                            for term in (
+                                "title",
+                                "event",
+                                "assessment",
+                                "milestone",
+                                "topic",
+                            )
+                        ):
                             title = v
-                        elif any(term in k for term in ("date", "schedule", "week", "due")):
+                        elif any(
+                            term in k for term in ("date", "schedule", "week", "due")
+                        ):
                             date_val = v
                         elif any(term in k for term in ("weight", "percent", "grade")):
                             pct_match = re.search(r"(\d+(?:\.\d+)?)", v)
@@ -629,7 +694,9 @@ class SyllabusParser:
                 in_table = False
 
                 # Check bulleted list items: - Midterm Exam: 2026-10-15 (25%)
-                if stripped.startswith(("-", "*")) and any(kw in stripped.lower() for kw in self.EXAM_KEYWORDS):
+                if stripped.startswith(("-", "*")) and any(
+                    kw in stripped.lower() for kw in self.EXAM_KEYWORDS
+                ):
                     clean_line = stripped.lstrip("-* ").strip()
                     weight_match = re.search(r"\(?(\d+(?:\.\d+)?)\s*%\)?", clean_line)
                     weight_val = float(weight_match.group(1)) if weight_match else 0.0
@@ -670,7 +737,9 @@ class SyllabusParser:
         return milestones
 
 
-def parse_syllabus_milestones(syllabus_md: str, course_code: str = "") -> list[CourseMilestone]:
+def parse_syllabus_milestones(
+    syllabus_md: str, course_code: str = ""
+) -> list[CourseMilestone]:
     """Helper function to parse university syllabus markdown into structured course exam milestones."""
     return SyllabusParser().parse(syllabus_md, course_code=course_code)
 
@@ -704,7 +773,9 @@ class BibTeXValidator:
             body = match.group(3)
 
             fields: dict[str, str] = {}
-            field_pattern = re.compile(r'(\w+)\s*=\s*(?:\{([^{}]*)\}|"([^"]*)"|([^\s,]+))')
+            field_pattern = re.compile(
+                r'(\w+)\s*=\s*(?:\{([^{}]*)\}|"([^"]*)"|([^\s,]+))'
+            )
             for f_match in field_pattern.finditer(body):
                 f_name = f_match.group(1).lower()
                 f_val = f_match.group(2) or f_match.group(3) or f_match.group(4) or ""
@@ -721,15 +792,21 @@ class BibTeXValidator:
             author_val = fields.get("author", "").strip()
             if not author_val:
                 missing_authors.append(cite_key)
-                errors.append(f"BibTeX entry '{cite_key}' is missing required 'author' field.")
+                errors.append(
+                    f"BibTeX entry '{cite_key}' is missing required 'author' field."
+                )
 
             # Check doi field
             doi_val = fields.get("doi", "").strip()
             if not doi_val:
                 missing_dois.append(cite_key)
-                errors.append(f"BibTeX entry '{cite_key}' is missing required 'doi' field.")
+                errors.append(
+                    f"BibTeX entry '{cite_key}' is missing required 'doi' field."
+                )
 
-        is_valid = bool(entries) and (len(missing_authors) == 0) and (len(missing_dois) == 0)
+        is_valid = (
+            bool(entries) and (len(missing_authors) == 0) and (len(missing_dois) == 0)
+        )
 
         return BibTeXValidationResult(
             is_valid=is_valid,

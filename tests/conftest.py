@@ -21,7 +21,9 @@ def docker_available() -> bool:
     """Return True if docker CLI is available and daemon is running."""
     if shutil.which("docker") is None:
         return False
-    result = subprocess.run(["docker", "info"], capture_output=True, text=True, check=False)
+    result = subprocess.run(
+        ["docker", "info"], capture_output=True, text=True, check=False
+    )
     return result.returncode == 0
 
 
@@ -33,24 +35,46 @@ def start_ephemeral_postgres() -> tuple[str, str]:
     """Start a throwaway Postgres container. Returns (container_id, base_url_without_driver)."""
     started = _run(
         [
-            "docker", "run", "-d", "--rm",
-            "-e", f"POSTGRES_USER={PG_USER}",
-            "-e", f"POSTGRES_PASSWORD={PG_PASSWORD}",
-            "-e", f"POSTGRES_DB={PG_DB}",
-            "-p", "127.0.0.1::5432",
+            "docker",
+            "run",
+            "-d",
+            "--rm",
+            "-e",
+            f"POSTGRES_USER={PG_USER}",
+            "-e",
+            f"POSTGRES_PASSWORD={PG_PASSWORD}",
+            "-e",
+            f"POSTGRES_DB={PG_DB}",
+            "-p",
+            "127.0.0.1::5432",
             POSTGRES_IMAGE,
         ]
     )
     if started.returncode != 0:
-        pytest.skip(f"could not start ephemeral Postgres container: {started.stderr.strip()}")
+        pytest.skip(
+            f"could not start ephemeral Postgres container: {started.stderr.strip()}"
+        )
     container_id = started.stdout.strip()
-    port_line = _run(["docker", "port", container_id, "5432/tcp"]).stdout.strip().splitlines()
+    port_line = (
+        _run(["docker", "port", container_id, "5432/tcp"]).stdout.strip().splitlines()
+    )
     port = port_line[0].rsplit(":", 1)[-1]
 
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         ready = _run(
-            ["docker", "exec", container_id, "pg_isready", "-h", "127.0.0.1", "-U", PG_USER, "-d", PG_DB]
+            [
+                "docker",
+                "exec",
+                container_id,
+                "pg_isready",
+                "-h",
+                "127.0.0.1",
+                "-U",
+                PG_USER,
+                "-d",
+                PG_DB,
+            ]
         )
         if ready.returncode == 0:
             return container_id, f"{PG_USER}:{PG_PASSWORD}@127.0.0.1:{port}/{PG_DB}"

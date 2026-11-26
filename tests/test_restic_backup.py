@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import stat
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -30,11 +30,15 @@ fi
 exit 0
 """
     restic_bin.write_text(script_content, encoding="utf-8")
-    restic_bin.chmod(restic_bin.stat().st_mode | stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH)
+    restic_bin.chmod(
+        restic_bin.stat().st_mode | stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH
+    )
     return bin_dir
 
 
-def test_backup_script_requires_absolute_existing_source_directory(tmp_path: Path) -> None:
+def test_backup_script_requires_absolute_existing_source_directory(
+    tmp_path: Path,
+) -> None:
     env = {
         **os.environ,
         "RESTIC_PASSWORD_FILE": str(tmp_path / "key"),
@@ -128,7 +132,6 @@ def test_backup_script_target_selection_filter(
     manifest_dir = tmp_path / "manifests"
     key_file = tmp_path / "key"
     key_file.write_text("mock-key", encoding="utf-8")
-    log_file = tmp_path / "restic_invocations.log"
 
     env = {
         **os.environ,
@@ -141,7 +144,15 @@ def test_backup_script_target_selection_filter(
 
     # Test only offsite target
     result_offsite = subprocess.run(
-        ["bash", str(BACKUP_SCRIPT), "--dry-run", "--target", "offsite", "repo-k11", str(src)],
+        [
+            "bash",
+            str(BACKUP_SCRIPT),
+            "--dry-run",
+            "--target",
+            "offsite",
+            "repo-k11",
+            str(src),
+        ],
         env=env,
         capture_output=True,
         text=True,

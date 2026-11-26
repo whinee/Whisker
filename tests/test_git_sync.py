@@ -32,7 +32,9 @@ class _FakeGit:
         else:
             out = ""
         rc = self.push_rc if args[:1] == ("push",) else 0
-        return subprocess.CompletedProcess(args, rc, stdout=out, stderr="remote rejected")
+        return subprocess.CompletedProcess(
+            args, rc, stdout=out, stderr="remote rejected"
+        )
 
 
 def test_dry_run_pushes_nothing_and_writes_no_stignore(tmp_path: Path) -> None:

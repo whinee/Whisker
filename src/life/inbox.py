@@ -7,9 +7,15 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-JOHNNY_DECIMAL_PATTERN = re.compile(r"(?:[A-Z]\d{2}\.\d{2}|\b\d{2}\.\d{2}\b|\b\d{2}-\d{2}\b)")
-SCREENSHOT_NAME_PATTERN = re.compile(r"(?i)(screenshot|screen_shot|flameshot|grim|prtscr|screencap|capture|\bscrn\b)")
-IMAGE_EXTENSIONS: frozenset[str] = frozenset({".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"})
+JOHNNY_DECIMAL_PATTERN = re.compile(
+    r"(?:[A-Z]\d{2}\.\d{2}|\b\d{2}\.\d{2}\b|\b\d{2}-\d{2}\b)"
+)
+SCREENSHOT_NAME_PATTERN = re.compile(
+    r"(?i)(screenshot|screen_shot|flameshot|grim|prtscr|screencap|capture|\bscrn\b)"
+)
+IMAGE_EXTENSIONS: frozenset[str] = frozenset(
+    {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
+)
 
 DOWNLOADS_SENSITIVITY_BANNER: str = (
     "====================================================================\n"
@@ -63,7 +69,11 @@ def triage_file(
 
     # Rule 1: Screenshot images -> 00-09 System/ (LIFE-015)
     if is_screenshot(src):
-        target_dir = Path(system_dir).resolve() if system_dir else (inbox.parent / "00-09 System")
+        target_dir = (
+            Path(system_dir).resolve()
+            if system_dir
+            else (inbox.parent / "00-09 System")
+        )
         target_dir.mkdir(parents=True, exist_ok=True)
         dest = target_dir / src.name
         shutil.move(str(src), str(dest))

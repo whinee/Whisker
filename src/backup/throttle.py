@@ -41,7 +41,9 @@ def read_mode(directory: Path | None = None) -> Mode:
 def write_mode(mode: str, directory: Path | None = None) -> Path:
     """Store a validated mode and return the state file path."""
     if mode not in VALID_MODES:
-        raise ValueError(f"Invalid throttle mode '{mode}'. Allowed: {sorted(VALID_MODES)}")
+        raise ValueError(
+            f"Invalid throttle mode '{mode}'. Allowed: {sorted(VALID_MODES)}"
+        )
     base = directory or state_dir()
     base.mkdir(parents=True, exist_ok=True)
     path = base / STATE_FILE

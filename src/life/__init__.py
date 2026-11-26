@@ -61,6 +61,7 @@ from .reminders import (
     scale_deliverable,
 )
 from .voice_inbox import (
+    FASTER_WHISPER_AVAILABLE,
     FasterWhisperTranscriber,
     PersonalGlossary,
     TranscriptionResult,
@@ -68,10 +69,12 @@ from .voice_inbox import (
     VoiceMemoProposal,
     extract_action_items,
     format_action_draft,
+    transcribe_audio,
 )
 
 __all__ = [
     "DOWNLOADS_SENSITIVITY_BANNER",
+    "FASTER_WHISPER_AVAILABLE",
     "PRINCIPLE_BLOCKLIST",
     "AcademicDeliverable",
     "AntiGuiltHabitChecklist",
@@ -123,6 +126,7 @@ __all__ = [
     "is_screenshot",
     "parse_syllabus_milestones",
     "scale_deliverable",
+    "transcribe_audio",
     "triage_file",
     "validate_bibtex_citations",
     "validate_clean_room_format",
