@@ -1,5 +1,18 @@
 """Whisker Constellation security, PenTester scanner, Verma secrets, and deadman firewall."""
 
+from .fences import (
+    DEFAULT_GATEWAY_IP,
+    DEFAULT_SESSION_IDLE_TIMEOUT_SECONDS,
+    LAN_SUBNET,
+    NETBIRD_SUBNET,
+    NetworkFenceConfig,
+    NetworkFenceManager,
+    PortFloodDetectedError,
+    RemoteScanBlockedError,
+    SessionKeyExpiredError,
+    SessionKeyManager,
+    TargetZone,
+)
 from .firewall import (
     DEFAULT_GOOD_RULES_PATH,
     DEFAULT_NFT_BIN,
@@ -15,13 +28,8 @@ from .firewall import (
     save_good_rules,
 )
 from .pentester import (
-    LAN_SUBNET,
-    NETBIRD_SUBNET,
-    NetworkFenceConfig,
-    NetworkFenceManager,
     PenTester,
     Severity,
-    TargetZone,
     VulnerabilityFinding,
     generate_markdown_report,
 )
@@ -37,9 +45,11 @@ from .secrets import (
 
 __all__ = [
     "DEFAULT_CACHE_DIR",
+    "DEFAULT_GATEWAY_IP",
     "DEFAULT_GOOD_RULES_PATH",
     "DEFAULT_NFT_BIN",
     "DEFAULT_ROLLBACK_UNIT",
+    "DEFAULT_SESSION_IDLE_TIMEOUT_SECONDS",
     "DEFAULT_TIMEOUT_SECONDS",
     "DEFAULT_VAULT_URL",
     "LAN_SUBNET",
@@ -50,9 +60,13 @@ __all__ = [
     "NetworkFenceConfig",
     "NetworkFenceManager",
     "PenTester",
+    "PortFloodDetectedError",
     "ProcessOutput",
     "RbwSecretManager",
+    "RemoteScanBlockedError",
     "SecretNotFoundError",
+    "SessionKeyExpiredError",
+    "SessionKeyManager",
     "Severity",
     "TargetZone",
     "VermaSecretsManager",

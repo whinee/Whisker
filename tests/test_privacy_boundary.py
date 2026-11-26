@@ -49,17 +49,41 @@ def test_override_does_not_carry_into_new_guard() -> None:
 
 def test_api_refuses_cross_system_without_override(tmp_path: Path) -> None:
     guard = BoundaryGuard()
-    app = create_app(tmp_path / "b.db", api_key=TEST_API_KEY, system=System.P01, boundary_guard=guard)
+    app = create_app(
+        tmp_path / "b.db", api_key=TEST_API_KEY, system=System.P01, boundary_guard=guard
+    )
     with TestClient(app) as client:
         assert client.get("/api/v1/work/tasks", headers=AUTH).status_code == 200
-        denied = client.get("/api/v1/work/tasks", headers={**AUTH, "X-Whisker-System": "K11"})
+        denied = client.get(
+            "/api/v1/work/tasks", headers={**AUTH, "X-Whisker-System": "K11"}
+        )
         assert denied.status_code == 403
         assert "BOUNDARY WARNING" in denied.json()["detail"]
-        assert client.get("/api/v1/work/tasks", headers={**AUTH, "X-Whisker-System": "P01"}).status_code == 200
-        assert client.get("/api/v1/work/tasks", headers={**AUTH, "X-Whisker-System": "XX"}).status_code == 400
+        assert (
+            client.get(
+                "/api/v1/work/tasks", headers={**AUTH, "X-Whisker-System": "P01"}
+            ).status_code
+            == 200
+        )
+        assert (
+            client.get(
+                "/api/v1/work/tasks", headers={**AUTH, "X-Whisker-System": "XX"}
+            ).status_code
+            == 400
+        )
 
         guard.override_until_session_close()
-        assert client.get("/api/v1/work/tasks", headers={**AUTH, "X-Whisker-System": "K11"}).status_code == 200
+        assert (
+            client.get(
+                "/api/v1/work/tasks", headers={**AUTH, "X-Whisker-System": "K11"}
+            ).status_code
+            == 200
+        )
 
         guard.close_session()
-        assert client.get("/api/v1/work/tasks", headers={**AUTH, "X-Whisker-System": "K11"}).status_code == 403
+        assert (
+            client.get(
+                "/api/v1/work/tasks", headers={**AUTH, "X-Whisker-System": "K11"}
+            ).status_code
+            == 403
+        )

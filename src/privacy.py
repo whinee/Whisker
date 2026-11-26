@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
+import hashlib
 import ipaddress
+import json
+import logging
+import os
 import re
 from collections import defaultdict
+from datetime import UTC, datetime
 from enum import StrEnum
+from pathlib import Path
 from typing import Any, Self
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_PRIVACY_AUDIT_LOG = Path("docs/dev/ai/audit/privacy-audit-log.jsonl")
 
 DEFAULT_LAN_NETWORKS: tuple[ipaddress.IPv4Network, ...] = (
     ipaddress.IPv4Network("10.0.0.0/8"),
@@ -365,6 +375,41 @@ class BoundaryViolation(PermissionError):
     """Raised when access crosses from one tri-system entity to another without an override."""
 
 
+def resolve_audit_log_path(override_path: Path | None = None) -> Path:
+    if override_path is not None:
+        return override_path
+    env_path = os.environ.get("WHISKER_PRIVACY_AUDIT_LOG")
+    if env_path:
+        return Path(env_path)
+    cur = Path.cwd()
+    candidate = cur / DEFAULT_PRIVACY_AUDIT_LOG
+    if candidate.parent.exists():
+        return candidate
+    for parent in cur.parents:
+        cand = parent / DEFAULT_PRIVACY_AUDIT_LOG
+        if cand.parent.exists():
+            return cand
+    return cur / DEFAULT_PRIVACY_AUDIT_LOG
+
+
+def append_privacy_audit_log(entry: dict[str, Any], audit_log_path: Path | None = None) -> dict[str, Any]:
+    resolved = resolve_audit_log_path(audit_log_path)
+    try:
+        resolved.parent.mkdir(parents=True, exist_ok=True)
+        raw_payload = json.dumps(entry, sort_keys=True, ensure_ascii=False)
+        entry_hash = hashlib.sha256(raw_payload.encode("utf-8")).hexdigest()
+        record = {
+            **entry,
+            "entry_sha256": entry_hash,
+        }
+        with resolved.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        return record
+    except OSError as exc:
+        logger.warning("Could not append to privacy audit log: %s", exc)
+        return entry
+
+
 class BoundaryGuard:
     """
     Session-scoped gate for cross-system data access between P01, K11, and R41.
@@ -376,6 +421,7 @@ class BoundaryGuard:
 
     def __init__(self) -> None:
         self._override_active = False
+        self.audit_log: list[dict[str, Any]] = []
 
     def __enter__(self) -> Self:
         return self
@@ -396,17 +442,105 @@ class BoundaryGuard:
         """End the session and clear the override."""
         self._override_active = False
 
-    def check(self, accessor: System, owner: System) -> None:
+    def log_violation(
+        self,
+        accessor: System,
+        owner: System,
+        context: str = "",
+        operation: str = "cross_system_access",
+        audit_log_path: Path | None = None,
+    ) -> dict[str, Any]:
+        """Record an unauthorized cross-system access attempt."""
+        entry = {
+            "timestamp": datetime.now(UTC).isoformat(),
+            "event": "boundary_violation_blocked",
+            "statutory_basis": "RA 10173 Section 11 & Multi-Entity Boundary Isolation",
+            "accessor": accessor.value if isinstance(accessor, System) else str(accessor),
+            "owner": owner.value if isinstance(owner, System) else str(owner),
+            "operation": operation,
+            "context": context,
+            "action": "blocked",
+            "required_token": OVERRIDE_NAME,
+            "warning": (
+                f"BOUNDARY WARNING: {accessor} is accessing {owner} data. "
+                f"Cross-system access is refused without {OVERRIDE_NAME}."
+            ),
+        }
+        self.audit_log.append(entry)
+        append_privacy_audit_log(entry, audit_log_path)
+        logger.warning(
+            "Boundary violation blocked: accessor=%s owner=%s operation=%s context=%s",
+            accessor,
+            owner,
+            operation,
+            context,
+        )
+        return entry
+
+    def check(
+        self,
+        accessor: System,
+        owner: System,
+        context: str = "",
+        operation: str = "cross_system_access",
+        audit_log_path: Path | None = None,
+    ) -> None:
         """
         Raise BoundaryViolation when `accessor` reads `owner` data across systems without an override.
 
         Args:
         - accessor (`System`): System the caller acts for.
         - owner (`System`): System that owns the data being accessed.
+        - context (`str`, optional): Descriptive context of the request or target resource.
+        - operation (`str`, optional): Type of operation (e.g. 'http_request', 'file_read').
+        - audit_log_path (`Path`, optional): Override destination for audit log jsonl.
         """
         if accessor == owner or self._override_active:
             return
+        self.log_violation(accessor, owner, context=context, operation=operation, audit_log_path=audit_log_path)
         raise BoundaryViolation(
             f"BOUNDARY WARNING: {accessor} is accessing {owner} data. "
             f"Cross-system access is refused without {OVERRIDE_NAME}."
         )
+
+
+def detect_system_from_path(path: str | Path) -> System | None:
+    """Detect tri-system entity (P01/K11/R41) from file or directory path."""
+    p_str = str(path).replace("\\", "/")
+    parts = [part.casefold() for part in Path(p_str).parts]
+    lower_str = p_str.casefold()
+
+    for sys_enum in (System.K11, System.R41, System.P01):
+        s_val = sys_enum.value.casefold()
+        if any(s_val in part for part in parts) or f"systems/{s_val}" in lower_str or f"/{s_val}/" in lower_str or f"/{s_val} " in lower_str:
+            return sys_enum
+    return None
+
+
+def check_file_boundary(
+    file_path: str | Path,
+    current_system: System,
+    guard: BoundaryGuard,
+    audit_log_path: Path | None = None,
+) -> None:
+    """Verify that reading file_path does not cross system boundaries without an active override."""
+    target_system = detect_system_from_path(file_path)
+    if target_system is not None and target_system != current_system:
+        guard.check(
+            accessor=current_system,
+            owner=target_system,
+            context=str(file_path),
+            operation="file_read",
+            audit_log_path=audit_log_path,
+        )
+
+
+def safe_read_file(
+    file_path: str | Path,
+    current_system: System,
+    guard: BoundaryGuard,
+    audit_log_path: Path | None = None,
+) -> str:
+    """Perform a boundary-checked file read, blocking cross-system reads without an active override."""
+    check_file_boundary(file_path, current_system, guard, audit_log_path=audit_log_path)
+    return Path(file_path).read_text(encoding="utf-8")
