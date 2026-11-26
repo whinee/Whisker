@@ -39,7 +39,9 @@ class PlayTracker:
         artist: str = "",
         duration_s: float = 0.0,
     ) -> None:
-        clean_duration = float(duration_s) if math.isfinite(duration_s) and duration_s >= 0 else 0.0
+        clean_duration = (
+            float(duration_s) if math.isfinite(duration_s) and duration_s >= 0 else 0.0
+        )
         async with self._manager.begin() as tx:
             await tx.execute(
                 "INSERT INTO tracks (track_id, source, title, artist, duration_s)"
@@ -122,8 +124,12 @@ class PlayTracker:
         artist: str = "",
     ) -> bool:
         """Log a listen. Returns True when it counts toward play_count."""
-        clean_duration = float(duration_s) if math.isfinite(duration_s) and duration_s >= 0 else 0.0
-        clean_listened = float(listened_s) if math.isfinite(listened_s) and listened_s >= 0 else 0.0
+        clean_duration = (
+            float(duration_s) if math.isfinite(duration_s) and duration_s >= 0 else 0.0
+        )
+        clean_listened = (
+            float(listened_s) if math.isfinite(listened_s) and listened_s >= 0 else 0.0
+        )
 
         await self.a_ensure_track(track_id, source, title, artist, clean_duration)
         track = await self.a_get_track(track_id)
@@ -181,7 +187,9 @@ class PlayTracker:
         )
         return coro if is_caller_awaiting() else run_sync(coro)
 
-    async def a_set_liked(self, track_id: str, liked: bool, source: str = "unknown") -> None:
+    async def a_set_liked(
+        self, track_id: str, liked: bool, source: str = "unknown"
+    ) -> None:
         await self.a_ensure_track(track_id, source)
         async with self._manager.begin() as tx:
             await tx.execute(
@@ -209,7 +217,8 @@ class PlayTracker:
         now = datetime.now(UTC).isoformat()
         async with self._manager.begin() as tx:
             await tx.execute(
-                "UPDATE tracks SET file_path = ? WHERE track_id = ?", (file_path, track_id)
+                "UPDATE tracks SET file_path = ? WHERE track_id = ?",
+                (file_path, track_id),
             )
             await tx.execute(
                 "INSERT INTO sync_queue (track_id, file_path, queued_at)"
@@ -261,7 +270,9 @@ class PlayTracker:
         """Check if a track is in the permanent disliked_tracks blacklist."""
         async with self._manager.begin() as tx:
             row = (
-                await tx.execute("SELECT 1 FROM disliked_tracks WHERE track_id = ?", (track_id,))
+                await tx.execute(
+                    "SELECT 1 FROM disliked_tracks WHERE track_id = ?", (track_id,)
+                )
             ).fetchone()
         return row is not None
 
@@ -273,7 +284,9 @@ class PlayTracker:
         """Return all track IDs in the disliked_tracks blacklist."""
         async with self._manager.begin() as tx:
             rows = (
-                await tx.execute("SELECT track_id FROM disliked_tracks ORDER BY created_at")
+                await tx.execute(
+                    "SELECT track_id FROM disliked_tracks ORDER BY created_at"
+                )
             ).fetchall()
         return [str(row["track_id"]) for row in rows]
 

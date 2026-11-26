@@ -15,12 +15,18 @@ TARGET_205_NODE = 205
 DEFAULT_TIMEOUT_S = 15.0
 
 
-def default_runner(argv: list[str], timeout: float = DEFAULT_TIMEOUT_S) -> subprocess.CompletedProcess[str]:
+def default_runner(
+    argv: list[str], timeout: float = DEFAULT_TIMEOUT_S
+) -> subprocess.CompletedProcess[str]:
     """Execute command without shell with timeout protection."""
     try:
-        return subprocess.run(argv, capture_output=True, text=True, check=False, timeout=timeout)
+        return subprocess.run(
+            argv, capture_output=True, text=True, check=False, timeout=timeout
+        )
     except subprocess.TimeoutExpired:
-        return subprocess.CompletedProcess(argv, returncode=124, stdout="", stderr="command timed out")
+        return subprocess.CompletedProcess(
+            argv, returncode=124, stdout="", stderr="command timed out"
+        )
 
 
 def build_sync_to_205_command(
@@ -110,7 +116,9 @@ def sync_pending_tracks(
         if not p.exists():
             tracker.mark_synced(track_id)
             continue
-        if sync_to_205(p, runner=runner, target_host=target_host, target_path=target_path):
+        if sync_to_205(
+            p, runner=runner, target_host=target_host, target_path=target_path
+        ):
             tracker.mark_synced(track_id)
             synced.append(file_path_str)
     return synced

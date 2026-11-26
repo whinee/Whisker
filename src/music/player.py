@@ -30,6 +30,10 @@ def default_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(argv, capture_output=True, text=True, check=False)
 
 
+class PlayerNotFoundError(FileNotFoundError):
+    """Raised when playerctl or audio playback dependency is not found."""
+
+
 @dataclass(frozen=True)
 class NowPlaying:
     player: str
@@ -86,7 +90,9 @@ class PlaybackMonitor:
             self.current_max_position_s = now.position_s
             self.logged_for_current = False
         else:
-            self.current_max_position_s = max(self.current_max_position_s, now.position_s)
+            self.current_max_position_s = max(
+                self.current_max_position_s, now.position_s
+            )
 
         if (
             not self.logged_for_current
@@ -104,7 +110,12 @@ class PlaybackMonitor:
                     artist=now.artist,
                 )
             if self.on_played is not None:
-                self.on_played(now.track_id, now.player, self.current_duration_s, self.current_max_position_s)
+                self.on_played(
+                    now.track_id,
+                    now.player,
+                    self.current_duration_s,
+                    self.current_max_position_s,
+                )
             return True
         return False
 
@@ -180,7 +191,9 @@ class BrownNoiseGenerator:
         """Build ffmpeg command to generate and stream brown noise."""
         filter_expr = f"anoisesrc=c=brown:r={sample_rate}:a={amplitude}"
         if duration_s is not None and duration_s > 0:
-            filter_expr = f"anoisesrc=d={duration_s}:c=brown:r={sample_rate}:a={amplitude}"
+            filter_expr = (
+                f"anoisesrc=d={duration_s}:c=brown:r={sample_rate}:a={amplitude}"
+            )
         cmd = ["ffmpeg", "-re", "-f", "lavfi", "-i", filter_expr]
         if format_:
             cmd.extend(["-f", format_])
@@ -205,10 +218,19 @@ class BrownNoiseGenerator:
             f"anoisesrc=d={duration_s}:c=brown:r={sample_rate}:a={amplitude}",
             str(p),
         ]
-        res = self.runner(cmd)
-        if res.returncode != 0 and not p.exists():
-            data = generate_brown_noise_pcm(duration_s=duration_s, sample_rate=sample_rate, amplitude=amplitude)
-            p.write_bytes(data)
+        try:
+            res = self.runner(cmd)
+            if res.returncode != 0 and not p.exists():
+                data = generate_brown_noise_pcm(
+                    duration_s=duration_s, sample_rate=sample_rate, amplitude=amplitude
+                )
+                p.write_bytes(data)
+        except FileNotFoundError:
+            if not p.exists():
+                data = generate_brown_noise_pcm(
+                    duration_s=duration_s, sample_rate=sample_rate, amplitude=amplitude
+                )
+                p.write_bytes(data)
         return p
 
     def is_running(self) -> bool:
@@ -225,7 +247,9 @@ class BrownNoiseGenerator:
             return True
         cmd = self.build_command(duration_s=duration_s, amplitude=amplitude)
         try:
-            self._proc = popen_fn(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self._proc = popen_fn(
+                cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            )
             return True
         except (OSError, FileNotFoundError):
             return False
@@ -247,9 +271,15 @@ class BrownNoiseGenerator:
 class PlayerCtl:
     """Thin playerctl wrapper. Every call is one argv list, never a shell string."""
 
-    def __init__(self, runner: Runner = default_runner, source: str = "") -> None:
+    def __init__(
+        self,
+        runner: Runner = default_runner,
+        source: str = "",
+        raise_on_missing: bool = False,
+    ) -> None:
         self._run = runner
         self._source = source
+        self._raise_on_missing = raise_on_missing
         self._brown_noise = BrownNoiseGenerator(runner=runner)
 
     def _argv(self, *args: str) -> list[str]:
@@ -259,8 +289,13 @@ class PlayerCtl:
         return base + list(args)
 
     def _text(self, *args: str) -> str | None:
-        result = self._run(self._argv(*args))
-        return result.stdout.strip() if result.returncode == 0 else None
+        try:
+            result = self._run(self._argv(*args))
+            return result.stdout.strip() if result.returncode == 0 else None
+        except FileNotFoundError as err:
+            if self._raise_on_missing:
+                raise PlayerNotFoundError("playerctl binary not found in PATH") from err
+            return None
 
     def play_pause(self) -> bool:
         return self._text("play-pause") is not None
@@ -306,7 +341,9 @@ class PlayerCtl:
     def position(self, offset_s: float | None = None) -> float | None:
         """Get current position in seconds, or seek to offset_s."""
         if offset_s is not None:
-            return offset_s if self._text("position", str(offset_s)) is not None else None
+            return (
+                offset_s if self._text("position", str(offset_s)) is not None else None
+            )
         raw = self._text("position")
         if raw is not None:
             try:
@@ -317,9 +354,14 @@ class PlayerCtl:
 
     def list_players(self) -> list[str]:
         """List active MPRIS players via playerctl -l."""
-        result = self._run(["playerctl", "-l"])
-        if result.returncode == 0 and result.stdout.strip():
-            return [p.strip() for p in result.stdout.strip().splitlines() if p.strip()]
+        try:
+            result = self._run(["playerctl", "-l"])
+            if result.returncode == 0 and result.stdout.strip():
+                return [p.strip() for p in result.stdout.strip().splitlines() if p.strip()]
+        except FileNotFoundError as err:
+            if self._raise_on_missing:
+                raise PlayerNotFoundError("playerctl binary not found in PATH") from err
+            return []
         return []
 
     def now_playing(self) -> NowPlaying | None:
@@ -358,7 +400,9 @@ class PlayerCtl:
         on_played: Callable[[str, str, float, float], None] | None = None,
     ) -> PlaybackMonitor:
         """Create a PlaybackMonitor attached to this player."""
-        return PlaybackMonitor(player=self, tracker=tracker, threshold=threshold, on_played=on_played)
+        return PlaybackMonitor(
+            player=self, tracker=tracker, threshold=threshold, on_played=on_played
+        )
 
     def dislike_purge(
         self,
@@ -374,7 +418,9 @@ class PlayerCtl:
                 target_id = current.track_id
         if not target_id or tracker is None:
             return False
-        return dislike_purge(target_id, tracker, library_dir=library_dir, runner=self._run)
+        return dislike_purge(
+            target_id, tracker, library_dir=library_dir, runner=self._run
+        )
 
     def start_brown_noise(
         self,
@@ -383,7 +429,9 @@ class PlayerCtl:
         popen_fn: Any = subprocess.Popen,
     ) -> bool:
         """Start ambient brown noise generator loop for deep focus sessions."""
-        return self._brown_noise.start(duration_s=duration_s, amplitude=amplitude, popen_fn=popen_fn)
+        return self._brown_noise.start(
+            duration_s=duration_s, amplitude=amplitude, popen_fn=popen_fn
+        )
 
     def stop_brown_noise(self) -> bool:
         """Stop ambient brown noise loop."""

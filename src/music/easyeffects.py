@@ -151,7 +151,10 @@ def get_effects_switcher(
     """Create an EffectsSwitcher configured with standard defaults."""
     return EffectsSwitcher(
         presets=presets if presets is not None else dict(DEFAULT_PRESETS),
-        headphone_markers=headphone_markers if headphone_markers is not None else DEFAULT_HEADPHONE_MARKERS,
+        headphone_markers=(
+            headphone_markers
+            if headphone_markers is not None
+            else DEFAULT_HEADPHONE_MARKERS
+        ),
         runner=runner,
     )
-

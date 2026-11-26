@@ -54,14 +54,20 @@ YT_DLP_TIMEOUT_S = 600.0
 DEFAULT_TIMEOUT_S = 15.0
 
 
-def default_runner(argv: list[str], timeout: float | None = None) -> subprocess.CompletedProcess[str]:
+def default_runner(
+    argv: list[str], timeout: float | None = None
+) -> subprocess.CompletedProcess[str]:
     """Run a command without a shell. yt-dlp gets a long timeout (FLAC + SponsorBlock); others stay at 15 s."""
     if timeout is None:
         timeout = YT_DLP_TIMEOUT_S if argv[0] == "yt-dlp" else DEFAULT_TIMEOUT_S
     try:
-        return subprocess.run(argv, capture_output=True, text=True, check=False, timeout=timeout)
+        return subprocess.run(
+            argv, capture_output=True, text=True, check=False, timeout=timeout
+        )
     except subprocess.TimeoutExpired:
-        return subprocess.CompletedProcess(argv, returncode=124, stdout="", stderr="command timed out")
+        return subprocess.CompletedProcess(
+            argv, returncode=124, stdout="", stderr="command timed out"
+        )
 
 
 def build_download_command(
@@ -226,7 +232,9 @@ def purge_from_205(
     method: str = "ssh",
 ) -> bool:
     """Purge a track file from device 205 (tapas-aoi-neko). Returns True on success."""
-    cmd = build_purge_from_205_command(track_id, target_host, target_path, method=method)
+    cmd = build_purge_from_205_command(
+        track_id, target_host, target_path, method=method
+    )
     result = runner(cmd)
     return result.returncode == 0
 
@@ -281,7 +289,9 @@ class WhiskerMusic:
             self.download_and_sync(track_id, url, title=title, artist=artist)
         return counted
 
-    def on_like(self, track_id: str, url: str | None = None, source: str = "unknown") -> bool:
+    def on_like(
+        self, track_id: str, url: str | None = None, source: str = "unknown"
+    ) -> bool:
         """Handle Like event: marks liked and immediately triggers FLAC download and sync to 205."""
         self.tracker.set_liked(track_id, True, source=source)
         if self.tracker.should_download(track_id) and url:

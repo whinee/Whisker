@@ -31,6 +31,7 @@ from .player import (
     NowPlaying,
     PlaybackMonitor,
     PlayerCtl,
+    PlayerNotFoundError,
     dislike_purge,
     generate_brown_noise_pcm,
 )
@@ -59,6 +60,7 @@ __all__ = [
     "PlayTracker",
     "PlaybackMonitor",
     "PlayerCtl",
+    "PlayerNotFoundError",
     "WhiskerMusic",
     "build_download_command",
     "build_embed_vorbis_comments_command",
