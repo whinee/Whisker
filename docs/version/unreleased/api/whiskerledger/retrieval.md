@@ -17,7 +17,7 @@ Perform hybrid retrieval: dense vector search fused with FTS5 BM25 lexical searc
 ### reciprocal_rank_fusion
 
 ```python
-def reciprocal_rank_fusion(dense: list[dict[str, Any]], lexical: list[dict[str, Any]], limit: int = 10, k: int = 60, min_score: float = 0.0) -> list[dict[str, typing.Any]]
+def reciprocal_rank_fusion(dense: list[Any], lexical: list[Any], limit: int = 10, k: int = 60, min_score: float = 0.0) -> list[dict[str, typing.Any]]
 ```
 
 Fuse dense vector results and lexical search results via Reciprocal Rank Fusion at k.

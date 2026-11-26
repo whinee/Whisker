@@ -117,7 +117,23 @@ def _chunk_section(
         return []
 
     prefix_block = f"{prefix}\n\n" if prefix else ""
-    budget = max(200, max_chars - len(prefix_block))
+    max_prefix_len = max(50, max_chars // 3)
+    if len(prefix_block) > max_prefix_len:
+        lines = prefix.splitlines()
+        first_line = lines[0] if lines else ""
+        sec_line = lines[1] if len(lines) > 1 else ""
+        if sec_line.startswith("Section: "):
+            parts = sec_line[len("Section: ") :].split(" > ")
+            short_sec = "Section: ... > " + parts[-1]
+            candidate_prefix = f"{first_line}\n{short_sec}\n\n"
+            if len(candidate_prefix) <= max_prefix_len:
+                prefix_block = candidate_prefix
+            else:
+                prefix_block = f"{first_line}\n{short_sec}"[:max_prefix_len].rstrip() + "...\n\n"
+        else:
+            prefix_block = prefix[:max_prefix_len].rstrip() + "...\n\n"
+
+    budget = max(50, max_chars - len(prefix_block))
     expanded: list[str] = []
     for paragraph in paragraphs:
         if len(paragraph) > budget:
@@ -133,14 +149,20 @@ def _chunk_section(
             current = candidate
             continue
         if current:
-            chunks.append(prefix_block + current)
+            chunk = (prefix_block + current).strip()
+            if len(chunk) > max_chars:
+                chunk = chunk[:max_chars]
+            chunks.append(chunk)
             carry = current[-overlap_chars:] if overlap_chars else ""
             candidate = f"{carry}\n\n{paragraph}".strip() if carry else paragraph
-            current = candidate if len(candidate) <= budget else paragraph
+            current = candidate if len(candidate) <= budget else paragraph[:budget]
         else:
             current = paragraph[:budget]
     if current:
-        chunks.append(prefix_block + current)
+        chunk = (prefix_block + current).strip()
+        if len(chunk) > max_chars:
+            chunk = chunk[:max_chars]
+        chunks.append(chunk)
     return chunks
 
 

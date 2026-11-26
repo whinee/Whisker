@@ -1,0 +1,8 @@
+[allowlist]
+description = "Whisker development scratch, temporary test runs, and audit logs"
+paths = [
+    '''^scripts/ai/tmp/.*''',
+    '''^dev/tmp/.*''',
+    '''^docs/dev/ai/audit/.*''',
+    '''^tests/adversarial/.*''',
+]

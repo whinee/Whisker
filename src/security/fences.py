@@ -7,6 +7,7 @@ import re
 import socket
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
@@ -232,30 +233,41 @@ class NetworkFenceManager:
 
 class SessionKeyManager:
     """
-    Manages cached session keys with automatic token expiration after 1 hour idle.
+    Manages cached session keys with automatic token expiration after 1 hour idle
+    and an LRU capacity bound to prevent memory exhaustion.
 
     Wipes cached session keys when idle duration exceeds idle_timeout_seconds (default 3600.0s).
+    Evicts least recently used keys when capacity reaches max_capacity (default 1000).
     Any valid read or write refreshes the idle activity timer.
     """
 
+    DEFAULT_MAX_CAPACITY: int = 1000
+
     def __init__(
-        self, idle_timeout_seconds: float = DEFAULT_SESSION_IDLE_TIMEOUT_SECONDS
+        self,
+        idle_timeout_seconds: float = DEFAULT_SESSION_IDLE_TIMEOUT_SECONDS,
+        max_capacity: int = DEFAULT_MAX_CAPACITY,
     ) -> None:
         self.idle_timeout_seconds = idle_timeout_seconds
-        self._keys: dict[str, str] = {}
+        self.max_capacity = max_capacity
+        self._keys: OrderedDict[str, str] = OrderedDict()
         self._last_active_time: float = time.monotonic()
         self._lock = threading.Lock()
 
     def store_key(self, key_id: str, key_value: str) -> None:
-        """Store or update a session key in memory and refresh the activity timer."""
+        """Store or update a session key in memory and refresh the activity timer, evicting LRU if full."""
         with self._lock:
             self._check_idle_locked()
+            if key_id in self._keys:
+                self._keys.move_to_end(key_id)
+            elif len(self._keys) >= self.max_capacity:
+                self._keys.popitem(last=False)
             self._keys[key_id] = key_value
             self._last_active_time = time.monotonic()
 
     def get_key(self, key_id: str) -> str | None:
         """
-        Retrieve a cached session key.
+        Retrieve a cached session key and update its LRU status.
 
         Returns:
         `str | None`: Key value if active and not expired, else None.
@@ -265,6 +277,7 @@ class SessionKeyManager:
                 return None
             val = self._keys.get(key_id)
             if val is not None:
+                self._keys.move_to_end(key_id)
                 self._last_active_time = time.monotonic()
             return val
 

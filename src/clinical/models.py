@@ -352,6 +352,18 @@ class ReviewCardEditEntry(BaseModel):
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
+class ClinicalReviewCardIn(BaseModel):
+    """Inbound data structure for saving a clinical review card."""
+
+    card_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    appointment_id: str
+    user_id: str = "default"
+    title: str = "Clinical Review Card"
+    status: str = "pending"
+    observations: dict[str, Any] = Field(default_factory=dict)
+    general_annotations: list[str] = Field(default_factory=list)
+
+
 class WhiskerWorkReviewCard(BaseModel):
     """Pre-visit review card in WhiskerWork allowing Lyra to edit, redact, or annotate observations."""
 

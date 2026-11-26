@@ -54,6 +54,7 @@ from .reminders import (
     CommuteFlashcardGenerator,
     DeliverableDial,
     DeliverableNotch,
+    DialNotch,
     DiscordWebhookSender,
     HabitItem,
     MessengerClipboardHelper,
@@ -69,6 +70,7 @@ from .voice_inbox import (
     VoiceMemoProposal,
     extract_action_items,
     format_action_draft,
+    scan_inbox,
     transcribe_audio,
 )
 
@@ -93,6 +95,7 @@ __all__ = [
     "DeliverableNotch",
     "DesperationDial",
     "DesperationNotch",
+    "DialNotch",
     "DiscordReminderPayload",
     "DiscordWebhookSender",
     "FasterWhisperTranscriber",
@@ -126,6 +129,7 @@ __all__ = [
     "is_screenshot",
     "parse_syllabus_milestones",
     "scale_deliverable",
+    "scan_inbox",
     "transcribe_audio",
     "triage_file",
     "validate_bibtex_citations",

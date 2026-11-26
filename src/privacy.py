@@ -40,7 +40,7 @@ PHONE_PATTERN: re.Pattern[str] = re.compile(
 )
 
 SECRET_PATTERN: re.Pattern[str] = re.compile(
-    r"\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|Bearer\s+[A-Za-z0-9._~+/-]{20,})\b"
+    r"\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|gh[opsr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}|glpat-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9_-]{20,}|[0-9a-fA-F]{64}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|(?i:bearer\s+[A-Za-z0-9._~+/-]{16,}))\b|(?<![A-Za-z0-9/+=])[A-Za-z0-9/+=]{40}(?![A-Za-z0-9/+=])"
 )
 
 CATEGORY_ALIASES: dict[str, str] = {
@@ -231,6 +231,30 @@ class BidirectionalRedactor:
             value, category=category, case_sensitive=case_sensitive
         )
 
+    def unregister_entity(self, value: str) -> bool:
+        """
+        Unregister a previously registered sensitive entity from memory.
+        Removes it from _custom_entities and mapping dictionaries.
+        Returns True if entity was found and removed, False otherwise.
+        """
+        removed = False
+        self._custom_entities = [
+            entry for entry in self._custom_entities if entry[0] != value
+        ]
+        if value in self._raw_to_token:
+            token = self._raw_to_token.pop(value)
+            self._token_to_raw.pop(token, None)
+            removed = True
+        return removed
+
+    def unregister_term(self, value: str) -> bool:
+        """Alias for unregister_entity."""
+        return self.unregister_entity(value)
+
+    def unregister_pattern(self, pattern: str) -> bool:
+        """Alias for unregister_entity."""
+        return self.unregister_entity(pattern)
+
     def reset(self) -> None:
         """Reset internal surrogate mappings and counters."""
         self._raw_to_token.clear()
@@ -358,6 +382,9 @@ class BidirectionalRedactor:
         restore_pattern = re.compile("|".join(pattern_parts))
 
         return restore_pattern.sub(lambda m: lookup[m.group(0)], text)
+
+
+StrictDataRedactor = BidirectionalRedactor
 
 
 class System(StrEnum):

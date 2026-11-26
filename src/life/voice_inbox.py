@@ -313,8 +313,11 @@ class VoiceInboxProcessor:
         proposals: list[VoiceMemoProposal] = []
         for file in sorted(inbox_path.iterdir()):
             if file.is_file() and file.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
-                proposal = self.process_audio(file, proposals_dir, archive_dir)
-                proposals.append(proposal)
+                try:
+                    proposal = self.process_audio(file, proposals_dir, archive_dir)
+                    proposals.append(proposal)
+                except Exception:
+                    continue
 
         return proposals
 
@@ -333,10 +336,13 @@ class VoiceInboxProcessor:
         proposals: list[VoiceMemoProposal] = []
         for file in sorted(inbox_path.iterdir()):
             if file.is_file() and file.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
-                proposal, _ = await self.a_process_audio(
-                    file, proposals_dir, archive_dir, db=db
-                )
-                proposals.append(proposal)
+                try:
+                    proposal, _ = await self.a_process_audio(
+                        file, proposals_dir, archive_dir, db=db
+                    )
+                    proposals.append(proposal)
+                except Exception:
+                    continue
 
         return proposals
 
@@ -428,18 +434,39 @@ def extract_action_items(text: str) -> list[str]:
 
 def format_action_draft(
     cleaned_text: str,
-    raw_text: str,
-    title: str,
-    audio_filename: str,
+    raw_text: str = "",
+    title: str = "",
+    audio_filename: str = "",
     timestamp: datetime | None = None,
     action_items: list[str] | None = None,
+    **kwargs: Any,
 ) -> str:
     """Format transcribed voice notes into bulleted action drafts in P01.01 Inbox."""
+    # Handle callers passing (cleaned_text, audio_filename)
+    if not audio_filename and raw_text and (
+        raw_text.endswith(SUPPORTED_AUDIO_EXTENSIONS) or not title
+    ):
+        audio_filename = raw_text
+        raw_text = cleaned_text
+
+    raw_text_val = raw_text or cleaned_text
+
+    # Derive safe title from first line / sentence
+    raw_title = title or VoiceInboxProcessor._generate_title(cleaned_text or raw_text_val)
+    first_title_line = re.split(r"[\r\n]", raw_title)[0].strip()
+    clean_title = re.sub(r'["\\]', "'", first_title_line).replace("---", "- - -").strip()
+    if not clean_title:
+        clean_title = "Voice Thought"
+
+    clean_audio = re.sub(r'["\r\n\\]', "", audio_filename).replace("---", "- - -").strip()
+    if not clean_audio:
+        clean_audio = "voice_memo.wav"
+
     ts = timestamp or datetime.now(UTC)
     items = (
         action_items
         if action_items is not None
-        else extract_action_items(cleaned_text or raw_text)
+        else extract_action_items(cleaned_text or raw_text_val)
     )
 
     bullet_lines = (
@@ -450,9 +477,9 @@ def format_action_draft(
 
     return (
         f"---\n"
-        f'title: "{title}"\n'
+        f'title: "{clean_title}"\n'
         f'date: "{ts.isoformat()}"\n'
-        f'source_audio: "{audio_filename}"\n'
+        f'source_audio: "{clean_audio}"\n'
         f'inbox: "P01.01 Inbox"\n'
         f'category: "action_draft"\n'
         f'status: "inbox_draft"\n'
@@ -461,13 +488,34 @@ def format_action_draft(
         f'  - "action-draft"\n'
         f'  - "p01-01"\n'
         f"---\n\n"
-        f"# Action Draft: {title}\n\n"
+        f"# Action Draft: {clean_title}\n\n"
         f"## Action Items\n\n"
         f"{bullet_lines}\n\n"
         f"## Transcribed Notes\n\n"
         f"{cleaned_text}\n\n"
         f"<details>\n"
         f"<summary>Raw Transcript</summary>\n\n"
-        f"{raw_text}\n"
+        f"{raw_text_val}\n"
         f"</details>\n"
+    )
+
+
+def scan_inbox(
+    inbox_dir: Path | str,
+    proposals_dir: Path | str | None = None,
+    archive_dir: Path | str | None = None,
+    processor: VoiceInboxProcessor | None = None,
+) -> list[VoiceMemoProposal]:
+    """Convenience entrypoint scanning inbox directory and converting recordings to proposals."""
+    inbox_path = Path(inbox_dir).resolve()
+    target_proposals = (
+        Path(proposals_dir).resolve()
+        if proposals_dir is not None
+        else (inbox_path / "proposals")
+    )
+    proc = processor or VoiceInboxProcessor()
+    return proc.scan_inbox(
+        inbox_dir=inbox_path,
+        proposals_dir=target_proposals,
+        archive_dir=archive_dir,
     )

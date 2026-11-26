@@ -157,6 +157,8 @@ class VermaSecretsManager:
                 if cached_at is not None and (time.time() - float(cached_at)) > float(
                     ttl
                 ):
+                    del cache[item]
+                    self._write_cache(cache)
                     raise SecretNotFoundError(
                         f"Secret '{item}' in offline cache has expired after {ttl}s idle timeout."
                     )
@@ -170,6 +172,22 @@ class VermaSecretsManager:
         raise SecretNotFoundError(
             f"Secret '{item}' (field: {target_field}) not available via rbw or offline cache at {self.cache_dir}"
         )
+
+    def prune_expired_secrets(self) -> int:
+        """Prune expired credentials from offline disk cache."""
+        cache = self._read_cache()
+        now = time.time()
+        pruned = 0
+        for item, entry in list(cache.items()):
+            if isinstance(entry, dict):
+                cached_at = entry.get("_cached_at")
+                ttl = entry.get("_ttl", self.cache_ttl_seconds)
+                if cached_at is not None and (now - float(cached_at)) > float(ttl):
+                    del cache[item]
+                    pruned += 1
+        if pruned > 0:
+            self._write_cache(cache)
+        return pruned
 
     def sync(self, background: bool = True) -> Any:
         """
@@ -240,37 +258,42 @@ class VermaSecretsManager:
             if sec_val:
                 self.redactor.register_entity(sec_val, category="API_SECRET")
 
-        # Invariant check: Assert no disk .env file is authored
-        target_dir = Path(cwd) if cwd is not None else Path.cwd()
-        env_file_before = (target_dir / ".env").exists()
+        try:
+            # Invariant check: Assert no disk .env file is authored
+            target_dir = Path(cwd) if cwd is not None else Path.cwd()
+            env_file_before = (target_dir / ".env").exists()
 
-        proc = subprocess.run(
-            list(command),
-            env=injected_env,
-            cwd=target_dir,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            check=False,
-        )
-
-        env_file_after = (target_dir / ".env").exists()
-        if not env_file_before and env_file_after:
-            raise RuntimeError(
-                "CRITICAL INVARIANT VIOLATION: A .env file was authored to disk during execution!"
+            proc = subprocess.run(
+                list(command),
+                env=injected_env,
+                cwd=target_dir,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=False,
             )
 
-        # Pipe stdout and stderr through BidirectionalRedactor
-        redacted_stdout, ctx_out = self.redactor.redact(proc.stdout)
-        redacted_stderr, ctx_err = self.redactor.redact(proc.stderr)
-        merged_ctx = {**ctx_out, **ctx_err}
+            env_file_after = (target_dir / ".env").exists()
+            if not env_file_before and env_file_after:
+                raise RuntimeError(
+                    "CRITICAL INVARIANT VIOLATION: A .env file was authored to disk during execution!"
+                )
 
-        return ProcessOutput(
-            stdout=redacted_stdout,
-            stderr=redacted_stderr,
-            returncode=proc.returncode,
-            context=merged_ctx,
-        )
+            # Pipe stdout and stderr through BidirectionalRedactor
+            redacted_stdout, ctx_out = self.redactor.redact(proc.stdout)
+            redacted_stderr, ctx_err = self.redactor.redact(proc.stderr)
+            merged_ctx = {**ctx_out, **ctx_err}
+
+            return ProcessOutput(
+                stdout=redacted_stdout,
+                stderr=redacted_stderr,
+                returncode=proc.returncode,
+                context=merged_ctx,
+            )
+        finally:
+            for sec_val in resolved_secrets.values():
+                if sec_val and hasattr(self.redactor, "unregister_entity"):
+                    self.redactor.unregister_entity(sec_val)
 
 
 RbwSecretManager = VermaSecretsManager

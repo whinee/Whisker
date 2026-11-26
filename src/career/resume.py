@@ -13,25 +13,26 @@ from typing import Any
 from .jobs import PersonalQualificationsLedger
 
 
+_LATEX_ESCAPES: dict[str, str] = {
+    "\\": r"\textbackslash{}",
+    "&": r"\&",
+    "%": r"\%",
+    "$": r"\$",
+    "#": r"\#",
+    "_": r"\_",
+    "{": r"\{",
+    "}": r"\}",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+}
+_LATEX_REGEX: re.Pattern[str] = re.compile(r"[\\&%$#_{}~^]")
+
+
 def escape_latex(text: str) -> str:
-    """Escape special LaTeX control characters to prevent syntax compilation errors."""
+    """Escape special LaTeX control characters to prevent syntax compilation errors using single-pass regex."""
     if not text:
         return ""
-    replacements: list[tuple[str, str]] = [
-        ("\\", r"\textbackslash{}"),
-        ("&", r"\&"),
-        ("%", r"\%"),
-        ("$", r"\$"),
-        ("#", r"\#"),
-        ("_", r"\_"),
-        ("{", r"\{"),
-        ("}", r"\}"),
-        ("~", r"\textasciitilde{}"),
-        ("^", r"\textasciicircum{}"),
-    ]
-    for old, new in replacements:
-        text = text.replace(old, new)
-    return text
+    return _LATEX_REGEX.sub(lambda m: _LATEX_ESCAPES[m.group(0)], text)
 
 
 DEFAULT_FALLBACK_TEMPLATE = r"""\documentclass[11pt,a4paper]{article}
@@ -111,7 +112,10 @@ class ResumeCompiler:
             "skills", ["Python", "FastAPI", "Linux", "Docker", "Git"]
         )
         if ledger:
-            ledger.validate_skills(raw_skills)
+            if hasattr(ledger, "validate_candidate_data"):
+                ledger.validate_candidate_data(candidate_data)
+            else:
+                ledger.validate_skills(raw_skills)
 
         name = escape_latex(str(candidate_data.get("name", "Lyra Phasma")))
         contact = escape_latex(

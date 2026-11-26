@@ -47,6 +47,8 @@ class ChatMessage(BaseModel):
 class KanbanCard(BaseModel):
     """Kanban work card tracking operational status and dependency graphs."""
 
+    model_config = ConfigDict(populate_by_name=True, extra="allow")
+
     card_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     title: str
     description: str = ""
@@ -58,6 +60,30 @@ class KanbanCard(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     dependencies: list[str] = Field(default_factory=list)
+
+    def __init__(self, **data: Any) -> None:
+        if "id" in data and "card_id" not in data:
+            data["card_id"] = data["id"]
+        if "column" in data and "status" not in data:
+            col = data["column"]
+            data["status"] = getattr(col, "value", str(col))
+        super().__init__(**data)
+
+    @property
+    def id(self) -> str:
+        return self.card_id
+
+    @id.setter
+    def id(self, value: str) -> None:
+        self.card_id = value
+
+    @property
+    def column(self) -> str:
+        return self.status
+
+    @column.setter
+    def column(self, value: Any) -> None:
+        self.status = getattr(value, "value", str(value))
 
     @field_validator("status")
     @classmethod

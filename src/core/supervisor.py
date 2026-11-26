@@ -26,6 +26,47 @@ from .models import (
 logger = logging.getLogger(__name__)
 
 
+class KanbanColumn:
+    BACKLOG = "backlog"
+    IN_PROGRESS = "in_progress"
+    DONE = "done"
+    BLOCKED = "blocked"
+
+
+class SupervisorEngine:
+    """Synchronous / in-memory Kanban supervisor engine enforcing zero-certification."""
+
+    def __init__(self) -> None:
+        self.cards: dict[str, Any] = {}
+
+    def transition_card(
+        self,
+        card_id: str,
+        target_column: Any,
+        actor: str = "worker",
+        verification_report: Any = None,
+    ) -> tuple[bool, str]:
+        card = self.cards.get(card_id)
+        if not card:
+            return False, "Card not found"
+        target_val = getattr(target_column, "value", str(target_column))
+        if target_val == "done" or target_column == KanbanColumn.DONE:
+            if (
+                verification_report is None
+                or getattr(verification_report, "exit_code", -1) != 0
+                or not getattr(verification_report, "passed", False)
+            ):
+                return (
+                    False,
+                    "Zero self-certification: task completion requires automated test exit code 0 and passed=True",
+                )
+        if hasattr(card, "column"):
+            card.column = target_column
+        if hasattr(card, "status"):
+            card.status = target_val
+        return True, f"Card successfully transitioned to '{target_val}'"
+
+
 class OficinaSupervisor:
     """Middle-manager supervisor engine for WhiskerWork task orchestration."""
 
@@ -283,17 +324,18 @@ class OficinaSupervisor:
                         card,
                     )
 
-        # Zero Self-Certification: if non-supervisor agent claims done, require exit code 0
-        if (
-            target_status == "done"
-            and actor != "supervisor"
-            and (verification_report is None or verification_report.exit_code != 0)
-        ):
-            return (
-                False,
-                "Zero self-certification: task completion requires automated test exit code 0",
-                card,
-            )
+        # Zero Self-Certification: task completion unconditionally requires exit code 0 and passed=True
+        if target_status == "done":
+            if (
+                verification_report is None
+                or getattr(verification_report, "exit_code", -1) != 0
+                or not getattr(verification_report, "passed", False)
+            ):
+                return (
+                    False,
+                    "Zero self-certification: task completion requires automated test exit code 0 and passed=True",
+                    card,
+                )
 
         updated = await self.db.update_card_status(card_id, target_status)
         logger.info(

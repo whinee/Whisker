@@ -94,6 +94,28 @@ class PersonalQualificationsLedger:
                 rejected.append(clean)
         return verified, rejected
 
+    def validate_freeform_text(self, text: str, disallowed_skills: list[str] | None = None) -> None:
+        """Scan freeform text blocks to prevent smuggling unverified skills."""
+        if disallowed_skills:
+            for s in disallowed_skills:
+                if re.search(rf"\b{re.escape(str(s).strip())}\b", text, flags=re.IGNORECASE):
+                    raise HallucinatedSkillError(
+                        f"Rejected hallucinated skill in free-form field: '{s}'"
+                    )
+
+    def validate_candidate_data(self, candidate_data: dict[str, Any]) -> None:
+        """Validate candidate skills and ensure no unverified skills are smuggled through free-form fields."""
+        raw_skills = candidate_data.get("skills", [])
+        self.validate_skills(raw_skills)
+        disallowed = candidate_data.get("disallowed_skills") or candidate_data.get("unverified_skills") or []
+        if disallowed:
+            freeform_blocks = [
+                str(candidate_data.get("summary", "")),
+                str(candidate_data.get("experience", "")),
+                str(candidate_data.get("projects", "")),
+            ]
+            self.validate_freeform_text(" ".join(freeform_blocks), disallowed)
+
 
 @dataclass
 class JobOpening:
@@ -613,6 +635,29 @@ class ApplicationWorkflowSession:
     human_approved: bool = False
     captcha_solved: bool = False
     browser_command: list[str] = field(default_factory=list)
+    process: Any | None = None
+
+    @property
+    def url(self) -> str:
+        """Alias for job_url."""
+        return self.job_url
+
+    def is_process_running(self) -> bool:
+        """Check if browser process is actively running."""
+        if self.process is None:
+            return False
+        return self.process.poll() is None
+
+    def poll_process(self) -> int | None:
+        """Poll browser process lifecycle for abnormal exit."""
+        if self.process is not None:
+            code = self.process.poll()
+            if code is not None and code != 0:
+                raise RuntimeError(
+                    f"Headful browser process terminated abnormally with exit code {code}"
+                )
+            return code
+        return None
 
     def pause_at_captcha(self) -> None:
         """Pause the workflow at final review/captcha screen."""
@@ -651,17 +696,28 @@ class HeadfulBrowserApplier:
         if parts.scheme not in ("http", "https") or not parts.netloc:
             raise ValueError(f"job_url must be an absolute http(s) URL, got: {job_url}")
 
+        from .portfolio import _is_prohibited_netloc
+
+        if _is_prohibited_netloc(parts.netloc):
+            raise ValueError(
+                f"job_url references a prohibited internal or private network address: '{job_url}'"
+            )
+
         cmd = [self.browser_binary, job_url]
+        proc = None
+        if not dry_run:
+            proc = subprocess.Popen(
+                cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            )
+
         session = ApplicationWorkflowSession(
             session_id=f"app-{uuid.uuid4().hex[:12]}",
             job_url=job_url,
             resume_path=resume_path,
             state=WorkflowState.NAVIGATED,
             browser_command=cmd,
+            process=proc,
         )
-
-        if not dry_run:
-            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         session.pause_at_captcha()
         return session

@@ -21,11 +21,8 @@ fi
 BTRFS_TARGET_DIR="${BTRFS_TARGET_DIR:-/}"
 BTRFS_ROOT_SUBVOL="${BTRFS_ROOT_SUBVOL:-/}"
 BTRFS_SNAPSHOT_DIR="${BTRFS_SNAPSHOT_DIR:-/.snapshots}"
-SNAPSHOT_NAME="preflight-$(date +%Y%m%d-%H%M%S)"
+SNAPSHOT_NAME="preflight-$(date +%Y%m%d-%H%M%S-%N)-$$"
 SNAPSHOT_PATH="${BTRFS_SNAPSHOT_DIR}/${SNAPSHOT_NAME}"
-if [[ -e "$SNAPSHOT_PATH" ]]; then
-  SNAPSHOT_PATH="${SNAPSHOT_PATH}_$(date +%s%N)"
-fi
 
 # Detect filesystem type using findmnt
 ROOT_FSTYPE="$(findmnt -n -o FSTYPE "$BTRFS_TARGET_DIR" 2>/dev/null || echo "unknown")"

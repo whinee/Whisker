@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 
@@ -15,26 +16,34 @@ from .models import (
     WhiskerWorkReviewCard,
 )
 
+_LATEX_ESCAPES: dict[str, str] = {
+    "\\": r"\textbackslash{}",
+    "&": r"\&",
+    "%": r"\%",
+    "$": r"\$",
+    "#": r"\#",
+    "_": r"\_",
+    "{": r"\{",
+    "}": r"\}",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+}
+_LATEX_REGEX: re.Pattern[str] = re.compile(r"[\\&%$#_{}~^]")
 
-def escape_latex(text: str) -> str:
-    """Escape special LaTeX control characters to prevent syntax compilation errors."""
+
+def sanitize_latex_macro_text(text: str) -> str:
+    """Sanitize multi-line text to prevent TeX paragraph break errors inside short formatting macros."""
     if not text:
         return ""
-    replacements: list[tuple[str, str]] = [
-        ("\\", r"\textbackslash{}"),
-        ("&", r"\&"),
-        ("%", r"\%"),
-        ("$", r"\$"),
-        ("#", r"\#"),
-        ("_", r"\_"),
-        ("{", r"\{"),
-        ("}", r"\}"),
-        ("~", r"\textasciitilde{}"),
-        ("^", r"\textasciicircum{}"),
-    ]
-    for old, new in replacements:
-        text = text.replace(old, new)
-    return text
+    # In TeX, short macros like \textit and \textbf crash with exit code 12 if \n\n (\par) is present
+    return re.sub(r"\n\s*\n+", " ", text)
+
+
+def escape_latex(text: str) -> str:
+    """Escape special LaTeX control characters to prevent syntax compilation errors using single-pass regex."""
+    if not text:
+        return ""
+    return _LATEX_REGEX.sub(lambda m: _LATEX_ESCAPES[m.group(0)], text)
 
 
 _PAPER_OPTIONS: dict[str, str] = {"a4": "a4paper", "letter": "letterpaper"}
@@ -48,6 +57,18 @@ def _paper_option(paper_size: str) -> str:
     return _PAPER_OPTIONS[key]
 
 
+class PDFPathResult(Path):
+    """Subclass of Path augmented with compilation status metadata."""
+
+    success: bool
+    exit_code: int
+
+    def __init__(self, *args: Any, success: bool = True, exit_code: int = 0, **kwargs: Any) -> None:
+        super().__init__(*args)
+        self.success = success
+        self.exit_code = exit_code
+
+
 class PsychiatristPacketGenerator:
     """Generates source-cited XeLaTeX clinical summary packets and compiles them to PDF via latexmk."""
 
@@ -56,14 +77,18 @@ class PsychiatristPacketGenerator:
 
     def generate_latex(
         self,
-        card: WhiskerWorkReviewCard,
-        appointment: Appointment,
-        medications: list[Medication],
-        mood_stats: MoodStatistics,
-        adherence_stats: AdherenceStatistics,
-        side_effects_summary: SideEffectSummary,
+        card: WhiskerWorkReviewCard | None = None,
+        appointment: Appointment | None = None,
+        medications: list[Medication] | None = None,
+        mood_stats: MoodStatistics | None = None,
+        adherence_stats: AdherenceStatistics | None = None,
+        side_effects_summary: SideEffectSummary | None = None,
         patient_lived_name: str = "Lyra Phasma",
         paper_size: str = "a4",
+        patient_id: str | None = None,
+        appointments: list[Any] | None = None,
+        observations: dict[str, Any] | None = None,
+        **kwargs: Any,
     ) -> str:
         """
         Build a clean, accessible, source-cited XeLaTeX document string.
@@ -71,6 +96,71 @@ class PsychiatristPacketGenerator:
         ``paper_size`` is ``"a4"`` or ``"letter"``. Excludes any fields marked as is_redacted by the patient in WhiskerWork.
         Preserves audit annotations and displays source citations for each metric block.
         """
+        from datetime import UTC, datetime
+
+        if patient_id and patient_lived_name == "Lyra Phasma":
+            patient_lived_name = patient_id
+
+        if appointment is None:
+            if appointments:
+                first_appt = appointments[0]
+                if isinstance(first_appt, Appointment):
+                    appointment = first_appt
+                elif isinstance(first_appt, dict):
+                    appointment = Appointment(**first_appt)
+                else:
+                    appointment = Appointment(
+                        appointment_id=str(first_appt),
+                        visit_date=datetime.now(UTC),
+                        clinician_name="Treating Clinician",
+                    )
+            else:
+                appointment = Appointment(
+                    appointment_id="default-appt",
+                    visit_date=datetime.now(UTC),
+                    clinician_name="Treating Clinician",
+                )
+
+        if card is None:
+            card = WhiskerWorkReviewCard(appointment_id=appointment.appointment_id)
+
+        if medications is None:
+            medications = []
+
+        if mood_stats is None:
+            mood_stats = MoodStatistics(
+                record_count=0,
+                source_citation=SourceCitation(
+                    section_name="Mood Valence and Arousal",
+                    table_source="clinical_mood_logs",
+                    date_range_start="N/A",
+                    date_range_end="N/A",
+                    record_count=0,
+                ),
+            )
+
+        if adherence_stats is None:
+            adherence_stats = AdherenceStatistics(
+                source_citation=SourceCitation(
+                    section_name="Medication Adherence",
+                    table_source="clinical_medication_logs",
+                    date_range_start="N/A",
+                    date_range_end="N/A",
+                    record_count=0,
+                )
+            )
+
+        if side_effects_summary is None:
+            side_effects_summary = SideEffectSummary(
+                source_citation=SourceCitation(
+                    section_name="Side Effects Journal",
+                    table_source="clinical_side_effect_logs",
+                    date_range_start="N/A",
+                    date_range_end="N/A",
+                    record_count=0,
+                )
+            )
+
         paper_option = _paper_option(paper_size)
         visit_date_str = appointment.visit_date.strftime("%B %d, %Y (%H:%M)")
         prep_date_str = card.created_at.strftime("%B %d, %Y")
@@ -131,7 +221,7 @@ class PsychiatristPacketGenerator:
         )
 
         # General annotations
-        general_notes = escape_latex(card.general_annotations.strip())
+        general_notes = escape_latex(sanitize_latex_macro_text(card.general_annotations.strip()))
         general_notes_block = (
             f"\\noindent\\textbf{{Patient Pre-Visit Observations:}}\\\\\n{general_notes}\n\\vspace{{3mm}}"
             if general_notes
@@ -142,17 +232,23 @@ class PsychiatristPacketGenerator:
         audit_items: list[str] = []
         for f in active_fields:
             if f.is_edited:
-                label_esc = escape_latex(f.label)
-                orig_esc = escape_latex(str(f.original_value))
-                edit_esc = escape_latex(str(f.edited_value))
+                label_esc = escape_latex(sanitize_latex_macro_text(f.label))
+                orig_esc = escape_latex(sanitize_latex_macro_text(str(f.original_value)))
+                edit_esc = escape_latex(sanitize_latex_macro_text(str(f.edited_value)))
                 annot_esc = (
-                    escape_latex(f.annotation)
+                    escape_latex(sanitize_latex_macro_text(f.annotation))
                     if f.annotation
                     else "Annotated by patient"
                 )
                 audit_items.append(
                     f"\\item \\textbf{{{label_esc}}}: Adjusted from \\textit{{{orig_esc}}} to \\textbf{{{edit_esc}}}. ({annot_esc})"
                 )
+
+        if observations:
+            for obs_k, obs_v in observations.items():
+                k_esc = escape_latex(sanitize_latex_macro_text(str(obs_k)))
+                v_esc = escape_latex(sanitize_latex_macro_text(str(obs_v)))
+                audit_items.append(f"\\item \\textbf{{{k_esc}}}: \\textit{{{v_esc}}}")
 
         audit_block = ""
         if audit_items:
@@ -298,11 +394,13 @@ class PsychiatristPacketGenerator:
         output_dir: Path | str | None = None,
         base_name: str = "psychiatrist-packet",
         keep_intermediates: bool = False,
-    ) -> Path:
+        timeout: float = 30.0,
+        raise_on_error: bool = False,
+    ) -> PDFPathResult:
         """
         Compile the generated XeLaTeX source string using latexmk -xelatex into a final clinical PDF packet.
 
-        Returns absolute path to the generated PDF document.
+        Returns absolute path to the generated PDF document as a PDFPathResult with success and exit_code attributes.
         """
         out_dir = Path(output_dir) if output_dir is not None else Path("/tmp")
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -322,17 +420,35 @@ class PsychiatristPacketGenerator:
             f"-output-directory={out_dir!s}",
             str(tex_path),
         ]
-        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        if res.returncode != 0 or not pdf_path.exists():
+        try:
+            res = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=timeout,
+            )
+            returncode = res.returncode
+            stderr = res.stderr
+        except subprocess.TimeoutExpired:
+            returncode = 124
+            stderr = f"latexmk execution timed out after {timeout} seconds"
+        except Exception as exc:
+            returncode = 1
+            stderr = str(exc)
+
+        if returncode != 0 or not pdf_path.exists():
             log_path = out_dir / f"{base_name}.log"
             log_excerpt = (
                 log_path.read_text(encoding="utf-8", errors="replace")[-2000:]
                 if log_path.exists()
-                else res.stderr
+                else stderr
             )
-            raise RuntimeError(
-                f"latexmk -xelatex compilation failed with code {res.returncode}:\n{log_excerpt}"
-            )
+            if raise_on_error:
+                raise RuntimeError(
+                    f"latexmk -xelatex compilation failed with code {returncode}:\n{log_excerpt}"
+                )
+            return PDFPathResult(str(pdf_path), success=False, exit_code=returncode)
 
         if not keep_intermediates:
             for ext in [".aux", ".fls", ".fdb_latexmk", ".log", ".xdv", ".out"]:
@@ -340,4 +456,4 @@ class PsychiatristPacketGenerator:
                 if aux_file.exists():
                     aux_file.unlink()
 
-        return pdf_path.resolve()
+        return PDFPathResult(str(pdf_path.resolve()), success=True, exit_code=0)

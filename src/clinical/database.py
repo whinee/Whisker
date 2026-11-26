@@ -23,6 +23,7 @@ from .db import make_engine, migrate
 from .models import (
     AdherenceStatistics,
     Appointment,
+    ClinicalReviewCardIn,
     Dosage,
     EnergySleepLog,
     Frequency,
@@ -35,6 +36,7 @@ from .models import (
     SideEffectSummary,
     SourceCitation,
     WhiskerWorkReviewCard,
+    assert_anti_guilt,
 )
 from .tables import (
     ClinicalAppointmentRow,
@@ -188,6 +190,10 @@ class ClinicalDatabase:
 
     def _session(self) -> Session:
         return Session(self.engine, expire_on_commit=False)
+
+    def get_session(self) -> Session:
+        """Public alias for context-managed session access."""
+        return self._session()
 
     # -------------------------------------------------------------------------
     # Medication CRUD
@@ -470,7 +476,31 @@ class ClinicalDatabase:
     # -------------------------------------------------------------------------
     # Appointments CRUD
     # -------------------------------------------------------------------------
-    def create_appointment(self, appt: Appointment, user_id: str | None = None) -> str:
+    def create_appointment(
+        self,
+        appt_or_id: Appointment | str,
+        user_id: str | None = None,
+        **kwargs: Any,
+    ) -> str:
+        if isinstance(appt_or_id, str):
+            uid_resolved = _resolve_user_id(user_id or kwargs.get("user_id", "default"))
+            min_days = kwargs.get("reminder_min_days", kwargs.get("reminder_window_min_days", 3))
+            max_days = kwargs.get("reminder_max_days", kwargs.get("reminder_window_max_days", 5))
+            appt = Appointment(
+                appointment_id=appt_or_id,
+                user_id=uid_resolved,
+                visit_date=kwargs.get("visit_date") or datetime.now(UTC),
+                clinician_name=kwargs.get("clinician_name", "Dr. Smith"),
+                clinician_title=kwargs.get("clinician_title", "Psychiatrist"),
+                clinic_location=kwargs.get("clinic_location", ""),
+                reminder_window_min_days=int(min_days),
+                reminder_window_max_days=int(max_days),
+                notes=kwargs.get("notes", ""),
+                created_at=kwargs.get("created_at") or datetime.now(UTC),
+            )
+        else:
+            appt = appt_or_id
+
         uid = _resolve_user_id(user_id or appt.user_id)
         with self._session() as session:
             session.add(
@@ -553,7 +583,24 @@ class ClinicalDatabase:
             row = session.exec(statement).first()
             if not row:
                 return None
-            for field, val in updates.items():
+
+            # VULN-CLIN-002, VULN-CLIN-003: Prevent ownership hijacking and primary key mutation
+            for immutable in ("user_id", "appointment_id", "created_at"):
+                if immutable in updates and updates[immutable] != getattr(row, immutable, None):
+                    raise ValueError(f"Cannot mutate immutable appointment field '{immutable}'")
+
+            # VULN-CLIN-004: Map reminder window fields to row columns
+            mapped_updates = dict(updates)
+            if "reminder_window_min_days" in mapped_updates:
+                mapped_updates["reminder_min_days"] = mapped_updates.pop("reminder_window_min_days")
+            if "reminder_window_max_days" in mapped_updates:
+                mapped_updates["reminder_max_days"] = mapped_updates.pop("reminder_window_max_days")
+
+            # VULN-CLIN-008: Validate anti-guilt invariants BEFORE database commit
+            if "notes" in mapped_updates and mapped_updates["notes"] is not None:
+                assert_anti_guilt(str(mapped_updates["notes"]))
+
+            for field, val in mapped_updates.items():
                 if val is not None and hasattr(row, field):
                     if field in ("visit_date", "created_at") and isinstance(
                         val, datetime
@@ -587,11 +634,23 @@ class ClinicalDatabase:
     # Review Cards Persistence and Edit Log (R1)
     # -------------------------------------------------------------------------
     def save_review_card(
-        self, card: WhiskerWorkReviewCard, user_id: str | None = None
-    ) -> str:
-        uid = _resolve_user_id(user_id or card.user_id)
-        card.user_id = uid
+        self, card: WhiskerWorkReviewCard | ClinicalReviewCardIn | Any, user_id: str | None = None
+    ) -> Any:
+        uid = _resolve_user_id(user_id or getattr(card, "user_id", "default"))
+        if hasattr(card, "user_id"):
+            card.user_id = uid
         with self._session() as session:
+            # VULN-CLIN-001: Enforce appointment ownership matching requesting user
+            if getattr(card, "appointment_id", None):
+                appt_stmt = select(ClinicalAppointmentRow).where(
+                    ClinicalAppointmentRow.appointment_id == card.appointment_id
+                )
+                appt = session.exec(appt_stmt).first()
+                if appt is not None and getattr(appt, "user_id", None) != uid and uid != "*":
+                    raise PermissionError(
+                        f"Cross-tenant access denied: appointment {card.appointment_id!r} is owned by user {appt.user_id!r}, not {uid!r}"
+                    )
+
             existing = session.exec(
                 select(ReviewCardRow).where(ReviewCardRow.card_id == card.card_id)
             ).first()
@@ -599,28 +658,39 @@ class ClinicalDatabase:
                 raise PermissionError(
                     f"Cross-tenant access denied: review card {card.card_id!r} owned by another user"
                 )
+            created_at_val = getattr(card, "created_at", None) or datetime.now(UTC)
+            updated_at_val = getattr(card, "updated_at", None) or datetime.now(UTC)
+            card_json = (
+                card.model_dump_json()
+                if hasattr(card, "model_dump_json")
+                else json.dumps(getattr(card, "__dict__", {}))
+            )
+            title_val = getattr(card, "title", "Review Card")
+            status_val = getattr(card, "status", "pending")
+            ann_val = getattr(card, "general_annotations", [])
+
             if existing is not None:
-                existing.title = card.title
-                existing.status = card.status
-                existing.updated_at = _format_iso(card.updated_at)
-                existing.general_annotations = card.general_annotations
-                existing.card_data_json = card.model_dump_json()
+                existing.title = title_val
+                existing.status = status_val
+                existing.updated_at = _format_iso(updated_at_val)
+                existing.general_annotations = ann_val
+                existing.card_data_json = card_json
                 session.add(existing)
             else:
                 row = ReviewCardRow(
                     card_id=card.card_id,
                     user_id=uid,
                     appointment_id=card.appointment_id,
-                    title=card.title,
-                    status=card.status,
-                    created_at=_format_iso(card.created_at),
-                    updated_at=_format_iso(card.updated_at),
-                    general_annotations=card.general_annotations,
-                    card_data_json=card.model_dump_json(),
+                    title=title_val,
+                    status=status_val,
+                    created_at=_format_iso(created_at_val),
+                    updated_at=_format_iso(updated_at_val),
+                    general_annotations=ann_val,
+                    card_data_json=card_json,
                 )
                 session.add(row)
             session.commit()
-        return card.card_id
+        return card
 
     def get_review_card(
         self, card_id: str, user_id: str | None = None

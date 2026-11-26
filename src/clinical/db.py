@@ -46,3 +46,21 @@ def migrate(engine: Engine) -> None:
     with engine.begin() as connection:
         cfg.attributes["connection"] = connection
         command.upgrade(cfg, "head")
+
+
+# Dynamic re-exports to avoid circular import with database.py
+def __getattr__(name: str) -> Any:
+    if name in ("ClinicalDatabase", "ClinicalAppointmentRow"):
+        from .database import ClinicalDatabase as _CD, ClinicalAppointmentRow as _CAR
+        if name == "ClinicalDatabase":
+            return _CD
+        return _CAR
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+__all__ = [
+    "make_engine",
+    "migrate",
+    "ClinicalDatabase",
+    "ClinicalAppointmentRow",
+]

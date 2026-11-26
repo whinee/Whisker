@@ -824,7 +824,7 @@ def _compiled_pdf(
     out_dir = Path(tempfile.mkdtemp(prefix="pebble-packet-"))
     try:
         pdf = PsychiatristPacketGenerator().compile_pdf(
-            tex, output_dir=out_dir, base_name=f"psychiatrist-packet-{card_id}"
+            tex, output_dir=out_dir, base_name=f"psychiatrist-packet-{card_id}", raise_on_error=True
         )
     except RuntimeError as exc:
         raise HTTPException(

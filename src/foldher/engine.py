@@ -46,8 +46,10 @@ class DeclarativeHierarchyEngine:
         parent_dir: Path,
         eval_ctx: dict[str, Any],
         journal: list[Path],
+        *args: Any,
+        **kwargs: Any,
     ) -> None:
-        GeneratorEngine.materialize_nodes(nodes, parent_dir, eval_ctx, journal)
+        GeneratorEngine.materialize_nodes(nodes, parent_dir, eval_ctx, journal, *args, **kwargs)
 
     @classmethod
     def scaffold(

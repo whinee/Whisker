@@ -84,7 +84,9 @@ class GeneratorEngine:
         parent_dir: Path,
         eval_ctx: dict[str, Any],
         journal: list[Path],
+        root_dir: Path | None = None,
     ) -> None:
+        target_root = (root_dir or parent_dir).resolve()
         for node in nodes:
             node_name = interpolate_text(node.name, eval_ctx)
             current_path = cls.safe_child(parent_dir, node_name)
@@ -100,7 +102,7 @@ class GeneratorEngine:
 
                 if node.children:
                     cls.materialize_nodes(
-                        node.children, current_path, eval_ctx, journal
+                        node.children, current_path, eval_ctx, journal, root_dir=target_root
                     )
 
             elif node.type == "file":
@@ -132,6 +134,16 @@ class GeneratorEngine:
             elif node.type == "symlink":
                 if not node.target:
                     raise ValueError(f"Symlink node {node.name!r} requires a target")
+                target_path = Path(node.target)
+                if target_path.is_absolute():
+                    resolved_target = target_path.resolve()
+                else:
+                    resolved_target = (current_path.parent / target_path).resolve()
+
+                if not resolved_target.is_relative_to(target_root):
+                    raise ValueError(
+                        f"Symlink target escapes target directory: {node.target!r}"
+                    )
                 current_path.symlink_to(node.target)
                 journal.append(current_path)
 
@@ -161,7 +173,7 @@ class GeneratorEngine:
         journal: list[Path] = []
         try:
             target.mkdir(parents=True, exist_ok=True)
-            cls.materialize_nodes(pruned_tree, target, eval_ctx, journal)
+            cls.materialize_nodes(pruned_tree, target, eval_ctx, journal, root_dir=target)
             return journal
         except Exception:
             # Atomic Rollback Protocol: clean up all created entries in reverse order

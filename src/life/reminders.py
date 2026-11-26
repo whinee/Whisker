@@ -147,6 +147,13 @@ class DeliverableNotch(str, Enum):
         return 0.25
 
 
+# Backwards compatibility and shorthand aliases
+DeliverableNotch.NOTCH_1 = DeliverableNotch.NOTCH_1_DEPTH_75  # type: ignore[attr-defined]
+DeliverableNotch.NOTCH_2 = DeliverableNotch.NOTCH_2_CORE_50  # type: ignore[attr-defined]
+DeliverableNotch.NOTCH_3 = DeliverableNotch.NOTCH_3_SURVIVAL_25  # type: ignore[attr-defined]
+DialNotch = DeliverableNotch
+
+
 @dataclass
 class AcademicDeliverable:
     """Academic deliverable container capturing task depth, requirements, and word count."""
@@ -176,15 +183,26 @@ class DeliverableDial:
         if isinstance(value, DeliverableNotch):
             return value
 
-        if isinstance(value, (int, float)):
-            if value in (1, 0.75):
+        if isinstance(value, int) and not isinstance(value, bool):
+            if value == 1:
                 return DeliverableNotch.NOTCH_1_DEPTH_75
-            if value in (2, 0.50):
+            if value == 2:
                 return DeliverableNotch.NOTCH_2_CORE_50
-            if value in (3, 0.25):
+            if value == 3:
                 return DeliverableNotch.NOTCH_3_SURVIVAL_25
             raise ValueError(
-                f"Unsupported numeric deliverable notch: {value}. Expected 1 (0.75), 2 (0.50), or 3 (0.25)."
+                f"Unsupported numeric deliverable notch integer: {value}. Expected 1, 2, or 3."
+            )
+
+        if isinstance(value, float):
+            if math.isclose(value, 0.75):
+                return DeliverableNotch.NOTCH_1_DEPTH_75
+            if math.isclose(value, 0.50):
+                return DeliverableNotch.NOTCH_2_CORE_50
+            if math.isclose(value, 0.25):
+                return DeliverableNotch.NOTCH_3_SURVIVAL_25
+            raise ValueError(
+                f"Unsupported numeric deliverable notch float ratio: {value}. Expected 0.75, 0.50, or 0.25."
             )
 
         normalized = str(value).strip().lower()
