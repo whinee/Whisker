@@ -8,15 +8,32 @@
 # on fast NVMe storage.
 #
 # Usage:
-#   sudo ./migrate_omv_storage.sh [--dry-run] [--force]
+#   sudo ./migrate_omv_storage.sh [--dry-run] [--force] [--force-protected] [--services <list>]
 # ==============================================================================
 set -euo pipefail
 
 DRY_RUN=0
 FORCE=0
+FORCE_PROTECTED=0
+SELECTED_SERVICES=()
 
-for arg in "$@"; do
-  case "${arg}" in
+# Protected services that MUST NOT be touched during live migration without explicit --force-protected
+PROTECTED_SERVICES=("vaultwarden" "openwebui" "open-webui" "authentik" "postgres" "mysql")
+
+# Non-disruptive components intended for selective migration:
+# whiskerledger-uploads, qdrant-snapshots, tei-cache, backup-archives
+NON_DISRUPTIVE_COMPONENTS=("whiskerledger-uploads" "qdrant-snapshots" "tei-cache" "backup-archives")
+
+parse_services() {
+  local input="$1"
+  local cleaned="${input//,/ }"
+  for s in ${cleaned}; do
+    SELECTED_SERVICES+=("${s}")
+  done
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --dry-run)
       DRY_RUN=1
       shift
@@ -25,7 +42,24 @@ for arg in "$@"; do
       FORCE=1
       shift
       ;;
+    --force-protected)
+      FORCE_PROTECTED=1
+      shift
+      ;;
+    --services)
+      if [[ $# -lt 2 || "$2" == --* ]]; then
+        printf '[ERROR] --services requires a comma-separated list of services.\n' >&2
+        exit 1
+      fi
+      parse_services "$2"
+      shift 2
+      ;;
+    --services=*)
+      parse_services "${1#*=}"
+      shift
+      ;;
     *)
+      shift
       ;;
   esac
 done
@@ -53,12 +87,59 @@ log_error() {
   printf '[ERROR] %s\n' "$1" >&2
 }
 
+is_protected_service() {
+  local name="$1"
+  for prot in "${PROTECTED_SERVICES[@]}"; do
+    if [[ "${name}" == "${prot}" || "${name}" == *"${prot}"* ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+check_protected_services() {
+  if [[ ${FORCE_PROTECTED} -eq 1 ]]; then
+    log_warn "Force override active: Protected service safety checks bypassed via --force-protected."
+    return 0
+  fi
+
+  # Check explicitly targeted services passed via --services
+  if [[ ${#SELECTED_SERVICES[@]} -gt 0 ]]; then
+    for svc in "${SELECTED_SERVICES[@]}"; do
+      if is_protected_service "${svc}"; then
+        log_error "Protected service '${svc}' detected in migration target. Aborting to protect live services. Use --force-protected to override."
+        exit 3
+      fi
+    done
+  else
+    # Full migration: inspect source directory for protected services
+    if [[ -d "${SOURCE_ROOT}" ]]; then
+      for item in "${SOURCE_ROOT}"/*; do
+        [[ -e "${item}" ]] || continue
+        svc=$(basename "${item}")
+        if is_protected_service "${svc}"; then
+          log_error "Protected service '${svc}' detected in migration target ('${SOURCE_ROOT}'). Aborting to protect live services. Specify non-disruptive components via --services or use --force-protected to override."
+          exit 3
+        fi
+      done
+    fi
+  fi
+
+  # Verify target path is not itself named after a protected service
+  if is_protected_service "$(basename "${TARGET_ROOT}")"; then
+    log_error "Target root directory '${TARGET_ROOT}' matches protected service name. Aborting to protect live services. Use --force-protected to override."
+    exit 3
+  fi
+}
+
 # ------------------------------------------------------------------------------
 # Phase 1: Pre-Flight Verification
 # ------------------------------------------------------------------------------
 log_info "Phase 1: Starting pre-flight system checks..."
 
-if [[ $EUID -ne 0 && ${DRY_RUN} -eq 0 ]]; then
+check_protected_services
+
+if [[ $EUID -ne 0 && ${DRY_RUN} -eq 0 && "${SKIP_ROOT_CHECK:-0}" -ne 1 ]]; then
   log_error "This script must be run as root to manage Docker services and file permissions."
   exit 1
 fi
@@ -97,6 +178,9 @@ fi
 
 log_info "Fast storage tier root: ${FAST_STORAGE_ROOT}"
 log_info "Bulk storage tier root: ${TARGET_ROOT}"
+if [[ ${#SELECTED_SERVICES[@]} -gt 0 ]]; then
+  log_info "Selective migration active: only migrating [${SELECTED_SERVICES[*]}]"
+fi
 
 # ------------------------------------------------------------------------------
 # Phase 3: Stop Docker Services Gracefully
@@ -105,9 +189,17 @@ log_info "Phase 3: Stopping running containers..."
 
 if [[ -f "${COMPOSE_FILE}" ]]; then
   if [[ ${DRY_RUN} -eq 1 ]]; then
-    log_info "[DRY-RUN] Would run: docker compose -f '${COMPOSE_FILE}' stop"
+    if [[ ${#SELECTED_SERVICES[@]} -gt 0 ]]; then
+      log_info "[DRY-RUN] Would run: docker compose -f '${COMPOSE_FILE}' stop ${SELECTED_SERVICES[*]}"
+    else
+      log_info "[DRY-RUN] Would run: docker compose -f '${COMPOSE_FILE}' stop"
+    fi
   else
-    docker compose -f "${COMPOSE_FILE}" stop || log_warn "Docker compose stop completed with warnings."
+    if [[ ${#SELECTED_SERVICES[@]} -gt 0 ]]; then
+      docker compose -f "${COMPOSE_FILE}" stop "${SELECTED_SERVICES[@]}" || log_warn "Docker compose stop completed with warnings."
+    else
+      docker compose -f "${COMPOSE_FILE}" stop || log_warn "Docker compose stop completed with warnings."
+    fi
   fi
 elif command -v docker >/dev/null 2>&1; then
   RUNNING_WHISKER_CONTAINERS=$(docker ps -q --filter "name=whisker-" || true)
@@ -129,14 +221,30 @@ if [[ -d "${SOURCE_ROOT}" ]]; then
   for item in "${SOURCE_ROOT}"/*; do
     [[ -e "${item}" ]] || continue
     service_name=$(basename "${item}")
-    is_fast=0
 
-    for fast_svc in "${FAST_SERVICES[@]}"; do
-      if [[ "${service_name}" == *"${fast_svc}"* ]]; then
-        is_fast=1
-        break
+    if [[ ${#SELECTED_SERVICES[@]} -gt 0 ]]; then
+      matched=0
+      for sel in "${SELECTED_SERVICES[@]}"; do
+        if [[ "${service_name}" == "${sel}" ]]; then
+          matched=1
+          break
+        fi
+      done
+      if [[ ${matched} -eq 0 ]]; then
+        log_info "Skipping unselected service '${service_name}' (selective migration mode)."
+        continue
       fi
-    done
+    fi
+
+    is_fast=0
+    if [[ "${service_name}" != *"-uploads"* && "${service_name}" != *"-snapshots"* && "${service_name}" != *"-cache"* && "${service_name}" != *"-archives"* ]]; then
+      for fast_svc in "${FAST_SERVICES[@]}"; do
+        if [[ "${service_name}" == *"${fast_svc}"* ]]; then
+          is_fast=1
+          break
+        fi
+      done
+    fi
 
     if [[ ${is_fast} -eq 1 ]]; then
       log_info "Preserving latency-critical service '${service_name}' on Fast NVMe storage..."
@@ -168,14 +276,29 @@ if [[ ${DRY_RUN} -eq 0 && -d "${SOURCE_ROOT}" ]]; then
   for item in "${SOURCE_ROOT}"/*; do
     [[ -e "${item}" ]] || continue
     service_name=$(basename "${item}")
-    is_fast=0
 
-    for fast_svc in "${FAST_SERVICES[@]}"; do
-      if [[ "${service_name}" == *"${fast_svc}"* ]]; then
-        is_fast=1
-        break
+    if [[ ${#SELECTED_SERVICES[@]} -gt 0 ]]; then
+      matched=0
+      for sel in "${SELECTED_SERVICES[@]}"; do
+        if [[ "${service_name}" == "${sel}" ]]; then
+          matched=1
+          break
+        fi
+      done
+      if [[ ${matched} -eq 0 ]]; then
+        continue
       fi
-    done
+    fi
+
+    is_fast=0
+    if [[ "${service_name}" != *"-uploads"* && "${service_name}" != *"-snapshots"* && "${service_name}" != *"-cache"* && "${service_name}" != *"-archives"* ]]; then
+      for fast_svc in "${FAST_SERVICES[@]}"; do
+        if [[ "${service_name}" == *"${fast_svc}"* ]]; then
+          is_fast=1
+          break
+        fi
+      done
+    fi
 
     if [[ ${is_fast} -eq 1 ]]; then
       # Ensure symlink points to fast storage
@@ -202,9 +325,17 @@ log_info "Phase 6: Restarting Docker services and verifying health..."
 
 if [[ -f "${COMPOSE_FILE}" ]]; then
   if [[ ${DRY_RUN} -eq 1 ]]; then
-    log_info "[DRY-RUN] Would run: docker compose -f '${COMPOSE_FILE}' up -d"
+    if [[ ${#SELECTED_SERVICES[@]} -gt 0 ]]; then
+      log_info "[DRY-RUN] Would run: docker compose -f '${COMPOSE_FILE}' up -d ${SELECTED_SERVICES[*]}"
+    else
+      log_info "[DRY-RUN] Would run: docker compose -f '${COMPOSE_FILE}' up -d"
+    fi
   else
-    docker compose -f "${COMPOSE_FILE}" up -d
+    if [[ ${#SELECTED_SERVICES[@]} -gt 0 ]]; then
+      docker compose -f "${COMPOSE_FILE}" up -d "${SELECTED_SERVICES[@]}"
+    else
+      docker compose -f "${COMPOSE_FILE}" up -d
+    fi
     sleep 3
     docker compose -f "${COMPOSE_FILE}" ps
   fi

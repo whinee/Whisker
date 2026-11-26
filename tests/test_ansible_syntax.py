@@ -318,3 +318,90 @@ def test_workstation_parity_inventory_and_playbooks() -> None:
     assert (
         "!acer-shiroi-fukurou" in backup_hosts
     ), "preflight_backup.yaml must exclude family host acer-shiroi-fukurou"
+
+
+def test_preflight_backup_hook_script() -> None:
+    """Verifies deploy/ansible/backup_hook.sh exists, is executable, and enforces REQ-HW-04 pre-flight Btrfs snapshots."""
+    hook_path = DEPLOY_ANSIBLE / "backup_hook.sh"
+    assert hook_path.is_file(), f"backup_hook.sh missing: {hook_path}"
+    assert os.access(
+        hook_path, os.X_OK
+    ), f"backup_hook.sh must be executable: {hook_path}"
+
+    # Syntax check
+    syntax_proc = subprocess.run(
+        ["bash", "-n", str(hook_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert (
+        syntax_proc.returncode == 0
+    ), f"backup_hook.sh syntax check failed: {syntax_proc.stderr}"
+
+    content = hook_path.read_text(encoding="utf-8")
+    assert (
+        "btrfs subvolume snapshot -r" in content
+    ), "backup_hook.sh must contain read-only Btrfs snapshot command"
+    assert (
+        "REQ-HW-04" in content
+    ), "backup_hook.sh must reference REQ-HW-04 zero-prompt abort standard"
+
+    # Verify execution with --dry-run
+    dry_run_proc = subprocess.run(
+        [str(hook_path), "--dry-run"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert (
+        dry_run_proc.returncode == 0
+    ), f"backup_hook.sh --dry-run failed: {dry_run_proc.stderr}"
+
+
+def test_fleet_advanced_invariants() -> None:
+    """Verifies FLEET-011 disk space pre-check, FLEET-012 tag execution, FLEET-013 ssh ControlMaster, and FLEET-014 drift report."""
+    # FLEET-011: Preflight snapshot disk space pre-check
+    tasks_file = ROLES_DIR / "preflight_snapshot" / "tasks" / "main.yaml"
+    with tasks_file.open(encoding="utf-8") as f:
+        tasks = yaml.safe_load(f)
+    found_disk_check = False
+    for task in tasks:
+        assert_obj = task.get("ansible.builtin.assert") or task.get("assert")
+        if assert_obj and isinstance(assert_obj, dict):
+            conds = assert_obj.get("that", [])
+            for c in conds:
+                if "5368709120" in str(c):
+                    found_disk_check = True
+    assert found_disk_check, "Disk space check asserting 5GB minimum (FLEET-011) must exist in preflight_snapshot tasks"
+
+    # FLEET-012: Tag-based selective execution
+    parity_playbook = PLAYBOOKS_DIR / "workstation_parity.yaml"
+    with parity_playbook.open(encoding="utf-8") as f:
+        parity_plays = yaml.safe_load(f)
+    roles = parity_plays[0].get("roles", [])
+    all_tags = set()
+    for r in roles:
+        if isinstance(r, dict) and "tags" in r:
+            all_tags.update(r["tags"])
+    assert {"packages", "config", "security"}.issubset(all_tags), f"Missing required tags in workstation_parity.yaml: {all_tags}"
+
+    # FLEET-013: ansible.cfg SSH multiplexing and strict host checking
+    cfg_text = (DEPLOY_ANSIBLE / "ansible.cfg").read_text(encoding="utf-8")
+    assert "host_key_checking = True" in cfg_text, "Strict host key checking must be enabled in ansible.cfg"
+    assert "ControlMaster=auto" in cfg_text, "SSH ControlMaster must be configured in ansible.cfg"
+    assert "result_format = yaml" in cfg_text or "stdout_callback = ansible.builtin.default" in cfg_text
+
+    # FLEET-014: Drift audit report task
+    parity_tasks_file = ROLES_DIR / "workstation_parity" / "tasks" / "main.yaml"
+    with parity_tasks_file.open(encoding="utf-8") as f:
+        parity_tasks = yaml.safe_load(f)
+    found_drift_report = False
+    for task in parity_tasks:
+        copy_obj = task.get("ansible.builtin.copy") or task.get("copy")
+        if copy_obj and isinstance(copy_obj, dict):
+            dest = copy_obj.get("dest", "")
+            if "fleet-drift-latest.md" in dest:
+                found_drift_report = True
+    assert found_drift_report, "Task generating fleet-drift-latest.md (FLEET-014) must exist in workstation_parity tasks"
+

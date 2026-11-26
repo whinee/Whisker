@@ -9,6 +9,20 @@
   roles:
     - role: preflight_snapshot
       when: preflight_snapshot.enabled | default(true) | bool
+      tags:
+        - security
+        - preflight
     - role: common
+      tags:
+        - packages
+        - common
     - role: docker_ce
+      tags:
+        - packages
+        - docker
+        - security
     - role: workstation_parity
+      tags:
+        - packages
+        - config
+        - parity

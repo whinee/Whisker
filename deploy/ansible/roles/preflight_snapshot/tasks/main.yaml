@@ -31,6 +31,18 @@
   register: root_fstype
   changed_when: false
 
+- name: Check available disk space on root filesystem (FLEET-011)
+  ansible.builtin.shell:
+    cmd: "df -B1 / | awk 'NR==2 {print $4}'"
+  register: root_avail_bytes
+  changed_when: false
+
+- name: Assert minimum 5GB disk space available for snapshot (FLEET-011)
+  ansible.builtin.assert:
+    that:
+      - (root_avail_bytes.stdout | int) >= 5368709120
+    fail_msg: "CRITICAL: Less than 5GB available disk space on root filesystem. Aborting per REQ-HW-04."
+
 - name: Perform automated pre-flight Btrfs snapshot hook
   block:
     - name: Ensure snapshot root directory exists
