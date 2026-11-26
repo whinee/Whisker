@@ -18,6 +18,14 @@ dev/tmp/*
 
 # Template Ignored Folders
 /scripts/ai/tmp/
+exports/
+/exports/
+site/
+/site/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.venv/
+**/*.egg-info/
 .direnv/
 **/__pycache__/
 **/.obsidian/plugins
@@ -29,11 +37,19 @@ dev/tmp/*
 
 # Template Ignored Files
 .env
-docker-compose.yaml
-**/*.bak
-**/*.bak.*
+*.private.*
+**/*.private.*
+*.db
+whisker.db
+whisker_clinical.db
 **/*.db
 **/*.db.*
+*.sqlite
+**/*.sqlite
+**/*.sqlite3
+alembic/*.sqlite
+alembic/**/*.sqlite
+docker-compose.yaml
 **/*.test.*
 **/*.old
 **/*.old.*
@@ -334,6 +350,9 @@ docs/dev/ai/*
 !docs/dev/ai/audit/
 !docs/dev/ai/audit/**
 !docs/dev/ai/tasks.md
+!docs/dev/ai/tasks-101-queue.md
+!docs/dev/ai/tasks/
+!docs/dev/ai/tasks/**
 !docs/dev/ai/project-context-handoff/
 !docs/dev/ai/project-context-handoff/**
 !docs/dev/ai/condom/
@@ -348,7 +367,6 @@ docs/dev/ai/suggestions/
 #                            GITIGNORE.IO OVERRIDE                             #
 ################################################################################
 
-!site/
 !mobile/src/lib/
 !mobile/src/lib/**
 

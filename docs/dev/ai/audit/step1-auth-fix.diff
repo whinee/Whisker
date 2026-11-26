@@ -1,0 +1,709 @@
+diff --git a/src/core/auth.py b/src/core/auth.py
+new file mode 100644
+index 0000000..8daae6e
+--- /dev/null
++++ b/src/core/auth.py
+@@ -0,0 +1,137 @@
++"""Authentication and API key verification for Whisker core API."""
++
++from __future__ import annotations
++
++import hmac
++import time
++from typing import Annotated
++
++from fastapi import Header, HTTPException, Request, status
++
++MAX_TOKEN_BYTES = 4096
++
++
++def _validate_ascii_token(token: str | bytes) -> str:
++    """Validate token is ASCII and does not exceed maximum byte limit."""
++    if isinstance(token, bytes):
++        if len(token) > MAX_TOKEN_BYTES:
++            raise HTTPException(
++                status_code=status.HTTP_401_UNAUTHORIZED,
++                detail="Invalid authentication credentials",
++            )
++        try:
++            return token.decode("ascii")
++        except UnicodeDecodeError:
++            raise HTTPException(
++                status_code=status.HTTP_401_UNAUTHORIZED,
++                detail="Invalid authentication credentials",
++            )
++    if not isinstance(token, str):
++        raise HTTPException(
++            status_code=status.HTTP_401_UNAUTHORIZED,
++            detail="Invalid authentication credentials",
++        )
++    if len(token) > MAX_TOKEN_BYTES:
++        raise HTTPException(
++            status_code=status.HTTP_401_UNAUTHORIZED,
++            detail="Invalid authentication credentials",
++        )
++    try:
++        raw_bytes = token.encode("ascii")
++    except UnicodeEncodeError:
++        raise HTTPException(
++            status_code=status.HTTP_401_UNAUTHORIZED,
++            detail="Invalid authentication credentials",
++        )
++    if not token.isascii() or len(raw_bytes) > MAX_TOKEN_BYTES:
++        raise HTTPException(
++            status_code=status.HTTP_401_UNAUTHORIZED,
++            detail="Invalid authentication credentials",
++        )
++    return token
++
++
++class TokenVerificationCache:
++    """In-memory TTL cache for API token verification."""
++
++    def __init__(self, ttl_seconds: float = 300.0, max_entries: int = 1000) -> None:
++        self.ttl = ttl_seconds
++        self.max_entries = max_entries
++        self._cache: dict[tuple[str, str], tuple[bool, float]] = {}
++
++    def verify(self, supplied: str | bytes, expected: str) -> bool:
++        """Verify token against expected value with TTL caching and constant-time comparison."""
++        supplied_clean = _validate_ascii_token(supplied)
++        expected_clean = _validate_ascii_token(expected)
++
++        now = time.monotonic()
++        cache_key = (supplied_clean, expected_clean)
++        cached = self._cache.get(cache_key)
++        if cached is not None:
++            is_valid, expires_at = cached
++            if now < expires_at:
++                return is_valid
++
++        is_valid = hmac.compare_digest(supplied_clean, expected_clean)
++        if len(self._cache) >= self.max_entries:
++            self._cache.clear()
++        self._cache[cache_key] = (is_valid, now + self.ttl)
++        return is_valid
++
++    def clear(self) -> None:
++        """Clear cached verification records."""
++        self._cache.clear()
++
++
++default_token_cache = TokenVerificationCache()
++
++
++def verify_api_key(
++    supplied: str | bytes,
++    expected: str,
++    cache: TokenVerificationCache | None = None,
++) -> bool:
++    """Verify an API key against expected key using constant-time comparison and TTL cache."""
++    _validate_ascii_token(supplied)
++    verifier = cache if cache is not None else default_token_cache
++    return verifier.verify(supplied, expected)
++
++
++def get_api_key(request: Request) -> str:
++    """Extract configured API key from application state."""
++    key: str = getattr(request.app.state, "api_key", "")
++    return key
++
++
++def require_api_key(
++    request: Request,
++    authorization: Annotated[str | None, Header()] = None,
++) -> None:
++    """FastAPI dependency enforcing constant-time Bearer token authentication with TTL cache."""
++    expected: str = getattr(request.app.state, "api_key", "").strip()
++    if not expected:
++        raise HTTPException(
++            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
++            detail="API key not configured (WHISKER_API_KEY)",
++        )
++    if not authorization or not authorization.startswith("Bearer "):
++        raise HTTPException(
++            status_code=status.HTTP_401_UNAUTHORIZED,
++            detail="Missing bearer token",
++        )
++    supplied = authorization.removeprefix("Bearer ").strip()
++    if not verify_api_key(supplied, expected):
++        raise HTTPException(
++            status_code=status.HTTP_401_UNAUTHORIZED,
++            detail="Invalid bearer token",
++        )
++
++
++__all__ = [
++    "MAX_TOKEN_BYTES",
++    "TokenVerificationCache",
++    "default_token_cache",
++    "get_api_key",
++    "require_api_key",
++    "verify_api_key",
++]
+diff --git a/tests/test_api_core.py b/tests/test_api_core.py
+index d479a79..6bf1b3d 100644
+--- a/tests/test_api_core.py
++++ b/tests/test_api_core.py
+@@ -48,7 +48,9 @@ def purge_root(tmp_path: Path) -> Path:
+ @pytest.fixture
+ def client(temp_db_path: Path, purge_root: Path) -> TestClient:
+     # The key command is the Python interpreter, so no real Vaultwarden call runs.
+-    shredder = ResticPurgeShredder(repo_root=purge_root, key_delete_argv=(sys.executable, "-c", "pass"))
++    shredder = ResticPurgeShredder(
++        repo_root=purge_root, key_delete_argv=(sys.executable, "-c", "pass")
++    )
+     app = create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=shredder)
+     return TestClient(app, headers={"Authorization": f"Bearer {TEST_API_KEY}"})
+ 
+@@ -90,7 +92,6 @@ async def _test_sqlite_persistence_across_instances(temp_db_path: Path) -> None:
+     await db2.close()
+ 
+ 
+-
+ def test_sqlite_persistence_across_instances(temp_db_path: Path) -> None:
+     asyncio.run(_test_sqlite_persistence_across_instances(temp_db_path))
+ 
+@@ -111,7 +112,6 @@ async def _test_sqlite_foreign_key_cascade_deletion(temp_db_path: Path) -> None:
+     await db.close()
+ 
+ 
+-
+ def test_sqlite_foreign_key_cascade_deletion(temp_db_path: Path) -> None:
+     asyncio.run(_test_sqlite_foreign_key_cascade_deletion(temp_db_path))
+ 
+@@ -142,7 +142,6 @@ async def _test_task_nodes_crud_and_cascade(temp_db_path: Path) -> None:
+     await db.close()
+ 
+ 
+-
+ def test_task_nodes_crud_and_cascade(temp_db_path: Path) -> None:
+     asyncio.run(_test_task_nodes_crud_and_cascade(temp_db_path))
+ 
+@@ -415,7 +414,9 @@ def test_package_exports_parity() -> None:
+     )
+ 
+ 
+-def test_backup_throttle_endpoints(client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
++def test_backup_throttle_endpoints(
++    client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++) -> None:
+     monkeypatch.setenv("WHISKER_BACKUP_STATE_DIR", str(tmp_path))
+ 
+     # GET default
+@@ -466,7 +467,9 @@ def test_client_review_scan_fails_closed_without_restic_config(
+     monkeypatch.delenv("WHISKER_RESTIC_PASSWORD_FILE", raising=False)
+     res = client.post("/api/v1/backup/review-scan", json={"repo_names": ["client-a"]})
+     assert res.status_code == 503
+-    res_work = client.post("/api/v1/work/client-reviews/scan", json={"repo_names": ["client-a"]})
++    res_work = client.post(
++        "/api/v1/work/client-reviews/scan", json={"repo_names": ["client-a"]}
++    )
+     assert res_work.status_code == 503
+ 
+ 
+@@ -479,9 +482,13 @@ def test_client_review_scan_creates_card_via_api(
+     monkeypatch.setenv("WHISKER_RESTIC_REPO_BASE", "sftp:example:/restic")
+     monkeypatch.setenv("WHISKER_RESTIC_PASSWORD_FILE", "/run/tmp/none")
+     core_app_module = sys.modules["whisker.core.app"]
+-    monkeypatch.setattr(core_app_module, "restic_snapshot_times", lambda base, repo, pw: [old])
++    monkeypatch.setattr(
++        core_app_module, "restic_snapshot_times", lambda base, repo, pw: [old]
++    )
+ 
+-    res = client.post("/api/v1/work/client-reviews/scan", json={"repo_names": ["client-a"]})
++    res = client.post(
++        "/api/v1/work/client-reviews/scan", json={"repo_names": ["client-a"]}
++    )
+     assert res.status_code == 200
+     assert res.json() == {"created": ["Review client repo client-a (6-month mark)"]}
+ 
+@@ -489,7 +496,9 @@ def test_client_review_scan_creates_card_via_api(
+     assert [c["repo_name"] for c in cards] == ["client-a"]
+ 
+ 
+-def test_client_review_create_cannot_start_resolved_or_pick_id(client: TestClient) -> None:
++def test_client_review_create_cannot_start_resolved_or_pick_id(
++    client: TestClient,
++) -> None:
+     base = {
+         "repo_name": "client-create-guard",
+         "first_snapshot_at": "2026-01-01T00:00:00Z",
+@@ -537,7 +546,10 @@ def test_client_review_card_title_persists(client: TestClient) -> None:
+     }
+     res_def = client.post("/api/v1/work/client-reviews", json=default_payload)
+     assert res_def.status_code == 201
+-    assert res_def.json()["title"] == "Review client repo client-default-repo (6-month mark)"
++    assert (
++        res_def.json()["title"]
++        == "Review client repo client-default-repo (6-month mark)"
++    )
+ 
+ 
+ def test_client_review_purge_removes_temp_repo_and_records(
+@@ -567,7 +579,9 @@ def test_client_review_purge_removes_temp_repo_and_records(
+     assert not repo_dir.exists()
+ 
+ 
+-def test_auth_required_on_all_api_routes(client: TestClient, temp_db_path: Path, purge_root: Path) -> None:
++def test_auth_required_on_all_api_routes(
++    client: TestClient, temp_db_path: Path, purge_root: Path
++) -> None:
+     app = create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=None)
+     anon = TestClient(app)
+     openapi = app.openapi()
+@@ -584,16 +598,20 @@ def test_auth_required_on_all_api_routes(client: TestClient, temp_db_path: Path,
+                 continue
+             caller = getattr(anon, method)
+             res = caller(concrete_path)
+-            assert res.status_code == 401, (
+-                f"Expected 401 for unauthenticated {method.upper()} {path} (called {concrete_path}), got {res.status_code}"
+-            )
+-            res_bad = caller(concrete_path, headers={"Authorization": "Bearer bad-token"})
+-            assert res_bad.status_code == 401, (
+-                f"Expected 401 for bad-token {method.upper()} {path}, got {res_bad.status_code}"
++            assert (
++                res.status_code == 401
++            ), f"Expected 401 for unauthenticated {method.upper()} {path} (called {concrete_path}), got {res.status_code}"
++            res_bad = caller(
++                concrete_path, headers={"Authorization": "Bearer bad-token"}
+             )
++            assert (
++                res_bad.status_code == 401
++            ), f"Expected 401 for bad-token {method.upper()} {path}, got {res_bad.status_code}"
+             checked_ops += 1
+ 
+-    assert checked_ops >= 70, f"Expected at least 70 operations tested, got {checked_ops}"
++    assert (
++        checked_ops >= 70
++    ), f"Expected at least 70 operations tested, got {checked_ops}"
+     assert (
+         anon.get(
+             "/api/v1/work/tasks", headers={"Authorization": f"Bearer {TEST_API_KEY}"}
+@@ -604,7 +622,9 @@ def test_auth_required_on_all_api_routes(client: TestClient, temp_db_path: Path,
+ 
+ def test_auth_fails_closed_when_no_key_configured(temp_db_path: Path) -> None:
+     unkeyed = TestClient(create_app(temp_db_path, api_key="", purge_shredder=None))
+-    res = unkeyed.get("/api/v1/work/tasks", headers={"Authorization": "Bearer anything"})
++    res = unkeyed.get(
++        "/api/v1/work/tasks", headers={"Authorization": "Bearer anything"}
++    )
+     assert res.status_code == 503
+ 
+ 
+@@ -628,7 +648,9 @@ def test_cors_allows_only_local_and_lyra_origins(client: TestClient) -> None:
+ 
+ 
+ def test_purge_disabled_returns_503_and_keeps_card_open(temp_db_path: Path) -> None:
+-    disabled = TestClient(create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=None))
++    disabled = TestClient(
++        create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=None)
++    )
+     headers = {"Authorization": f"Bearer {TEST_API_KEY}"}
+     card = disabled.post(
+         "/api/v1/work/client-reviews",
+@@ -646,13 +668,17 @@ def test_purge_disabled_returns_503_and_keeps_card_open(temp_db_path: Path) -> N
+         headers=headers,
+     )
+     assert res.status_code == 503
+-    still = disabled.get(f"/api/v1/work/client-reviews/{card['review_id']}", headers=headers)
++    still = disabled.get(
++        f"/api/v1/work/client-reviews/{card['review_id']}", headers=headers
++    )
+     assert still.json()["status"] == "open"
+ 
+ 
+ def test_purge_failure_writes_no_audit_row(temp_db_path: Path, tmp_path: Path) -> None:
+     missing_root = tmp_path / "no-such-root"
+-    shredder = ResticPurgeShredder(repo_root=missing_root, key_delete_argv=(sys.executable, "-c", "pass"))
++    shredder = ResticPurgeShredder(
++        repo_root=missing_root, key_delete_argv=(sys.executable, "-c", "pass")
++    )
+     app = create_app(temp_db_path, api_key=TEST_API_KEY, purge_shredder=shredder)
+     c = TestClient(app, headers={"Authorization": f"Bearer {TEST_API_KEY}"})
+     card = c.post(
+@@ -680,14 +706,18 @@ def test_resticpurge_shredder_rejects_traversal_and_symlinks(tmp_path: Path) ->
+     outside = tmp_path / "outside"
+     outside.mkdir()
+     (root / "link").symlink_to(outside, target_is_directory=True)
+-    shredder = ResticPurgeShredder(repo_root=root, key_delete_argv=(sys.executable, "-c", "pass"))
++    shredder = ResticPurgeShredder(
++        repo_root=root, key_delete_argv=(sys.executable, "-c", "pass")
++    )
+     for bad in ("../outside", "a/b", "link", "..", ""):
+         with pytest.raises((ValueError, PurgeError)):
+             shredder.shred(bad)
+     assert outside.exists()
+ 
+ 
+-def test_client_review_card_endpoints_and_purging_gate(client: TestClient, purge_root: Path) -> None:
++def test_client_review_card_endpoints_and_purging_gate(
++    client: TestClient, purge_root: Path
++) -> None:
+     (purge_root / "client-expired-2025").mkdir()
+     # Create client review card (6-month mark)
+     card_payload = {
+@@ -717,7 +747,11 @@ def test_client_review_card_endpoints_and_purging_gate(client: TestClient, purge
+     # Extend action
+     extend_res = client.post(
+         f"/api/v1/work/client-reviews/{review_id}/action",
+-        json={"action": "extend", "operator": "Lyra", "notes": "Contract extended 6 months"},
++        json={
++            "action": "extend",
++            "operator": "Lyra",
++            "notes": "Contract extended 6 months",
++        },
+     )
+     assert extend_res.status_code == 200
+     assert extend_res.json()["status"] == "resolved"
+@@ -745,7 +779,11 @@ def test_client_review_card_endpoints_and_purging_gate(client: TestClient, purge
+     # Purge with confirmed=True succeeds
+     confirmed_purge = client.post(
+         f"/api/v1/work/client-reviews/{card2_id}/action",
+-        json={"action": "purge", "confirmed": True, "notes": "Confirmed cryptographic purge"},
++        json={
++            "action": "purge",
++            "confirmed": True,
++            "notes": "Confirmed cryptographic purge",
++        },
+     )
+     assert confirmed_purge.status_code == 200
+     assert confirmed_purge.json()["status"] == "resolved"
+@@ -804,7 +842,11 @@ def test_quarantined_markdown_proposals_listing_and_review(
+     # 2. Approve moves file to 13 memory-logs/ and writes audit line
+     approve_res = client.post(
+         f"/api/v1/proposals/{p1.name}/review",
+-        json={"action": "approve", "operator": "Lyra", "reason": "Verified against spec"},
++        json={
++            "action": "approve",
++            "operator": "Lyra",
++            "reason": "Verified against spec",
++        },
+     )
+     assert approve_res.status_code == 200
+     assert approve_res.json()["action"] == "approve"
+@@ -825,7 +867,11 @@ def test_quarantined_markdown_proposals_listing_and_review(
+     # 3. Reject moves file to 12 memory-proposals/rejected/ and appends audit line
+     reject_res = client.post(
+         f"/api/v1/proposals/{p2.name}/review",
+-        json={"action": "reject", "operator": "Lyra", "reason": "Erroneous observation"},
++        json={
++            "action": "reject",
++            "operator": "Lyra",
++            "reason": "Erroneous observation",
++        },
+     )
+     assert reject_res.status_code == 200
+     assert not p2.exists()
+@@ -910,7 +956,9 @@ def test_music_api_endpoints(
+     # Seed a file DB, then close it: SQLite connections cannot cross into TestClient's thread.
+     music_db = tmp_path / "test_whisker_music.db"
+     seed = PlayTracker(music_db)
+-    seed.ensure_track("track_01", "youtube_music", title="Test Song", artist="Test Artist")
++    seed.ensure_track(
++        "track_01", "youtube_music", title="Test Song", artist="Test Artist"
++    )
+     seed.mark_downloaded("track_01", "/music/track_01.flac")
+     seed.close()
+     monkeypatch.setenv("WHISKER_MUSIC_DB_PATH", str(music_db))
+@@ -962,16 +1010,22 @@ def test_boundary_override_gates_cross_system_access(client: TestClient) -> None
+ 
+ 
+ def test_boundary_status_reports_system_and_override(client: TestClient) -> None:
+-    assert client.get("/api/v1/system/boundary").json() == {"system": "P01", "override_active": False}
++    assert client.get("/api/v1/system/boundary").json() == {
++        "system": "P01",
++        "override_active": False,
++    }
+     client.post("/api/v1/system/override")
+-    assert client.get("/api/v1/system/boundary").json() == {"system": "P01", "override_active": True}
++    assert client.get("/api/v1/system/boundary").json() == {
++        "system": "P01",
++        "override_active": True,
++    }
+ 
+ 
+ def test_boundary_routes_require_api_key(client: TestClient) -> None:
+-    assert client.get("/api/v1/system/boundary", headers={"Authorization": ""}).status_code == 401
+-
+-
+-
++    assert (
++        client.get("/api/v1/system/boundary", headers={"Authorization": ""}).status_code
++        == 401
++    )
+ 
+ 
+ def test_ideas_bin_pin_persists_and_unpins(client: TestClient) -> None:
+@@ -1012,9 +1066,13 @@ def test_voice_inbox_process_endpoint(client: TestClient, tmp_path: Path) -> Non
+     )
+ 
+     mock_transcriber = FasterWhisperTranscriber(
+-        transcribe_fn=lambda _: TranscriptionResult(text="Port pebble recall ideas to whisker frame")
++        transcribe_fn=lambda _: TranscriptionResult(
++            text="Port pebble recall ideas to whisker frame"
++        )
++    )
++    client.app.state.voice_inbox_processor = VoiceInboxProcessor(
++        transcriber=mock_transcriber
+     )
+-    client.app.state.voice_inbox_processor = VoiceInboxProcessor(transcriber=mock_transcriber)
+ 
+     audio_file = tmp_path / "voice_note.wav"
+     audio_file.write_bytes(b"RIFF dummy wav data")
+@@ -1039,3 +1097,255 @@ def test_voice_inbox_process_endpoint(client: TestClient, tmp_path: Path) -> Non
+     assert get_res.status_code == 200
+     assert get_res.json()["is_pinned"] is True
+     assert get_res.json()["category"] == "ideas_bin"
++
++
++def test_auth_token_verification_cache_and_constant_time() -> None:
++    """Verify TTL token verification cache and constant-time token comparison (CORE-006, CORE-007)."""
++    import time
++
++    from whisker.core.auth import TokenVerificationCache, verify_api_key
++
++    cache = TokenVerificationCache(ttl_seconds=0.1)
++    secret = "whisker-secret-key-12345"
++    wrong = "whisker-wrong-key-99999"
++
++    # First verification computes and caches
++    assert cache.verify(secret, secret) is True
++    assert cache.verify(wrong, secret) is False
++
++    # Cache hit
++    assert cache.verify(secret, secret) is True
++
++    # After TTL expiration, cache invalidates and recomputes
++    time.sleep(0.15)
++    assert cache.verify(secret, secret) is True
++
++    # Helper function check
++    assert verify_api_key(secret, secret, cache=cache) is True
++    assert verify_api_key("bad", secret, cache=cache) is False
++
++
++def test_posix_shred_file_and_directory_with_zeroing_fallback(tmp_path: Path) -> None:
++    """Verify POSIX shred command wrapper and fallback zeroing implementation (CORE-008, CORE-009)."""
++    from whisker.core.purge import fallback_zero_shred, posix_shred
++
++    # 1. Fallback zeroing directly
++    test_file = tmp_path / "secret.txt"
++    test_file.write_text("SUPER_SECRET_PAYLOAD_DATA", encoding="utf-8")
++    assert test_file.exists()
++    fallback_zero_shred(test_file, passes=3, zero_pass=True)
++    assert not test_file.exists()
++
++    # 2. posix_shred on single file
++    f2 = tmp_path / "sensitive.bin"
++    f2.write_bytes(b"\xaa\xbb\xcc\xdd" * 1024)
++    posix_shred(f2, passes=3)
++    assert not f2.exists()
++
++    # 3. posix_shred on directory tree
++    dir_target = tmp_path / "repo_dir"
++    dir_target.mkdir()
++    (dir_target / "sub").mkdir()
++    (dir_target / "sub" / "data.log").write_text("classified", encoding="utf-8")
++    (dir_target / "index.json").write_text("{}", encoding="utf-8")
++    posix_shred(dir_target)
++    assert not dir_target.exists()
++
++
++def test_strict_cors_origin_validation(client: TestClient) -> None:
++    """Verify strict CORS origin validation matching 127.0.0.1, localhost, and 100.86.* (CORE-010)."""
++    cors_headers = {
++        "Access-Control-Request-Method": "GET",
++        "Access-Control-Request-Headers": "Authorization",
++    }
++
++    # Allowed: 127.0.0.1
++    res = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "http://127.0.0.1:8000"})
++    assert res.headers.get("access-control-allow-origin") == "http://127.0.0.1:8000"
++
++    # Allowed: localhost
++    res_local = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "http://localhost:5173"})
++    assert res_local.headers.get("access-control-allow-origin") == "http://localhost:5173"
++
++    # Allowed: NetBird 100.86.* mesh IP
++    res_mesh = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "http://100.86.1.30:8000"})
++    assert res_mesh.headers.get("access-control-allow-origin") == "http://100.86.1.30:8000"
++
++    # Allowed: HTTPS lyra-on.top
++    res_top = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "https://whisker.lyra-on.top"})
++    assert res_top.headers.get("access-control-allow-origin") == "https://whisker.lyra-on.top"
++
++    # Rejected: arbitrary external origin
++    res_bad = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "http://malicious-site.com"})
++    assert "access-control-allow-origin" not in res_bad.headers
++
++    # Rejected: arbitrary local LAN
++    res_lan = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "http://192.168.1.100:8000"})
++    assert "access-control-allow-origin" not in res_lan.headers
++
++
++def test_api_health_probe_returns_database_and_qdrant_status(client: TestClient) -> None:
++    """Verify /api/v1/health probe returns database and qdrant status (CORE-011)."""
++    res = client.get("/api/v1/health")
++    assert res.status_code == 200
++    data = res.json()
++    assert data["status"] in ("ok", "degraded")
++    assert data["database"] == "ok"
++    assert "qdrant" in data
++    assert "timestamp" in data
++
++    # Unauthenticated /healthz alias
++    res_z = client.get("/healthz")
++    assert res_z.status_code == 200
++    assert res_z.json()["database"] == "ok"
++
++
++@pytest.mark.anyio
++async def test_exponential_backoff_retry_handler() -> None:
++    """Verify exponential backoff retry handler for failed background jobs (CORE-012)."""
++    from whisker.core.tasks import (
++        ExponentialBackoffRetry,
++        MaxRetriesExceededError,
++        retry_with_backoff,
++    )
++
++    # 1. Delay computation
++    handler = ExponentialBackoffRetry(max_retries=3, base_delay=0.01, backoff_factor=2.0)
++    assert handler.compute_delay(0) == 0.01
++    assert handler.compute_delay(1) == 0.02
++    assert handler.compute_delay(2) == 0.04
++
++    # 2. Async execution succeeds after 2 failures
++    attempts = 0
++
++    async def flaky_async() -> str:
++        nonlocal attempts
++        attempts += 1
++        if attempts < 3:
++            raise ValueError(f"Transient failure {attempts}")
++        return "success"
++
++    result = await handler.execute_async(flaky_async)
++    assert result == "success"
++    assert attempts == 3
++
++    # 3. Exhaust retries raises MaxRetriesExceededError
++    async def always_fails() -> None:
++        raise RuntimeError("Permanent failure")
++
++    with pytest.raises(MaxRetriesExceededError) as exc_info:
++        await handler.execute_async(always_fails)
++    assert "Permanent failure" in str(exc_info.value)
++
++    # 4. Sync decorator works cleanly
++    sync_attempts = 0
++
++    @retry_with_backoff(max_retries=2, base_delay=0.01)
++    def flaky_sync() -> int:
++        nonlocal sync_attempts
++        sync_attempts += 1
++        if sync_attempts < 2:
++            raise KeyError("Temporary missing key")
++        return 42
++
++    assert flaky_sync() == 42
++    assert sync_attempts == 2
++
++
++def test_healthcheck_and_system_status_models() -> None:
++    """Verify Pydantic models for healthcheck and system status telemetry (CORE-013)."""
++    from whisker.core.models import HealthCheckResponse, SystemStatusTelemetry
++
++    hc = HealthCheckResponse(status="ok", database="ok", qdrant="ok")
++    assert hc.status == "ok"
++    assert hc.database == "ok"
++    assert hc.qdrant == "ok"
++    assert hc.timestamp is not None
++
++    telemetry = SystemStatusTelemetry(
++        status="ok",
++        version="0.1.0",
++        uptime_seconds=123.45,
++        database="ok",
++        qdrant="ok",
++        details={"active_nodes": 3},
++    )
++    assert telemetry.version == "0.1.0"
++    assert telemetry.details["active_nodes"] == 3
++
++
++def test_request_id_injection_middleware(client: TestClient) -> None:
++    """Verify request ID injection middleware for structured log tracing (CORE-015)."""
++    import uuid
++
++    # 1. Missing X-Request-ID generates a valid UUID
++    res = client.get("/healthz")
++    assert res.status_code == 200
++    req_id = res.headers.get("X-Request-ID")
++    assert req_id is not None
++    # Verify it is valid UUID4
++    parsed = uuid.UUID(req_id)
++    assert str(parsed) == req_id
++
++    # 2. Existing X-Request-ID is preserved across request lifecycle
++    custom_id = "trace-whisker-test-request-9999"
++    res_custom = client.get("/healthz", headers={"X-Request-ID": custom_id})
++    assert res_custom.status_code == 200
++    assert res_custom.headers.get("X-Request-ID") == custom_id
++
++
++def test_bearer_token_non_ascii_and_size_dos_hardening(client: TestClient) -> None:
++    """Regression test for R4 Auth DoS on non-ASCII bearer tokens and oversized headers."""
++    import httpx
++    from fastapi import HTTPException
++
++    from whisker.core.auth import verify_api_key
++
++    # 1. Send Authorization: Bearer 🔑 -> assert status_code == 401
++    res_unicode = client.get(
++        "/api/v1/work/tasks",
++        headers={"Authorization": "Bearer 🔑".encode()},
++    )
++    assert res_unicode.status_code == 401
++    assert res_unicode.json()["detail"] == "Invalid authentication credentials"
++
++    res_unicode_headers = client.get(
++        "/api/v1/work/tasks",
++        headers=httpx.Headers({"Authorization": "Bearer 🔑"}, encoding="utf-8"),
++    )
++    assert res_unicode_headers.status_code == 401
++    assert res_unicode_headers.json()["detail"] == "Invalid authentication credentials"
++
++    # 2. Send Authorization: Bearer \x80\xff (raw non-ASCII) -> assert status_code == 401
++    res_raw = client.get(
++        "/api/v1/work/tasks",
++        headers={"Authorization": b"Bearer \x80\xff"},
++    )
++    assert res_raw.status_code == 401
++    assert res_raw.json()["detail"] == "Invalid authentication credentials"
++
++    # 3. Send 1MB token -> assert status_code == 401
++    huge_token = "A" * (1024 * 1024)
++    res_huge = client.get(
++        "/api/v1/work/tasks",
++        headers={"Authorization": f"Bearer {huge_token}"},
++    )
++    assert res_huge.status_code == 401
++    assert res_huge.json()["detail"] == "Invalid authentication credentials"
++
++    # Direct verify_api_key unit assertions
++    with pytest.raises(HTTPException) as exc_unicode:
++        verify_api_key("🔑", TEST_API_KEY)
++    assert exc_unicode.value.status_code == 401
++    assert exc_unicode.value.detail == "Invalid authentication credentials"
++
++    with pytest.raises(HTTPException) as exc_raw:
++        verify_api_key("\x80\xff", TEST_API_KEY)
++    assert exc_raw.value.status_code == 401
++    assert exc_raw.value.detail == "Invalid authentication credentials"
++
++    with pytest.raises(HTTPException) as exc_huge:
++        verify_api_key(huge_token, TEST_API_KEY)
++    assert exc_huge.value.status_code == 401
++    assert exc_huge.value.detail == "Invalid authentication credentials"
++

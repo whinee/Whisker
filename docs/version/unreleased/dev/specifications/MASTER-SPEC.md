@@ -13,1328 +13,1472 @@ Read only the line range for your domain. Machine-readable block:
       "title": "Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge",
       "anchor": "specification-6-month-human-gated-client-review-card-before-cryptographic-purge",
       "source": "backup-review-card.md",
-      "start_line": 1515,
-      "end_line": 1539
+      "start_line": 1677,
+      "end_line": 1701
     },
     {
       "domain": "backup-review-card",
       "title": "1. Purpose",
       "anchor": "1-purpose",
       "source": "backup-review-card.md",
-      "start_line": 1523,
-      "end_line": 1528
+      "start_line": 1685,
+      "end_line": 1690
     },
     {
       "domain": "backup-review-card",
       "title": "2. Operational Rules",
       "anchor": "2-operational-rules",
       "source": "backup-review-card.md",
-      "start_line": 1529,
-      "end_line": 1539
+      "start_line": 1691,
+      "end_line": 1701
     },
     {
       "domain": "design-system-m3",
       "title": "Design System Specification: Material Design 3 & Lyra Aesthetic Tokens",
       "anchor": "design-system-specification-material-design-3-lyra-aesthetic-tokens",
       "source": "design-system-m3.md",
-      "start_line": 1543,
-      "end_line": 1697
+      "start_line": 1705,
+      "end_line": 1859
     },
     {
       "domain": "design-system-m3",
       "title": "1. Overview and Core Philosophy",
       "anchor": "1-overview-and-core-philosophy",
       "source": "design-system-m3.md",
-      "start_line": 1552,
-      "end_line": 1562
+      "start_line": 1714,
+      "end_line": 1724
     },
     {
       "domain": "design-system-m3",
       "title": "2. Lyra Aesthetic Core Tokens",
       "anchor": "2-lyra-aesthetic-core-tokens",
       "source": "design-system-m3.md",
-      "start_line": 1563,
-      "end_line": 1576
+      "start_line": 1725,
+      "end_line": 1738
     },
     {
       "domain": "design-system-m3",
       "title": "3. Material Design 3 Color Roles Mapping",
       "anchor": "3-material-design-3-color-roles-mapping",
       "source": "design-system-m3.md",
-      "start_line": 1577,
-      "end_line": 1629
+      "start_line": 1739,
+      "end_line": 1791
     },
     {
       "domain": "design-system-m3",
       "title": "3.1. Primary Color Group",
       "anchor": "31-primary-color-group",
       "source": "design-system-m3.md",
-      "start_line": 1581,
-      "end_line": 1588
+      "start_line": 1743,
+      "end_line": 1750
     },
     {
       "domain": "design-system-m3",
       "title": "3.2. Secondary Color Group",
       "anchor": "32-secondary-color-group",
       "source": "design-system-m3.md",
-      "start_line": 1589,
-      "end_line": 1595
+      "start_line": 1751,
+      "end_line": 1757
     },
     {
       "domain": "design-system-m3",
       "title": "3.3. Tertiary Color Group",
       "anchor": "33-tertiary-color-group",
       "source": "design-system-m3.md",
-      "start_line": 1596,
-      "end_line": 1602
+      "start_line": 1758,
+      "end_line": 1764
     },
     {
       "domain": "design-system-m3",
       "title": "3.4. Error and Status Group",
       "anchor": "34-error-and-status-group",
       "source": "design-system-m3.md",
-      "start_line": 1603,
-      "end_line": 1609
+      "start_line": 1765,
+      "end_line": 1771
     },
     {
       "domain": "design-system-m3",
       "title": "3.5. Surface and Neutral Group (Dark Theme Default)",
       "anchor": "35-surface-and-neutral-group-dark-theme-default",
       "source": "design-system-m3.md",
-      "start_line": 1610,
-      "end_line": 1629
+      "start_line": 1772,
+      "end_line": 1791
     },
     {
       "domain": "design-system-m3",
       "title": "4. Elevation and Depth Tokens",
       "anchor": "4-elevation-and-depth-tokens",
       "source": "design-system-m3.md",
-      "start_line": 1630,
-      "end_line": 1644
+      "start_line": 1792,
+      "end_line": 1806
     },
     {
       "domain": "design-system-m3",
       "title": "5. Typography Scale Tokens",
       "anchor": "5-typography-scale-tokens",
       "source": "design-system-m3.md",
-      "start_line": 1645,
-      "end_line": 1670
+      "start_line": 1807,
+      "end_line": 1832
     },
     {
       "domain": "design-system-m3",
       "title": "6. Implementation Specifications for Whisker Interfaces",
       "anchor": "6-implementation-specifications-for-whisker-interfaces",
       "source": "design-system-m3.md",
-      "start_line": 1671,
-      "end_line": 1690
+      "start_line": 1833,
+      "end_line": 1852
     },
     {
       "domain": "design-system-m3",
       "title": "6.1. WhiskerTalk (Conversational Chat Interface)",
       "anchor": "61-whiskertalk-conversational-chat-interface",
       "source": "design-system-m3.md",
-      "start_line": 1673,
-      "end_line": 1680
+      "start_line": 1835,
+      "end_line": 1842
     },
     {
       "domain": "design-system-m3",
       "title": "6.2. WhiskerWork (Agent Fleet Supervision and Telemetry Board)",
       "anchor": "62-whiskerwork-agent-fleet-supervision-and-telemetry-board",
       "source": "design-system-m3.md",
-      "start_line": 1681,
-      "end_line": 1690
+      "start_line": 1843,
+      "end_line": 1852
     },
     {
       "domain": "design-system-m3",
       "title": "7. Accessibility and Component Safety Rules",
       "anchor": "7-accessibility-and-component-safety-rules",
       "source": "design-system-m3.md",
-      "start_line": 1691,
-      "end_line": 1697
+      "start_line": 1853,
+      "end_line": 1859
     },
     {
       "domain": "foldher-engine",
       "title": "Specification: FoldHer Declarative Folder Hierarchy Engine",
       "anchor": "specification-foldher-declarative-folder-hierarchy-engine",
       "source": "foldher-engine.md",
-      "start_line": 1701,
-      "end_line": 2276
+      "start_line": 1863,
+      "end_line": 2438
     },
     {
       "domain": "foldher-engine",
       "title": "1. Engine Overview and Strategic Purpose",
       "anchor": "1-engine-overview-and-strategic-purpose",
       "source": "foldher-engine.md",
-      "start_line": 1712,
-      "end_line": 1738
+      "start_line": 1874,
+      "end_line": 1900
     },
     {
       "domain": "foldher-engine",
       "title": "1.1 Problem Statement and Context",
       "anchor": "11-problem-statement-and-context",
       "source": "foldher-engine.md",
-      "start_line": 1714,
-      "end_line": 1722
+      "start_line": 1876,
+      "end_line": 1884
     },
     {
       "domain": "foldher-engine",
       "title": "1.2 Core Identity: FoldHer",
       "anchor": "12-core-identity-foldher",
       "source": "foldher-engine.md",
-      "start_line": 1723,
-      "end_line": 1729
+      "start_line": 1885,
+      "end_line": 1891
     },
     {
       "domain": "foldher-engine",
       "title": "1.3 Architectural Axioms",
       "anchor": "13-architectural-axioms",
       "source": "foldher-engine.md",
-      "start_line": 1730,
-      "end_line": 1738
+      "start_line": 1892,
+      "end_line": 1900
     },
     {
       "domain": "foldher-engine",
       "title": "2. JSON Schema Specification: `foldher-v1`",
       "anchor": "2-json-schema-specification-foldher-v1",
       "source": "foldher-engine.md",
-      "start_line": 1739,
-      "end_line": 1970
+      "start_line": 1901,
+      "end_line": 2132
     },
     {
       "domain": "foldher-engine",
       "title": "2.1 Formal JSON Schema Definition (`foldher.schema.json`)",
       "anchor": "21-formal-json-schema-definition-foldherschemajson",
       "source": "foldher-engine.md",
-      "start_line": 1743,
-      "end_line": 1962
+      "start_line": 1905,
+      "end_line": 2124
     },
     {
       "domain": "foldher-engine",
       "title": "2.2 Canonical Node Model Semantics",
       "anchor": "22-canonical-node-model-semantics",
       "source": "foldher-engine.md",
-      "start_line": 1963,
-      "end_line": 1970
+      "start_line": 2125,
+      "end_line": 2132
     },
     {
       "domain": "foldher-engine",
       "title": "3. Dynamic Feature-Flag Toggles",
       "anchor": "3-dynamic-feature-flag-toggles",
       "source": "foldher-engine.md",
-      "start_line": 1971,
-      "end_line": 2013
+      "start_line": 2133,
+      "end_line": 2175
     },
     {
       "domain": "foldher-engine",
       "title": "3.1 Standard Feature Flag Matrix",
       "anchor": "31-standard-feature-flag-matrix",
       "source": "foldher-engine.md",
-      "start_line": 1973,
-      "end_line": 1987
+      "start_line": 2135,
+      "end_line": 2149
     },
     {
       "domain": "foldher-engine",
       "title": "3.2 Evaluation Engine and Syntax",
       "anchor": "32-evaluation-engine-and-syntax",
       "source": "foldher-engine.md",
-      "start_line": 1988,
-      "end_line": 1998
+      "start_line": 2150,
+      "end_line": 2160
     },
     {
       "domain": "foldher-engine",
       "title": "3.3 Subtree Pruning and Cascade Rules",
       "anchor": "33-subtree-pruning-and-cascade-rules",
       "source": "foldher-engine.md",
-      "start_line": 1999,
-      "end_line": 2004
+      "start_line": 2161,
+      "end_line": 2166
     },
     {
       "domain": "foldher-engine",
       "title": "3.4 Predefined Standard Presets",
       "anchor": "34-predefined-standard-presets",
       "source": "foldher-engine.md",
-      "start_line": 2005,
-      "end_line": 2013
+      "start_line": 2167,
+      "end_line": 2175
     },
     {
       "domain": "foldher-engine",
       "title": "4. Headless Execution Contract for `lyra project init`",
       "anchor": "4-headless-execution-contract-for-lyra-project-init",
       "source": "foldher-engine.md",
-      "start_line": 2014,
-      "end_line": 2179
+      "start_line": 2176,
+      "end_line": 2341
     },
     {
       "domain": "foldher-engine",
       "title": "4.1 Non-Interactive Contract Principles",
       "anchor": "41-non-interactive-contract-principles",
       "source": "foldher-engine.md",
-      "start_line": 2016,
-      "end_line": 2067
+      "start_line": 2178,
+      "end_line": 2229
     },
     {
       "domain": "foldher-engine",
       "title": "4.2 CLI Invocation Matrix and Options",
       "anchor": "42-cli-invocation-matrix-and-options",
       "source": "foldher-engine.md",
-      "start_line": 2068,
-      "end_line": 2098
+      "start_line": 2230,
+      "end_line": 2260
     },
     {
       "domain": "foldher-engine",
       "title": "CLI Flag Definitions:",
       "anchor": "cli-flag-definitions",
       "source": "foldher-engine.md",
-      "start_line": 2088,
-      "end_line": 2098
+      "start_line": 2250,
+      "end_line": 2260
     },
     {
       "domain": "foldher-engine",
       "title": "4.3 Copier Engine Integration",
       "anchor": "43-copier-engine-integration",
       "source": "foldher-engine.md",
-      "start_line": 2099,
-      "end_line": 2106
+      "start_line": 2261,
+      "end_line": 2268
     },
     {
       "domain": "foldher-engine",
       "title": "4.4 Parameter Validation and Pre-Flight Checks",
       "anchor": "44-parameter-validation-and-pre-flight-checks",
       "source": "foldher-engine.md",
-      "start_line": 2107,
-      "end_line": 2122
+      "start_line": 2269,
+      "end_line": 2284
     },
     {
       "domain": "foldher-engine",
       "title": "4.5 Atomic Transaction Protocol and Rollback Engine",
       "anchor": "45-atomic-transaction-protocol-and-rollback-engine",
       "source": "foldher-engine.md",
-      "start_line": 2123,
-      "end_line": 2143
+      "start_line": 2285,
+      "end_line": 2305
     },
     {
       "domain": "foldher-engine",
       "title": "4.6 Non-Interactive Structured Output",
       "anchor": "46-non-interactive-structured-output",
       "source": "foldher-engine.md",
-      "start_line": 2144,
-      "end_line": 2168
+      "start_line": 2306,
+      "end_line": 2330
     },
     {
       "domain": "foldher-engine",
       "title": "4.7 Standard Exit Code Matrix",
       "anchor": "47-standard-exit-code-matrix",
       "source": "foldher-engine.md",
-      "start_line": 2169,
-      "end_line": 2179
+      "start_line": 2331,
+      "end_line": 2341
     },
     {
       "domain": "foldher-engine",
       "title": "5. Web Application Interface Contract: `41.39 FoldHer`",
       "anchor": "5-web-application-interface-contract-4139-foldher",
       "source": "foldher-engine.md",
-      "start_line": 2180,
-      "end_line": 2258
+      "start_line": 2342,
+      "end_line": 2420
     },
     {
       "domain": "foldher-engine",
       "title": "5.1 Web Application Architecture",
       "anchor": "51-web-application-architecture",
       "source": "foldher-engine.md",
-      "start_line": 2184,
-      "end_line": 2204
+      "start_line": 2346,
+      "end_line": 2366
     },
     {
       "domain": "foldher-engine",
       "title": "5.2 API Data Contracts",
       "anchor": "52-api-data-contracts",
       "source": "foldher-engine.md",
-      "start_line": 2205,
-      "end_line": 2248
+      "start_line": 2367,
+      "end_line": 2410
     },
     {
       "domain": "foldher-engine",
       "title": "5.2.1 Schema Validation: `POST /api/v1/schema/validate`",
       "anchor": "521-schema-validation-post-apiv1schemavalidate",
       "source": "foldher-engine.md",
-      "start_line": 2207,
-      "end_line": 2226
+      "start_line": 2369,
+      "end_line": 2388
     },
     {
       "domain": "foldher-engine",
       "title": "5.2.2 Tree Preview: `POST /api/v1/tree/preview`",
       "anchor": "522-tree-preview-post-apiv1treepreview",
       "source": "foldher-engine.md",
-      "start_line": 2227,
-      "end_line": 2244
+      "start_line": 2389,
+      "end_line": 2406
     },
     {
       "domain": "foldher-engine",
       "title": "5.2.3 Archive Generation: `POST /api/v1/bundle/generate`",
       "anchor": "523-archive-generation-post-apiv1bundlegenerate",
       "source": "foldher-engine.md",
-      "start_line": 2245,
-      "end_line": 2248
+      "start_line": 2407,
+      "end_line": 2410
     },
     {
       "domain": "foldher-engine",
       "title": "5.3 UI/UX Design System Alignment",
       "anchor": "53-uiux-design-system-alignment",
       "source": "foldher-engine.md",
-      "start_line": 2249,
-      "end_line": 2258
+      "start_line": 2411,
+      "end_line": 2420
     },
     {
       "domain": "foldher-engine",
       "title": "6. Implementation Roadmap and Verification Matrix",
       "anchor": "6-implementation-roadmap-and-verification-matrix",
       "source": "foldher-engine.md",
-      "start_line": 2259,
-      "end_line": 2276
+      "start_line": 2421,
+      "end_line": 2438
     },
     {
       "domain": "foldher-engine",
       "title": "6.1 Phase Traceability",
       "anchor": "61-phase-traceability",
       "source": "foldher-engine.md",
-      "start_line": 2261,
-      "end_line": 2267
+      "start_line": 2423,
+      "end_line": 2429
     },
     {
       "domain": "foldher-engine",
       "title": "6.2 Bounded Verification Test Cases",
       "anchor": "62-bounded-verification-test-cases",
       "source": "foldher-engine.md",
-      "start_line": 2268,
-      "end_line": 2276
+      "start_line": 2430,
+      "end_line": 2438
     },
     {
       "domain": "foundation-decisions",
       "title": "Foundation Decisions: Architectural Foundations and Invariants",
       "anchor": "foundation-decisions-architectural-foundations-and-invariants",
       "source": "foundation-decisions.md",
-      "start_line": 2280,
-      "end_line": 2388
+      "start_line": 2442,
+      "end_line": 2550
     },
     {
       "domain": "foundation-decisions",
       "title": "1. Context and Foundational Philosophy",
       "anchor": "1-context-and-foundational-philosophy",
       "source": "foundation-decisions.md",
-      "start_line": 2289,
-      "end_line": 2296
+      "start_line": 2451,
+      "end_line": 2458
     },
     {
       "domain": "foundation-decisions",
       "title": "2. Decision 1: Local-First Physical Cyberdeck Architecture (Raspberry Pi Zero 2W + SSD)",
       "anchor": "2-decision-1-local-first-physical-cyberdeck-architecture-raspberry-pi-zero-2w-ssd",
       "source": "foundation-decisions.md",
-      "start_line": 2297,
-      "end_line": 2313
+      "start_line": 2459,
+      "end_line": 2475
     },
     {
       "domain": "foundation-decisions",
       "title": "Context",
       "anchor": "context",
       "source": "foundation-decisions.md",
-      "start_line": 2299,
-      "end_line": 2302
+      "start_line": 2461,
+      "end_line": 2464
     },
     {
       "domain": "foundation-decisions",
       "title": "Decision",
       "anchor": "decision",
       "source": "foundation-decisions.md",
-      "start_line": 2303,
-      "end_line": 2313
+      "start_line": 2465,
+      "end_line": 2475
     },
     {
       "domain": "foundation-decisions",
       "title": "3. Decision 2: Johnny Decimal (JDex) as Canonical Knowledge Store",
       "anchor": "3-decision-2-johnny-decimal-jdex-as-canonical-knowledge-store",
       "source": "foundation-decisions.md",
-      "start_line": 2314,
-      "end_line": 2329
+      "start_line": 2476,
+      "end_line": 2491
     },
     {
       "domain": "foundation-decisions",
       "title": "Context",
       "anchor": "context",
       "source": "foundation-decisions.md",
-      "start_line": 2316,
-      "end_line": 2319
+      "start_line": 2478,
+      "end_line": 2481
     },
     {
       "domain": "foundation-decisions",
       "title": "Decision",
       "anchor": "decision",
       "source": "foundation-decisions.md",
-      "start_line": 2320,
-      "end_line": 2329
+      "start_line": 2482,
+      "end_line": 2491
     },
     {
       "domain": "foundation-decisions",
       "title": "4. Decision 3: Decoupled Microservices Split (WhiskerChat and WhiskerLedger)",
       "anchor": "4-decision-3-decoupled-microservices-split-whiskerchat-and-whiskerledger",
       "source": "foundation-decisions.md",
-      "start_line": 2330,
-      "end_line": 2353
+      "start_line": 2492,
+      "end_line": 2515
     },
     {
       "domain": "foundation-decisions",
       "title": "Context",
       "anchor": "context",
       "source": "foundation-decisions.md",
-      "start_line": 2332,
-      "end_line": 2335
+      "start_line": 2494,
+      "end_line": 2497
     },
     {
       "domain": "foundation-decisions",
       "title": "Decision",
       "anchor": "decision",
       "source": "foundation-decisions.md",
-      "start_line": 2336,
-      "end_line": 2339
+      "start_line": 2498,
+      "end_line": 2501
     },
     {
       "domain": "foundation-decisions",
       "title": "4.1. WhiskerChat (Conversational Interface Tier)",
       "anchor": "41-whiskerchat-conversational-interface-tier",
       "source": "foundation-decisions.md",
-      "start_line": 2340,
-      "end_line": 2345
+      "start_line": 2502,
+      "end_line": 2507
     },
     {
       "domain": "foundation-decisions",
       "title": "4.2. WhiskerLedger (Personal AI Memory Service Tier)",
       "anchor": "42-whiskerledger-personal-ai-memory-service-tier",
       "source": "foundation-decisions.md",
-      "start_line": 2346,
-      "end_line": 2353
+      "start_line": 2508,
+      "end_line": 2515
     },
     {
       "domain": "foundation-decisions",
       "title": "5. Decision 4: Privacy-First Data Isolation and Governance (RA 10173)",
       "anchor": "5-decision-4-privacy-first-data-isolation-and-governance-ra-10173",
       "source": "foundation-decisions.md",
-      "start_line": 2354,
-      "end_line": 2372
+      "start_line": 2516,
+      "end_line": 2534
     },
     {
       "domain": "foundation-decisions",
       "title": "Context",
       "anchor": "context",
       "source": "foundation-decisions.md",
-      "start_line": 2356,
-      "end_line": 2359
+      "start_line": 2518,
+      "end_line": 2521
     },
     {
       "domain": "foundation-decisions",
       "title": "Decision",
       "anchor": "decision",
       "source": "foundation-decisions.md",
-      "start_line": 2360,
-      "end_line": 2372
+      "start_line": 2522,
+      "end_line": 2534
     },
     {
       "domain": "foundation-decisions",
       "title": "6. Decision 5: Operational and Repository Invariants",
       "anchor": "6-decision-5-operational-and-repository-invariants",
       "source": "foundation-decisions.md",
-      "start_line": 2373,
-      "end_line": 2388
+      "start_line": 2535,
+      "end_line": 2550
     },
     {
       "domain": "foundation-decisions",
       "title": "Context",
       "anchor": "context",
       "source": "foundation-decisions.md",
-      "start_line": 2375,
-      "end_line": 2378
+      "start_line": 2537,
+      "end_line": 2540
     },
     {
       "domain": "foundation-decisions",
       "title": "Decision",
       "anchor": "decision",
       "source": "foundation-decisions.md",
-      "start_line": 2379,
-      "end_line": 2388
+      "start_line": 2541,
+      "end_line": 2550
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), `FoldHer`, & Pure-Markdown Docs Pipeline",
       "anchor": "domain-specification-2-hyperdecimal-jhds-jdexer-jdamljdjudge-foldher-pure-markdown-docs-pipeline",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 2392,
-      "end_line": 2445
+      "start_line": 2554,
+      "end_line": 2607
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "1. Canonical Nomenclature & Pronunciations",
       "anchor": "1-canonical-nomenclature-pronunciations",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 2399,
-      "end_line": 2408
+      "start_line": 2561,
+      "end_line": 2570
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment",
       "anchor": "2-jhds-grammar-reserved-zeros-creative-area-alignment",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 2409,
-      "end_line": 2426
+      "start_line": 2571,
+      "end_line": 2588
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "3. Schema Privacy Overlays & Pure-Markdown `docs/` Invariant",
       "anchor": "3-schema-privacy-overlays-pure-markdown-docs-invariant",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 2427,
-      "end_line": 2440
+      "start_line": 2589,
+      "end_line": 2602
     },
     {
       "domain": "jhds-jdexer-foldher",
       "title": "4. `41.39 FoldHer` Client-Side Folder Templating Service",
       "anchor": "4-4139-foldher-client-side-folder-templating-service",
       "source": "jhds-jdexer-foldher.md",
-      "start_line": 2441,
-      "end_line": 2445
+      "start_line": 2603,
+      "end_line": 2607
     },
     {
       "domain": "life-management-suite",
       "title": "Domain Specification 5: Life-Management Suite, Clinical `Pebble Recall`, Jobs, & Homework",
       "anchor": "domain-specification-5-life-management-suite-clinical-pebble-recall-jobs-homework",
       "source": "life-management-suite.md",
-      "start_line": 2449,
-      "end_line": 2492
+      "start_line": 2611,
+      "end_line": 2654
     },
     {
       "domain": "life-management-suite",
       "title": "1. Financial Guardrails (`MariBank` & `₱0` Proportional Cooling-Off Vault)",
       "anchor": "1-financial-guardrails-maribank-0-proportional-cooling-off-vault",
       "source": "life-management-suite.md",
-      "start_line": 2456,
-      "end_line": 2466
+      "start_line": 2618,
+      "end_line": 2628
     },
     {
       "domain": "life-management-suite",
       "title": "2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet",
       "anchor": "2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet",
       "source": "life-management-suite.md",
-      "start_line": 2467,
-      "end_line": 2473
+      "start_line": 2629,
+      "end_line": 2635
     },
     {
       "domain": "life-management-suite",
       "title": "3. LinkedIn/Indeed Job Queue & PDF-Only Homework Assistant",
       "anchor": "3-linkedinindeed-job-queue-pdf-only-homework-assistant",
       "source": "life-management-suite.md",
-      "start_line": 2474,
-      "end_line": 2486
+      "start_line": 2636,
+      "end_line": 2648
     },
     {
       "domain": "life-management-suite",
       "title": "4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders",
       "anchor": "4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders",
       "source": "life-management-suite.md",
-      "start_line": 2487,
-      "end_line": 2492
+      "start_line": 2649,
+      "end_line": 2654
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Pebble Recall Clinical Specification",
       "anchor": "pebble-recall-clinical-specification",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2496,
-      "end_line": 2634
+      "start_line": 2658,
+      "end_line": 2796
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Purpose",
       "anchor": "purpose",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2500,
-      "end_line": 2505
+      "start_line": 2662,
+      "end_line": 2667
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Users and roles",
       "anchor": "users-and-roles",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2506,
-      "end_line": 2512
+      "start_line": 2668,
+      "end_line": 2674
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Feature inventory",
       "anchor": "feature-inventory",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2513,
-      "end_line": 2585
+      "start_line": 2675,
+      "end_line": 2747
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F1. Mood logging (valence and arousal)",
       "anchor": "f1-mood-logging-valence-and-arousal",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2515,
-      "end_line": 2522
+      "start_line": 2677,
+      "end_line": 2684
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F2. Energy and sleep logging",
       "anchor": "f2-energy-and-sleep-logging",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2523,
-      "end_line": 2528
+      "start_line": 2685,
+      "end_line": 2690
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F3. Medication definitions",
       "anchor": "f3-medication-definitions",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2529,
-      "end_line": 2535
+      "start_line": 2691,
+      "end_line": 2697
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F4. Medication adherence (yes/no check-in)",
       "anchor": "f4-medication-adherence-yesno-check-in",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2536,
-      "end_line": 2542
+      "start_line": 2698,
+      "end_line": 2704
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F5. Side-effects journal",
       "anchor": "f5-side-effects-journal",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2543,
-      "end_line": 2548
+      "start_line": 2705,
+      "end_line": 2710
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F6. Recall prompts",
       "anchor": "f6-recall-prompts",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2549,
-      "end_line": 2554
+      "start_line": 2711,
+      "end_line": 2716
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F7. Calendar and history view",
       "anchor": "f7-calendar-and-history-view",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2555,
-      "end_line": 2560
+      "start_line": 2717,
+      "end_line": 2722
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F8. Exports",
       "anchor": "f8-exports",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2561,
-      "end_line": 2568
+      "start_line": 2723,
+      "end_line": 2730
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F9. Accounts and auth",
       "anchor": "f9-accounts-and-auth",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2569,
-      "end_line": 2575
+      "start_line": 2731,
+      "end_line": 2737
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "F10. Anti-guilt design rules",
       "anchor": "f10-anti-guilt-design-rules",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2576,
-      "end_line": 2585
+      "start_line": 2738,
+      "end_line": 2747
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Round 4 requirements",
       "anchor": "round-4-requirements",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2586,
-      "end_line": 2609
+      "start_line": 2748,
+      "end_line": 2771
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "R1. Editable, source-cited review card in WhiskerWork",
       "anchor": "r1-editable-source-cited-review-card-in-whiskerwork",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2590,
-      "end_line": 2596
+      "start_line": 2752,
+      "end_line": 2758
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "R2. Printable XeLaTeX psychiatrist packet",
       "anchor": "r2-printable-xelatex-psychiatrist-packet",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2597,
-      "end_line": 2604
+      "start_line": 2759,
+      "end_line": 2766
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "R3. Source-cited export (proposed, not in the Round 4 brief)",
       "anchor": "r3-source-cited-export-proposed-not-in-the-round-4-brief",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2605,
-      "end_line": 2609
+      "start_line": 2767,
+      "end_line": 2771
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Data and privacy",
       "anchor": "data-and-privacy",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2610,
-      "end_line": 2617
+      "start_line": 2772,
+      "end_line": 2779
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Non-goals",
       "anchor": "non-goals",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2618,
-      "end_line": 2624
+      "start_line": 2780,
+      "end_line": 2786
     },
     {
       "domain": "pebble-recall-clinical",
       "title": "Open items",
       "anchor": "open-items",
       "source": "pebble-recall-clinical.md",
-      "start_line": 2625,
-      "end_line": 2634
+      "start_line": 2787,
+      "end_line": 2796
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "Refero UI Architecture Specification: Execution Observability & Agent Inventory",
+      "anchor": "refero-ui-architecture-specification-execution-observability-agent-inventory",
+      "source": "refero-design-system.md",
+      "start_line": 2800,
+      "end_line": 3066
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "1. Executive Summary and Design Provenance",
+      "anchor": "1-executive-summary-and-design-provenance",
+      "source": "refero-design-system.md",
+      "start_line": 2809,
+      "end_line": 2822
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "2. Research Evidence and Source Asset Matrix",
+      "anchor": "2-research-evidence-and-source-asset-matrix",
+      "source": "refero-design-system.md",
+      "start_line": 2823,
+      "end_line": 2834
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "3. Theme Alignment: Lyra Blurple & Pastel Token Architecture",
+      "anchor": "3-theme-alignment-lyra-blurple-pastel-token-architecture",
+      "source": "refero-design-system.md",
+      "start_line": 2835,
+      "end_line": 2862
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "3.1. Core Palette Tokens",
+      "anchor": "31-core-palette-tokens",
+      "source": "refero-design-system.md",
+      "start_line": 2839,
+      "end_line": 2862
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "4. Component Taxonomy & Layout Specifications",
+      "anchor": "4-component-taxonomy-layout-specifications",
+      "source": "refero-design-system.md",
+      "start_line": 2863,
+      "end_line": 2987
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "4.1. Execution Health: Connected KPI Metric Strip",
+      "anchor": "41-execution-health-connected-kpi-metric-strip",
+      "source": "refero-design-system.md",
+      "start_line": 2881,
+      "end_line": 2901
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "4.2. Throughput & Latency Trend Visualization",
+      "anchor": "42-throughput-latency-trend-visualization",
+      "source": "refero-design-system.md",
+      "start_line": 2902,
+      "end_line": 2914
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "4.3. Agent Fleet Inventory: 2x2 Structured Grid",
+      "anchor": "43-agent-fleet-inventory-2x2-structured-grid",
+      "source": "refero-design-system.md",
+      "start_line": 2915,
+      "end_line": 2945
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "4.4. Task Run History: Filter Drawer & Status-Tinted Rows",
+      "anchor": "44-task-run-history-filter-drawer-status-tinted-rows",
+      "source": "refero-design-system.md",
+      "start_line": 2946,
+      "end_line": 2967
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "4.5. Run Detail & DAG Node Execution Inspector",
+      "anchor": "45-run-detail-dag-node-execution-inspector",
+      "source": "refero-design-system.md",
+      "start_line": 2968,
+      "end_line": 2987
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "5. Navigation Architecture & Global Shell",
+      "anchor": "5-navigation-architecture-global-shell",
+      "source": "refero-design-system.md",
+      "start_line": 2988,
+      "end_line": 3024
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "6. Antislop UI Principles & Accessibility Conformance",
+      "anchor": "6-antislop-ui-principles-accessibility-conformance",
+      "source": "refero-design-system.md",
+      "start_line": 3025,
+      "end_line": 3060
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "6.1. Functional Purpose Test",
+      "anchor": "61-functional-purpose-test",
+      "source": "refero-design-system.md",
+      "start_line": 3029,
+      "end_line": 3035
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "6.2. WCAG 2.1 AA Accessibility Standards",
+      "anchor": "62-wcag-21-aa-accessibility-standards",
+      "source": "refero-design-system.md",
+      "start_line": 3036,
+      "end_line": 3044
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "6.3. Anti-Guilt UX Principles",
+      "anchor": "63-anti-guilt-ux-principles",
+      "source": "refero-design-system.md",
+      "start_line": 3045,
+      "end_line": 3050
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "6.4. Mobile & Cyberdeck Hardware Adaptations",
+      "anchor": "64-mobile-cyberdeck-hardware-adaptations",
+      "source": "refero-design-system.md",
+      "start_line": 3051,
+      "end_line": 3060
+    },
+    {
+      "domain": "refero-design-system",
+      "title": "7. Implementation Roadmap & Integration Steps",
+      "anchor": "7-implementation-roadmap-integration-steps",
+      "source": "refero-design-system.md",
+      "start_line": 3061,
+      "end_line": 3066
     },
     {
       "domain": "security-verma-and-web",
       "title": "Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, Anti-Slop & `lyra-on.top`",
       "anchor": "domain-specification-6-security-pentester-verma-context-tiering-anti-slop-lyra-ontop",
       "source": "security-verma-and-web.md",
-      "start_line": 2638,
-      "end_line": 2680
+      "start_line": 3070,
+      "end_line": 3112
     },
     {
       "domain": "security-verma-and-web",
       "title": "1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)",
       "anchor": "1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103",
       "source": "security-verma-and-web.md",
-      "start_line": 2645,
-      "end_line": 2652
+      "start_line": 3077,
+      "end_line": 3084
     },
     {
       "domain": "security-verma-and-web",
       "title": "2. `P01.9029.11 PenTester` Remediation & 60-Second Deadman Firewall",
       "anchor": "2-p01902911-pentester-remediation-60-second-deadman-firewall",
       "source": "security-verma-and-web.md",
-      "start_line": 2653,
-      "end_line": 2662
+      "start_line": 3085,
+      "end_line": 3094
     },
     {
       "domain": "security-verma-and-web",
       "title": "3. `41.45 Verma` Secrets Manager & Agent Ecosystem Hygiene",
       "anchor": "3-4145-verma-secrets-manager-agent-ecosystem-hygiene",
       "source": "security-verma-and-web.md",
-      "start_line": 2663,
-      "end_line": 2672
+      "start_line": 3095,
+      "end_line": 3104
     },
     {
       "domain": "security-verma-and-web",
       "title": "4. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`",
       "anchor": "4-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop",
       "source": "security-verma-and-web.md",
-      "start_line": 2673,
-      "end_line": 2680
+      "start_line": 3105,
+      "end_line": 3112
     },
     {
       "domain": "sync-and-storage",
       "title": "Domain Specification 1: Deterministic Sync, `030` Storage, PostgreSQL/Alembic Persistence & Cold Replication",
       "anchor": "domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication",
       "source": "sync-and-storage.md",
-      "start_line": 2684,
-      "end_line": 2742
+      "start_line": 3116,
+      "end_line": 3174
     },
     {
       "domain": "sync-and-storage",
       "title": "1. Relational Database & Schema Migration Standard (`PostgreSQL` + `Alembic` + `psycopg`)",
       "anchor": "1-relational-database-schema-migration-standard-postgresql-alembic-psycopg",
       "source": "sync-and-storage.md",
-      "start_line": 2691,
-      "end_line": 2698
+      "start_line": 3123,
+      "end_line": 3130
     },
     {
       "domain": "sync-and-storage",
       "title": "2. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003`, `030`, `036`)",
       "anchor": "2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036",
       "source": "sync-and-storage.md",
-      "start_line": 2699,
-      "end_line": 2710
+      "start_line": 3131,
+      "end_line": 3142
     },
     {
       "domain": "sync-and-storage",
       "title": "3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)",
       "anchor": "3-directory-level-deterministic-sync-204-030-200",
       "source": "sync-and-storage.md",
-      "start_line": 2711,
-      "end_line": 2724
+      "start_line": 3143,
+      "end_line": 3156
     },
     {
       "domain": "sync-and-storage",
       "title": "4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)",
       "anchor": "4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02",
       "source": "sync-and-storage.md",
-      "start_line": 2725,
-      "end_line": 2732
+      "start_line": 3157,
+      "end_line": 3164
     },
     {
       "domain": "sync-and-storage",
       "title": "5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups",
       "anchor": "5-unified-database-backup-service-dynamic-compute-throttled-cold-backups",
       "source": "sync-and-storage.md",
-      "start_line": 2733,
-      "end_line": 2742
+      "start_line": 3165,
+      "end_line": 3174
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "Specification: System Nuances, Intake Archive, and Gemini Extraction Inventory",
       "anchor": "specification-system-nuances-intake-archive-and-gemini-extraction-inventory",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2746,
-      "end_line": 3017
+      "start_line": 3178,
+      "end_line": 3449
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "1. Foundational Philosophy and Architectural Axioms",
       "anchor": "1-foundational-philosophy-and-architectural-axioms",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2757,
-      "end_line": 2775
+      "start_line": 3189,
+      "end_line": 3207
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "1.1 Matrix Multiplication vs. Human Flourishing",
       "anchor": "11-matrix-multiplication-vs-human-flourishing",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2759,
-      "end_line": 2761
+      "start_line": 3191,
+      "end_line": 3193
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "1.2 Cartesian Zero-Trust Invariant (\"Unless You See It, Do Not Believe It\")",
       "anchor": "12-cartesian-zero-trust-invariant-unless-you-see-it-do-not-believe-it",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2762,
-      "end_line": 2767
+      "start_line": 3194,
+      "end_line": 3199
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "1.3 Generics First, Specifics Second",
       "anchor": "13-generics-first-specifics-second",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2768,
-      "end_line": 2770
+      "start_line": 3200,
+      "end_line": 3202
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "1.4 Absolute No-Word-Wrapping Invariant",
       "anchor": "14-absolute-no-word-wrapping-invariant",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2771,
-      "end_line": 2775
+      "start_line": 3203,
+      "end_line": 3207
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "2. Audio Session 1 (November 9, 2026) Specifications and Nuances",
       "anchor": "2-audio-session-1-november-9-2026-specifications-and-nuances",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2776,
-      "end_line": 2819
+      "start_line": 3208,
+      "end_line": 3251
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "2.1 Verma Sovereign Secrets Management and Licensing (`41.45 Verma`)",
       "anchor": "21-verma-sovereign-secrets-management-and-licensing-4145-verma",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2778,
-      "end_line": 2784
+      "start_line": 3210,
+      "end_line": 3216
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "2.2 PenTester Integration (`P01.9029.11`)",
       "anchor": "22-pentester-integration-p01902911",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2785,
-      "end_line": 2790
+      "start_line": 3217,
+      "end_line": 3222
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "2.3 Backrest and Restic Backup Topology",
       "anchor": "23-backrest-and-restic-backup-topology",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2791,
-      "end_line": 2796
+      "start_line": 3223,
+      "end_line": 3228
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "2.4 Hibi.garden Integration and WhDaml Indexing",
       "anchor": "24-hibigarden-integration-and-whdaml-indexing",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2797,
-      "end_line": 2801
+      "start_line": 3229,
+      "end_line": 3233
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "2.5 Hyperdecimal JHDS Superset and Johnny Noble Collaboration",
       "anchor": "25-hyperdecimal-jhds-superset-and-johnny-noble-collaboration",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2802,
-      "end_line": 2808
+      "start_line": 3234,
+      "end_line": 3240
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "2.6 Git vs. Syncthing Sync Tension",
       "anchor": "26-git-vs-syncthing-sync-tension",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2809,
-      "end_line": 2813
+      "start_line": 3241,
+      "end_line": 3245
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "2.7 WhiskerFleet Multi-Host Orchestration",
       "anchor": "27-whiskerfleet-multi-host-orchestration",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2814,
-      "end_line": 2819
+      "start_line": 3246,
+      "end_line": 3251
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3. Audio Session 2 (November 10, 2026) Specifications and Nuances",
       "anchor": "3-audio-session-2-november-10-2026-specifications-and-nuances",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2820,
-      "end_line": 2880
+      "start_line": 3252,
+      "end_line": 3312
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3.1 OpenMediaVault Storage Migration and Tiering (`ckn-omv-main` / `P01.21.030`)",
       "anchor": "31-openmediavault-storage-migration-and-tiering-ckn-omv-main-p0121030",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2822,
-      "end_line": 2828
+      "start_line": 3254,
+      "end_line": 3260
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3.2 Pulsed Media 2TB Eternal Väinämöinen VPS",
       "anchor": "32-pulsed-media-2tb-eternal-vainamoinen-vps",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2829,
-      "end_line": 2832
+      "start_line": 3261,
+      "end_line": 3264
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3.3 Personal Systems Hardware and Network Mapping (`P01.21.xxx`)",
       "anchor": "33-personal-systems-hardware-and-network-mapping-p0121xxx",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2833,
-      "end_line": 2841
+      "start_line": 3265,
+      "end_line": 3273
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3.4 Universal Mobile Note Access and Vaultwarden (`P01.21.205`)",
       "anchor": "34-universal-mobile-note-access-and-vaultwarden-p0121205",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2842,
-      "end_line": 2845
+      "start_line": 3274,
+      "end_line": 3277
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3.5 Compulsive Shopping, Impulse Cooling-Off Vault and Scheduling",
       "anchor": "35-compulsive-shopping-impulse-cooling-off-vault-and-scheduling",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2846,
-      "end_line": 2852
+      "start_line": 3278,
+      "end_line": 3284
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3.6 Automated Job Application Pipeline with 1-Click Captcha",
       "anchor": "36-automated-job-application-pipeline-with-1-click-captcha",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2853,
-      "end_line": 2857
+      "start_line": 3285,
+      "end_line": 3289
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3.7 Personal Brand Identity and Antislop Interface Design",
       "anchor": "37-personal-brand-identity-and-antislop-interface-design",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2858,
-      "end_line": 2862
+      "start_line": 3290,
+      "end_line": 3294
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3.8 Desktop Application Architecture (`schmayterling/viquery` and Widevine)",
       "anchor": "38-desktop-application-architecture-schmayterlingviquery-and-widevine",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2863,
-      "end_line": 2867
+      "start_line": 3295,
+      "end_line": 3299
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3.9 Phone Mic Hardware Loopback Audio Bridge",
       "anchor": "39-phone-mic-hardware-loopback-audio-bridge",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2868,
-      "end_line": 2874
+      "start_line": 3300,
+      "end_line": 3306
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "3.10 Sub-Agent Chained Execution and Context Survival",
       "anchor": "310-sub-agent-chained-execution-and-context-survival",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2875,
-      "end_line": 2880
+      "start_line": 3307,
+      "end_line": 3312
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "4. ADHD and Bipolar Cognitive Energy Scaling",
       "anchor": "4-adhd-and-bipolar-cognitive-energy-scaling",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2881,
-      "end_line": 2914
+      "start_line": 3313,
+      "end_line": 3346
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "4.1 Neurodivergent Energy Oscillation Model",
       "anchor": "41-neurodivergent-energy-oscillation-model",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2883,
-      "end_line": 2885
+      "start_line": 3315,
+      "end_line": 3317
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "4.2 Tri-Modal Operating State Architecture",
       "anchor": "42-tri-modal-operating-state-architecture",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2886,
-      "end_line": 2899
+      "start_line": 3318,
+      "end_line": 3331
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "4.3 Low-Energy 5-Minute Bulletin Contract",
       "anchor": "43-low-energy-5-minute-bulletin-contract",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2900,
-      "end_line": 2905
+      "start_line": 3332,
+      "end_line": 3337
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "4.4 The 25% Ambiguity Bubbling and Appeal Protocol",
       "anchor": "44-the-25-ambiguity-bubbling-and-appeal-protocol",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2906,
-      "end_line": 2914
+      "start_line": 3338,
+      "end_line": 3346
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "5. Complete 82-Turn Gemini Extraction Inventory (`fc3c10675bcdf462`)",
       "anchor": "5-complete-82-turn-gemini-extraction-inventory-fc3c10675bcdf462",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2915,
-      "end_line": 3014
+      "start_line": 3347,
+      "end_line": 3446
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "5.1 Extraction Overview and Execution Phases",
       "anchor": "51-extraction-overview-and-execution-phases",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2917,
-      "end_line": 2925
+      "start_line": 3349,
+      "end_line": 3357
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "5.2 Turn-by-Turn Inventory Table",
       "anchor": "52-turn-by-turn-inventory-table",
       "source": "system-nuances-and-intake.md",
-      "start_line": 2926,
-      "end_line": 3014
+      "start_line": 3358,
+      "end_line": 3446
     },
     {
       "domain": "system-nuances-and-intake",
       "title": "6. Document Governance and Lifecycle",
       "anchor": "6-document-governance-and-lifecycle",
       "source": "system-nuances-and-intake.md",
-      "start_line": 3015,
-      "end_line": 3017
+      "start_line": 3447,
+      "end_line": 3449
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "Domain Specification 4: `WhiskerDesktop`, `WhiskerMusic`, `WhiskerMobile`, & `hibi.garden`",
       "anchor": "domain-specification-4-whiskerdesktop-whiskermusic-whiskermobile-hibigarden",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3021,
-      "end_line": 3094
+      "start_line": 3453,
+      "end_line": 3526
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "1. `WhiskerDesktop` (Castlabs Electron Widevine Shell)",
       "anchor": "1-whiskerdesktop-castlabs-electron-widevine-shell",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3028,
-      "end_line": 3036
+      "start_line": 3460,
+      "end_line": 3468
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "2. `WhiskerTalk`: Conversational Interaction Surface (`REQ-EXEC-01`, `REQ-EXEC-04`)",
       "anchor": "2-whiskertalk-conversational-interaction-surface-req-exec-01-req-exec-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3037,
-      "end_line": 3050
+      "start_line": 3469,
+      "end_line": 3482
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "2.1 Interface Architecture & Streaming Protocol",
       "anchor": "21-interface-architecture-streaming-protocol",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3039,
-      "end_line": 3043
+      "start_line": 3471,
+      "end_line": 3475
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "2.2 Resilient Model Routing & Transparent Failover (`REQ-EXEC-04`)",
       "anchor": "22-resilient-model-routing-transparent-failover-req-exec-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3044,
-      "end_line": 3050
+      "start_line": 3476,
+      "end_line": 3482
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3. `WhiskerWork`: Operational Supervision Kanban & Triage (`REQ-EXEC-02`, `REQ-MEM-03`, `REQ-MEM-04`)",
       "anchor": "3-whiskerwork-operational-supervision-kanban-triage-req-exec-02-req-mem-03-req-mem-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3051,
-      "end_line": 3079
+      "start_line": 3483,
+      "end_line": 3511
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.1 5-Column Kanban Architecture",
       "anchor": "31-5-column-kanban-architecture",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3053,
-      "end_line": 3060
+      "start_line": 3485,
+      "end_line": 3492
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.2 Question Bubbling & Escalation Interface (`REQ-EXEC-02`)",
       "anchor": "32-question-bubbling-escalation-interface-req-exec-02",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3061,
-      "end_line": 3067
+      "start_line": 3493,
+      "end_line": 3499
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.3 Quarantined Memory Proposal Review Modal (`REQ-MEM-03`)",
       "anchor": "33-quarantined-memory-proposal-review-modal-req-mem-03",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3068,
-      "end_line": 3073
+      "start_line": 3500,
+      "end_line": 3505
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "3.4 5-Minute Triage Bulletin (`REQ-MEM-04`)",
       "anchor": "34-5-minute-triage-bulletin-req-mem-04",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3074,
-      "end_line": 3079
+      "start_line": 3506,
+      "end_line": 3511
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "4. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)",
       "anchor": "4-whiskermusic-3-plays-or-liked-flac-auto-downloader",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3080,
-      "end_line": 3090
+      "start_line": 3512,
+      "end_line": 3522
     },
     {
       "domain": "whiskerdesktop-mobile-apps",
       "title": "5. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`",
       "anchor": "5-whiskermobile-p0121205-tapas-aoi-neko-hibigarden",
       "source": "whiskerdesktop-mobile-apps.md",
-      "start_line": 3091,
-      "end_line": 3094
+      "start_line": 3523,
+      "end_line": 3526
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "Domain Specification 3: `41.44 WhiskerFleet` (Ansible + `chezmoi`) & `i3wm` Workspace Topology",
       "anchor": "domain-specification-3-4144-whiskerfleet-ansible-chezmoi-i3wm-workspace-topology",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 3098,
-      "end_line": 3161
+      "start_line": 3530,
+      "end_line": 3593
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "1. Repository Identity & `$HOME` vs. `/` Division of Labor",
       "anchor": "1-repository-identity-home-vs-division-of-labor",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 3105,
-      "end_line": 3117
+      "start_line": 3537,
+      "end_line": 3549
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "2. Canonical `i3wm` Dual-Monitor Workspace Map (`P01.21.204`)",
       "anchor": "2-canonical-i3wm-dual-monitor-workspace-map-p0121204",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 3118,
-      "end_line": 3132
+      "start_line": 3550,
+      "end_line": 3564
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "3. Mobile Audio Hardware Bridge & Laptop Parity Management (`REQ-HW-03`, `REQ-HW-04`)",
       "anchor": "3-mobile-audio-hardware-bridge-laptop-parity-management-req-hw-03-req-hw-04",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 3133,
-      "end_line": 3146
+      "start_line": 3565,
+      "end_line": 3578
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "3.1 PipeWire-scrcpy Mobile Audio Bridge (`REQ-HW-03`)",
       "anchor": "31-pipewire-scrcpy-mobile-audio-bridge-req-hw-03",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 3135,
-      "end_line": 3140
+      "start_line": 3567,
+      "end_line": 3572
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "3.2 Ansible Workstation & Laptop Parity (`REQ-HW-04`)",
       "anchor": "32-ansible-workstation-laptop-parity-req-hw-04",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 3141,
-      "end_line": 3146
+      "start_line": 3573,
+      "end_line": 3578
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "4. Multi-Tier Agent Execution Hierarchy & Concurrency Governance (`REQ-EXEC-03`)",
       "anchor": "4-multi-tier-agent-execution-hierarchy-concurrency-governance-req-exec-03",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 3147,
-      "end_line": 3161
+      "start_line": 3579,
+      "end_line": 3593
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "4.1 5-Layer Operational Supervision Loop",
       "anchor": "41-5-layer-operational-supervision-loop",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 3149,
-      "end_line": 3155
+      "start_line": 3581,
+      "end_line": 3587
     },
     {
       "domain": "whiskerfleet-and-hosts",
       "title": "4.2 Sub-Agent Concurrency Limits & Blackbox Verification",
       "anchor": "42-sub-agent-concurrency-limits-blackbox-verification",
       "source": "whiskerfleet-and-hosts.md",
-      "start_line": 3156,
-      "end_line": 3161
+      "start_line": 3588,
+      "end_line": 3593
     }
   ]
 }
@@ -1342,172 +1486,190 @@ Read only the line range for your domain. Machine-readable block:
 
 ## Table of Contents
 
-- [Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge](#specification-6-month-human-gated-client-review-card-before-cryptographic-purge) (backup-review-card, lines 1515-1539)
-- [1. Purpose](#1-purpose) (backup-review-card, lines 1523-1528)
-- [2. Operational Rules](#2-operational-rules) (backup-review-card, lines 1529-1539)
-- [Design System Specification: Material Design 3 & Lyra Aesthetic Tokens](#design-system-specification-material-design-3-lyra-aesthetic-tokens) (design-system-m3, lines 1543-1697)
-- [1. Overview and Core Philosophy](#1-overview-and-core-philosophy) (design-system-m3, lines 1552-1562)
-- [2. Lyra Aesthetic Core Tokens](#2-lyra-aesthetic-core-tokens) (design-system-m3, lines 1563-1576)
-- [3. Material Design 3 Color Roles Mapping](#3-material-design-3-color-roles-mapping) (design-system-m3, lines 1577-1629)
-  - [3.1. Primary Color Group](#31-primary-color-group) (design-system-m3, lines 1581-1588)
-  - [3.2. Secondary Color Group](#32-secondary-color-group) (design-system-m3, lines 1589-1595)
-  - [3.3. Tertiary Color Group](#33-tertiary-color-group) (design-system-m3, lines 1596-1602)
-  - [3.4. Error and Status Group](#34-error-and-status-group) (design-system-m3, lines 1603-1609)
-  - [3.5. Surface and Neutral Group (Dark Theme Default)](#35-surface-and-neutral-group-dark-theme-default) (design-system-m3, lines 1610-1629)
-- [4. Elevation and Depth Tokens](#4-elevation-and-depth-tokens) (design-system-m3, lines 1630-1644)
-- [5. Typography Scale Tokens](#5-typography-scale-tokens) (design-system-m3, lines 1645-1670)
-- [6. Implementation Specifications for Whisker Interfaces](#6-implementation-specifications-for-whisker-interfaces) (design-system-m3, lines 1671-1690)
-  - [6.1. WhiskerTalk (Conversational Chat Interface)](#61-whiskertalk-conversational-chat-interface) (design-system-m3, lines 1673-1680)
-  - [6.2. WhiskerWork (Agent Fleet Supervision and Telemetry Board)](#62-whiskerwork-agent-fleet-supervision-and-telemetry-board) (design-system-m3, lines 1681-1690)
-- [7. Accessibility and Component Safety Rules](#7-accessibility-and-component-safety-rules) (design-system-m3, lines 1691-1697)
-- [Specification: FoldHer Declarative Folder Hierarchy Engine](#specification-foldher-declarative-folder-hierarchy-engine) (foldher-engine, lines 1701-2276)
-- [1. Engine Overview and Strategic Purpose](#1-engine-overview-and-strategic-purpose) (foldher-engine, lines 1712-1738)
-  - [1.1 Problem Statement and Context](#11-problem-statement-and-context) (foldher-engine, lines 1714-1722)
-  - [1.2 Core Identity: FoldHer](#12-core-identity-foldher) (foldher-engine, lines 1723-1729)
-  - [1.3 Architectural Axioms](#13-architectural-axioms) (foldher-engine, lines 1730-1738)
-- [2. JSON Schema Specification: `foldher-v1`](#2-json-schema-specification-foldher-v1) (foldher-engine, lines 1739-1970)
-  - [2.1 Formal JSON Schema Definition (`foldher.schema.json`)](#21-formal-json-schema-definition-foldherschemajson) (foldher-engine, lines 1743-1962)
-  - [2.2 Canonical Node Model Semantics](#22-canonical-node-model-semantics) (foldher-engine, lines 1963-1970)
-- [3. Dynamic Feature-Flag Toggles](#3-dynamic-feature-flag-toggles) (foldher-engine, lines 1971-2013)
-  - [3.1 Standard Feature Flag Matrix](#31-standard-feature-flag-matrix) (foldher-engine, lines 1973-1987)
-  - [3.2 Evaluation Engine and Syntax](#32-evaluation-engine-and-syntax) (foldher-engine, lines 1988-1998)
-  - [3.3 Subtree Pruning and Cascade Rules](#33-subtree-pruning-and-cascade-rules) (foldher-engine, lines 1999-2004)
-  - [3.4 Predefined Standard Presets](#34-predefined-standard-presets) (foldher-engine, lines 2005-2013)
-- [4. Headless Execution Contract for `lyra project init`](#4-headless-execution-contract-for-lyra-project-init) (foldher-engine, lines 2014-2179)
-  - [4.1 Non-Interactive Contract Principles](#41-non-interactive-contract-principles) (foldher-engine, lines 2016-2067)
-  - [4.2 CLI Invocation Matrix and Options](#42-cli-invocation-matrix-and-options) (foldher-engine, lines 2068-2098)
-    - [CLI Flag Definitions:](#cli-flag-definitions) (foldher-engine, lines 2088-2098)
-  - [4.3 Copier Engine Integration](#43-copier-engine-integration) (foldher-engine, lines 2099-2106)
-  - [4.4 Parameter Validation and Pre-Flight Checks](#44-parameter-validation-and-pre-flight-checks) (foldher-engine, lines 2107-2122)
-  - [4.5 Atomic Transaction Protocol and Rollback Engine](#45-atomic-transaction-protocol-and-rollback-engine) (foldher-engine, lines 2123-2143)
-  - [4.6 Non-Interactive Structured Output](#46-non-interactive-structured-output) (foldher-engine, lines 2144-2168)
-  - [4.7 Standard Exit Code Matrix](#47-standard-exit-code-matrix) (foldher-engine, lines 2169-2179)
-- [5. Web Application Interface Contract: `41.39 FoldHer`](#5-web-application-interface-contract-4139-foldher) (foldher-engine, lines 2180-2258)
-  - [5.1 Web Application Architecture](#51-web-application-architecture) (foldher-engine, lines 2184-2204)
-  - [5.2 API Data Contracts](#52-api-data-contracts) (foldher-engine, lines 2205-2248)
-    - [5.2.1 Schema Validation: `POST /api/v1/schema/validate`](#521-schema-validation-post-apiv1schemavalidate) (foldher-engine, lines 2207-2226)
-    - [5.2.2 Tree Preview: `POST /api/v1/tree/preview`](#522-tree-preview-post-apiv1treepreview) (foldher-engine, lines 2227-2244)
-    - [5.2.3 Archive Generation: `POST /api/v1/bundle/generate`](#523-archive-generation-post-apiv1bundlegenerate) (foldher-engine, lines 2245-2248)
-  - [5.3 UI/UX Design System Alignment](#53-uiux-design-system-alignment) (foldher-engine, lines 2249-2258)
-- [6. Implementation Roadmap and Verification Matrix](#6-implementation-roadmap-and-verification-matrix) (foldher-engine, lines 2259-2276)
-  - [6.1 Phase Traceability](#61-phase-traceability) (foldher-engine, lines 2261-2267)
-  - [6.2 Bounded Verification Test Cases](#62-bounded-verification-test-cases) (foldher-engine, lines 2268-2276)
-- [Foundation Decisions: Architectural Foundations and Invariants](#foundation-decisions-architectural-foundations-and-invariants) (foundation-decisions, lines 2280-2388)
-- [1. Context and Foundational Philosophy](#1-context-and-foundational-philosophy) (foundation-decisions, lines 2289-2296)
-- [2. Decision 1: Local-First Physical Cyberdeck Architecture (Raspberry Pi Zero 2W + SSD)](#2-decision-1-local-first-physical-cyberdeck-architecture-raspberry-pi-zero-2w-ssd) (foundation-decisions, lines 2297-2313)
-  - [Context](#context) (foundation-decisions, lines 2299-2302)
-  - [Decision](#decision) (foundation-decisions, lines 2303-2313)
-- [3. Decision 2: Johnny Decimal (JDex) as Canonical Knowledge Store](#3-decision-2-johnny-decimal-jdex-as-canonical-knowledge-store) (foundation-decisions, lines 2314-2329)
-  - [Context](#context) (foundation-decisions, lines 2316-2319)
-  - [Decision](#decision) (foundation-decisions, lines 2320-2329)
-- [4. Decision 3: Decoupled Microservices Split (WhiskerChat and WhiskerLedger)](#4-decision-3-decoupled-microservices-split-whiskerchat-and-whiskerledger) (foundation-decisions, lines 2330-2353)
-  - [Context](#context) (foundation-decisions, lines 2332-2335)
-  - [Decision](#decision) (foundation-decisions, lines 2336-2339)
-  - [4.1. WhiskerChat (Conversational Interface Tier)](#41-whiskerchat-conversational-interface-tier) (foundation-decisions, lines 2340-2345)
-  - [4.2. WhiskerLedger (Personal AI Memory Service Tier)](#42-whiskerledger-personal-ai-memory-service-tier) (foundation-decisions, lines 2346-2353)
-- [5. Decision 4: Privacy-First Data Isolation and Governance (RA 10173)](#5-decision-4-privacy-first-data-isolation-and-governance-ra-10173) (foundation-decisions, lines 2354-2372)
-  - [Context](#context) (foundation-decisions, lines 2356-2359)
-  - [Decision](#decision) (foundation-decisions, lines 2360-2372)
-- [6. Decision 5: Operational and Repository Invariants](#6-decision-5-operational-and-repository-invariants) (foundation-decisions, lines 2373-2388)
-  - [Context](#context) (foundation-decisions, lines 2375-2378)
-  - [Decision](#decision) (foundation-decisions, lines 2379-2388)
-- [Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), `FoldHer`, & Pure-Markdown Docs Pipeline](#domain-specification-2-hyperdecimal-jhds-jdexer-jdamljdjudge-foldher-pure-markdown-docs-pipeline) (jhds-jdexer-foldher, lines 2392-2445)
-- [1. Canonical Nomenclature & Pronunciations](#1-canonical-nomenclature-pronunciations) (jhds-jdexer-foldher, lines 2399-2408)
-- [2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment](#2-jhds-grammar-reserved-zeros-creative-area-alignment) (jhds-jdexer-foldher, lines 2409-2426)
-- [3. Schema Privacy Overlays & Pure-Markdown `docs/` Invariant](#3-schema-privacy-overlays-pure-markdown-docs-invariant) (jhds-jdexer-foldher, lines 2427-2440)
-- [4. `41.39 FoldHer` Client-Side Folder Templating Service](#4-4139-foldher-client-side-folder-templating-service) (jhds-jdexer-foldher, lines 2441-2445)
-- [Domain Specification 5: Life-Management Suite, Clinical `Pebble Recall`, Jobs, & Homework](#domain-specification-5-life-management-suite-clinical-pebble-recall-jobs-homework) (life-management-suite, lines 2449-2492)
-- [1. Financial Guardrails (`MariBank` & `₱0` Proportional Cooling-Off Vault)](#1-financial-guardrails-maribank-0-proportional-cooling-off-vault) (life-management-suite, lines 2456-2466)
-- [2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet](#2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet) (life-management-suite, lines 2467-2473)
-- [3. LinkedIn/Indeed Job Queue & PDF-Only Homework Assistant](#3-linkedinindeed-job-queue-pdf-only-homework-assistant) (life-management-suite, lines 2474-2486)
-- [4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders](#4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders) (life-management-suite, lines 2487-2492)
-- [Pebble Recall Clinical Specification](#pebble-recall-clinical-specification) (pebble-recall-clinical, lines 2496-2634)
-- [Purpose](#purpose) (pebble-recall-clinical, lines 2500-2505)
-- [Users and roles](#users-and-roles) (pebble-recall-clinical, lines 2506-2512)
-- [Feature inventory](#feature-inventory) (pebble-recall-clinical, lines 2513-2585)
-  - [F1. Mood logging (valence and arousal)](#f1-mood-logging-valence-and-arousal) (pebble-recall-clinical, lines 2515-2522)
-  - [F2. Energy and sleep logging](#f2-energy-and-sleep-logging) (pebble-recall-clinical, lines 2523-2528)
-  - [F3. Medication definitions](#f3-medication-definitions) (pebble-recall-clinical, lines 2529-2535)
-  - [F4. Medication adherence (yes/no check-in)](#f4-medication-adherence-yesno-check-in) (pebble-recall-clinical, lines 2536-2542)
-  - [F5. Side-effects journal](#f5-side-effects-journal) (pebble-recall-clinical, lines 2543-2548)
-  - [F6. Recall prompts](#f6-recall-prompts) (pebble-recall-clinical, lines 2549-2554)
-  - [F7. Calendar and history view](#f7-calendar-and-history-view) (pebble-recall-clinical, lines 2555-2560)
-  - [F8. Exports](#f8-exports) (pebble-recall-clinical, lines 2561-2568)
-  - [F9. Accounts and auth](#f9-accounts-and-auth) (pebble-recall-clinical, lines 2569-2575)
-  - [F10. Anti-guilt design rules](#f10-anti-guilt-design-rules) (pebble-recall-clinical, lines 2576-2585)
-- [Round 4 requirements](#round-4-requirements) (pebble-recall-clinical, lines 2586-2609)
-  - [R1. Editable, source-cited review card in WhiskerWork](#r1-editable-source-cited-review-card-in-whiskerwork) (pebble-recall-clinical, lines 2590-2596)
-  - [R2. Printable XeLaTeX psychiatrist packet](#r2-printable-xelatex-psychiatrist-packet) (pebble-recall-clinical, lines 2597-2604)
-  - [R3. Source-cited export (proposed, not in the Round 4 brief)](#r3-source-cited-export-proposed-not-in-the-round-4-brief) (pebble-recall-clinical, lines 2605-2609)
-- [Data and privacy](#data-and-privacy) (pebble-recall-clinical, lines 2610-2617)
-- [Non-goals](#non-goals) (pebble-recall-clinical, lines 2618-2624)
-- [Open items](#open-items) (pebble-recall-clinical, lines 2625-2634)
-- [Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, Anti-Slop & `lyra-on.top`](#domain-specification-6-security-pentester-verma-context-tiering-anti-slop-lyra-ontop) (security-verma-and-web, lines 2638-2680)
-- [1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)](#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103) (security-verma-and-web, lines 2645-2652)
-- [2. `P01.9029.11 PenTester` Remediation & 60-Second Deadman Firewall](#2-p01902911-pentester-remediation-60-second-deadman-firewall) (security-verma-and-web, lines 2653-2662)
-- [3. `41.45 Verma` Secrets Manager & Agent Ecosystem Hygiene](#3-4145-verma-secrets-manager-agent-ecosystem-hygiene) (security-verma-and-web, lines 2663-2672)
-- [4. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`](#4-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop) (security-verma-and-web, lines 2673-2680)
-- [Domain Specification 1: Deterministic Sync, `030` Storage, PostgreSQL/Alembic Persistence & Cold Replication](#domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication) (sync-and-storage, lines 2684-2742)
-- [1. Relational Database & Schema Migration Standard (`PostgreSQL` + `Alembic` + `psycopg`)](#1-relational-database-schema-migration-standard-postgresql-alembic-psycopg) (sync-and-storage, lines 2691-2698)
-- [2. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003`, `030`, `036`)](#2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036) (sync-and-storage, lines 2699-2710)
-- [3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)](#3-directory-level-deterministic-sync-204-030-200) (sync-and-storage, lines 2711-2724)
-- [4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)](#4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02) (sync-and-storage, lines 2725-2732)
-- [5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups](#5-unified-database-backup-service-dynamic-compute-throttled-cold-backups) (sync-and-storage, lines 2733-2742)
-- [Specification: System Nuances, Intake Archive, and Gemini Extraction Inventory](#specification-system-nuances-intake-archive-and-gemini-extraction-inventory) (system-nuances-and-intake, lines 2746-3017)
-- [1. Foundational Philosophy and Architectural Axioms](#1-foundational-philosophy-and-architectural-axioms) (system-nuances-and-intake, lines 2757-2775)
-  - [1.1 Matrix Multiplication vs. Human Flourishing](#11-matrix-multiplication-vs-human-flourishing) (system-nuances-and-intake, lines 2759-2761)
-  - [1.2 Cartesian Zero-Trust Invariant ("Unless You See It, Do Not Believe It")](#12-cartesian-zero-trust-invariant-unless-you-see-it-do-not-believe-it) (system-nuances-and-intake, lines 2762-2767)
-  - [1.3 Generics First, Specifics Second](#13-generics-first-specifics-second) (system-nuances-and-intake, lines 2768-2770)
-  - [1.4 Absolute No-Word-Wrapping Invariant](#14-absolute-no-word-wrapping-invariant) (system-nuances-and-intake, lines 2771-2775)
-- [2. Audio Session 1 (November 9, 2026) Specifications and Nuances](#2-audio-session-1-november-9-2026-specifications-and-nuances) (system-nuances-and-intake, lines 2776-2819)
-  - [2.1 Verma Sovereign Secrets Management and Licensing (`41.45 Verma`)](#21-verma-sovereign-secrets-management-and-licensing-4145-verma) (system-nuances-and-intake, lines 2778-2784)
-  - [2.2 PenTester Integration (`P01.9029.11`)](#22-pentester-integration-p01902911) (system-nuances-and-intake, lines 2785-2790)
-  - [2.3 Backrest and Restic Backup Topology](#23-backrest-and-restic-backup-topology) (system-nuances-and-intake, lines 2791-2796)
-  - [2.4 Hibi.garden Integration and WhDaml Indexing](#24-hibigarden-integration-and-whdaml-indexing) (system-nuances-and-intake, lines 2797-2801)
-  - [2.5 Hyperdecimal JHDS Superset and Johnny Noble Collaboration](#25-hyperdecimal-jhds-superset-and-johnny-noble-collaboration) (system-nuances-and-intake, lines 2802-2808)
-  - [2.6 Git vs. Syncthing Sync Tension](#26-git-vs-syncthing-sync-tension) (system-nuances-and-intake, lines 2809-2813)
-  - [2.7 WhiskerFleet Multi-Host Orchestration](#27-whiskerfleet-multi-host-orchestration) (system-nuances-and-intake, lines 2814-2819)
-- [3. Audio Session 2 (November 10, 2026) Specifications and Nuances](#3-audio-session-2-november-10-2026-specifications-and-nuances) (system-nuances-and-intake, lines 2820-2880)
-  - [3.1 OpenMediaVault Storage Migration and Tiering (`ckn-omv-main` / `P01.21.030`)](#31-openmediavault-storage-migration-and-tiering-ckn-omv-main-p0121030) (system-nuances-and-intake, lines 2822-2828)
-  - [3.2 Pulsed Media 2TB Eternal Väinämöinen VPS](#32-pulsed-media-2tb-eternal-vainamoinen-vps) (system-nuances-and-intake, lines 2829-2832)
-  - [3.3 Personal Systems Hardware and Network Mapping (`P01.21.xxx`)](#33-personal-systems-hardware-and-network-mapping-p0121xxx) (system-nuances-and-intake, lines 2833-2841)
-  - [3.4 Universal Mobile Note Access and Vaultwarden (`P01.21.205`)](#34-universal-mobile-note-access-and-vaultwarden-p0121205) (system-nuances-and-intake, lines 2842-2845)
-  - [3.5 Compulsive Shopping, Impulse Cooling-Off Vault and Scheduling](#35-compulsive-shopping-impulse-cooling-off-vault-and-scheduling) (system-nuances-and-intake, lines 2846-2852)
-  - [3.6 Automated Job Application Pipeline with 1-Click Captcha](#36-automated-job-application-pipeline-with-1-click-captcha) (system-nuances-and-intake, lines 2853-2857)
-  - [3.7 Personal Brand Identity and Antislop Interface Design](#37-personal-brand-identity-and-antislop-interface-design) (system-nuances-and-intake, lines 2858-2862)
-  - [3.8 Desktop Application Architecture (`schmayterling/viquery` and Widevine)](#38-desktop-application-architecture-schmayterlingviquery-and-widevine) (system-nuances-and-intake, lines 2863-2867)
-  - [3.9 Phone Mic Hardware Loopback Audio Bridge](#39-phone-mic-hardware-loopback-audio-bridge) (system-nuances-and-intake, lines 2868-2874)
-  - [3.10 Sub-Agent Chained Execution and Context Survival](#310-sub-agent-chained-execution-and-context-survival) (system-nuances-and-intake, lines 2875-2880)
-- [4. ADHD and Bipolar Cognitive Energy Scaling](#4-adhd-and-bipolar-cognitive-energy-scaling) (system-nuances-and-intake, lines 2881-2914)
-  - [4.1 Neurodivergent Energy Oscillation Model](#41-neurodivergent-energy-oscillation-model) (system-nuances-and-intake, lines 2883-2885)
-  - [4.2 Tri-Modal Operating State Architecture](#42-tri-modal-operating-state-architecture) (system-nuances-and-intake, lines 2886-2899)
-  - [4.3 Low-Energy 5-Minute Bulletin Contract](#43-low-energy-5-minute-bulletin-contract) (system-nuances-and-intake, lines 2900-2905)
-  - [4.4 The 25% Ambiguity Bubbling and Appeal Protocol](#44-the-25-ambiguity-bubbling-and-appeal-protocol) (system-nuances-and-intake, lines 2906-2914)
-- [5. Complete 82-Turn Gemini Extraction Inventory (`fc3c10675bcdf462`)](#5-complete-82-turn-gemini-extraction-inventory-fc3c10675bcdf462) (system-nuances-and-intake, lines 2915-3014)
-  - [5.1 Extraction Overview and Execution Phases](#51-extraction-overview-and-execution-phases) (system-nuances-and-intake, lines 2917-2925)
-  - [5.2 Turn-by-Turn Inventory Table](#52-turn-by-turn-inventory-table) (system-nuances-and-intake, lines 2926-3014)
-- [6. Document Governance and Lifecycle](#6-document-governance-and-lifecycle) (system-nuances-and-intake, lines 3015-3017)
-- [Domain Specification 4: `WhiskerDesktop`, `WhiskerMusic`, `WhiskerMobile`, & `hibi.garden`](#domain-specification-4-whiskerdesktop-whiskermusic-whiskermobile-hibigarden) (whiskerdesktop-mobile-apps, lines 3021-3094)
-- [1. `WhiskerDesktop` (Castlabs Electron Widevine Shell)](#1-whiskerdesktop-castlabs-electron-widevine-shell) (whiskerdesktop-mobile-apps, lines 3028-3036)
-- [2. `WhiskerTalk`: Conversational Interaction Surface (`REQ-EXEC-01`, `REQ-EXEC-04`)](#2-whiskertalk-conversational-interaction-surface-req-exec-01-req-exec-04) (whiskerdesktop-mobile-apps, lines 3037-3050)
-  - [2.1 Interface Architecture & Streaming Protocol](#21-interface-architecture-streaming-protocol) (whiskerdesktop-mobile-apps, lines 3039-3043)
-  - [2.2 Resilient Model Routing & Transparent Failover (`REQ-EXEC-04`)](#22-resilient-model-routing-transparent-failover-req-exec-04) (whiskerdesktop-mobile-apps, lines 3044-3050)
-- [3. `WhiskerWork`: Operational Supervision Kanban & Triage (`REQ-EXEC-02`, `REQ-MEM-03`, `REQ-MEM-04`)](#3-whiskerwork-operational-supervision-kanban-triage-req-exec-02-req-mem-03-req-mem-04) (whiskerdesktop-mobile-apps, lines 3051-3079)
-  - [3.1 5-Column Kanban Architecture](#31-5-column-kanban-architecture) (whiskerdesktop-mobile-apps, lines 3053-3060)
-  - [3.2 Question Bubbling & Escalation Interface (`REQ-EXEC-02`)](#32-question-bubbling-escalation-interface-req-exec-02) (whiskerdesktop-mobile-apps, lines 3061-3067)
-  - [3.3 Quarantined Memory Proposal Review Modal (`REQ-MEM-03`)](#33-quarantined-memory-proposal-review-modal-req-mem-03) (whiskerdesktop-mobile-apps, lines 3068-3073)
-  - [3.4 5-Minute Triage Bulletin (`REQ-MEM-04`)](#34-5-minute-triage-bulletin-req-mem-04) (whiskerdesktop-mobile-apps, lines 3074-3079)
-- [4. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)](#4-whiskermusic-3-plays-or-liked-flac-auto-downloader) (whiskerdesktop-mobile-apps, lines 3080-3090)
-- [5. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`](#5-whiskermobile-p0121205-tapas-aoi-neko-hibigarden) (whiskerdesktop-mobile-apps, lines 3091-3094)
-- [Domain Specification 3: `41.44 WhiskerFleet` (Ansible + `chezmoi`) & `i3wm` Workspace Topology](#domain-specification-3-4144-whiskerfleet-ansible-chezmoi-i3wm-workspace-topology) (whiskerfleet-and-hosts, lines 3098-3161)
-- [1. Repository Identity & `$HOME` vs. `/` Division of Labor](#1-repository-identity-home-vs-division-of-labor) (whiskerfleet-and-hosts, lines 3105-3117)
-- [2. Canonical `i3wm` Dual-Monitor Workspace Map (`P01.21.204`)](#2-canonical-i3wm-dual-monitor-workspace-map-p0121204) (whiskerfleet-and-hosts, lines 3118-3132)
-- [3. Mobile Audio Hardware Bridge & Laptop Parity Management (`REQ-HW-03`, `REQ-HW-04`)](#3-mobile-audio-hardware-bridge-laptop-parity-management-req-hw-03-req-hw-04) (whiskerfleet-and-hosts, lines 3133-3146)
-  - [3.1 PipeWire-scrcpy Mobile Audio Bridge (`REQ-HW-03`)](#31-pipewire-scrcpy-mobile-audio-bridge-req-hw-03) (whiskerfleet-and-hosts, lines 3135-3140)
-  - [3.2 Ansible Workstation & Laptop Parity (`REQ-HW-04`)](#32-ansible-workstation-laptop-parity-req-hw-04) (whiskerfleet-and-hosts, lines 3141-3146)
-- [4. Multi-Tier Agent Execution Hierarchy & Concurrency Governance (`REQ-EXEC-03`)](#4-multi-tier-agent-execution-hierarchy-concurrency-governance-req-exec-03) (whiskerfleet-and-hosts, lines 3147-3161)
-  - [4.1 5-Layer Operational Supervision Loop](#41-5-layer-operational-supervision-loop) (whiskerfleet-and-hosts, lines 3149-3155)
-  - [4.2 Sub-Agent Concurrency Limits & Blackbox Verification](#42-sub-agent-concurrency-limits-blackbox-verification) (whiskerfleet-and-hosts, lines 3156-3161)
+- [Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge](#specification-6-month-human-gated-client-review-card-before-cryptographic-purge) (backup-review-card, lines 1677-1701)
+- [1. Purpose](#1-purpose) (backup-review-card, lines 1685-1690)
+- [2. Operational Rules](#2-operational-rules) (backup-review-card, lines 1691-1701)
+- [Design System Specification: Material Design 3 & Lyra Aesthetic Tokens](#design-system-specification-material-design-3-lyra-aesthetic-tokens) (design-system-m3, lines 1705-1859)
+- [1. Overview and Core Philosophy](#1-overview-and-core-philosophy) (design-system-m3, lines 1714-1724)
+- [2. Lyra Aesthetic Core Tokens](#2-lyra-aesthetic-core-tokens) (design-system-m3, lines 1725-1738)
+- [3. Material Design 3 Color Roles Mapping](#3-material-design-3-color-roles-mapping) (design-system-m3, lines 1739-1791)
+  - [3.1. Primary Color Group](#31-primary-color-group) (design-system-m3, lines 1743-1750)
+  - [3.2. Secondary Color Group](#32-secondary-color-group) (design-system-m3, lines 1751-1757)
+  - [3.3. Tertiary Color Group](#33-tertiary-color-group) (design-system-m3, lines 1758-1764)
+  - [3.4. Error and Status Group](#34-error-and-status-group) (design-system-m3, lines 1765-1771)
+  - [3.5. Surface and Neutral Group (Dark Theme Default)](#35-surface-and-neutral-group-dark-theme-default) (design-system-m3, lines 1772-1791)
+- [4. Elevation and Depth Tokens](#4-elevation-and-depth-tokens) (design-system-m3, lines 1792-1806)
+- [5. Typography Scale Tokens](#5-typography-scale-tokens) (design-system-m3, lines 1807-1832)
+- [6. Implementation Specifications for Whisker Interfaces](#6-implementation-specifications-for-whisker-interfaces) (design-system-m3, lines 1833-1852)
+  - [6.1. WhiskerTalk (Conversational Chat Interface)](#61-whiskertalk-conversational-chat-interface) (design-system-m3, lines 1835-1842)
+  - [6.2. WhiskerWork (Agent Fleet Supervision and Telemetry Board)](#62-whiskerwork-agent-fleet-supervision-and-telemetry-board) (design-system-m3, lines 1843-1852)
+- [7. Accessibility and Component Safety Rules](#7-accessibility-and-component-safety-rules) (design-system-m3, lines 1853-1859)
+- [Specification: FoldHer Declarative Folder Hierarchy Engine](#specification-foldher-declarative-folder-hierarchy-engine) (foldher-engine, lines 1863-2438)
+- [1. Engine Overview and Strategic Purpose](#1-engine-overview-and-strategic-purpose) (foldher-engine, lines 1874-1900)
+  - [1.1 Problem Statement and Context](#11-problem-statement-and-context) (foldher-engine, lines 1876-1884)
+  - [1.2 Core Identity: FoldHer](#12-core-identity-foldher) (foldher-engine, lines 1885-1891)
+  - [1.3 Architectural Axioms](#13-architectural-axioms) (foldher-engine, lines 1892-1900)
+- [2. JSON Schema Specification: `foldher-v1`](#2-json-schema-specification-foldher-v1) (foldher-engine, lines 1901-2132)
+  - [2.1 Formal JSON Schema Definition (`foldher.schema.json`)](#21-formal-json-schema-definition-foldherschemajson) (foldher-engine, lines 1905-2124)
+  - [2.2 Canonical Node Model Semantics](#22-canonical-node-model-semantics) (foldher-engine, lines 2125-2132)
+- [3. Dynamic Feature-Flag Toggles](#3-dynamic-feature-flag-toggles) (foldher-engine, lines 2133-2175)
+  - [3.1 Standard Feature Flag Matrix](#31-standard-feature-flag-matrix) (foldher-engine, lines 2135-2149)
+  - [3.2 Evaluation Engine and Syntax](#32-evaluation-engine-and-syntax) (foldher-engine, lines 2150-2160)
+  - [3.3 Subtree Pruning and Cascade Rules](#33-subtree-pruning-and-cascade-rules) (foldher-engine, lines 2161-2166)
+  - [3.4 Predefined Standard Presets](#34-predefined-standard-presets) (foldher-engine, lines 2167-2175)
+- [4. Headless Execution Contract for `lyra project init`](#4-headless-execution-contract-for-lyra-project-init) (foldher-engine, lines 2176-2341)
+  - [4.1 Non-Interactive Contract Principles](#41-non-interactive-contract-principles) (foldher-engine, lines 2178-2229)
+  - [4.2 CLI Invocation Matrix and Options](#42-cli-invocation-matrix-and-options) (foldher-engine, lines 2230-2260)
+    - [CLI Flag Definitions:](#cli-flag-definitions) (foldher-engine, lines 2250-2260)
+  - [4.3 Copier Engine Integration](#43-copier-engine-integration) (foldher-engine, lines 2261-2268)
+  - [4.4 Parameter Validation and Pre-Flight Checks](#44-parameter-validation-and-pre-flight-checks) (foldher-engine, lines 2269-2284)
+  - [4.5 Atomic Transaction Protocol and Rollback Engine](#45-atomic-transaction-protocol-and-rollback-engine) (foldher-engine, lines 2285-2305)
+  - [4.6 Non-Interactive Structured Output](#46-non-interactive-structured-output) (foldher-engine, lines 2306-2330)
+  - [4.7 Standard Exit Code Matrix](#47-standard-exit-code-matrix) (foldher-engine, lines 2331-2341)
+- [5. Web Application Interface Contract: `41.39 FoldHer`](#5-web-application-interface-contract-4139-foldher) (foldher-engine, lines 2342-2420)
+  - [5.1 Web Application Architecture](#51-web-application-architecture) (foldher-engine, lines 2346-2366)
+  - [5.2 API Data Contracts](#52-api-data-contracts) (foldher-engine, lines 2367-2410)
+    - [5.2.1 Schema Validation: `POST /api/v1/schema/validate`](#521-schema-validation-post-apiv1schemavalidate) (foldher-engine, lines 2369-2388)
+    - [5.2.2 Tree Preview: `POST /api/v1/tree/preview`](#522-tree-preview-post-apiv1treepreview) (foldher-engine, lines 2389-2406)
+    - [5.2.3 Archive Generation: `POST /api/v1/bundle/generate`](#523-archive-generation-post-apiv1bundlegenerate) (foldher-engine, lines 2407-2410)
+  - [5.3 UI/UX Design System Alignment](#53-uiux-design-system-alignment) (foldher-engine, lines 2411-2420)
+- [6. Implementation Roadmap and Verification Matrix](#6-implementation-roadmap-and-verification-matrix) (foldher-engine, lines 2421-2438)
+  - [6.1 Phase Traceability](#61-phase-traceability) (foldher-engine, lines 2423-2429)
+  - [6.2 Bounded Verification Test Cases](#62-bounded-verification-test-cases) (foldher-engine, lines 2430-2438)
+- [Foundation Decisions: Architectural Foundations and Invariants](#foundation-decisions-architectural-foundations-and-invariants) (foundation-decisions, lines 2442-2550)
+- [1. Context and Foundational Philosophy](#1-context-and-foundational-philosophy) (foundation-decisions, lines 2451-2458)
+- [2. Decision 1: Local-First Physical Cyberdeck Architecture (Raspberry Pi Zero 2W + SSD)](#2-decision-1-local-first-physical-cyberdeck-architecture-raspberry-pi-zero-2w-ssd) (foundation-decisions, lines 2459-2475)
+  - [Context](#context) (foundation-decisions, lines 2461-2464)
+  - [Decision](#decision) (foundation-decisions, lines 2465-2475)
+- [3. Decision 2: Johnny Decimal (JDex) as Canonical Knowledge Store](#3-decision-2-johnny-decimal-jdex-as-canonical-knowledge-store) (foundation-decisions, lines 2476-2491)
+  - [Context](#context) (foundation-decisions, lines 2478-2481)
+  - [Decision](#decision) (foundation-decisions, lines 2482-2491)
+- [4. Decision 3: Decoupled Microservices Split (WhiskerChat and WhiskerLedger)](#4-decision-3-decoupled-microservices-split-whiskerchat-and-whiskerledger) (foundation-decisions, lines 2492-2515)
+  - [Context](#context) (foundation-decisions, lines 2494-2497)
+  - [Decision](#decision) (foundation-decisions, lines 2498-2501)
+  - [4.1. WhiskerChat (Conversational Interface Tier)](#41-whiskerchat-conversational-interface-tier) (foundation-decisions, lines 2502-2507)
+  - [4.2. WhiskerLedger (Personal AI Memory Service Tier)](#42-whiskerledger-personal-ai-memory-service-tier) (foundation-decisions, lines 2508-2515)
+- [5. Decision 4: Privacy-First Data Isolation and Governance (RA 10173)](#5-decision-4-privacy-first-data-isolation-and-governance-ra-10173) (foundation-decisions, lines 2516-2534)
+  - [Context](#context) (foundation-decisions, lines 2518-2521)
+  - [Decision](#decision) (foundation-decisions, lines 2522-2534)
+- [6. Decision 5: Operational and Repository Invariants](#6-decision-5-operational-and-repository-invariants) (foundation-decisions, lines 2535-2550)
+  - [Context](#context) (foundation-decisions, lines 2537-2540)
+  - [Decision](#decision) (foundation-decisions, lines 2541-2550)
+- [Domain Specification 2: Hyper.Decimal (`JHdS`), `JDexer` (`jdaml`/`JDJudge`), `FoldHer`, & Pure-Markdown Docs Pipeline](#domain-specification-2-hyperdecimal-jhds-jdexer-jdamljdjudge-foldher-pure-markdown-docs-pipeline) (jhds-jdexer-foldher, lines 2554-2607)
+- [1. Canonical Nomenclature & Pronunciations](#1-canonical-nomenclature-pronunciations) (jhds-jdexer-foldher, lines 2561-2570)
+- [2. `JHdS` Grammar, Reserved Zeros & Creative Area Alignment](#2-jhds-grammar-reserved-zeros-creative-area-alignment) (jhds-jdexer-foldher, lines 2571-2588)
+- [3. Schema Privacy Overlays & Pure-Markdown `docs/` Invariant](#3-schema-privacy-overlays-pure-markdown-docs-invariant) (jhds-jdexer-foldher, lines 2589-2602)
+- [4. `41.39 FoldHer` Client-Side Folder Templating Service](#4-4139-foldher-client-side-folder-templating-service) (jhds-jdexer-foldher, lines 2603-2607)
+- [Domain Specification 5: Life-Management Suite, Clinical `Pebble Recall`, Jobs, & Homework](#domain-specification-5-life-management-suite-clinical-pebble-recall-jobs-homework) (life-management-suite, lines 2611-2654)
+- [1. Financial Guardrails (`MariBank` & `₱0` Proportional Cooling-Off Vault)](#1-financial-guardrails-maribank-0-proportional-cooling-off-vault) (life-management-suite, lines 2618-2628)
+- [2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet](#2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet) (life-management-suite, lines 2629-2635)
+- [3. LinkedIn/Indeed Job Queue & PDF-Only Homework Assistant](#3-linkedinindeed-job-queue-pdf-only-homework-assistant) (life-management-suite, lines 2636-2648)
+- [4. Client Cloud (`21.036 ckn-opencloud`), Custom Calendar Sync, & Groupmate Reminders](#4-client-cloud-21036-ckn-opencloud-custom-calendar-sync-groupmate-reminders) (life-management-suite, lines 2649-2654)
+- [Pebble Recall Clinical Specification](#pebble-recall-clinical-specification) (pebble-recall-clinical, lines 2658-2796)
+- [Purpose](#purpose) (pebble-recall-clinical, lines 2662-2667)
+- [Users and roles](#users-and-roles) (pebble-recall-clinical, lines 2668-2674)
+- [Feature inventory](#feature-inventory) (pebble-recall-clinical, lines 2675-2747)
+  - [F1. Mood logging (valence and arousal)](#f1-mood-logging-valence-and-arousal) (pebble-recall-clinical, lines 2677-2684)
+  - [F2. Energy and sleep logging](#f2-energy-and-sleep-logging) (pebble-recall-clinical, lines 2685-2690)
+  - [F3. Medication definitions](#f3-medication-definitions) (pebble-recall-clinical, lines 2691-2697)
+  - [F4. Medication adherence (yes/no check-in)](#f4-medication-adherence-yesno-check-in) (pebble-recall-clinical, lines 2698-2704)
+  - [F5. Side-effects journal](#f5-side-effects-journal) (pebble-recall-clinical, lines 2705-2710)
+  - [F6. Recall prompts](#f6-recall-prompts) (pebble-recall-clinical, lines 2711-2716)
+  - [F7. Calendar and history view](#f7-calendar-and-history-view) (pebble-recall-clinical, lines 2717-2722)
+  - [F8. Exports](#f8-exports) (pebble-recall-clinical, lines 2723-2730)
+  - [F9. Accounts and auth](#f9-accounts-and-auth) (pebble-recall-clinical, lines 2731-2737)
+  - [F10. Anti-guilt design rules](#f10-anti-guilt-design-rules) (pebble-recall-clinical, lines 2738-2747)
+- [Round 4 requirements](#round-4-requirements) (pebble-recall-clinical, lines 2748-2771)
+  - [R1. Editable, source-cited review card in WhiskerWork](#r1-editable-source-cited-review-card-in-whiskerwork) (pebble-recall-clinical, lines 2752-2758)
+  - [R2. Printable XeLaTeX psychiatrist packet](#r2-printable-xelatex-psychiatrist-packet) (pebble-recall-clinical, lines 2759-2766)
+  - [R3. Source-cited export (proposed, not in the Round 4 brief)](#r3-source-cited-export-proposed-not-in-the-round-4-brief) (pebble-recall-clinical, lines 2767-2771)
+- [Data and privacy](#data-and-privacy) (pebble-recall-clinical, lines 2772-2779)
+- [Non-goals](#non-goals) (pebble-recall-clinical, lines 2780-2786)
+- [Open items](#open-items) (pebble-recall-clinical, lines 2787-2796)
+- [Refero UI Architecture Specification: Execution Observability & Agent Inventory](#refero-ui-architecture-specification-execution-observability-agent-inventory) (refero-design-system, lines 2800-3066)
+- [1. Executive Summary and Design Provenance](#1-executive-summary-and-design-provenance) (refero-design-system, lines 2809-2822)
+- [2. Research Evidence and Source Asset Matrix](#2-research-evidence-and-source-asset-matrix) (refero-design-system, lines 2823-2834)
+- [3. Theme Alignment: Lyra Blurple & Pastel Token Architecture](#3-theme-alignment-lyra-blurple-pastel-token-architecture) (refero-design-system, lines 2835-2862)
+  - [3.1. Core Palette Tokens](#31-core-palette-tokens) (refero-design-system, lines 2839-2862)
+- [4. Component Taxonomy & Layout Specifications](#4-component-taxonomy-layout-specifications) (refero-design-system, lines 2863-2987)
+  - [4.1. Execution Health: Connected KPI Metric Strip](#41-execution-health-connected-kpi-metric-strip) (refero-design-system, lines 2881-2901)
+  - [4.2. Throughput & Latency Trend Visualization](#42-throughput-latency-trend-visualization) (refero-design-system, lines 2902-2914)
+  - [4.3. Agent Fleet Inventory: 2x2 Structured Grid](#43-agent-fleet-inventory-2x2-structured-grid) (refero-design-system, lines 2915-2945)
+  - [4.4. Task Run History: Filter Drawer & Status-Tinted Rows](#44-task-run-history-filter-drawer-status-tinted-rows) (refero-design-system, lines 2946-2967)
+  - [4.5. Run Detail & DAG Node Execution Inspector](#45-run-detail-dag-node-execution-inspector) (refero-design-system, lines 2968-2987)
+- [5. Navigation Architecture & Global Shell](#5-navigation-architecture-global-shell) (refero-design-system, lines 2988-3024)
+- [6. Antislop UI Principles & Accessibility Conformance](#6-antislop-ui-principles-accessibility-conformance) (refero-design-system, lines 3025-3060)
+  - [6.1. Functional Purpose Test](#61-functional-purpose-test) (refero-design-system, lines 3029-3035)
+  - [6.2. WCAG 2.1 AA Accessibility Standards](#62-wcag-21-aa-accessibility-standards) (refero-design-system, lines 3036-3044)
+  - [6.3. Anti-Guilt UX Principles](#63-anti-guilt-ux-principles) (refero-design-system, lines 3045-3050)
+  - [6.4. Mobile & Cyberdeck Hardware Adaptations](#64-mobile-cyberdeck-hardware-adaptations) (refero-design-system, lines 3051-3060)
+- [7. Implementation Roadmap & Integration Steps](#7-implementation-roadmap-integration-steps) (refero-design-system, lines 3061-3066)
+- [Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, Anti-Slop & `lyra-on.top`](#domain-specification-6-security-pentester-verma-context-tiering-anti-slop-lyra-ontop) (security-verma-and-web, lines 3070-3112)
+- [1. Multi-Entity Privacy Boundaries & Local PII Redaction (`REQ-PRIV-01`–`03`)](#1-multi-entity-privacy-boundaries-local-pii-redaction-req-priv-0103) (security-verma-and-web, lines 3077-3084)
+- [2. `P01.9029.11 PenTester` Remediation & 60-Second Deadman Firewall](#2-p01902911-pentester-remediation-60-second-deadman-firewall) (security-verma-and-web, lines 3085-3094)
+- [3. `41.45 Verma` Secrets Manager & Agent Ecosystem Hygiene](#3-4145-verma-secrets-manager-agent-ecosystem-hygiene) (security-verma-and-web, lines 3095-3104)
+- [4. Creative/Blog JD Re-Organization & SvelteKit `41.28 lyra-on.top`](#4-creativeblog-jd-re-organization-sveltekit-4128-lyra-ontop) (security-verma-and-web, lines 3105-3112)
+- [Domain Specification 1: Deterministic Sync, `030` Storage, PostgreSQL/Alembic Persistence & Cold Replication](#domain-specification-1-deterministic-sync-030-storage-postgresqlalembic-persistence-cold-replication) (sync-and-storage, lines 3116-3174)
+- [1. Relational Database & Schema Migration Standard (`PostgreSQL` + `Alembic` + `psycopg`)](#1-relational-database-schema-migration-standard-postgresql-alembic-psycopg) (sync-and-storage, lines 3123-3130)
+- [2. Hardware Storage Ground Truth & Asymmetric Compute Split (`P01.21.003`, `030`, `036`)](#2-hardware-storage-ground-truth-asymmetric-compute-split-p0121003-030-036) (sync-and-storage, lines 3131-3142)
+- [3. Directory-Level Deterministic Sync (`204 <-> 030 <-> 200`)](#3-directory-level-deterministic-sync-204-030-200) (sync-and-storage, lines 3143-3156)
+- [4. Hybrid Semantic Search & Ephemeral Vector Cache (`REQ-MEM-02`)](#4-hybrid-semantic-search-ephemeral-vector-cache-req-mem-02) (sync-and-storage, lines 3157-3164)
+- [5. Unified Database Backup Service & Dynamic Compute-Throttled Cold Backups](#5-unified-database-backup-service-dynamic-compute-throttled-cold-backups) (sync-and-storage, lines 3165-3174)
+- [Specification: System Nuances, Intake Archive, and Gemini Extraction Inventory](#specification-system-nuances-intake-archive-and-gemini-extraction-inventory) (system-nuances-and-intake, lines 3178-3449)
+- [1. Foundational Philosophy and Architectural Axioms](#1-foundational-philosophy-and-architectural-axioms) (system-nuances-and-intake, lines 3189-3207)
+  - [1.1 Matrix Multiplication vs. Human Flourishing](#11-matrix-multiplication-vs-human-flourishing) (system-nuances-and-intake, lines 3191-3193)
+  - [1.2 Cartesian Zero-Trust Invariant ("Unless You See It, Do Not Believe It")](#12-cartesian-zero-trust-invariant-unless-you-see-it-do-not-believe-it) (system-nuances-and-intake, lines 3194-3199)
+  - [1.3 Generics First, Specifics Second](#13-generics-first-specifics-second) (system-nuances-and-intake, lines 3200-3202)
+  - [1.4 Absolute No-Word-Wrapping Invariant](#14-absolute-no-word-wrapping-invariant) (system-nuances-and-intake, lines 3203-3207)
+- [2. Audio Session 1 (November 9, 2026) Specifications and Nuances](#2-audio-session-1-november-9-2026-specifications-and-nuances) (system-nuances-and-intake, lines 3208-3251)
+  - [2.1 Verma Sovereign Secrets Management and Licensing (`41.45 Verma`)](#21-verma-sovereign-secrets-management-and-licensing-4145-verma) (system-nuances-and-intake, lines 3210-3216)
+  - [2.2 PenTester Integration (`P01.9029.11`)](#22-pentester-integration-p01902911) (system-nuances-and-intake, lines 3217-3222)
+  - [2.3 Backrest and Restic Backup Topology](#23-backrest-and-restic-backup-topology) (system-nuances-and-intake, lines 3223-3228)
+  - [2.4 Hibi.garden Integration and WhDaml Indexing](#24-hibigarden-integration-and-whdaml-indexing) (system-nuances-and-intake, lines 3229-3233)
+  - [2.5 Hyperdecimal JHDS Superset and Johnny Noble Collaboration](#25-hyperdecimal-jhds-superset-and-johnny-noble-collaboration) (system-nuances-and-intake, lines 3234-3240)
+  - [2.6 Git vs. Syncthing Sync Tension](#26-git-vs-syncthing-sync-tension) (system-nuances-and-intake, lines 3241-3245)
+  - [2.7 WhiskerFleet Multi-Host Orchestration](#27-whiskerfleet-multi-host-orchestration) (system-nuances-and-intake, lines 3246-3251)
+- [3. Audio Session 2 (November 10, 2026) Specifications and Nuances](#3-audio-session-2-november-10-2026-specifications-and-nuances) (system-nuances-and-intake, lines 3252-3312)
+  - [3.1 OpenMediaVault Storage Migration and Tiering (`ckn-omv-main` / `P01.21.030`)](#31-openmediavault-storage-migration-and-tiering-ckn-omv-main-p0121030) (system-nuances-and-intake, lines 3254-3260)
+  - [3.2 Pulsed Media 2TB Eternal Väinämöinen VPS](#32-pulsed-media-2tb-eternal-vainamoinen-vps) (system-nuances-and-intake, lines 3261-3264)
+  - [3.3 Personal Systems Hardware and Network Mapping (`P01.21.xxx`)](#33-personal-systems-hardware-and-network-mapping-p0121xxx) (system-nuances-and-intake, lines 3265-3273)
+  - [3.4 Universal Mobile Note Access and Vaultwarden (`P01.21.205`)](#34-universal-mobile-note-access-and-vaultwarden-p0121205) (system-nuances-and-intake, lines 3274-3277)
+  - [3.5 Compulsive Shopping, Impulse Cooling-Off Vault and Scheduling](#35-compulsive-shopping-impulse-cooling-off-vault-and-scheduling) (system-nuances-and-intake, lines 3278-3284)
+  - [3.6 Automated Job Application Pipeline with 1-Click Captcha](#36-automated-job-application-pipeline-with-1-click-captcha) (system-nuances-and-intake, lines 3285-3289)
+  - [3.7 Personal Brand Identity and Antislop Interface Design](#37-personal-brand-identity-and-antislop-interface-design) (system-nuances-and-intake, lines 3290-3294)
+  - [3.8 Desktop Application Architecture (`schmayterling/viquery` and Widevine)](#38-desktop-application-architecture-schmayterlingviquery-and-widevine) (system-nuances-and-intake, lines 3295-3299)
+  - [3.9 Phone Mic Hardware Loopback Audio Bridge](#39-phone-mic-hardware-loopback-audio-bridge) (system-nuances-and-intake, lines 3300-3306)
+  - [3.10 Sub-Agent Chained Execution and Context Survival](#310-sub-agent-chained-execution-and-context-survival) (system-nuances-and-intake, lines 3307-3312)
+- [4. ADHD and Bipolar Cognitive Energy Scaling](#4-adhd-and-bipolar-cognitive-energy-scaling) (system-nuances-and-intake, lines 3313-3346)
+  - [4.1 Neurodivergent Energy Oscillation Model](#41-neurodivergent-energy-oscillation-model) (system-nuances-and-intake, lines 3315-3317)
+  - [4.2 Tri-Modal Operating State Architecture](#42-tri-modal-operating-state-architecture) (system-nuances-and-intake, lines 3318-3331)
+  - [4.3 Low-Energy 5-Minute Bulletin Contract](#43-low-energy-5-minute-bulletin-contract) (system-nuances-and-intake, lines 3332-3337)
+  - [4.4 The 25% Ambiguity Bubbling and Appeal Protocol](#44-the-25-ambiguity-bubbling-and-appeal-protocol) (system-nuances-and-intake, lines 3338-3346)
+- [5. Complete 82-Turn Gemini Extraction Inventory (`fc3c10675bcdf462`)](#5-complete-82-turn-gemini-extraction-inventory-fc3c10675bcdf462) (system-nuances-and-intake, lines 3347-3446)
+  - [5.1 Extraction Overview and Execution Phases](#51-extraction-overview-and-execution-phases) (system-nuances-and-intake, lines 3349-3357)
+  - [5.2 Turn-by-Turn Inventory Table](#52-turn-by-turn-inventory-table) (system-nuances-and-intake, lines 3358-3446)
+- [6. Document Governance and Lifecycle](#6-document-governance-and-lifecycle) (system-nuances-and-intake, lines 3447-3449)
+- [Domain Specification 4: `WhiskerDesktop`, `WhiskerMusic`, `WhiskerMobile`, & `hibi.garden`](#domain-specification-4-whiskerdesktop-whiskermusic-whiskermobile-hibigarden) (whiskerdesktop-mobile-apps, lines 3453-3526)
+- [1. `WhiskerDesktop` (Castlabs Electron Widevine Shell)](#1-whiskerdesktop-castlabs-electron-widevine-shell) (whiskerdesktop-mobile-apps, lines 3460-3468)
+- [2. `WhiskerTalk`: Conversational Interaction Surface (`REQ-EXEC-01`, `REQ-EXEC-04`)](#2-whiskertalk-conversational-interaction-surface-req-exec-01-req-exec-04) (whiskerdesktop-mobile-apps, lines 3469-3482)
+  - [2.1 Interface Architecture & Streaming Protocol](#21-interface-architecture-streaming-protocol) (whiskerdesktop-mobile-apps, lines 3471-3475)
+  - [2.2 Resilient Model Routing & Transparent Failover (`REQ-EXEC-04`)](#22-resilient-model-routing-transparent-failover-req-exec-04) (whiskerdesktop-mobile-apps, lines 3476-3482)
+- [3. `WhiskerWork`: Operational Supervision Kanban & Triage (`REQ-EXEC-02`, `REQ-MEM-03`, `REQ-MEM-04`)](#3-whiskerwork-operational-supervision-kanban-triage-req-exec-02-req-mem-03-req-mem-04) (whiskerdesktop-mobile-apps, lines 3483-3511)
+  - [3.1 5-Column Kanban Architecture](#31-5-column-kanban-architecture) (whiskerdesktop-mobile-apps, lines 3485-3492)
+  - [3.2 Question Bubbling & Escalation Interface (`REQ-EXEC-02`)](#32-question-bubbling-escalation-interface-req-exec-02) (whiskerdesktop-mobile-apps, lines 3493-3499)
+  - [3.3 Quarantined Memory Proposal Review Modal (`REQ-MEM-03`)](#33-quarantined-memory-proposal-review-modal-req-mem-03) (whiskerdesktop-mobile-apps, lines 3500-3505)
+  - [3.4 5-Minute Triage Bulletin (`REQ-MEM-04`)](#34-5-minute-triage-bulletin-req-mem-04) (whiskerdesktop-mobile-apps, lines 3506-3511)
+- [4. `WhiskerMusic` (`>= 3` Plays or Liked `FLAC` Auto-Downloader)](#4-whiskermusic-3-plays-or-liked-flac-auto-downloader) (whiskerdesktop-mobile-apps, lines 3512-3522)
+- [5. `WhiskerMobile` (`P01.21.205` `tapas-aoi-neko`) & `hibi.garden`](#5-whiskermobile-p0121205-tapas-aoi-neko-hibigarden) (whiskerdesktop-mobile-apps, lines 3523-3526)
+- [Domain Specification 3: `41.44 WhiskerFleet` (Ansible + `chezmoi`) & `i3wm` Workspace Topology](#domain-specification-3-4144-whiskerfleet-ansible-chezmoi-i3wm-workspace-topology) (whiskerfleet-and-hosts, lines 3530-3593)
+- [1. Repository Identity & `$HOME` vs. `/` Division of Labor](#1-repository-identity-home-vs-division-of-labor) (whiskerfleet-and-hosts, lines 3537-3549)
+- [2. Canonical `i3wm` Dual-Monitor Workspace Map (`P01.21.204`)](#2-canonical-i3wm-dual-monitor-workspace-map-p0121204) (whiskerfleet-and-hosts, lines 3550-3564)
+- [3. Mobile Audio Hardware Bridge & Laptop Parity Management (`REQ-HW-03`, `REQ-HW-04`)](#3-mobile-audio-hardware-bridge-laptop-parity-management-req-hw-03-req-hw-04) (whiskerfleet-and-hosts, lines 3565-3578)
+  - [3.1 PipeWire-scrcpy Mobile Audio Bridge (`REQ-HW-03`)](#31-pipewire-scrcpy-mobile-audio-bridge-req-hw-03) (whiskerfleet-and-hosts, lines 3567-3572)
+  - [3.2 Ansible Workstation & Laptop Parity (`REQ-HW-04`)](#32-ansible-workstation-laptop-parity-req-hw-04) (whiskerfleet-and-hosts, lines 3573-3578)
+- [4. Multi-Tier Agent Execution Hierarchy & Concurrency Governance (`REQ-EXEC-03`)](#4-multi-tier-agent-execution-hierarchy-concurrency-governance-req-exec-03) (whiskerfleet-and-hosts, lines 3579-3593)
+  - [4.1 5-Layer Operational Supervision Loop](#41-5-layer-operational-supervision-loop) (whiskerfleet-and-hosts, lines 3581-3587)
+  - [4.2 Sub-Agent Concurrency Limits & Blackbox Verification](#42-sub-agent-concurrency-limits-blackbox-verification) (whiskerfleet-and-hosts, lines 3588-3593)
 
 ---
 
@@ -2633,6 +2795,276 @@ These are requirements from the project owner. They are not built yet.
 4. The XeLaTeX packet and review card do not exist (R1, R2).
 5. The project's `seed_credentials.json` contains test accounts with passwords. It is public and must stay test-only.
 <!-- END SOURCE: pebble-recall-clinical.md -->
+
+<!-- BEGIN SOURCE: refero-design-system.md -->
+# Refero UI Architecture Specification: Execution Observability & Agent Inventory
+
+**Status:** Approved / Architectural Specification  
+**Version:** 1.0.0  
+**Authority:** Derived from Refero Design Research Session `3a66acde-cfda-49f7-abb6-52b53b17aeaf` on `refero.design`  
+**Target Applications:** WhiskerWork (Execution & Observability Dashboard), WhiskerFleet Supervision, and Autonomous Agent Workflows  
+
+---
+
+## 1. Executive Summary and Design Provenance
+
+This specification formalizes the user interface architecture, component taxonomy, visual hierarchy, and design tokens for WhiskerWork, the execution supervision and agent fleet telemetry board of the Whisker ecosystem. The design patterns in this specification are directly derived from the Refero design research session `https://refero.design/research/3a66acde-cfda-49f7-abb6-52b53b17aeaf`, authenticated via the user's active workstation session.
+
+Adhering to Lyra's architectural directive ("use the first design for each portion that was researched"), this specification extracts, synthesizes, and adapts the primary design reference from each of the three researched domains:
+
+1. **Portion 1: Execution Health at a Glance** -> **n8n Execution Analytics** (Screen UUID `eba468af-e216-4772-a50d-9d30f96d12ad`). Key patterns: Unified horizontal KPI card strip, execution throughput and duration trend area chart with date filtering, and per-workflow execution breakdown table.
+2. **Portion 2: Agent and Workflow Inventory** -> **Parallel Agent Dashboard** (Screen UUID `f65e0315-fe20-42f9-ad46-f01907d09b17`). Key patterns: 2x2 structured agent inventory grid, protocol and API tags, execution duration and concurrency metrics, visual step wireframe previews inside cards, and persistent bottom utility controls.
+3. **Portion 3: Follow a Run from List to Detail** -> **n8n Execution History Inspector & Filter Flow** (Flow ID `9539` and Flow ID `9522`). Key patterns: Sliding multi-facet filter drawer with active filter badge counter, status-tinted execution run table rows, master-detail split run inspector, interactive node execution graph (DAG) status overlay, and collapsible log drawers.
+
+All components, layouts, and interactive behaviors are systematically aligned with Lyra's personal blurple theme (`#191a28`, `#222436`, `#ae89ff`, `#fd7da6`, `#75beff`) and strict Antislop UI rules.
+
+---
+
+## 2. Research Evidence and Source Asset Matrix
+
+The research session yielded empirical design assets and structural metadata. The table below catalogs the inspected primary designs:
+
+| Research Domain | Reference System | Refero Asset Identifier | Primary UI Patterns Observed | WhiskerWork Target Adaptation |
+| :--- | :--- | :--- | :--- | :--- |
+| **Execution Health at a Glance** | n8n Cloud Analytics | Screen: `eba468af-e216-4772-a50d-9d30f96d12ad` (Image: `cdae335c-ba09-4d87-9075-a4e930523a55`) | 5-item connected KPI strip, interactive latency curve with point tooltips, project/date selectors, tabular workflow metrics. | Top-level WhiskerWork Insights view; cluster-wide execution health and task throughput metrics. |
+| **Agent & Workflow Inventory** | Parallel Platform | Screen: `f65e0315-fe20-42f9-ad46-f01907d09b17` (Image: `73834be6-5f74-450c-ac59-94c736cda358`) | 2x2 card matrix, protocol pill badges (`<> Task API`, `<> Chat API`), latency budgets, wireframe workflow illustrations, bottom credentials bar. | WhiskerFleet Agent Catalog; listing registered autonomous agents, capabilities, models, and invocation endpoints. |
+| **Run List to Detail Flow** | n8n Executions Flow | Flow: `9539` (Screenshots: `3c042e63`, `82e3ab88`, `8432cc78`, `4364a506`) & Flow: `9522` | Filter trigger with numeric badge, multi-facet slide-out drawer, soft error-tinted table rows, DAG execution step inspector, bottom logs. | WhiskerWork Task Run History & Live Inspector; triage failed agent runs, inspect step outputs, and stream logs. |
+
+---
+
+## 3. Theme Alignment: Lyra Blurple & Pastel Token Architecture
+
+Refero source screens utilize light mode or neutral corporate dark palettes (slate `#1e1e1e`, pure white `#ffffff`, salmon accent `#e49e58`). WhiskerWork replaces all proprietary and neutral startup colors with Lyra's signature blurple dark canvas and expressive pastel accents.
+
+### 3.1. Core Palette Tokens
+
+| Token Name | Hex Value | Semantic Role in WhiskerWork | Contrast Ratio against Canvas Base |
+| :--- | :--- | :--- | :--- |
+| `--ww-color-bg-canvas` | `#191a28` | Deep blurple canvas base; viewport root, empty canvas regions. | Base Canvas (N/A) |
+| `--ww-color-surface-base` | `#1d1e2e` | Recessed containers, table alternate rows, sunken code logs. | 1.15:1 (Subtle structural separation) |
+| `--ww-color-surface-card` | `#222436` | Primary card background, KPI cards, sidebar body, table headers. | 1.35:1 (Elevation 1) |
+| `--ww-color-surface-elevated` | `#2a2b3f` | Hovered cards, slide-out filter drawer, popovers, dropdown menus. | 1.70:1 (Elevation 2) |
+| `--ww-color-surface-modal` | `#33354c` | Modal dialogs, run inspector flyouts, floating overlays. | 2.10:1 (Elevation 3) |
+| `--ww-color-accent-lavender` | `#ae89ff` | Primary interactive accent, selected tabs, focus indicators, DAG success edges. | 8.92:1 (WCAG AAA compliant) |
+| `--ww-color-accent-pink` | `#fd7da6` | Secondary accent, active filter badge counters, error indicators, critical task alerts. | 6.85:1 (WCAG AAA compliant) |
+| `--ww-color-accent-blue` | `#75beff` | Tertiary accent, telemetry trend charts, asynchronous tags, agent status chips. | 9.48:1 (WCAG AAA compliant) |
+| `--ww-color-accent-yellow` | `#ffe082` | Warning states, rate limit indicators, transient pause badges. | 12.80:1 (WCAG AAA compliant) |
+| `--ww-color-accent-green` | `#6ee7b7` | Successful execution status indicators, nominal health pings. | 11.20:1 (WCAG AAA compliant) |
+| `--ww-color-text-primary` | `#f0eff7` | High-contrast body text, headings, primary KPI numbers. | 13.50:1 (WCAG AAA compliant) |
+| `--ww-color-text-secondary` | `#a5a1b8` | Muted labels, table secondary columns, timestamp annotations. | 6.20:1 (WCAG AA compliant) |
+| `--ww-color-text-tertiary` | `#726e85` | Inactive placeholders, disabled icons, table header titles. | 3.50:1 (WCAG AA for non-text / borders) |
+| `--ww-color-border-subtle` | `#2d2f45` | Card outlines, table horizontal dividers, KPI strip segment separators. | Structural boundary |
+| `--ww-color-border-focus` | `#ae89ff` | Mandatory 2px solid keyboard `:focus-visible` ring. | Interactive boundary |
+| `--ww-color-error-bg` | `#3b1d28` | Soft red/pink tint applied to table rows containing failed task executions. | Contextual background |
+| `--ww-color-error-border` | `#822941` | Border accent for failed execution cards and alert toasts. | Contextual border |
+
+---
+
+## 4. Component Taxonomy & Layout Specifications
+
+WhiskerWork organizes its observability and management interface into four cohesive functional layers adapted from the Refero research findings:
+
+```
++----------------------------------------------------------------------------------------------------+
+| Global Navigation Shell (Sidebar: Overview, Agents, Executions, Insights | Top: Breadcrumbs & Plan)|
++----------------------------------------------------------------------------------------------------+
+| Section 1: Execution Health & Metrics Strip (5 Connected KPI Cards + Trend Chart)                   |
++----------------------------------------------------------------------------------------------------+
+| Section 2: Agent Fleet Inventory Grid (2x2 Matrix with Capability Tags & Step Wireframes)          |
++----------------------------------------------------------------------------------------------------+
+| Section 3: Task Run History & Filter Drawer (Facet Filters, Status-Tinted Execution Rows)           |
++----------------------------------------------------------------------------------------------------+
+| Section 4: Execution Detail & DAG Node Inspector (Split Panel, Node State Graphs, Log Drawer)      |
++----------------------------------------------------------------------------------------------------+
+```
+
+### 4.1. Execution Health: Connected KPI Metric Strip
+
+Adapted from n8n Cloud Execution Analytics (Refero Screen `eba468af`), this component displays high-level fleet throughput and reliability across a selectable time window.
+
+```
++------------------+------------------+------------------+------------------+------------------+
+| Prod. Executions | Failed Exec.     | Failure Rate     | Time Saved       | Run Time (Avg.)  |
+| Last 7 days      | Last 7 days      | Last 7 days      | Last 7 days      | Last 7 days      |
+| 1,428            | 3                | 0.21%            | 42.5 hrs         | 4.12 s           |
++------------------+------------------+------------------+------------------+------------------+
+                                                                            ^^^^^^^^^^^^^^^^^^^^ (Active)
+```
+
+- **Layout Structure:** A single continuous horizontal card container (`display: grid; grid-template-columns: repeat(5, 1fr);`) rendered at `--ww-color-surface-card` (`#222436`). Vertical 1px dividers (`--ww-color-border-subtle`) separate adjacent metrics without gaps.
+- **Card Anatomy:**
+  - *Metric Label:* Small uppercase title (`font-size: 0.75rem; color: var(--ww-color-text-secondary); letter-spacing: 0.05em;`).
+  - *Context Subtitle:* Sub-metric time window (e.g., "Last 7 days" or "Past 24 hours") in tertiary text (`0.6875rem`).
+  - *Primary Scalar Value:* High-contrast quantitative readout (`font-size: 1.75rem; font-weight: 600; color: var(--ww-color-text-primary); font-variant-numeric: tabular-nums;`).
+  - *Active Selector Indicator:* Clicking any metric card designates it as the active series in the chart below. The active card displays a 2px horizontal indicator bar at its bottom edge styled with `--ww-color-accent-lavender` (`#ae89ff`).
+- **Antislop Rules:** No decorative colored glow behind numbers. Numerical values must never bounce or resize during data updates; `tabular-nums` formatting is mandatory.
+
+### 4.2. Throughput & Latency Trend Visualization
+
+Positioned immediately beneath the KPI strip, the trend visualization plots the time-series behavior of the currently selected KPI card.
+
+- **Header Controls:**
+  - *Filter Dropdowns:* Left-aligned project/system selector (e.g. `All Systems`, `WhiskerWork`, `FoldHer`) and date range picker button (`[calendar icon] 13 Nov - 20 Nov, 2026`).
+  - *Granularity Switcher:* Right-aligned segmented control toggling between `hour`, `day`, and `week` intervals.
+- **Chart Canvas:**
+  - *Geometry:* Line chart with filled area beneath the path. The stroke uses `--ww-color-accent-blue` (`#75beff`) at 2px width.
+  - *Area Fill:* Vertical linear gradient transitioning from `rgba(117, 190, 255, 0.25)` at the top curve to `rgba(117, 190, 255, 0.0)` at the X-axis.
+  - *Grid Lines:* Subtle horizontal reference lines at `--ww-color-border-subtle` (`#2d2f45`) with numeric tick labels in tertiary text.
+  - *Interactive Tooltip:* Hovering or focusing data points displays a compact floating card (`background: var(--ww-color-surface-elevated); border: 1px solid var(--ww-color-border-subtle); border-radius: 6px; padding: 6px 10px;`). Tooltip content displays date and precise scalar metric (e.g., `Nov 19 - Run time (avg.): 4.12s`).
+
+### 4.3. Agent Fleet Inventory: 2x2 Structured Grid
+
+Adapted from Parallel Platform Agent Dashboard (Refero Screen `f65e0315`), this component provides a scannable inventory of autonomous agents and workflows.
+
+```
++--------------------------------------------------+--------------------------------------------------+
+| Deep Research                     [ <> Task API ]| Entity Enrichment                 [ <> Task API ]|
+| Deep exploration with structured JSON outputs    | Multi-source validation and data normalization   |
+| (T) 4m - 15m, asynchronous                       | (T) 10s - 2m, asynchronous                       |
+| Best for: Comprehensive background investigations| Best for: Periodic sync and schema verification  |
+| [ Mini Workflow Step Wireframe Preview ]         | [ Mini Table Entity Wireframe Preview ]          |
++--------------------------------------------------+--------------------------------------------------+
+| Conversational Intent             [ <> Chat API ]| WhiskerDex Scanner             [ <> Engine API ]|
+| Intent triage and natural language routing       | Johnny Decimal cataloging and frontmatter lint   |
+| (T) < 2s, synchronous                            | (T) 1s - 10s, synchronous                        |
+| Best for: Interactive human-in-the-loop chat     | Best for: File integrity and metadata validation |
+| [ Mini Chat Bubble Wireframe Preview ]           | [ Mini Tree Hierarchy Wireframe Preview ]        |
++--------------------------------------------------+--------------------------------------------------+
+```
+
+- **Grid Architecture:** Responsive 2-column grid (`display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px;`).
+- **Card Structural Anatomy:**
+  - *Header Row:* Agent name in bold headline (`font-size: 1.125rem; color: var(--ww-color-text-primary);`) paired with an invocation protocol badge.
+  - *Protocol Pill Badge:* Small pill (`padding: 2px 8px; border-radius: 9999px; font-size: 0.6875rem; font-family: monospace; font-weight: 600;`). Badges for asynchronous tasks (`<> Task API`) use `--ww-color-accent-pink` at 15% opacity with solid text. Synchronous chat agents (`<> Chat API`) use `--ww-color-accent-lavender` at 15% opacity.
+  - *Functional Summary:* Concise sentence explaining the agent's core capability and output format.
+  - *Operational Metadata:* Latency range and synchronization mode prefixed by a clock icon (`⏱ 4m - 15m, asynchronous`).
+  - *Fitness Qualifier ("Best for"):* Plain statement defining the intended execution boundary and workload type.
+  - *Visual Step Preview Box:* A recessed container (`background: var(--ww-color-surface-base); border: 1px solid var(--ww-color-border-subtle); border-radius: 6px; padding: 12px; margin-top: 12px; min-height: 120px;`) depicting a wireframe representation of the agent's internal pipeline (e.g. step progress nodes, tabular entity preview, or chat bubbles).
+- **Persistent Bottom Controls Bar:**
+  - Positioned beneath the agent grid: API credential box with masked key (`Pf****3kqU`), copy button, and documentation links (`API Reference`, `Architecture Docs`).
+
+### 4.4. Task Run History: Filter Drawer & Status-Tinted Rows
+
+Adapted from n8n Flow `9539` (Filtering executions), this component provides triage and filtering for past execution runs.
+
+- **Filter Bar & Dynamic Badge:**
+  - The table header includes a filter button (`[Funnel Icon] Filters`). When active filters exist, a badge pill displays the count (`[Funnel Icon] 2`) rendered in `--ww-color-accent-pink` (`#fd7da6`).
+  - Clicking the filter button slides open a filter drawer from the left or as a popover overlay.
+- **Filter Facet Controls:**
+  - *Workflow / Agent Dropdown:* Select between `All Agents` and specific agents (`WhiskerWork`, `Deep Research`, etc.).
+  - *Status Selector:* Select between `All Statuses`, `Success`, `Error`, `Running`, and `Timed Out`.
+  - *Date Range Filter:* Dual date/time inputs (`Earliest` to `Latest`) with an inline calendar picker popover.
+  - *Execution Tags:* Multiselect tag filter chips.
+  - *Metadata Key-Value Matcher:* Text inputs for filtering by execution metadata (e.g. `Key: task_id`, `Value: 15`).
+- **Execution Table Specifications:**
+  - *Table Columns:* Selection Checkbox, Workflow/Agent Name, Status, Started Timestamp, Run Duration, Execution ID, Actions (Inspect, Re-run, Menu `⋮`).
+  - *Status Row Tinting:* Runs with `Error` status apply an explicit background tint (`background: var(--ww-color-error-bg); border-left: 3px solid var(--ww-color-accent-pink);`). Runs with `Success` status maintain a clean neutral background (`var(--ww-color-surface-card)`).
+  - *Status Pill Badges:* Each status cell renders an icon and explicit text:
+    - `Success`: Green checkmark icon with text `Success` (`color: var(--ww-color-accent-green);`).
+    - `Error`: Red cross circle icon with text `Error` (`color: var(--ww-color-accent-pink);`).
+    - `Running`: Animated spinner icon with text `Running` (`color: var(--ww-color-accent-blue);`).
+  - *Empty State:* When filters eliminate all results, the table displays a centered empty state box: an illustrative outline icon, clear heading ("No executions match your criteria"), and a single-click action button ("Reset Filters").
+
+### 4.5. Run Detail & DAG Node Execution Inspector
+
+Adapted from n8n Flow `9522` (Execution details and node output inspection), this component provides detailed forensics into individual execution runs.
+
+- **Navigation & Breadcrumbs:** Top navigation bar displays the execution path: `Personal / WhiskerWork / Executions / Run #14`.
+- **Inspector Header:**
+  - Run execution timestamp (`Jan 12, 2026, 22:34:44 UTC`).
+  - Status chip and timing readout (`Succeeded in 4.12s | ID #14`).
+  - Action buttons: `Copy to Editor`, `Re-run from Failure`, `Download Logs`, `Delete Execution`.
+- **Interactive DAG Execution Graph:**
+  - Displays the directed acyclic graph of agent execution nodes.
+  - Node States:
+    - *Executed (Success):* Node bordered with `--ww-color-accent-green` (`#6ee7b7`), showing output item count chip (e.g. `1 item`).
+    - *Failed (Error):* Node bordered with `--ww-color-accent-pink` (`#fd7da6`) with an inline error summary callout.
+    - *Skipped / Pending:* Node rendered with dashed border in `--ww-color-text-tertiary`.
+- **Collapsible Log & Trace Drawer:**
+  - Located at the bottom of the inspector canvas. Toggling the drawer expands a full-fidelity monospace log console (`font-family: monospace; background: var(--ww-color-surface-base);`) displaying timestamped execution events, JSON payload inputs/outputs, and error stack traces.
+
+---
+
+## 5. Navigation Architecture & Global Shell
+
+The global shell coordinates WhiskerWork views across desktop workstations and mobile cyberdeck viewports:
+
+```
++----------------------------------------------------------------------------------------------------+
+| Top Bar: Whisker Logo | Breadcrumbs: Home / WhiskerWork | Quota: 8/1000 Runs | [ + New Workflow ]  |
++--------------+-------------------------------------------------------------------------------------+
+| Sidebar      | Main Content Area                                                                   |
+| [=] Toggle   |                                                                                     |
+| (H) Home     | [ KPI Metric Strip: Prod Runs (1.4k) | Failed (3) | Latency (4.1s) | Saved (42h) ] |
+| (A) Agents   |                                                                                     |
+| (E) Execs    | [ Throughput & Latency Trend Visualization: Area Chart with Tooltips ]              |
+| (I) Insights |                                                                                     |
+| ------------ | [ Agent Fleet Inventory Grid: 2x2 Matrix with Capability Badges ]                   |
+| (?) Docs     |                                                                                     |
+| (*) Settings | [ Task Execution Table with Multi-Facet Filter Drawer ]                             |
+|              |                                                                                     |
+| Profile:     |                                                                                     |
+| Lyra Phasma  |                                                                                     |
++--------------+-------------------------------------------------------------------------------------+
+```
+
+- **Left Persistent Sidebar:**
+  - Width: 240px expanded; 64px collapsed icon-rail mode.
+  - Top: Whisker monogram logo and workspace switcher.
+  - Primary Routes: `Overview`, `Agents` (Fleet), `Executions` (History), `Insights` (Analytics).
+  - Secondary Utilities: `Documentation`, `Settings`, `Admin Panel`.
+  - User Status Footer: Active operator name (`Lyra Phasma`), node health ping, and active environment indicator.
+- **Top Bar:**
+  - Viewport path breadcrumbs.
+  - Global search field trigger (`Ctrl+K` / `Cmd+K`).
+  - Execution budget progress indicator (`8 / 1,000 runs`).
+  - Primary call-to-action button: `New Workflow` / `Dispatch Agent` styled with `--ww-color-accent-lavender` (`#ae89ff`).
+
+---
+
+## 6. Antislop UI Principles & Accessibility Conformance
+
+WhiskerWork interfaces must adhere strictly to Lyra's Antislop UI rules and WCAG 2.1 AA accessibility mandates:
+
+### 6.1. Functional Purpose Test
+Every decorative technique must serve an explicit functional purpose:
+- **Borders:** Used strictly to demarcate interactive containers and differentiate table rows. Gratuitous borders inside cards are stripped.
+- **Elevation & Shadow:** Used strictly to convey interactive layering (cards at 1dp, dropdowns at 3dp, modals at 6dp). Ambient colored drop-shadows and glowing neon borders are prohibited.
+- **Gradients:** Restricted to data trend area fills (under charts) and subtle container depth shifts. Decorative multi-color rainbow gradients are prohibited.
+- **Animations:** Transitions are capped at 150ms with linear or ease-out curves. Purely decorative bounce or hover-wobble animations are prohibited.
+
+### 6.2. WCAG 2.1 AA Accessibility Standards
+- **Color Contrast:** All body text (`#f0eff7`) against canvas surfaces (`#191a28`, `#222436`) achieves a minimum contrast ratio of 13.5:1, exceeding WCAG AAA standards. Secondary text (`#a5a1b8`) achieves 6.2:1 (exceeding WCAG AA 4.5:1).
+- **Keyboard Navigation:** Every button, tab, filter input, table row, and modal control is fully operable via keyboard:
+  - `Tab` / `Shift+Tab`: Linear navigation order matching visual reading flow.
+  - `Enter` / `Space`: Activate buttons, expand drawers, toggle checkboxes.
+  - `Escape`: Instantly dismiss the filter drawer, date picker popover, or run detail modal.
+  - `:focus-visible` Ring: Mandatory high-contrast outline (`outline: 2px solid var(--ww-color-accent-lavender); outline-offset: 2px;`).
+- **No Color-Only State Communication:** Status cells and alert toasts must never rely solely on color. Every status indicator must pair color with an explicit text label and semantic icon (e.g., green checkmark + "Success", red cross circle + "Error").
+
+### 6.3. Anti-Guilt UX Principles
+In alignment with Lyra's foundational wellness principles:
+- **No Streak Counters:** The execution overview must never display streaks, continuous uptime badges, or penalty indicators.
+- **Neutral Failure Reporting:** Task failures are presented objectively with diagnostic data, error logs, and immediate re-run triggers, avoiding shame-based visual alarms or red exclamation flashers.
+- **Low-Friction Resumption:** If an operator opens WhiskerWork after days or weeks of absence, the dashboard displays current state cleanly without backlog debt warnings or overdue notification cascades.
+
+### 6.4. Mobile & Cyberdeck Hardware Adaptations
+- **Reflow Architecture:** At display widths below 1024px (including the 800x480 Whiskerframe Cyberdeck display), the layout collapses gracefully:
+  - Sidebar collapses to an icon rail or slide-over drawer.
+  - Connected KPI strip collapses from 5 columns to a horizontally scrollable strip or 2-column card stack.
+  - Agent fleet grid collapses from 2 columns to a single-column card stack.
+- **Touch Target Sizing:** All interactive touch targets (buttons, table action triggers, checkboxes, filter chips) maintain a minimum bounding box of 44px by 44px.
+- **Zero Horizontal Page Overflow:** Root viewport elements must never cause horizontal scrolling (`overflow-x: hidden; width: 100%;`).
+
+---
+
+## 7. Implementation Roadmap & Integration Steps
+
+1. **Tokens Integration:** Incorporate `--ww-color-*` CSS custom properties into `extra.css` and the Svelte Tailwind theme configuration.
+2. **Component Library:** Build the core Svelte components: `KpiStrip.svelte`, `TrendChart.svelte`, `AgentGrid.svelte`, `ExecutionTable.svelte`, and `RunInspector.svelte`.
+3. **Data Binding:** Connect the UI components to WhiskerWork's FastAPI backend endpoints via typed OpenAPI fetch clients (`/api/v1/executions`, `/api/v1/metrics`, `/api/v1/agents`).
+4. **Verification:** Validate contrast ratios via automated axe-core accessibility checks and verify clean documentation generation via `just docs`.
+<!-- END SOURCE: refero-design-system.md -->
 
 <!-- BEGIN SOURCE: security-verma-and-web.md -->
 # Domain Specification 6: Security (`PenTester` & `Verma`), Context Tiering, Anti-Slop & `lyra-on.top`

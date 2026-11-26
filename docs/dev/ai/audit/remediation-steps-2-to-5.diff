@@ -1,0 +1,2289 @@
+diff --git a/src/finance/receipt_scraper.py b/src/finance/receipt_scraper.py
+index 1cb319c..c0111f3 100644
+--- a/src/finance/receipt_scraper.py
++++ b/src/finance/receipt_scraper.py
+@@ -41,13 +41,19 @@ class ReceiptTransaction:
+ class MariBankTracker:
+     """Maintains MariBank account balance and records transaction history."""
+ 
+-    def __init__(self, db_path: str | Path | None = None, initial_balance: float = 0.0) -> None:
++    def __init__(
++        self, db_path: str | Path | None = None, initial_balance: float = 0.0
++    ) -> None:
+         self.db_path = str(db_path) if db_path else ":memory:"
+         self._engine = make_engine(db_path)
+         migrate(self._engine)
+         with Session(self._engine) as session:
+             if session.get(MariBankAccount, 1) is None:
+-                session.add(MariBankAccount(id=1, balance=initial_balance, updated_at=datetime.now(UTC)))
++                session.add(
++                    MariBankAccount(
++                        id=1, balance=initial_balance, updated_at=datetime.now(UTC)
++                    )
++                )
+                 session.commit()
+ 
+     def get_balance(self) -> float:
+@@ -59,7 +65,9 @@ class MariBankTracker:
+         with Session(self._engine) as session:
+             account = session.get(MariBankAccount, 1)
+             if account is None:
+-                account = MariBankAccount(id=1, balance=new_balance, updated_at=datetime.now(UTC))
++                account = MariBankAccount(
++                    id=1, balance=new_balance, updated_at=datetime.now(UTC)
++                )
+             account.balance = new_balance
+             account.updated_at = datetime.now(UTC)
+             session.add(account)
+@@ -95,7 +103,9 @@ class MariBankTracker:
+ 
+     def list_transactions(self) -> list[ReceiptTransaction]:
+         with Session(self._engine) as session:
+-            rows = session.exec(select(MariBankTransaction).order_by(MariBankTransaction.id)).all()
++            rows = session.exec(
++                select(MariBankTransaction).order_by(MariBankTransaction.id)
++            ).all()
+             return [
+                 ReceiptTransaction(
+                     transaction_id=row.transaction_id,
+@@ -116,7 +126,11 @@ class MariBankTracker:
+             if isinstance(transaction_id, int):
+                 row = session.get(MariBankTransaction, transaction_id)
+             else:
+-                row = session.exec(select(MariBankTransaction).where(MariBankTransaction.transaction_id == str(transaction_id))).first()
++                row = session.exec(
++                    select(MariBankTransaction).where(
++                        MariBankTransaction.transaction_id == str(transaction_id)
++                    )
++                ).first()
+             if not row:
+                 return None
+             return ReceiptTransaction(
+@@ -130,7 +144,9 @@ class MariBankTracker:
+                 source=row.source,
+             )
+ 
+-    def parse_csv(self, csv_content: str | Path, auto_deduct: bool = True) -> list[ReceiptTransaction]:
++    def parse_csv(
++        self, csv_content: str | Path, auto_deduct: bool = True
++    ) -> list[ReceiptTransaction]:
+         """Parses a MariBank CSV statement and optionally deducts transactions from balance."""
+         parser = MariBankCSVParser()
+         return parser.parse(csv_content, tracker=self, auto_deduct=auto_deduct)
+@@ -145,8 +161,12 @@ class EmailReceiptScraper:
+     GCASH_PATTERN = re.compile(r"\b(gcash|g-xchange|mynt)\b", re.IGNORECASE)
+ 
+     # Patterns for currencies
+-    PHP_PATTERN = re.compile(r"(?:₱|PHP)\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{2})?)", re.IGNORECASE)
+-    USD_PATTERN = re.compile(r"(?:\$|USD)\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{2})?)", re.IGNORECASE)
++    PHP_PATTERN = re.compile(
++        r"(?:₱|PHP)\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{2})?)", re.IGNORECASE
++    )
++    USD_PATTERN = re.compile(
++        r"(?:\$|USD)\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{2})?)", re.IGNORECASE
++    )
+ 
+     # Merchant detection regexes
+     MARIBANK_PATTERN = re.compile(r"(?:mari\s*bank|maribank)", re.IGNORECASE)
+@@ -161,10 +181,14 @@ class EmailReceiptScraper:
+     def __init__(self, tracker: MariBankTracker | None = None) -> None:
+         self.tracker = tracker
+ 
+-    def check_gcash_violation(self, text: str, subject: str = "", sender: str = "") -> None:
++    def check_gcash_violation(
++        self, text: str, subject: str = "", sender: str = ""
++    ) -> None:
+         combined = f"{sender}\n{subject}\n{text}"
+         if self.GCASH_PATTERN.search(combined):
+-            raise GCashBlockedError("GCash transactions are blocked and banned per personal security policy.")
++            raise GCashBlockedError(
++                "GCash transactions are blocked and banned per personal security policy."
++            )
+ 
+     def parse_amount_and_currency(self, text: str) -> tuple[float, str]:
+         # USD check first if dollar sign or USD explicitly mentioned
+@@ -193,11 +217,16 @@ class EmailReceiptScraper:
+             amount_str = num_match.group(1).replace(",", "")
+             return float(amount_str), "PHP"
+ 
+-        raise ValueError("Could not extract transaction amount or currency from receipt text.")
++        raise ValueError(
++            "Could not extract transaction amount or currency from receipt text."
++        )
+ 
+     def parse_timestamp(self, text: str) -> datetime:
+         # Search for ISO date pattern or standard date string
+-        iso_match = re.search(r"([0-9]{4}-[0-9]{2}-[0-9]{2}[T\s][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:?[0-9]{2})?)", text)
++        iso_match = re.search(
++            r"([0-9]{4}-[0-9]{2}-[0-9]{2}[T\s][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:?[0-9]{2})?)",
++            text,
++        )
+         if iso_match:
+             dt_str = iso_match.group(1).replace(" ", "T")
+             try:
+@@ -215,7 +244,9 @@ class EmailReceiptScraper:
+         # Fallback to current UTC
+         return datetime.now(UTC)
+ 
+-    def extract_merchant_and_category(self, text: str, subject: str = "", sender: str = "") -> tuple[str, str]:
++    def extract_merchant_and_category(
++        self, text: str, subject: str = "", sender: str = ""
++    ) -> tuple[str, str]:
+         combined = f"{sender} {subject} {text}"
+ 
+         if self.SHOPEE_PATTERN.search(combined):
+@@ -236,7 +267,11 @@ class EmailReceiptScraper:
+ 
+         if self.MARIBANK_PATTERN.search(combined):
+             # Check for specific merchant within MariBank notification
+-            to_match = re.search(r"(?:paid to|transfer to|sent to|at)\s+([A-Za-z0-9\s\.\-_]+?)(?:\.|\n|\r|,|;|\sfor)", text, re.IGNORECASE)
++            to_match = re.search(
++                r"(?:paid to|transfer to|sent to|at)\s+([A-Za-z0-9\s\.\-_]+?)(?:\.|\n|\r|,|;|\sfor)",
++                text,
++                re.IGNORECASE,
++            )
+             if to_match:
+                 merchant = to_match.group(1).strip()
+                 return f"MariBank: {merchant}", "banking"
+@@ -261,12 +296,18 @@ class EmailReceiptScraper:
+         self.check_gcash_violation(email_text, subject=subject, sender=sender)
+ 
+         amount, currency = self.parse_amount_and_currency(f"{subject}\n{email_text}")
+-        merchant, category = self.extract_merchant_and_category(email_text, subject=subject, sender=sender)
++        merchant, category = self.extract_merchant_and_category(
++            email_text, subject=subject, sender=sender
++        )
+ 
+         tx_time = timestamp or self.parse_timestamp(email_text)
+ 
+         # Extract transaction ID if present
+-        tx_id_match = re.search(r"(?:ref(?:erence)?\s*(?:no|number|id)?|tx(?:id)?|order\s*id)[:\s#]*([A-Za-z0-9\-_]+)", email_text, re.IGNORECASE)
++        tx_id_match = re.search(
++            r"(?:ref(?:erence)?\s*(?:no|number|id)?|tx(?:id)?|order\s*id)[:\s#]*([A-Za-z0-9\-_]+)",
++            email_text,
++            re.IGNORECASE,
++        )
+         tx_id = tx_id_match.group(1) if tx_id_match else ""
+ 
+         tx = ReceiptTransaction(
+@@ -292,9 +333,33 @@ class MariBankCSVParser:
+     GCASH_PATTERN = re.compile(r"\b(gcash|g-xchange|mynt)\b", re.IGNORECASE)
+ 
+     DATE_HEADERS = ("date", "transaction date", "posting date", "txn date", "timestamp")
+-    AMOUNT_HEADERS = ("amount", "transaction amount", "debit", "txn amount", "php amount", "total")
+-    MERCHANT_HEADERS = ("merchant", "description", "details", "particulars", "payee", "to/from", "transaction details")
+-    REF_HEADERS = ("reference", "reference no", "reference id", "ref no", "ref #", "transaction id", "txn id", "reference number")
++    AMOUNT_HEADERS = (
++        "amount",
++        "transaction amount",
++        "debit",
++        "txn amount",
++        "php amount",
++        "total",
++    )
++    MERCHANT_HEADERS = (
++        "merchant",
++        "description",
++        "details",
++        "particulars",
++        "payee",
++        "to/from",
++        "transaction details",
++    )
++    REF_HEADERS = (
++        "reference",
++        "reference no",
++        "reference id",
++        "ref no",
++        "ref #",
++        "transaction id",
++        "txn id",
++        "reference number",
++    )
+ 
+     def __init__(self, scraper: EmailReceiptScraper | None = None) -> None:
+         self.scraper = scraper or EmailReceiptScraper()
+@@ -306,13 +371,28 @@ class MariBankCSVParser:
+         auto_deduct: bool = False,
+     ) -> list[ReceiptTransaction]:
+         """Parses CSV text or file, validates headers, and extracts transactions."""
+-        if isinstance(csv_content, Path) or (isinstance(csv_content, str) and "\n" not in csv_content and Path(csv_content).exists()):
+-            text = Path(csv_content).read_text(encoding="utf-8")
++        if isinstance(csv_content, Path):
++            if not csv_content.is_file():
++                raise ValueError("Target path must be a file, not directory")
++            text = csv_content.read_text(encoding="utf-8")
++        elif isinstance(csv_content, str):
++            if "\n" not in csv_content:
++                p = Path(csv_content)
++                if p.is_dir():
++                    raise ValueError("Target path must be a file, not directory")
++                elif p.is_file():
++                    text = p.read_text(encoding="utf-8")
++                else:
++                    text = csv_content
++            else:
++                text = csv_content
+         else:
+             text = str(csv_content)
+ 
+         if self.GCASH_PATTERN.search(text):
+-            raise GCashBlockedError("GCash transactions are blocked and banned per personal security policy.")
++            raise GCashBlockedError(
++                "GCash transactions are blocked and banned per personal security policy."
++            )
+ 
+         reader = csv.reader(io.StringIO(text.strip()))
+         rows = [r for r in reader if any(cell.strip() for cell in r)]
+@@ -324,10 +404,38 @@ class MariBankCSVParser:
+         col_map: dict[str, int] = {}
+         for idx, row in enumerate(rows[:10]):
+             lowered = [cell.strip().lower() for cell in row]
+-            date_col = next((i for i, h in enumerate(lowered) if any(dh in h for dh in self.DATE_HEADERS)), None)
+-            amount_col = next((i for i, h in enumerate(lowered) if any(ah in h for ah in self.AMOUNT_HEADERS)), None)
+-            desc_col = next((i for i, h in enumerate(lowered) if any(mh in h for mh in self.MERCHANT_HEADERS)), None)
+-            ref_col = next((i for i, h in enumerate(lowered) if any(rh in h for rh in self.REF_HEADERS)), None)
++            date_col = next(
++                (
++                    i
++                    for i, h in enumerate(lowered)
++                    if any(dh in h for dh in self.DATE_HEADERS)
++                ),
++                None,
++            )
++            amount_col = next(
++                (
++                    i
++                    for i, h in enumerate(lowered)
++                    if any(ah in h for ah in self.AMOUNT_HEADERS)
++                ),
++                None,
++            )
++            desc_col = next(
++                (
++                    i
++                    for i, h in enumerate(lowered)
++                    if any(mh in h for mh in self.MERCHANT_HEADERS)
++                ),
++                None,
++            )
++            ref_col = next(
++                (
++                    i
++                    for i, h in enumerate(lowered)
++                    if any(rh in h for rh in self.REF_HEADERS)
++                ),
++                None,
++            )
+ 
+             if date_col is not None and amount_col is not None and desc_col is not None:
+                 header_idx = idx
+@@ -337,10 +445,12 @@ class MariBankCSVParser:
+                 break
+ 
+         if header_idx == -1:
+-            raise ValueError("Invalid MariBank CSV statement: missing required headers (Date, Description, Amount)")
++            raise ValueError(
++                "Invalid MariBank CSV statement: missing required headers (Date, Description, Amount)"
++            )
+ 
+         transactions: list[ReceiptTransaction] = []
+-        for row in rows[header_idx + 1:]:
++        for row in rows[header_idx + 1 :]:
+             if not row or all(not cell.strip() for cell in row):
+                 continue
+             if len(row) <= max(col_map.values()):
+@@ -349,7 +459,9 @@ class MariBankCSVParser:
+             # Check individual row for GCash violation
+             row_str = " ".join(row)
+             if self.GCASH_PATTERN.search(row_str):
+-                raise GCashBlockedError("GCash transactions are blocked and banned per personal security policy.")
++                raise GCashBlockedError(
++                    "GCash transactions are blocked and banned per personal security policy."
++                )
+ 
+             # Parse date
+             raw_date = row[col_map["date"]].strip()
+@@ -358,19 +470,33 @@ class MariBankCSVParser:
+             # Parse amount
+             raw_amount = row[col_map["amount"]].strip()
+             amount = self._parse_amount(raw_amount)
+-            if amount <= 0:
++            if amount == 0.0:
+                 continue
+ 
+             # Parse description / merchant
+             raw_desc = row[col_map["merchant"]].strip()
+             merchant, category = self.scraper.extract_merchant_and_category(raw_desc)
+ 
++            # Check for refund/credit indicators
++            is_credit_keyword = any(
++                kw in raw_desc.lower()
++                for kw in ("refund", "reversal", "cashback", "credit back", "return refund")
++            )
++            if is_credit_keyword or amount < 0:
++                amount = -abs(amount)
++                if category == "general" or is_credit_keyword:
++                    category = "refund"
++
+             # Parse reference ID
+             ref_id = ""
+             if "ref" in col_map and col_map["ref"] < len(row):
+                 ref_id = row[col_map["ref"]].strip()
+             if not ref_id:
+-                ref_match = re.search(r"(?:ref|tx(?:id)?|id)[:\s#]*([A-Za-z0-9\-_]+)", raw_desc, re.IGNORECASE)
++                ref_match = re.search(
++                    r"(?:ref|tx(?:id)?|id)[:\s#]*([A-Za-z0-9\-_]+)",
++                    raw_desc,
++                    re.IGNORECASE,
++                )
+                 if ref_match:
+                     ref_id = ref_match.group(1)
+ 
+@@ -410,12 +536,18 @@ class MariBankCSVParser:
+             dt = datetime.fromisoformat(clean)
+             return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
+         except ValueError:
+-            return datetime.now(UTC)
++            raise ValueError(f"Invalid or unparseable transaction date: '{text}'")
+ 
+     def _parse_amount(self, text: str) -> float:
+-        cleaned = re.sub(r"[₱$PHP, ]", "", text.strip())
++        clean = text.strip()
++        is_negative = False
++        if clean.startswith("(") and clean.endswith(")"):
++            is_negative = True
++            clean = clean[1:-1]
++        cleaned = re.sub(r"[₱$PHP, ]", "", clean.strip())
+         try:
+-            return abs(float(cleaned))
++            val = float(cleaned)
++            return -abs(val) if is_negative else val
+         except ValueError:
+             return 0.0
+ 
+@@ -426,7 +558,9 @@ def parse_maribank_csv(
+     auto_deduct: bool = False,
+ ) -> list[ReceiptTransaction]:
+     """Convenience helper to parse a MariBank CSV statement."""
+-    return MariBankCSVParser().parse(csv_content, tracker=tracker, auto_deduct=auto_deduct)
++    return MariBankCSVParser().parse(
++        csv_content, tracker=tracker, auto_deduct=auto_deduct
++    )
+ 
+ 
+ def _scrub_jpeg_exif(data: bytes) -> bytes:
+@@ -447,13 +581,13 @@ def _scrub_jpeg_exif(data: bytes) -> bytes:
+             out.extend(data[idx:])
+             break
+         if marker in (0xD8, 0x00) or (0xD0 <= marker <= 0xD7):
+-            out.extend(data[idx:idx + 2])
++            out.extend(data[idx : idx + 2])
+             idx += 2
+             continue
+         if idx + 4 > length:
+             out.extend(data[idx:])
+             break
+-        seg_len = int.from_bytes(data[idx + 2:idx + 4], "big")
++        seg_len = int.from_bytes(data[idx + 2 : idx + 4], "big")
+         seg_end = idx + 2 + seg_len
+         # Drop APP1 (0xE1: Exif/XMP), APP2 (0xE2), APP13 (0xED), COM (0xFE)
+         if marker in (0xE1, 0xE2, 0xED, 0xFE):
+@@ -473,8 +607,8 @@ def _scrub_png_exif(data: bytes) -> bytes:
+     length = len(data)
+     dropped_types = {b"eXIf", b"tEXt", b"zTXt", b"iTXt"}
+     while idx + 8 <= length:
+-        chunk_len = int.from_bytes(data[idx:idx + 4], "big")
+-        chunk_type = data[idx + 4:idx + 8]
++        chunk_len = int.from_bytes(data[idx : idx + 4], "big")
++        chunk_type = data[idx + 4 : idx + 8]
+         chunk_total_len = 4 + 4 + chunk_len + 4
+         if idx + chunk_total_len > length:
+             out.extend(data[idx:])
+@@ -482,7 +616,7 @@ def _scrub_png_exif(data: bytes) -> bytes:
+         if chunk_type in dropped_types:
+             idx += chunk_total_len
+             continue
+-        out.extend(data[idx:idx + chunk_total_len])
++        out.extend(data[idx : idx + chunk_total_len])
+         idx += chunk_total_len
+         if chunk_type == b"IEND":
+             break
+@@ -512,7 +646,7 @@ def has_exif_metadata(image_bytes: bytes) -> bool:
+             if marker in (0xD8, 0x00) or (0xD0 <= marker <= 0xD7):
+                 idx += 2
+                 continue
+-            seg_len = int.from_bytes(image_bytes[idx + 2:idx + 4], "big")
++            seg_len = int.from_bytes(image_bytes[idx + 2 : idx + 4], "big")
+             if marker in (0xE1, 0xFE):
+                 return True
+             idx += 2 + seg_len
+@@ -525,9 +659,13 @@ def has_exif_metadata(image_bytes: bytes) -> bool:
+     return False
+ 
+ 
+-def scrub_image_file(input_path: str | Path, output_path: str | Path | None = None) -> Path:
++def scrub_image_file(
++    input_path: str | Path, output_path: str | Path | None = None
++) -> Path:
+     """Reads an image file, scrubs all EXIF/metadata, and writes the clean image to disk."""
+     inp = Path(input_path)
++    if not inp.is_file():
++        raise ValueError("Target path must be a file, not directory")
+     out = Path(output_path) if output_path is not None else inp
+     raw_bytes = inp.read_bytes()
+     cleaned = scrub_image_exif(raw_bytes)
+diff --git a/src/foldher/template.py b/src/foldher/template.py
+new file mode 100644
+index 0000000..4cbb8b1
+--- /dev/null
++++ b/src/foldher/template.py
+@@ -0,0 +1,224 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++from typing import Any
++
++from .schema import (
++    FoldHerFeature,
++    FoldHerHooks,
++    FoldHerMetadata,
++    FoldHerNode,
++    FoldHerPreset,
++    FoldHerProjectTemplate,
++    FoldHerVariable,
++)
++
++
++class TemplateInheritanceEngine:
++    """Template inheritance engine allowing child templates to extend and override parents."""
++
++    @classmethod
++    def merge_node_trees(
++        cls,
++        parent_nodes: list[FoldHerNode],
++        child_nodes: list[FoldHerNode],
++    ) -> list[FoldHerNode]:
++        parent_map: dict[str, FoldHerNode] = {n.name: n for n in parent_nodes}
++        merged: list[FoldHerNode] = []
++
++        for child_node in child_nodes:
++            if child_node.name in parent_map:
++                p_node = parent_map.pop(child_node.name)
++                if p_node.type == "directory" and child_node.type == "directory":
++                    merged_children = cls.merge_node_trees(
++                        p_node.children or [], child_node.children or []
++                    )
++                    merged.append(
++                        child_node.model_copy(update={"children": merged_children})
++                    )
++                else:
++                    merged.append(child_node.model_copy())
++            else:
++                merged.append(child_node.model_copy())
++
++        # Retain parent nodes not overridden or shadowed by child
++        for p_node in parent_map.values():
++            merged.append(p_node.model_copy())
++
++        return merged
++
++    @classmethod
++    def extend_template(
++        cls,
++        parent: FoldHerProjectTemplate,
++        child: FoldHerProjectTemplate | dict[str, Any],
++    ) -> FoldHerProjectTemplate:
++        """Merge a child template onto a parent template, creating an inherited derivative."""
++        if isinstance(child, dict):
++            child_tmpl = FoldHerProjectTemplate.model_validate(child)
++        else:
++            child_tmpl = child
++
++        # Merge Metadata
++        merged_tags = list(
++            dict.fromkeys(parent.metadata.tags + child_tmpl.metadata.tags)
++        )
++        merged_meta = FoldHerMetadata(
++            name=child_tmpl.metadata.name or parent.metadata.name,
++            slug=child_tmpl.metadata.slug or parent.metadata.slug,
++            description=child_tmpl.metadata.description or parent.metadata.description,
++            version=child_tmpl.metadata.version or parent.metadata.version,
++            author=child_tmpl.metadata.author or parent.metadata.author,
++            tags=merged_tags,
++        )
++
++        # Merge Variables
++        merged_variables: dict[str, FoldHerVariable] = dict(parent.variables)
++        merged_variables.update(child_tmpl.variables)
++
++        # Merge Features
++        merged_features: dict[str, FoldHerFeature] = dict(parent.features)
++        merged_features.update(child_tmpl.features)
++
++        # Merge Presets
++        merged_presets: dict[str, FoldHerPreset] = dict(parent.presets)
++        for preset_name, c_preset in child_tmpl.presets.items():
++            if preset_name in merged_presets:
++                p_preset = merged_presets[preset_name]
++                merged_features_ov = dict(p_preset.feature_overrides)
++                merged_features_ov.update(c_preset.feature_overrides)
++                merged_var_defs = dict(p_preset.variable_defaults)
++                merged_var_defs.update(c_preset.variable_defaults)
++                merged_presets[preset_name] = FoldHerPreset(
++                    name=c_preset.name or p_preset.name,
++                    description=c_preset.description or p_preset.description,
++                    feature_overrides=merged_features_ov,
++                    variable_defaults=merged_var_defs,
++                )
++            else:
++                merged_presets[preset_name] = c_preset
++
++        # Merge Hooks
++        parent_hooks = parent.hooks or FoldHerHooks()
++        child_hooks = child_tmpl.hooks or FoldHerHooks()
++        merged_hooks = FoldHerHooks(
++            pre_init=list(dict.fromkeys(parent_hooks.pre_init + child_hooks.pre_init)),
++            post_init=list(
++                dict.fromkeys(parent_hooks.post_init + child_hooks.post_init)
++            ),
++        )
++
++        # Merge Tree
++        merged_tree = cls.merge_node_trees(parent.tree, child_tmpl.tree)
++
++        return FoldHerProjectTemplate(
++            schema_version="1.0.0",
++            metadata=merged_meta,
++            variables=merged_variables,
++            features=merged_features,
++            presets=merged_presets,
++            hooks=merged_hooks,
++            tree=merged_tree,
++        )
++
++    @classmethod
++    def load_and_resolve(
++        cls,
++        template_input: Path | str | dict[str, Any] | FoldHerProjectTemplate,
++        template_dir: Path | str | None = None,
++        visited_templates: set[str] | None = None,
++        _stack: list[str] | None = None,
++    ) -> FoldHerProjectTemplate:
++        """Load template and recursively resolve inheritance if 'extends' is defined."""
++        visited = set(visited_templates) if visited_templates is not None else set()
++        stack = list(_stack) if _stack is not None else []
++
++        source_path: Path | None = None
++        if isinstance(template_input, FoldHerProjectTemplate):
++            tmpl = template_input
++        elif isinstance(template_input, dict):
++            tmpl = FoldHerProjectTemplate.model_validate(template_input)
++        else:
++            path = Path(template_input)
++            if path.exists() and path.is_file():
++                source_path = path.resolve()
++                tmpl = FoldHerProjectTemplate.model_validate(
++                    json.loads(path.read_text(encoding="utf-8"))
++                )
++            else:
++                tmpl = FoldHerProjectTemplate.model_validate(
++                    json.loads(str(template_input))
++                )
++
++        name = (
++            tmpl.metadata.name
++            or tmpl.metadata.slug
++            or (source_path.stem if source_path else "template")
++        )
++        ident_keys = {name}
++        if tmpl.metadata.slug:
++            ident_keys.add(tmpl.metadata.slug)
++        if tmpl.metadata.name:
++            ident_keys.add(tmpl.metadata.name)
++        if source_path:
++            ident_keys.add(str(source_path))
++            ident_keys.add(str(source_path.resolve()))
++            ident_keys.add(source_path.name)
++            ident_keys.add(source_path.stem)
++
++        # Check for circular inheritance
++        if any(k in visited for k in ident_keys):
++            matching_name = next(
++                (s for s in stack if s in ident_keys or s == name), name
++            )
++            cycle_path = " -> ".join(stack + [matching_name])
++            raise ValueError(
++                f"Circular template inheritance detected: {cycle_path}"
++            )
++
++        visited.update(ident_keys)
++        stack.append(name)
++
++        if not tmpl.extends:
++            return tmpl
++
++        # Check self-extension before locating parent
++        parent_ref = tmpl.extends
++        if parent_ref in ident_keys:
++            cycle_path = f"{name} -> {name}"
++            raise ValueError(
++                f"Circular template inheritance detected: {cycle_path}"
++            )
++
++        # Locate parent
++        parent_path: Path | None = None
++        if Path(parent_ref).exists() and Path(parent_ref).is_file():
++            parent_path = Path(parent_ref).resolve()
++        elif template_dir and (Path(template_dir) / parent_ref).is_file():
++            parent_path = (Path(template_dir) / parent_ref).resolve()
++        elif template_dir and (Path(template_dir) / f"{parent_ref}.json").is_file():
++            parent_path = (Path(template_dir) / f"{parent_ref}.json").resolve()
++
++        if parent_path and source_path and parent_path == source_path:
++            cycle_path = f"{name} -> {name}"
++            raise ValueError(
++                f"Circular template inheritance detected: {cycle_path}"
++            )
++
++        if parent_path and parent_path.exists():
++            parent_tmpl = cls.load_and_resolve(
++                parent_path,
++                template_dir=template_dir,
++                visited_templates=visited,
++                _stack=stack,
++            )
++            return cls.extend_template(parent_tmpl, tmpl)
++
++        raise FileNotFoundError(
++            f"Parent template '{parent_ref}' specified in 'extends' not found"
++        )
++
++
++extend_template = TemplateInheritanceEngine.extend_template
++load_and_resolve = TemplateInheritanceEngine.load_and_resolve
+diff --git a/src/life/voice_inbox.py b/src/life/voice_inbox.py
+index f4e3ab8..fb00ac4 100644
+--- a/src/life/voice_inbox.py
++++ b/src/life/voice_inbox.py
+@@ -15,6 +15,13 @@ try:
+ except ImportError:
+     from src.core.models import KanbanCard
+ 
++try:
++    from faster_whisper import WhisperModel
++    FASTER_WHISPER_AVAILABLE = True
++except ImportError:
++    WhisperModel = None
++    FASTER_WHISPER_AVAILABLE = False
++
+ SUPPORTED_AUDIO_EXTENSIONS: tuple[str, ...] = (
+     ".wav",
+     ".mp3",
+@@ -95,17 +102,15 @@ class FasterWhisperTranscriber:
+ 
+     def _load_model(self) -> Any:
+         if self._model is None:
+-            try:
+-                from faster_whisper import WhisperModel
+-                self._model = WhisperModel(
+-                    self.model_size,
+-                    device=self.device,
+-                    compute_type=self.compute_type,
++            if not FASTER_WHISPER_AVAILABLE or WhisperModel is None:
++                raise RuntimeError(
++                    "faster-whisper is not installed. Install with 'uv pip install faster-whisper'"
+                 )
+-            except ImportError as err:
+-                raise ImportError(
+-                    "faster-whisper is not installed in the active environment. Provide a custom transcribe_fn for testing."
+-                ) from err
++            self._model = WhisperModel(
++                self.model_size,
++                device=self.device,
++                compute_type=self.compute_type,
++            )
+         return self._model
+ 
+     def transcribe(self, audio_path: Path) -> TranscriptionResult:
+@@ -113,6 +118,11 @@ class FasterWhisperTranscriber:
+         if self.transcribe_fn is not None:
+             return self.transcribe_fn(audio_path)
+ 
++        if not FASTER_WHISPER_AVAILABLE or WhisperModel is None:
++            raise RuntimeError(
++                "faster-whisper is not installed. Install with 'uv pip install faster-whisper'"
++            )
++
+         model = self._load_model()
+         segments, info = model.transcribe(str(audio_path), beam_size=5)
+         text = " ".join(seg.text for seg in segments).strip()
+@@ -123,6 +133,33 @@ class FasterWhisperTranscriber:
+         )
+ 
+ 
++def transcribe_audio(
++    audio_path: Path | str,
++    model_size: str = "base",
++    device: str = "cpu",
++    compute_type: str = "int8",
++    fallback_transcription: str | None = None,
++) -> TranscriptionResult:
++    """Convenience function to transcribe audio using faster-whisper with graceful degradation."""
++    if not FASTER_WHISPER_AVAILABLE or WhisperModel is None:
++        if fallback_transcription is not None:
++            return TranscriptionResult(
++                text=fallback_transcription,
++                language="en",
++                duration=0.0,
++            )
++        raise RuntimeError(
++            "faster-whisper is not installed. Install with 'uv pip install faster-whisper'"
++        )
++
++    transcriber = FasterWhisperTranscriber(
++        model_size=model_size,
++        device=device,
++        compute_type=compute_type,
++    )
++    return transcriber.transcribe(Path(audio_path))
++
++
+ @dataclass
+ class VoiceMemoProposal:
+     """Structured proposal generated from an audio thought memo."""
+@@ -295,7 +332,9 @@ class VoiceInboxProcessor:
+         proposals: list[VoiceMemoProposal] = []
+         for file in sorted(inbox_path.iterdir()):
+             if file.is_file() and file.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
+-                proposal, _ = await self.a_process_audio(file, proposals_dir, archive_dir, db=db)
++                proposal, _ = await self.a_process_audio(
++                    file, proposals_dir, archive_dir, db=db
++                )
+                 proposals.append(proposal)
+ 
+         return proposals
+@@ -347,7 +386,9 @@ class VoiceInboxProcessor:
+ def extract_action_items(text: str) -> list[str]:
+     """Extract actionable bullet items from transcribed voice notes."""
+     items: list[str] = []
+-    lines = [line.strip() for line in re.split(r"(?<=[.!?])\s+|\n+", text) if line.strip()]
++    lines = [
++        line.strip() for line in re.split(r"(?<=[.!?])\s+|\n+", text) if line.strip()
++    ]
+     action_keywords = (
+         "need to",
+         "needs to",
+@@ -373,7 +414,9 @@ def extract_action_items(text: str) -> list[str]:
+     for line in lines:
+         lower = line.lower()
+         if any(kw in lower for kw in action_keywords) or len(lines) <= 2:
+-            clean_item = re.sub(r"^[-*•]?\s*(please\s+|to\s+)?", "", line, flags=re.IGNORECASE).strip()
++            clean_item = re.sub(
++                r"^[-*•]?\s*(please\s+|to\s+)?", "", line, flags=re.IGNORECASE
++            ).strip()
+             if clean_item and clean_item not in items:
+                 items.append(clean_item)
+ 
+@@ -392,9 +435,17 @@ def format_action_draft(
+ ) -> str:
+     """Format transcribed voice notes into bulleted action drafts in P01.01 Inbox."""
+     ts = timestamp or datetime.now(UTC)
+-    items = action_items if action_items is not None else extract_action_items(cleaned_text or raw_text)
++    items = (
++        action_items
++        if action_items is not None
++        else extract_action_items(cleaned_text or raw_text)
++    )
+ 
+-    bullet_lines = "\n".join(f"- [ ] {item}" for item in items) if items else "- [ ] Review voice note"
++    bullet_lines = (
++        "\n".join(f"- [ ] {item}" for item in items)
++        if items
++        else "- [ ] Review voice note"
++    )
+ 
+     return (
+         f"---\n"
+@@ -403,7 +454,7 @@ def format_action_draft(
+         f'source_audio: "{audio_filename}"\n'
+         f'inbox: "P01.01 Inbox"\n'
+         f'category: "action_draft"\n'
+-        f"status: \"inbox_draft\"\n"
++        f'status: "inbox_draft"\n'
+         f"tags:\n"
+         f'  - "voice-inbox"\n'
+         f'  - "action-draft"\n'
+@@ -419,4 +470,3 @@ def format_action_draft(
+         f"{raw_text}\n"
+         f"</details>\n"
+     )
+-
+diff --git a/src/music/__init__.py b/src/music/__init__.py
+index 7b49ea6..15ca360 100644
+--- a/src/music/__init__.py
++++ b/src/music/__init__.py
+@@ -31,6 +31,7 @@ from .player import (
+     NowPlaying,
+     PlaybackMonitor,
+     PlayerCtl,
++    PlayerNotFoundError,
+     dislike_purge,
+     generate_brown_noise_pcm,
+ )
+@@ -59,6 +60,7 @@ __all__ = [
+     "PlayTracker",
+     "PlaybackMonitor",
+     "PlayerCtl",
++    "PlayerNotFoundError",
+     "WhiskerMusic",
+     "build_download_command",
+     "build_embed_vorbis_comments_command",
+diff --git a/src/music/player.py b/src/music/player.py
+index bbc0d21..7c6e4c8 100644
+--- a/src/music/player.py
++++ b/src/music/player.py
+@@ -30,6 +30,10 @@ def default_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+     return subprocess.run(argv, capture_output=True, text=True, check=False)
+ 
+ 
++class PlayerNotFoundError(FileNotFoundError):
++    """Raised when playerctl or audio playback dependency is not found."""
++
++
+ @dataclass(frozen=True)
+ class NowPlaying:
+     player: str
+@@ -86,7 +90,9 @@ class PlaybackMonitor:
+             self.current_max_position_s = now.position_s
+             self.logged_for_current = False
+         else:
+-            self.current_max_position_s = max(self.current_max_position_s, now.position_s)
++            self.current_max_position_s = max(
++                self.current_max_position_s, now.position_s
++            )
+ 
+         if (
+             not self.logged_for_current
+@@ -104,7 +110,12 @@ class PlaybackMonitor:
+                     artist=now.artist,
+                 )
+             if self.on_played is not None:
+-                self.on_played(now.track_id, now.player, self.current_duration_s, self.current_max_position_s)
++                self.on_played(
++                    now.track_id,
++                    now.player,
++                    self.current_duration_s,
++                    self.current_max_position_s,
++                )
+             return True
+         return False
+ 
+@@ -180,7 +191,9 @@ class BrownNoiseGenerator:
+         """Build ffmpeg command to generate and stream brown noise."""
+         filter_expr = f"anoisesrc=c=brown:r={sample_rate}:a={amplitude}"
+         if duration_s is not None and duration_s > 0:
+-            filter_expr = f"anoisesrc=d={duration_s}:c=brown:r={sample_rate}:a={amplitude}"
++            filter_expr = (
++                f"anoisesrc=d={duration_s}:c=brown:r={sample_rate}:a={amplitude}"
++            )
+         cmd = ["ffmpeg", "-re", "-f", "lavfi", "-i", filter_expr]
+         if format_:
+             cmd.extend(["-f", format_])
+@@ -205,10 +218,19 @@ class BrownNoiseGenerator:
+             f"anoisesrc=d={duration_s}:c=brown:r={sample_rate}:a={amplitude}",
+             str(p),
+         ]
+-        res = self.runner(cmd)
+-        if res.returncode != 0 and not p.exists():
+-            data = generate_brown_noise_pcm(duration_s=duration_s, sample_rate=sample_rate, amplitude=amplitude)
+-            p.write_bytes(data)
++        try:
++            res = self.runner(cmd)
++            if res.returncode != 0 and not p.exists():
++                data = generate_brown_noise_pcm(
++                    duration_s=duration_s, sample_rate=sample_rate, amplitude=amplitude
++                )
++                p.write_bytes(data)
++        except FileNotFoundError:
++            if not p.exists():
++                data = generate_brown_noise_pcm(
++                    duration_s=duration_s, sample_rate=sample_rate, amplitude=amplitude
++                )
++                p.write_bytes(data)
+         return p
+ 
+     def is_running(self) -> bool:
+@@ -225,7 +247,9 @@ class BrownNoiseGenerator:
+             return True
+         cmd = self.build_command(duration_s=duration_s, amplitude=amplitude)
+         try:
+-            self._proc = popen_fn(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++            self._proc = popen_fn(
++                cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
++            )
+             return True
+         except (OSError, FileNotFoundError):
+             return False
+@@ -247,9 +271,15 @@ class BrownNoiseGenerator:
+ class PlayerCtl:
+     """Thin playerctl wrapper. Every call is one argv list, never a shell string."""
+ 
+-    def __init__(self, runner: Runner = default_runner, source: str = "") -> None:
++    def __init__(
++        self,
++        runner: Runner = default_runner,
++        source: str = "",
++        raise_on_missing: bool = False,
++    ) -> None:
+         self._run = runner
+         self._source = source
++        self._raise_on_missing = raise_on_missing
+         self._brown_noise = BrownNoiseGenerator(runner=runner)
+ 
+     def _argv(self, *args: str) -> list[str]:
+@@ -259,8 +289,13 @@ class PlayerCtl:
+         return base + list(args)
+ 
+     def _text(self, *args: str) -> str | None:
+-        result = self._run(self._argv(*args))
+-        return result.stdout.strip() if result.returncode == 0 else None
++        try:
++            result = self._run(self._argv(*args))
++            return result.stdout.strip() if result.returncode == 0 else None
++        except FileNotFoundError as err:
++            if self._raise_on_missing:
++                raise PlayerNotFoundError("playerctl binary not found in PATH") from err
++            return None
+ 
+     def play_pause(self) -> bool:
+         return self._text("play-pause") is not None
+@@ -306,7 +341,9 @@ class PlayerCtl:
+     def position(self, offset_s: float | None = None) -> float | None:
+         """Get current position in seconds, or seek to offset_s."""
+         if offset_s is not None:
+-            return offset_s if self._text("position", str(offset_s)) is not None else None
++            return (
++                offset_s if self._text("position", str(offset_s)) is not None else None
++            )
+         raw = self._text("position")
+         if raw is not None:
+             try:
+@@ -317,9 +354,14 @@ class PlayerCtl:
+ 
+     def list_players(self) -> list[str]:
+         """List active MPRIS players via playerctl -l."""
+-        result = self._run(["playerctl", "-l"])
+-        if result.returncode == 0 and result.stdout.strip():
+-            return [p.strip() for p in result.stdout.strip().splitlines() if p.strip()]
++        try:
++            result = self._run(["playerctl", "-l"])
++            if result.returncode == 0 and result.stdout.strip():
++                return [p.strip() for p in result.stdout.strip().splitlines() if p.strip()]
++        except FileNotFoundError as err:
++            if self._raise_on_missing:
++                raise PlayerNotFoundError("playerctl binary not found in PATH") from err
++            return []
+         return []
+ 
+     def now_playing(self) -> NowPlaying | None:
+@@ -358,7 +400,9 @@ class PlayerCtl:
+         on_played: Callable[[str, str, float, float], None] | None = None,
+     ) -> PlaybackMonitor:
+         """Create a PlaybackMonitor attached to this player."""
+-        return PlaybackMonitor(player=self, tracker=tracker, threshold=threshold, on_played=on_played)
++        return PlaybackMonitor(
++            player=self, tracker=tracker, threshold=threshold, on_played=on_played
++        )
+ 
+     def dislike_purge(
+         self,
+@@ -374,7 +418,9 @@ class PlayerCtl:
+                 target_id = current.track_id
+         if not target_id or tracker is None:
+             return False
+-        return dislike_purge(target_id, tracker, library_dir=library_dir, runner=self._run)
++        return dislike_purge(
++            target_id, tracker, library_dir=library_dir, runner=self._run
++        )
+ 
+     def start_brown_noise(
+         self,
+@@ -383,7 +429,9 @@ class PlayerCtl:
+         popen_fn: Any = subprocess.Popen,
+     ) -> bool:
+         """Start ambient brown noise generator loop for deep focus sessions."""
+-        return self._brown_noise.start(duration_s=duration_s, amplitude=amplitude, popen_fn=popen_fn)
++        return self._brown_noise.start(
++            duration_s=duration_s, amplitude=amplitude, popen_fn=popen_fn
++        )
+ 
+     def stop_brown_noise(self) -> bool:
+         """Stop ambient brown noise loop."""
+diff --git a/tests/test_finance.py b/tests/test_finance.py
+index 0a116c0..36baecc 100644
+--- a/tests/test_finance.py
++++ b/tests/test_finance.py
+@@ -57,6 +57,7 @@ from src.finance.subscriptions import (
+ # 1. MariBank Email Receipt Scraper & GCash Blocking Tests
+ # ----------------------------------------------------------------------
+ 
++
+ def test_maribank_receipt_parsing_php(tmp_path: Path) -> None:
+     db_file = tmp_path / "maribank.db"
+     tracker = MariBankTracker(db_path=db_file, initial_balance=10000.0)
+@@ -149,7 +150,11 @@ def test_foreign_vps_usd_receipts() -> None:
+     Payment method: Debit Card
+     Timestamp: 2026-11-18T04:00:00Z
+     """
+-    tx_vps = scraper.parse_receipt(vps_email, subject="DigitalFyre Service Invoice Receipt", sender="billing@digitalfyre.net")
++    tx_vps = scraper.parse_receipt(
++        vps_email,
++        subject="DigitalFyre Service Invoice Receipt",
++        sender="billing@digitalfyre.net",
++    )
+     assert tx_vps.merchant == "Digitalfyre"
+     assert tx_vps.amount == 6.00
+     assert tx_vps.currency == "USD"
+@@ -160,7 +165,9 @@ def test_foreign_vps_usd_receipts() -> None:
+     Amount: $15.00
+     Thank you for your business.
+     """
+-    tx_pulsed = scraper.parse_receipt(pulsed_email, subject="Invoice #4912 Paid - Pulsed Media")
++    tx_pulsed = scraper.parse_receipt(
++        pulsed_email, subject="Invoice #4912 Paid - Pulsed Media"
++    )
+     assert tx_pulsed.merchant == "Pulsed Media"
+     assert tx_pulsed.amount == 15.00
+     assert tx_pulsed.currency == "USD"
+@@ -172,16 +179,31 @@ def test_gcash_explicit_blocking_and_rejection() -> None:
+     scraper = EmailReceiptScraper(tracker=tracker)
+ 
+     # 1. GCash in sender
+-    with pytest.raises(GCashBlockedError, match="GCash transactions are blocked and banned"):
+-        scraper.parse_receipt("Payment confirmed ₱200", subject="Transaction", sender="no-reply@gcash.com")
++    with pytest.raises(
++        GCashBlockedError, match="GCash transactions are blocked and banned"
++    ):
++        scraper.parse_receipt(
++            "Payment confirmed ₱200", subject="Transaction", sender="no-reply@gcash.com"
++        )
+ 
+     # 2. GCash in subject
+-    with pytest.raises(GCashBlockedError, match="GCash transactions are blocked and banned"):
+-        scraper.parse_receipt("You sent ₱500 to Juan", subject="GCash Money Sent", sender="alerts@domain.ph")
++    with pytest.raises(
++        GCashBlockedError, match="GCash transactions are blocked and banned"
++    ):
++        scraper.parse_receipt(
++            "You sent ₱500 to Juan",
++            subject="GCash Money Sent",
++            sender="alerts@domain.ph",
++        )
+ 
+     # 3. GCash in email body
+-    with pytest.raises(GCashBlockedError, match="GCash transactions are blocked and banned"):
+-        scraper.parse_receipt("Transaction via G-Xchange (GCash) account completed. ₱100.00", subject="Receipt")
++    with pytest.raises(
++        GCashBlockedError, match="GCash transactions are blocked and banned"
++    ):
++        scraper.parse_receipt(
++            "Transaction via G-Xchange (GCash) account completed. ₱100.00",
++            subject="Receipt",
++        )
+ 
+     # Verify balance was unaffected
+     assert tracker.get_balance() == 1000.0
+@@ -192,6 +214,7 @@ def test_gcash_explicit_blocking_and_rejection() -> None:
+ # 2. Subscription & Free-Trial Alarm Manager Tests
+ # ----------------------------------------------------------------------
+ 
++
+ def test_subscription_detection_from_email() -> None:
+     manager = SubscriptionAlarmManager()
+ 
+@@ -201,7 +224,11 @@ def test_subscription_detection_from_email() -> None:
+     You will be charged $12.00 USD monthly unless cancelled.
+     To manage or cancel your subscription: https://vpsmonitor.example.com/cancel-subscription
+     """
+-    sub = manager.detect_from_email(email_trial, subject="Your Free Trial has started!", sender="no-reply@vpsmonitor.example.com")
++    sub = manager.detect_from_email(
++        email_trial,
++        subject="Your Free Trial has started!",
++        sender="no-reply@vpsmonitor.example.com",
++    )
+     assert sub is not None
+     assert sub.is_free_trial is True
+     assert sub.cost == 12.00
+@@ -214,7 +241,9 @@ def test_subscription_detection_from_email() -> None:
+     Upcoming charge: ₱850.00
+     Manage billing settings at: https://registrar.example.ph/billing/manage
+     """
+-    sub2 = manager.detect_from_email(email_recurring, subject="Automatic renewal notice for domain.ph")
++    sub2 = manager.detect_from_email(
++        email_recurring, subject="Automatic renewal notice for domain.ph"
++    )
+     assert sub2 is not None
+     assert sub2.is_free_trial is False
+     assert sub2.cost == 850.00
+@@ -226,12 +255,14 @@ def test_subscription_alarms_t72_t24_t2() -> None:
+     dispatched_notifications: list[dict[str, Any]] = []
+ 
+     def fake_ntfy_sender(base_url: str, topic: str, title: str, message: str) -> None:
+-        dispatched_notifications.append({
+-            "base_url": base_url,
+-            "topic": topic,
+-            "title": title,
+-            "message": message,
+-        })
++        dispatched_notifications.append(
++            {
++                "base_url": base_url,
++                "topic": topic,
++                "title": title,
++                "message": message,
++            }
++        )
+ 
+     manager = SubscriptionAlarmManager(ntfy_sender=fake_ntfy_sender)
+ 
+@@ -295,6 +326,7 @@ def test_subscription_alarms_t72_t24_t2() -> None:
+ # 3. ₱0 Proportional Impulse-Buy Cooling-Off Vault Tests
+ # ----------------------------------------------------------------------
+ 
++
+ def test_cooldown_duration_unresearched_vs_audited() -> None:
+     # ₱0 baseline: 9 days unresearched, 5 days audited
+     d_unresearched = calculate_cooldown_duration(price=0.0, researched=False)
+@@ -304,15 +336,21 @@ def test_cooldown_duration_unresearched_vs_audited() -> None:
+     assert d_audited == timedelta(days=5)
+ 
+     # When price is below or at base reference price (1000 PHP)
+-    d_500 = calculate_cooldown_duration(price=500.0, researched=False, base_reference_price=1000.0)
++    d_500 = calculate_cooldown_duration(
++        price=500.0, researched=False, base_reference_price=1000.0
++    )
+     assert d_500 == timedelta(days=9)
+ 
+     # When price exceeds reference price: proportional scaling
+-    d_expensive = calculate_cooldown_duration(price=3000.0, researched=False, base_reference_price=1000.0)
++    d_expensive = calculate_cooldown_duration(
++        price=3000.0, researched=False, base_reference_price=1000.0
++    )
+     # scale = 1.0 + (3000 - 1000) / 2000 = 2.0 -> 9 * 2.0 = 18 days
+     assert d_expensive == timedelta(days=18)
+ 
+-    d_expensive_audited = calculate_cooldown_duration(price=3000.0, researched=True, base_reference_price=1000.0)
++    d_expensive_audited = calculate_cooldown_duration(
++        price=3000.0, researched=True, base_reference_price=1000.0
++    )
+     # 5 * 2.0 = 10 days
+     assert d_expensive_audited == timedelta(days=10)
+ 
+@@ -346,7 +384,9 @@ def test_round_remaining_cooldown_rules() -> None:
+         (timedelta(hours=24, seconds=1), timedelta(days=2)),
+     ],
+ )
+-def test_round_remaining_cooldown_boundaries(remaining: timedelta, expected: timedelta) -> None:
++def test_round_remaining_cooldown_boundaries(
++    remaining: timedelta, expected: timedelta
++) -> None:
+     assert round_remaining_cooldown(remaining) == expected
+ 
+ 
+@@ -362,14 +402,20 @@ def test_round_remaining_cooldown_boundaries(remaining: timedelta, expected: tim
+         (1001.0, False, timedelta(days=9) * (1.0 + 1.0 / 2000.0)),
+     ],
+ )
+-def test_calculate_cooldown_duration_boundaries(price: float, researched: bool, expected: timedelta) -> None:
++def test_calculate_cooldown_duration_boundaries(
++    price: float, researched: bool, expected: timedelta
++) -> None:
+     assert calculate_cooldown_duration(price=price, researched=researched) == expected
+ 
+     # Case 5: 11 hours 59 minutes (< 12 hours) -> rounded up to 12 hours
+-    assert round_remaining_cooldown(timedelta(hours=11, minutes=59)) == timedelta(hours=12)
++    assert round_remaining_cooldown(timedelta(hours=11, minutes=59)) == timedelta(
++        hours=12
++    )
+ 
+     # Case 6: 4 hours 15 minutes (< 12 hours) -> rounded up to 5 hours
+-    assert round_remaining_cooldown(timedelta(hours=4, minutes=15)) == timedelta(hours=5)
++    assert round_remaining_cooldown(timedelta(hours=4, minutes=15)) == timedelta(
++        hours=5
++    )
+ 
+     # Case 7: 20 minutes (< 12 hours) -> rounded up to 1 hour
+     assert round_remaining_cooldown(timedelta(minutes=20)) == timedelta(hours=1)
+@@ -424,7 +470,9 @@ def test_cooling_off_vault_lifecycle_and_bypass_prevention(tmp_path: Path) -> No
+ 
+     # 2. Audited item completes 5 days -> unlock allowed at day 5
+     unlock_time_audited = start_time + timedelta(days=5, minutes=1)
+-    unlocked_audited = vault.attempt_unlock(item_audited.item_id, now=unlock_time_audited)
++    unlocked_audited = vault.attempt_unlock(
++        item_audited.item_id, now=unlock_time_audited
++    )
+     assert unlocked_audited.status == "unlocked"
+     assert unlocked_audited.unlocked_at is not None
+     assert vault.is_cooling_off(item_audited.item_id, now=unlock_time_audited) is False
+@@ -435,7 +483,9 @@ def test_cooling_off_vault_lifecycle_and_bypass_prevention(tmp_path: Path) -> No
+ 
+     # 4. At day 9, unresearched item can be unlocked
+     unlock_time_unresearched = start_time + timedelta(days=9, seconds=10)
+-    unlocked_unresearched = vault.attempt_unlock(item_unresearched.item_id, now=unlock_time_unresearched)
++    unlocked_unresearched = vault.attempt_unlock(
++        item_unresearched.item_id, now=unlock_time_unresearched
++    )
+     assert unlocked_unresearched.status == "unlocked"
+ 
+     # 5. Rejecting an impulse buy during cooling off
+@@ -444,7 +494,9 @@ def test_cooling_off_vault_lifecycle_and_bypass_prevention(tmp_path: Path) -> No
+         price=450.0,
+         now=start_time,
+     )
+-    rejected = vault.reject_item(item_to_cancel.item_id, reason="Realized I do not need it")
++    rejected = vault.reject_item(
++        item_to_cancel.item_id, reason="Realized I do not need it"
++    )
+     assert rejected.status == "rejected"
+     assert "Realized I do not need it" in rejected.notes
+ 
+@@ -515,6 +567,58 @@ def test_maribank_csv_header_variations_and_validation() -> None:
+         parser.parse(csv_invalid)
+ 
+ 
++def test_maribank_csv_directory_or_invalid_path_raises_valueerror(
++    tmp_path: Path,
++) -> None:
++    parser = MariBankCSVParser()
++    with pytest.raises(ValueError, match="Target path must be a file, not directory"):
++        parser.parse(tmp_path)
++
++    with pytest.raises(ValueError, match="Target path must be a file, not directory"):
++        parser.parse("")
++
++    with pytest.raises(ValueError, match="Target path must be a file, not directory"):
++        parser.parse(str(tmp_path))
++
++    with pytest.raises(ValueError, match="Target path must be a file, not directory"):
++        scrub_image_file(tmp_path)
++
++
++def test_maribank_csv_refund_credit_sign_and_balance_increase(tmp_path: Path) -> None:
++    csv_text = """Date,Description,Amount,Reference ID
++2026-11-18 10:00:00,Shopee Pay Merchant,1000.00,MB-TXN-101
++2026-11-19 12:00:00,Shopee Refund,-300.00,MB-TXN-102
++2026-11-20 14:00:00,Refund from Merchant,200.00,MB-TXN-103
++2026-11-21 16:00:00,Cashback Reward,(150.00),MB-TXN-104
++"""
++    db_file = tmp_path / "maribank_refund.db"
++    tracker = MariBankTracker(db_path=db_file, initial_balance=5000.0)
++
++    txs = tracker.parse_csv(csv_text, auto_deduct=True)
++    assert len(txs) == 4
++    # Expense
++    assert txs[0].amount == 1000.0
++    assert txs[0].category == "shopping"
++    # Refunds / Credits have negative amounts
++    assert txs[1].amount == -300.0
++    assert txs[1].category == "refund"
++    assert txs[2].amount == -200.0
++    assert txs[2].category == "refund"
++    assert txs[3].amount == -150.0
++    assert txs[3].category == "refund"
++
++    # Initial 5000 - 1000 + 300 + 200 + 150 = 4650.0
++    assert tracker.get_balance() == 4650.0
++    tracker.close()
++
++
++def test_maribank_csv_invalid_date_raises_valueerror() -> None:
++    parser = MariBankCSVParser()
++    csv_data = "Date,Amount,Description\nINVALID_DATE,100.00,Test"
++    with pytest.raises(ValueError, match="Invalid or unparseable transaction date"):
++        parser.parse(csv_data)
++
++
+ # ----------------------------------------------------------------------
+ # 5. ₱0 Proportional Vault Balance Locking Tests (FIN-003, FIN-004, FIN-005)
+ # ----------------------------------------------------------------------
+@@ -611,14 +715,24 @@ def test_post_cooling_reflection_prompt_workflow(tmp_path: Path) -> None:
+     assert len(prompt_data["questions"]) >= 3
+ 
+     # 3. Submit reflection with rejection
+-    answers = ["I already have enough screws", "Not aligned with current goals", "Will save the money"]
+-    rejected_item = vault.submit_reflection(item.item_id, answers=answers, confirm=False, now=ready_time)
++    answers = [
++        "I already have enough screws",
++        "Not aligned with current goals",
++        "Will save the money",
++    ]
++    rejected_item = vault.submit_reflection(
++        item.item_id, answers=answers, confirm=False, now=ready_time
++    )
+     assert rejected_item.status == "rejected"
+     assert "Post-cooling reflection cancelled" in rejected_item.notes
+ 
+     # 4. Another item submitted with confirmation unlocks
+-    item2 = vault.add_item(title="LiPo Battery 3000mAh", price=600.0, researched=True, now=start_time)
+-    unlocked_item = vault.submit_reflection(item2.item_id, answers=["Crucial power source"], confirm=True, now=ready_time)
++    item2 = vault.add_item(
++        title="LiPo Battery 3000mAh", price=600.0, researched=True, now=start_time
++    )
++    unlocked_item = vault.submit_reflection(
++        item2.item_id, answers=["Crucial power source"], confirm=True, now=ready_time
++    )
+     assert unlocked_item.status == "unlocked"
+     vault.close()
+ 
+@@ -648,12 +762,16 @@ def test_subscription_proactive_48h_cancellation_alerts() -> None:
+ 
+     # At T-50h, no alert
+     t_minus_50h = renewal_time - timedelta(hours=50)
+-    alerts_50h = manager.check_proactive_cancellation_alerts(hours_before=48, now=t_minus_50h)
++    alerts_50h = manager.check_proactive_cancellation_alerts(
++        hours_before=48, now=t_minus_50h
++    )
+     assert len(alerts_50h) == 0
+ 
+     # At T-48h, proactive alert is emitted
+     t_minus_48h = renewal_time - timedelta(hours=48)
+-    alerts_48h = manager.check_proactive_cancellation_alerts(hours_before=48, now=t_minus_48h)
++    alerts_48h = manager.check_proactive_cancellation_alerts(
++        hours_before=48, now=t_minus_48h
++    )
+     assert len(alerts_48h) == 1
+     assert alerts_48h[0].alert_stage == "T-48h"
+     assert alerts_48h[0].service_name == "Cloud Backup Tier"
+@@ -732,8 +850,14 @@ def test_finance_domain_schemas() -> None:
+ def test_receipt_image_exif_scrubber(tmp_path: Path) -> None:
+     # 1. Synthetic JPEG with APP1 Exif marker
+     fake_exif_payload = b"Exif\x00\x00CameraMetadataHere"
+-    app1_marker = b"\xff\xe1" + len(fake_exif_payload + b"\x00\x02").to_bytes(2, "big") + fake_exif_payload
+-    jpeg_with_exif = b"\xff\xd8" + app1_marker + b"\xff\xdb\x00\x04\x01\x02" + b"\xff\xd9"
++    app1_marker = (
++        b"\xff\xe1"
++        + len(fake_exif_payload + b"\x00\x02").to_bytes(2, "big")
++        + fake_exif_payload
++    )
++    jpeg_with_exif = (
++        b"\xff\xd8" + app1_marker + b"\xff\xdb\x00\x04\x01\x02" + b"\xff\xd9"
++    )
+ 
+     assert has_exif_metadata(jpeg_with_exif) is True
+     scrubbed_jpeg = scrub_image_exif(jpeg_with_exif)
+@@ -904,7 +1028,9 @@ def test_fastapi_finance_routes(tmp_path: Path) -> None:
+         )
+         assert sub_res.status_code == 201
+ 
+-        proactive_res = client.post("/api/v1/finance/subscriptions/proactive-alerts?hours_before=48")
++        proactive_res = client.post(
++            "/api/v1/finance/subscriptions/proactive-alerts?hours_before=48"
++        )
+         assert proactive_res.status_code == 200
+ 
+         # 5. Cooling-Off Vault & Anti-Bypass
+@@ -943,7 +1069,9 @@ def test_fastapi_finance_routes(tmp_path: Path) -> None:
+         assert "variance_percentage" in var_res.json()
+ 
+         # 8. Encrypted Backup Export & Import
+-        export_res = client.post("/api/v1/finance/backup/export", json={"passphrase": "super-strong-pass"})
++        export_res = client.post(
++            "/api/v1/finance/backup/export", json={"passphrase": "super-strong-pass"}
++        )
+         assert export_res.status_code == 200
+         encrypted_backup = export_res.json()
+         assert "ciphertext" in encrypted_backup
+@@ -954,5 +1082,3 @@ def test_fastapi_finance_routes(tmp_path: Path) -> None:
+         )
+         assert import_res.status_code == 200
+         assert import_res.json()["status"] == "success"
+-
+-
+diff --git a/tests/test_foldher.py b/tests/test_foldher.py
+index 49f6c33..7707bab 100644
+--- a/tests/test_foldher.py
++++ b/tests/test_foldher.py
+@@ -10,7 +10,9 @@ import pytest
+ from pydantic import ValidationError
+ 
+ from src.foldher import (
++    CollisionError,
+     DeclarativeHierarchyEngine,
++    FeatureFlagParser,
+     FoldHerEngine,
+     FoldHerFeature,
+     FoldHerMetadata,
+@@ -18,9 +20,26 @@ from src.foldher import (
+     FoldHerPreset,
+     FoldHerProjectTemplate,
+     FoldHerVariable,
++    GeneratorEngine,
+     SafeASTEvaluator,
++    SubtreeParser,
++    assert_kebab_case_directories,
++    assert_no_collisions,
++    detect_collisions,
++    discover_templates,
++    export_jdaml_yaml,
++    extend_template,
+     generate_bundle,
+     generate_zip,
++    import_folder_structure,
++    load_schema_spec,
++    pack_zip,
++    validate_directory_kebab_case,
++    validate_template_schema,
++    verify_zip_stream,
++)
++from src.foldher import (
++    main as cli_main,
+ )
+ 
+ 
+@@ -549,3 +568,463 @@ def test_tc_ast_security_08_safe_evaluator():
+ 
+     with pytest.raises(ValueError, match="Unsupported AST node type"):
+         evaluator.evaluate("open('/etc/passwd').read()")
++
++
++def test_fold_001_validate_template_schema_draft07(tmp_path: Path):
++    """FOLD-001: Validate folder templates against foldher.schema.json Draft-07 specification."""
++    spec = load_schema_spec()
++    assert spec["title"] == "FoldHerProjectTemplate"
++    assert "schema_version" in spec["required"]
++    assert "tree" in spec["required"]
++
++    tmpl = sample_template()
++    dumped = tmpl.model_dump()
++    validated = validate_template_schema(dumped)
++    assert validated.metadata.slug == "sample-cyberdeck-project"
++
++    # From JSON file
++    file_path = tmp_path / "valid_template.json"
++    file_path.write_text(json.dumps(dumped), encoding="utf-8")
++    val_file = validate_template_schema(file_path)
++    assert val_file.schema_version == "1.0.0"
++
++    # Missing required field rejects
++    bad_data = dict(dumped)
++    del bad_data["tree"]
++    with pytest.raises(ValueError, match="missing required fields"):
++        validate_template_schema(bad_data)
++
++
++def test_fold_002_and_009_headless_cli_init_and_dry_run(tmp_path: Path):
++    """FOLD-002 & FOLD-009: Headless CLI 'lyra project init' with --dry-run and live scaffold."""
++    tmpl = sample_template()
++    tmpl_file = tmp_path / "cyberdeck_tmpl.json"
++    tmpl_file.write_text(json.dumps(tmpl.model_dump()), encoding="utf-8")
++
++    dry_dest = tmp_path / "dry_run_destination"
++    # CLI invocation with leading 'lyra project'
++    code_dry = cli_main(
++        [
++            "lyra",
++            "project",
++            "init",
++            str(tmpl_file),
++            str(dry_dest),
++            "--dry-run",
++            "--output-format",
++            "json",
++        ]
++    )
++    assert code_dry == 0
++    assert not dry_dest.exists(), "Dry-run must not create target directory on disk"
++
++    live_dest = tmp_path / "live_destination"
++    code_live = cli_main(
++        [
++            "init",
++            str(tmpl_file),
++            str(live_dest),
++            "--output-format",
++            "json",
++        ]
++    )
++    assert code_live == 0
++    assert live_dest.exists()
++    assert (live_dest / "docs" / "README.md").exists()
++    assert (live_dest / "scripts" / "deploy.sh").exists()
++
++
++def test_fold_003_parser_dynamic_feature_flags():
++    """FOLD-003: Dynamic feature-flag subtree parser enabling and disabling optional directories."""
++    tmpl = sample_template()
++
++    # Disable docs, enable api and hardware
++    ctx = FeatureFlagParser.build_eval_context(
++        tmpl,
++        feature_overrides={"docs": False, "api": True, "hardware": True},
++    )
++    pruned = FeatureFlagParser.prune_nodes(tmpl.tree, ctx)
++    top_names = [n.name for n in pruned]
++
++    assert "docs" not in top_names
++    assert "api" in top_names
++    assert "hardware" in top_names
++    assert "scripts" in top_names
++
++    # Clean empty cascade check
++    ctx_nohw = FeatureFlagParser.build_eval_context(
++        tmpl,
++        feature_overrides={"hardware": False},
++    )
++    pruned_nohw = SubtreeParser.prune_nodes(tmpl.tree, ctx_nohw)
++    names_nohw = [n.name for n in pruned_nohw]
++    assert "prune_container" not in names_nohw
++
++
++def test_fold_004_and_010_generator_dotfiles_and_variable_interpolation(tmp_path: Path):
++    """FOLD-004 & FOLD-010: Dotfile preservation, .gitkeep empty leaf anchors, and {{project_name}} / {{slug}} interpolation."""
++    tmpl = FoldHerProjectTemplate(
++        schema_version="1.0.0",
++        metadata=FoldHerMetadata(
++            name="Dotfile Master",
++            slug="dotfile-master",
++            description="Testing dotfiles and shorthand interpolations.",
++            version="1.0.0",
++        ),
++        tree=[
++            FoldHerNode(
++                name=".config",
++                type="directory",
++                children=[
++                    FoldHerNode(
++                        name=".env",
++                        type="file",
++                        content="PROJECT_NAME={{project_name}}\nSLUG={{slug}}\n",
++                    ),
++                    FoldHerNode(
++                        name=".gitignore",
++                        type="file",
++                        content="*.pyc\n.venv/\n",
++                    ),
++                    FoldHerNode(name="empty_dir", type="directory", git_keep=True),
++                ],
++            ),
++            FoldHerNode(
++                name="src",
++                type="directory",
++                children=[
++                    FoldHerNode(
++                        name="main.py",
++                        type="file",
++                        content="# {{ project_name }} ({{ slug }})\n",
++                    ),
++                ],
++            ),
++        ],
++    )
++
++    dest = tmp_path / "dotfile_project"
++    journal = GeneratorEngine.scaffold(tmpl, dest)
++    assert len(journal) > 0
++
++    env_path = dest / ".config" / ".env"
++    gitignore_path = dest / ".config" / ".gitignore"
++    gitkeep_path = dest / ".config" / "empty_dir" / ".gitkeep"
++
++    assert env_path.exists(), "Preserve .env dotfile"
++    assert gitignore_path.exists(), "Preserve .gitignore dotfile"
++    assert gitkeep_path.exists(), "Generate .gitkeep in empty directory"
++
++    env_content = env_path.read_text(encoding="utf-8")
++    assert "PROJECT_NAME=Dotfile Master" in env_content
++    assert "SLUG=dotfile-master" in env_content
++
++    main_content = (dest / "src" / "main.py").read_text(encoding="utf-8")
++    assert "# Dotfile Master (dotfile-master)" in main_content
++
++
++def test_fold_005_and_013_in_memory_zip_and_streaming_verification():
++    """FOLD-005 & FOLD-013: Client-side in-memory zip archive packager and streaming decompression verification."""
++    tmpl = sample_template()
++    zip_bytes = pack_zip(tmpl, variable_values={"project_slug": "deck-v1"})
++    assert len(zip_bytes) > 0
++
++    # Streaming decompression verification asserting zero archive corruption
++    stats = verify_zip_stream(zip_bytes)
++    assert stats["valid"] is True
++    assert stats["files_count"] >= 3
++    assert stats["total_bytes"] > 0
++
++    # Corrupting the archive bytes must trigger verification failure
++    corrupted_bytes = bytearray(zip_bytes)
++    # Flip bits inside central directory or file data
++    midpoint = len(corrupted_bytes) // 2
++    corrupted_bytes[midpoint : midpoint + 8] = b"\x00\xff\x00\xff\x00\xff\x00\xff"
++    with pytest.raises((ValueError, zipfile.BadZipFile)):
++        verify_zip_stream(bytes(corrupted_bytes))
++
++
++def test_fold_006_and_012_export_jdaml_and_import_folder_structure(tmp_path: Path):
++    """FOLD-006 & FOLD-012: Export to JDaml YAML and import parser reading existing folder structures."""
++    source_dir = tmp_path / "existing_repo"
++    source_dir.mkdir()
++    (source_dir / "src").mkdir()
++    (source_dir / "src" / "app.py").write_text("print('app')", encoding="utf-8")
++    (source_dir / "docs").mkdir()
++    (source_dir / "docs" / "index.md").write_text("# Documentation", encoding="utf-8")
++    (source_dir / "empty_anchor").mkdir()
++
++    # Import existing structure
++    tmpl = import_folder_structure(
++        source_dir, name="Scanned Repository", slug="scanned-repo"
++    )
++    assert tmpl.metadata.slug == "scanned-repo"
++    tree_names = [n.name for n in tmpl.tree]
++    assert "src" in tree_names
++    assert "docs" in tree_names
++    assert "empty_anchor" in tree_names
++
++    empty_node = next(n for n in tmpl.tree if n.name == "empty_anchor")
++    assert empty_node.git_keep is True
++
++    # Export to JDaml YAML
++    jdaml_yaml = export_jdaml_yaml(tmpl)
++    assert isinstance(jdaml_yaml, str)
++    assert "areas" in jdaml_yaml
++
++
++def test_fold_007_preflight_collision_detector(tmp_path: Path):
++    """FOLD-007: Pre-flight collision detector preventing overwrites of existing paths."""
++    tmpl = sample_template()
++    target_dir = tmp_path / "collision_target"
++    target_dir.mkdir()
++    (target_dir / "docs").mkdir()
++    readme_file = target_dir / "docs" / "README.md"
++    readme_file.write_text("Pre-existing readme!", encoding="utf-8")
++
++    collisions = detect_collisions(tmpl, target_dir)
++    assert len(collisions) >= 1
++    assert readme_file in collisions
++
++    # assert_no_collisions fails if overwrite is False
++    with pytest.raises(CollisionError, match="Pre-flight collision detected"):
++        assert_no_collisions(tmpl, target_dir, overwrite=False)
++
++    # assert_no_collisions passes if overwrite is True
++    ok_collisions = assert_no_collisions(tmpl, target_dir, overwrite=True)
++    assert len(ok_collisions) >= 1
++
++
++def test_fold_008_template_inheritance():
++    """FOLD-008: Template inheritance engine allowing child templates to extend parents."""
++    parent = FoldHerProjectTemplate(
++        schema_version="1.0.0",
++        metadata=FoldHerMetadata(
++            name="Base Project",
++            slug="base-project",
++            description="Parent template.",
++            version="1.0.0",
++            tags=["base"],
++        ),
++        features={
++            "docs": FoldHerFeature(name="Docs", description="Docs", default=True),
++        },
++        variables={
++            "env": FoldHerVariable(
++                type="string", description="Environment", default="dev"
++            ),
++        },
++        tree=[
++            FoldHerNode(
++                name="docs",
++                type="directory",
++                children=[
++                    FoldHerNode(
++                        name="README.md", type="file", content="# Parent README"
++                    ),
++                    FoldHerNode(
++                        name="CHANGELOG.md", type="file", content="# Changelog"
++                    ),
++                ],
++            ),
++            FoldHerNode(name="base_tool.sh", type="file", content="# base"),
++        ],
++    )
++
++    child = FoldHerProjectTemplate(
++        schema_version="1.0.0",
++        metadata=FoldHerMetadata(
++            name="Child Extended",
++            slug="child-extended",
++            description="Child template.",
++            version="1.1.0",
++            tags=["extended"],
++        ),
++        features={
++            "api": FoldHerFeature(name="API", description="API", default=True),
++        },
++        variables={
++            "port": FoldHerVariable(type="integer", description="Port", default=8000),
++        },
++        tree=[
++            FoldHerNode(
++                name="docs",
++                type="directory",
++                children=[
++                    FoldHerNode(
++                        name="README.md", type="file", content="# Child Override README"
++                    ),
++                    FoldHerNode(name="API.md", type="file", content="# Child API Spec"),
++                ],
++            ),
++            FoldHerNode(name="child_tool.sh", type="file", content="# child"),
++        ],
++    )
++
++    merged = extend_template(parent, child)
++    assert merged.metadata.name == "Child Extended"
++    assert "base" in merged.metadata.tags
++    assert "extended" in merged.metadata.tags
++    assert "docs" in merged.features
++    assert "api" in merged.features
++    assert "env" in merged.variables
++    assert "port" in merged.variables
++
++    # Verify merged tree: docs should contain overridden README.md, inherited CHANGELOG.md, and new API.md
++    docs_node = next(n for n in merged.tree if n.name == "docs")
++    assert docs_node.children is not None
++    doc_filenames = {c.name: c for c in docs_node.children}
++    assert "README.md" in doc_filenames
++    assert doc_filenames["README.md"].content == "# Child Override README"
++    assert "CHANGELOG.md" in doc_filenames
++    assert "API.md" in doc_filenames
++
++    # Top-level should have both base_tool.sh and child_tool.sh
++    top_names = {n.name for n in merged.tree}
++    assert "base_tool.sh" in top_names
++    assert "child_tool.sh" in top_names
++
++
++def test_fold_011_schema_kebab_case_directory_assertion():
++    """FOLD-011: Schema validation asserting all directory names match kebab-case regex."""
++    valid_tmpl = FoldHerProjectTemplate(
++        schema_version="1.0.0",
++        metadata=FoldHerMetadata(
++            name="Kebab Good", slug="kebab-good", description="Desc", version="1.0.0"
++        ),
++        tree=[
++            FoldHerNode(
++                name="docs-dev",
++                type="directory",
++                children=[
++                    FoldHerNode(name="sub-specs", type="directory"),
++                ],
++            ),
++            FoldHerNode(name="src-api", type="directory"),
++        ],
++    )
++    # Must succeed without error
++    assert_kebab_case_directories(valid_tmpl)
++
++    bad_tmpl = FoldHerProjectTemplate(
++        schema_version="1.0.0",
++        metadata=FoldHerMetadata(
++            name="Kebab Bad", slug="kebab-bad", description="Desc", version="1.0.0"
++        ),
++        tree=[
++            FoldHerNode(name="Docs Dev", type="directory"),
++        ],
++    )
++    with pytest.raises(ValueError, match="kebab-case regex"):
++        assert_kebab_case_directories(bad_tmpl)
++
++
++def test_foldher_circular_template_inheritance_cycle_detection(tmp_path: Path) -> None:
++    """Verifies that circular template inheritance (A -> B -> A and self-extension) raises clean ValueError."""
++    from src.foldher.template import TemplateInheritanceEngine
++
++    # 1. Self-extension (A -> A)
++    p_self = tmp_path / "tmpl_self.json"
++    tmpl_self = {
++        "schema_version": "1.0.0",
++        "metadata": {"name": "SelfRef", "slug": "self-ref", "description": "Self", "version": "1.0.0"},
++        "extends": str(p_self),
++        "variables": {},
++        "features": {},
++        "tree": [],
++    }
++    p_self.write_text(json.dumps(tmpl_self), encoding="utf-8")
++    with pytest.raises(ValueError, match=r"Circular template inheritance detected: SelfRef -> SelfRef"):
++        TemplateInheritanceEngine.load_and_resolve(p_self)
++
++    # 2. Mutual cycle (A -> B -> A)
++    p1 = tmp_path / "tmpl_a.json"
++    p2 = tmp_path / "tmpl_b.json"
++    tmpl_a = {
++        "schema_version": "1.0.0",
++        "metadata": {"name": "A", "slug": "a", "description": "A", "version": "1.0.0"},
++        "extends": str(p2),
++        "variables": {},
++        "features": {},
++        "tree": [],
++    }
++    tmpl_b = {
++        "schema_version": "1.0.0",
++        "metadata": {"name": "B", "slug": "b", "description": "B", "version": "1.0.0"},
++        "extends": str(p1),
++        "variables": {},
++        "features": {},
++        "tree": [],
++    }
++    p1.write_text(json.dumps(tmpl_a), encoding="utf-8")
++    p2.write_text(json.dumps(tmpl_b), encoding="utf-8")
++    with pytest.raises(ValueError, match=r"Circular template inheritance detected: A -> B -> A"):
++        TemplateInheritanceEngine.load_and_resolve(p1)
++
++    # 3. Multi-node cycle (A -> B -> C -> A)
++    p_c = tmp_path / "tmpl_c.json"
++    tmpl_a["extends"] = str(p2)
++    tmpl_b["extends"] = str(p_c)
++    tmpl_c = {
++        "schema_version": "1.0.0",
++        "metadata": {"name": "C", "slug": "c", "description": "C", "version": "1.0.0"},
++        "extends": str(p1),
++        "variables": {},
++        "features": {},
++        "tree": [],
++    }
++    p1.write_text(json.dumps(tmpl_a), encoding="utf-8")
++    p2.write_text(json.dumps(tmpl_b), encoding="utf-8")
++    p_c.write_text(json.dumps(tmpl_c), encoding="utf-8")
++    with pytest.raises(ValueError, match=r"Circular template inheritance detected: A -> B -> C -> A"):
++        TemplateInheritanceEngine.load_and_resolve(p1)
++
++    bad_tmpl_underscore = FoldHerProjectTemplate(
++        schema_version="1.0.0",
++        metadata=FoldHerMetadata(
++            name="Underscore Bad",
++            slug="underscore-bad",
++            description="Desc",
++            version="1.0.0",
++        ),
++        tree=[
++            FoldHerNode(name="bad_directory", type="directory"),
++        ],
++    )
++    invalid_list = validate_directory_kebab_case(bad_tmpl_underscore)
++    assert "bad_directory" in invalid_list
++
++
++def test_fold_014_list_templates_command():
++    """FOLD-014: Discover available templates in dev/templates/."""
++    templates = discover_templates("dev/templates")
++    assert len(templates) >= 1
++    slugs = [t["slug"] for t in templates]
++    assert "lyra-cyberdeck-firmware" in slugs
++
++    code = cli_main(
++        ["list-templates", "--template-dir", "dev/templates", "--output-format", "json"]
++    )
++    assert code == 0
++
++
++def test_fold_015_cli_error_codes(tmp_path: Path):
++    """FOLD-015: CLI error code matrix (0 = success, 2 = validation/not found, 3 = target conflict)."""
++    dest = tmp_path / "error_code_dest"
++
++    # Exit code 2: Missing template file
++    code_missing = cli_main(["init", "nonexistent-template-file.json", str(dest)])
++    assert code_missing == 2
++
++    # Exit code 0: Successful scaffold
++    tmpl_file = Path("dev/templates/foldher/cyberdeck.json")
++    code_ok = cli_main(["init", str(tmpl_file), str(dest)])
++    assert code_ok == 0
++
++    # Exit code 3: Target collision without --overwrite
++    code_conflict = cli_main(["init", str(tmpl_file), str(dest)])
++    assert code_conflict == 3
++
++    # With --overwrite, passes with code 0
++    code_overwritten = cli_main(["init", str(tmpl_file), str(dest), "--overwrite"])
++    assert code_overwritten == 0
+diff --git a/tests/test_life.py b/tests/test_life.py
+index 5686080..f166a01 100644
+--- a/tests/test_life.py
++++ b/tests/test_life.py
+@@ -488,6 +488,45 @@ class TestVoiceInboxFasterWhisperPipeline:
+         archived_file = archive_dir / "thought_001.wav"
+         assert archived_file.exists()
+ 
++    def test_faster_whisper_fallback_when_unavailable(
++        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++    ) -> None:
++        """Verifies unmocked faster-whisper fallback and graceful degradation when faster-whisper is not installed."""
++        from src.life import voice_inbox as voice_module
++        from src.life.voice_inbox import (
++            FasterWhisperTranscriber,
++            transcribe_audio,
++        )
++
++        monkeypatch.setattr(voice_module, "FASTER_WHISPER_AVAILABLE", False)
++        monkeypatch.setattr(voice_module, "WhisperModel", None)
++
++        dummy_audio = tmp_path / "test_audio.wav"
++        dummy_audio.write_bytes(b"RIFFWAVEfmt dummy")
++
++        # 1. transcribe_audio with fallback returns typed TranscriptionResult
++        result = transcribe_audio(
++            dummy_audio, fallback_transcription="Fallback transcript test"
++        )
++        assert result.text == "Fallback transcript test"
++        assert result.language == "en"
++        assert result.duration == 0.0
++
++        # 2. transcribe_audio without fallback raises clean RuntimeError
++        with pytest.raises(
++            RuntimeError,
++            match=r"faster-whisper is not installed\. Install with 'uv pip install faster-whisper'",
++        ):
++            transcribe_audio(dummy_audio)
++
++        # 3. FasterWhisperTranscriber unmocked transcribe raises clean RuntimeError without crashing daemon
++        transcriber = FasterWhisperTranscriber()
++        with pytest.raises(
++            RuntimeError,
++            match=r"faster-whisper is not installed\. Install with 'uv pip install faster-whisper'",
++        ):
++            transcriber.transcribe(dummy_audio)
++
+ 
+ class TestDeliverableDesperationDial:
+     """Tests for academic deliverable scaling via Desperation Dial (LIFE-001, LIFE-002, LIFE-003)."""
+diff --git a/tests/test_music.py b/tests/test_music.py
+index f1840f3..1e54161 100644
+--- a/tests/test_music.py
++++ b/tests/test_music.py
+@@ -37,9 +37,7 @@ from whisker.music.sync import (
+ )
+ 
+ 
+-def _done(
+-    stdout: str = "", returncode: int = 0
+-) -> subprocess.CompletedProcess[str]:
++def _done(stdout: str = "", returncode: int = 0) -> subprocess.CompletedProcess[str]:
+     return subprocess.CompletedProcess(args=[], returncode=returncode, stdout=stdout)
+ 
+ 
+@@ -61,7 +59,9 @@ def test_listen_below_half_does_not_count(tracker: PlayTracker) -> None:
+ 
+ def test_skip_or_thumbs_down_never_counts(tracker: PlayTracker) -> None:
+     assert tracker.record_listen("a", "jellyfin", 100.0, 100.0, skipped=True) is False
+-    assert tracker.record_listen("b", "jellyfin", 100.0, 100.0, thumbs_down=True) is False
++    assert (
++        tracker.record_listen("b", "jellyfin", 100.0, 100.0, thumbs_down=True) is False
++    )
+ 
+ 
+ def test_zero_duration_does_not_count(tracker: PlayTracker) -> None:
+@@ -145,13 +145,18 @@ def test_download_track_returns_path_on_success(tmp_path: Path) -> None:
+         (tmp_path / "vid_02.flac").write_bytes(b"fLaC")
+         return _done()
+ 
+-    result = download_track("https://example.invalid/x", tmp_path, "vid_02", runner=fake_runner)
++    result = download_track(
++        "https://example.invalid/x", tmp_path, "vid_02", runner=fake_runner
++    )
+     assert result == tmp_path / "vid_02.flac"
+ 
+ 
+ def test_download_track_returns_none_on_failure(tmp_path: Path) -> None:
+     result = download_track(
+-        "https://example.invalid/x", tmp_path, "vid_03", runner=lambda _: _done(returncode=1)
++        "https://example.invalid/x",
++        tmp_path,
++        "vid_03",
++        runner=lambda _: _done(returncode=1),
+     )
+     assert result is None
+ 
+@@ -196,7 +201,10 @@ def test_player_targets_source_with_argv_list() -> None:
+ def test_classify_sink_matches_configured_markers() -> None:
+     markers = ("bluez", "headphone", "iem")
+     assert classify_sink("bluez_output.AA_BB.1", markers) is OutputKind.HEADPHONES
+-    assert classify_sink("alsa_output.pci-0000.analog-stereo", markers) is OutputKind.SPEAKERS
++    assert (
++        classify_sink("alsa_output.pci-0000.analog-stereo", markers)
++        is OutputKind.SPEAKERS
++    )
+ 
+ 
+ def _switcher(sink: str, calls: list[list[str]]) -> EffectsSwitcher:
+@@ -230,7 +238,9 @@ def test_manual_toggle_overrides_then_sink_change_resets() -> None:
+     assert switcher.active_kind() is OutputKind.SPEAKERS
+ 
+ 
+-def test_dislike_records_in_disliked_tracks_and_returns_file(tracker: PlayTracker) -> None:
++def test_dislike_records_in_disliked_tracks_and_returns_file(
++    tracker: PlayTracker,
++) -> None:
+     tracker.set_liked("disliked_01", True)
+     tracker.mark_downloaded("disliked_01", "/lib/disliked_01.flac")
+     assert tracker.is_disliked("disliked_01") is False
+@@ -255,7 +265,12 @@ def test_build_sync_to_205_command(tmp_path: Path) -> None:
+     assert "tapas-aoi-neko.local:/storage/emulated/0/systems/Music/" in argv_rsync[3]
+ 
+     argv_adb = build_sync_to_205_command(flac_file, method="adb")
+-    assert argv_adb == ["adb", "push", str(flac_file), "/storage/emulated/0/systems/Music/"]
++    assert argv_adb == [
++        "adb",
++        "push",
++        str(flac_file),
++        "/storage/emulated/0/systems/Music/",
++    ]
+ 
+ 
+ def test_sync_to_205_runner(tmp_path: Path) -> None:
+@@ -285,7 +300,13 @@ def test_build_purge_from_205_command() -> None:
+     ]
+ 
+     argv_adb = build_purge_from_205_command("track123", method="adb")
+-    assert argv_adb == ["adb", "shell", "rm", "-f", "/storage/emulated/0/systems/Music/track123.flac"]
++    assert argv_adb == [
++        "adb",
++        "shell",
++        "rm",
++        "-f",
++        "/storage/emulated/0/systems/Music/track123.flac",
++    ]
+ 
+ 
+ def test_purge_from_205_runner() -> None:
+@@ -300,7 +321,9 @@ def test_purge_from_205_runner() -> None:
+     assert calls[0][0] == "ssh"
+ 
+ 
+-def test_whisker_music_third_listen_downloads_and_syncs(tracker: PlayTracker, tmp_path: Path) -> None:
++def test_whisker_music_third_listen_downloads_and_syncs(
++    tracker: PlayTracker, tmp_path: Path
++) -> None:
+     calls: list[list[str]] = []
+ 
+     def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+@@ -333,7 +356,9 @@ def test_whisker_music_third_listen_downloads_and_syncs(tracker: PlayTracker, tm
+     assert any(c[0] == "rsync" and str(tmp_path / "hit_01.flac") in c for c in calls)
+ 
+ 
+-def test_whisker_music_like_triggers_download_and_sync(tracker: PlayTracker, tmp_path: Path) -> None:
++def test_whisker_music_like_triggers_download_and_sync(
++    tracker: PlayTracker, tmp_path: Path
++) -> None:
+     calls: list[list[str]] = []
+ 
+     def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+@@ -343,7 +368,14 @@ def test_whisker_music_like_triggers_download_and_sync(tracker: PlayTracker, tmp
+         return _done()
+ 
+     wm = WhiskerMusic(tracker, tmp_path, runner=fake_runner)
+-    assert wm.on_like("liked_01", url="https://youtube.com/watch?v=liked_01", source="youtube_music") is True
++    assert (
++        wm.on_like(
++            "liked_01",
++            url="https://youtube.com/watch?v=liked_01",
++            source="youtube_music",
++        )
++        is True
++    )
+     track = tracker.get_track("liked_01")
+     assert track is not None
+     assert track["liked"] == 1
+@@ -351,7 +383,9 @@ def test_whisker_music_like_triggers_download_and_sync(tracker: PlayTracker, tmp
+     assert tracker.pending_sync() == []
+ 
+ 
+-def test_whisker_music_dislike_purges_local_and_remote(tracker: PlayTracker, tmp_path: Path) -> None:
++def test_whisker_music_dislike_purges_local_and_remote(
++    tracker: PlayTracker, tmp_path: Path
++) -> None:
+     calls: list[list[str]] = []
+     local_file = tmp_path / "unwanted.flac"
+     local_file.write_bytes(b"fLaC")
+@@ -374,10 +408,15 @@ def test_whisker_music_dislike_purges_local_and_remote(tracker: PlayTracker, tmp
+     assert track["blacklisted"] == 1
+     assert track["file_path"] is None
+     # Verify remote purge on 205 was called
+-    assert any(c[0] == "ssh" and "rm -f" in " ".join(c) and "unwanted.flac" in " ".join(c) for c in calls)
++    assert any(
++        c[0] == "ssh" and "rm -f" in " ".join(c) and "unwanted.flac" in " ".join(c)
++        for c in calls
++    )
+ 
+ 
+-def test_whisker_music_listen_thumbs_down_triggers_dislike(tracker: PlayTracker, tmp_path: Path) -> None:
++def test_whisker_music_listen_thumbs_down_triggers_dislike(
++    tracker: PlayTracker, tmp_path: Path
++) -> None:
+     calls: list[list[str]] = []
+     local_file = tmp_path / "thumbed_down.flac"
+     local_file.write_bytes(b"fLaC")
+@@ -390,7 +429,10 @@ def test_whisker_music_listen_thumbs_down_triggers_dislike(tracker: PlayTracker,
+     tracker.mark_downloaded("thumbed_down", str(local_file))
+ 
+     # Listen with thumbs_down=True immediately triggers dislike and purge
+-    assert wm.on_listen("thumbed_down", "youtube_music", 200.0, 180.0, thumbs_down=True) is False
++    assert (
++        wm.on_listen("thumbed_down", "youtube_music", 200.0, 180.0, thumbs_down=True)
++        is False
++    )
+     assert not local_file.exists()
+     assert tracker.is_disliked("thumbed_down") is True
+ 
+@@ -442,7 +484,9 @@ def test_playerctl_mpris_extended_bindings() -> None:
+ 
+ 
+ def test_tracker_get_play_count_and_staging_list(tracker: PlayTracker) -> None:
+-    tracker.ensure_track("t1", "youtube_music", title="Song 1", artist="Artist 1", duration_s=200.0)
++    tracker.ensure_track(
++        "t1", "youtube_music", title="Song 1", artist="Artist 1", duration_s=200.0
++    )
+     assert tracker.get_play_count("t1") == 0
+ 
+     # Under 50%: does not count
+@@ -463,7 +507,9 @@ def test_tracker_get_play_count_and_staging_list(tracker: PlayTracker) -> None:
+     assert staged[0]["artist"] == "Artist 1"
+ 
+ 
+-def test_whisker_music_staging_list_delegates(tracker: PlayTracker, tmp_path: Path) -> None:
++def test_whisker_music_staging_list_delegates(
++    tracker: PlayTracker, tmp_path: Path
++) -> None:
+     wm = WhiskerMusic(tracker, tmp_path, runner=lambda _: _done())
+     tracker.ensure_track("track_staged", "jellyfin", title="Jelly", artist="Fin")
+     tracker.mark_downloaded("track_staged", str(tmp_path / "staged.flac"))
+@@ -472,7 +518,9 @@ def test_whisker_music_staging_list_delegates(tracker: PlayTracker, tmp_path: Pa
+     assert staged[0]["track_id"] == "track_staged"
+ 
+ 
+-def test_disliked_track_never_counts_even_if_not_marked_skipped(tracker: PlayTracker) -> None:
++def test_disliked_track_never_counts_even_if_not_marked_skipped(
++    tracker: PlayTracker,
++) -> None:
+     tracker.dislike("dis_01")
+     assert tracker.is_disliked("dis_01") is True
+     # Listen over 50% should NOT count
+@@ -498,7 +546,9 @@ def test_get_effects_switcher_defaults() -> None:
+     assert ["easyeffects", "-l", "Speaker-Preset"] in calls
+ 
+ 
+-def test_default_runner_gives_yt_dlp_longer_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
++def test_default_runner_gives_yt_dlp_longer_timeout(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
+     from whisker.music import downloader
+ 
+     seen: dict[str, float] = {}
+@@ -596,7 +646,9 @@ def test_playerctl_monitor_build_command() -> None:
+     assert cmd[cmd.index("--player") + 1] == "spotify"
+ 
+ 
+-def test_player_dislike_purge_deletes_file_and_blacklists(tracker: PlayTracker, tmp_path: Path) -> None:
++def test_player_dislike_purge_deletes_file_and_blacklists(
++    tracker: PlayTracker, tmp_path: Path
++) -> None:
+     calls: list[list[str]] = []
+ 
+     def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+@@ -608,7 +660,10 @@ def test_player_dislike_purge_deletes_file_and_blacklists(tracker: PlayTracker,
+     tracker.ensure_track("bad_song", "spotify")
+     tracker.mark_downloaded("bad_song", str(flac_file))
+ 
+-    assert dislike_purge("bad_song", tracker, library_dir=tmp_path, runner=fake_runner) is True
++    assert (
++        dislike_purge("bad_song", tracker, library_dir=tmp_path, runner=fake_runner)
++        is True
++    )
+     assert not flac_file.exists()
+     assert tracker.is_disliked("bad_song") is True
+     assert tracker.get_track("bad_song")["blacklisted"] == 1  # type: ignore[index]
+@@ -654,11 +709,18 @@ def test_easyeffects_iem_target_and_speaker_curves() -> None:
+     )
+ 
+     # 1. PipeWire headphone node -> loads IEM target curve
+-    assert switcher.on_sink_changed("alsa_output.pci-0000_00_1f.3.analog-output-headphones") is True
++    assert (
++        switcher.on_sink_changed(
++            "alsa_output.pci-0000_00_1f.3.analog-output-headphones"
++        )
++        is True
++    )
+     assert ["easyeffects", "-l", "IEM-Target-Curve"] in calls
+ 
+     # 2. Speaker node -> loads flat speaker calibration curve
+-    assert switcher.on_sink_changed("alsa_output.pci-0000_00_1f.3.analog-stereo") is True
++    assert (
++        switcher.on_sink_changed("alsa_output.pci-0000_00_1f.3.analog-stereo") is True
++    )
+     assert ["easyeffects", "-l", "Flat-Speaker-Calibration"] in calls
+ 
+ 
+@@ -731,15 +793,18 @@ def test_vorbis_comments_embedding(tmp_path: Path) -> None:
+     assert "DATE=2026" in cmd
+     assert "BPM=128" in cmd
+ 
+-    assert embed_vorbis_comments(
+-        src_flac,
+-        artist="ArtistX",
+-        album="AlbumY",
+-        title="TitleZ",
+-        year=2026,
+-        bpm=128,
+-        runner=fake_runner,
+-    ) is True
++    assert (
++        embed_vorbis_comments(
++            src_flac,
++            artist="ArtistX",
++            album="AlbumY",
++            title="TitleZ",
++            year=2026,
++            bpm=128,
++            runner=fake_runner,
++        )
++        is True
++    )
+     assert src_flac.read_bytes() == b"tagged_flac"
+ 
+ 
+@@ -803,5 +868,35 @@ def test_phone_mic_bridge_script_syntax_and_structure() -> None:
+     assert "node.name=phone_mic_src" in content
+     assert "5555" in content
+     assert "adb connect" in content
+-    res = subprocess.run(["bash", "-n", str(script_path)], check=False, capture_output=True, text=True)
++    res = subprocess.run(
++        ["bash", "-n", str(script_path)], check=False, capture_output=True, text=True
++    )
+     assert res.returncode == 0
++
++
++def test_playerctl_missing_binary_graceful_fallback_and_typed_error() -> None:
++    from whisker.music.player import PlayerCtl, PlayerNotFoundError
++
++    def broken_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
++        raise FileNotFoundError(2, "No such file or directory: 'playerctl'")
++
++    # Default: graceful fallback status without unhandled crash
++    player = PlayerCtl(runner=broken_runner)
++    assert player.play_pause() is False
++    assert player.play() is False
++    assert player.pause() is False
++    assert player.stop() is False
++    assert player.next() is False
++    assert player.previous() is False
++    assert player.status() is None
++    assert player.volume() is None
++    assert player.list_players() == []
++    assert player.now_playing() is None
++
++    # Explicit raise_on_missing: raises typed PlayerNotFoundError
++    strict_player = PlayerCtl(runner=broken_runner, raise_on_missing=True)
++    with pytest.raises(PlayerNotFoundError, match=r"playerctl binary not found in PATH"):
++        strict_player.play_pause()
++    with pytest.raises(PlayerNotFoundError, match=r"playerctl binary not found in PATH"):
++        strict_player.list_players()
++

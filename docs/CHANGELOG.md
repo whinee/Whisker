@@ -17,6 +17,8 @@ This software uses [Semantic Versioning v2.0.0](https://semver.org/spec/v2.0.0.h
 
 ### Added
 
+- Refero design system specification in `docs/version/unreleased/dev/specifications/refero-design-system.md` synthesizing execution health KPI strips (n8n analytics), agent fleet inventory 2x2 grid (Parallel platform), and execution filter/inspector flow (n8n flow #9539/#9522) into Lyra's blurple theme and Antislop UI rules.
+
 - Ideas Bin pin for Kanban cards: `KanbanCard`, `KanbanCardCreate`, and `KanbanCardUpdate` gain `category` and `is_pinned`, persisted in `src/core/database.py` and returned by the work task routes (`SRC-010-63`).
 - `POST /api/v1/work/voice-inbox/process` transcribes one memo, persists its pinned Ideas Bin card to Kanban, and returns the card (`SRC-010-63`). Desktop bridge `processVoiceMemo` and IPC `whisker:api:work:voice-inbox:process` expose it.
 - Alembic migration `3d8f6a2c9e15` adding nullable `category` and `is_pinned` (default false) to `kanban_cards` (`SRC-010-63`).
