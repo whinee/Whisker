@@ -153,9 +153,9 @@ As a certified Data Protection Officer, Lyra embeds formal data protection contr
         v
 [ Local Bidirectional PII Redactor (REQ-PRIV-02) ]
         |---> Injects Alphanumeric Surrogate Tokens:
-        |        Jeremy Vien G. Arriola  --> VAR_USER_GOV_NAME_001
+        |        Jane Doe                --> VAR_USER_GOV_NAME_001
         |        10.0.0.204              --> VAR_LAN_IP_001
-        |        whinyaan@gmail.com      --> VAR_USER_EMAIL_001
+        |        user@example.com        --> VAR_USER_EMAIL_001
         v
 [ Egress-Filtering Gateway (REQ-PRIV-04) ]
         |---> Outbound HTTPS to Commercial APIs (Claude / Gemini / Groq)

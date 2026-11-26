@@ -1,0 +1,10 @@
+---
+# Preflight Safety Backup Playbook
+# Targets workstation machines to capture Btrfs snapshots and Borg backup hooks
+# Governed by REQ-HW-04
+
+- name: Execute pre-flight safety snapshot and Borg backup hook
+  hosts: "workstations:!acer-shiroi-fukurou"
+  gather_facts: true
+  roles:
+    - role: preflight_snapshot

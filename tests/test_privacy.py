@@ -11,19 +11,19 @@ from whisker import BidirectionalRedactor
 def test_plain_text_round_trip() -> None:
     """Verify round-trip token replacement and restitution across plain text."""
     redactor = BidirectionalRedactor(
-        custom_entities={"Jeremy Vien G. Arriola": "USER_GOV_NAME"}
+        custom_entities={"Jane Doe": "USER_GOV_NAME"}
     )
     original_text = (
-        "Developer Jeremy Vien G. Arriola reported that node 10.0.0.204 and mesh node 100.86.0.15 "
-        "can be reached at whinyaan@gmail.com or via phone +63 917 123 4567. "
+        "Developer Jane Doe reported that node 10.0.0.204 and mesh node 100.86.0.15 "
+        "can be reached at operator@example.com or via phone +63 917 123 4567. "
         "Public DNS 8.8.8.8 remains external."
     )
     redacted_text, context = redactor.redact(original_text)
 
-    assert "Jeremy Vien G. Arriola" not in redacted_text
+    assert "Jane Doe" not in redacted_text
     assert "10.0.0.204" not in redacted_text
     assert "100.86.0.15" not in redacted_text
-    assert "whinyaan@gmail.com" not in redacted_text
+    assert "operator@example.com" not in redacted_text
     assert "+63 917 123 4567" not in redacted_text
     assert "8.8.8.8" in redacted_text
 
@@ -33,10 +33,10 @@ def test_plain_text_round_trip() -> None:
     assert "VAR_USER_EMAIL_001" in redacted_text
     assert "VAR_PHONE_NUM_001" in redacted_text
 
-    assert context["VAR_USER_GOV_NAME_001"] == "Jeremy Vien G. Arriola"
+    assert context["VAR_USER_GOV_NAME_001"] == "Jane Doe"
     assert context["VAR_LAN_IP_001"] == "10.0.0.204"
     assert context["VAR_LAN_IP_002"] == "100.86.0.15"
-    assert context["VAR_USER_EMAIL_001"] == "whinyaan@gmail.com"
+    assert context["VAR_USER_EMAIL_001"] == "operator@example.com"
     assert context["VAR_PHONE_NUM_001"] == "+63 917 123 4567"
 
     restored_text = redactor.restore(redacted_text, context)
@@ -74,14 +74,14 @@ def test_alphanumeric_tokens_no_brackets() -> None:
 def test_latex_document_round_trip() -> None:
     """Verify lossless round-trip across XeLaTeX documents without syntax corruption."""
     redactor = BidirectionalRedactor(
-        custom_entities={"Jeremy Vien G. Arriola": "USER_GOV_NAME"}
+        custom_entities={"Jane Doe": "USER_GOV_NAME"}
     )
     latex_document = r"""\documentclass[11pt,a4paper]{article}
 \usepackage{fontspec}
 \usepackage{hyperref}
 
 \title{System Architecture and Security Dossier}
-\author{Jeremy Vien G. Arriola}
+\author{Jane Doe}
 \date{2026-11-08}
 
 \begin{document}
@@ -89,7 +89,7 @@ def test_latex_document_round_trip() -> None:
 
 \section{Network Topology and Node Endpoints}
 The central workstation is situated at \texttt{10.0.0.204} with NetBird mesh assigned to \texttt{100.86.0.15}.
-For administrative incidents, contact \href{mailto:whinyaan@gmail.com}{\texttt{whinyaan@gmail.com}}
+For administrative incidents, contact \href{mailto:operator@example.com}{\texttt{operator@example.com}}
 or dial direct mobile dispatch at \textbf{+63 917 123 4567}.
 
 \begin{equation}
@@ -104,9 +104,9 @@ Public fallback nameservers are resolved at \texttt{1.1.1.1}.
     assert (
         "[" not in redacted_latex or r"\documentclass[11pt,a4paper]" in redacted_latex
     )
-    assert "Jeremy Vien G. Arriola" not in redacted_latex
+    assert "Jane Doe" not in redacted_latex
     assert "10.0.0.204" not in redacted_latex
-    assert "whinyaan@gmail.com" not in redacted_latex
+    assert "operator@example.com" not in redacted_latex
     assert "+63 917 123 4567" not in redacted_latex
     assert "1.1.1.1" in redacted_latex
 
@@ -122,12 +122,12 @@ Public fallback nameservers are resolved at \texttt{1.1.1.1}.
 def test_json_document_round_trip() -> None:
     """Verify lossless round-trip across serialized JSON payloads and strict json.loads/dumps parsing."""
     redactor = BidirectionalRedactor(
-        custom_entities={"Jeremy Vien G. Arriola": "USER_GOV_NAME"}
+        custom_entities={"Jane Doe": "USER_GOV_NAME"}
     )
     original_data = {
         "operator": {
-            "name": "Jeremy Vien G. Arriola",
-            "email": "whinyaan@gmail.com",
+            "name": "Jane Doe",
+            "email": "operator@example.com",
             "phone": "+63 917 123 4567",
         },
         "infrastructure": {
@@ -217,7 +217,7 @@ def test_email_redaction() -> None:
     """Verify redaction across varied email formats."""
     redactor = BidirectionalRedactor()
     emails = [
-        "whinyaan@gmail.com",
+        "user@example.com",
         "first.middle.last@subdomain.example.org",
         "ops+tag123@enterprise.co.uk",
     ]
@@ -253,10 +253,10 @@ def test_custom_entity_precedence_and_overlapping() -> None:
 def test_idempotency_of_redaction_and_restoration() -> None:
     """Verify redact and restore operations are strictly idempotent."""
     redactor = BidirectionalRedactor(
-        custom_entities={"Jeremy Vien G. Arriola": "USER_GOV_NAME"}
+        custom_entities={"Jane Doe": "USER_GOV_NAME"}
     )
     original = (
-        "Hello Jeremy Vien G. Arriola, ping 10.0.0.1 or email whinyaan@gmail.com."
+        "Hello Jane Doe, ping 10.0.0.1 or email operator@example.com."
     )
 
     redacted_1, ctx_1 = redactor.redact(original)
@@ -289,9 +289,9 @@ def test_unknown_token_handling() -> None:
 def test_context_orientation_and_default_behavior() -> None:
     """Verify restore handles {token: entity}, inverted {entity: token}, and context=None (internal)."""
     redactor = BidirectionalRedactor(
-        custom_entities={"Jeremy Vien G. Arriola": "USER_GOV_NAME"}
+        custom_entities={"Jane Doe": "USER_GOV_NAME"}
     )
-    text = "Operator Jeremy Vien G. Arriola active."
+    text = "Operator Jane Doe active."
     redacted, ctx = redactor.redact(text)
 
     # 1. Standard {token: entity}

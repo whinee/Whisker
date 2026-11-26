@@ -13,12 +13,15 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.pool import NullPool
 
 from ..db.engine import (
     async_transaction,
     build_async_engine,
     ensure_schema,
+    is_sqlite,
     resolve_url,
 )
 from .models import (
@@ -29,23 +32,53 @@ from .models import (
     ClientReviewCard,
     KanbanCard,
     MemoryProposal,
+    OfficeTeam,
+    SupervisorTask,
     TaskNode,
+    VerificationReport,
 )
+
+
+def _configure_sqlite_wal(dbapi_connection: Any, _record: Any) -> None:
+    """Connection hook to ensure SQLite connections execute PRAGMA journal_mode = WAL."""
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA journal_mode = WAL")
+    cursor.close()
 
 
 class Database:
     """Async database manager for chat, tasks, bubbled queries, and memory proposals."""
 
-    def __init__(self, db_path: str | Path = "whisker.db") -> None:
+    def __init__(
+        self,
+        db_path: str | Path = "whisker.db",
+        *,
+        pool_recycle: int = 3600,
+        pool_pre_ping: bool = True,
+    ) -> None:
         if str(db_path) == ":memory:":
-            raise ValueError("Database needs a file path; ':memory:' is not shared across pooled connections")
+            raise ValueError(
+                "Database needs a file path; ':memory:' is not shared across pooled connections"
+            )
         self.db_path = str(db_path)
         if not self.db_path.startswith("file:"):
             Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         url = resolve_url(self.db_path)
         ensure_schema(url)
         self.url = url
-        self._engine: AsyncEngine = build_async_engine(url)
+
+        if self.url.startswith("sqlite") or is_sqlite(self.url):
+            self._engine: AsyncEngine = build_async_engine(url)
+            # Ensure SQLite NullPool is strictly preserved when database URL starts with sqlite
+            if not isinstance(self._engine.sync_engine.pool, NullPool):
+                raise RuntimeError("SQLite engine must use NullPool")
+            event.listen(self._engine.sync_engine, "connect", _configure_sqlite_wal)
+        else:
+            self._engine: AsyncEngine = build_async_engine(
+                url,
+                pool_recycle=pool_recycle,
+                pool_pre_ping=pool_pre_ping,
+            )
 
     @property
     def engine(self) -> AsyncEngine:
@@ -253,7 +286,9 @@ class Database:
             for r in rows
         ]
 
-    async def update_card(self, card_id: str, updates: dict[str, Any]) -> KanbanCard | None:
+    async def update_card(
+        self, card_id: str, updates: dict[str, Any]
+    ) -> KanbanCard | None:
         card = await self.get_card(card_id)
         if card is None:
             return None
@@ -384,15 +419,19 @@ class Database:
             root_problem=row["root_problem"],
             status=row["status"],
             created_at=datetime.fromisoformat(row["created_at"]),
-            resolved_at=datetime.fromisoformat(row["resolved_at"])
-            if row["resolved_at"]
-            else None,
+            resolved_at=(
+                datetime.fromisoformat(row["resolved_at"])
+                if row["resolved_at"]
+                else None
+            ),
             appeal_thoughts=json.loads(row["appeal_thoughts"]),
             resolution=row["resolution"],
             options=[BubbledOption(**o) for o in json.loads(row["options_json"])],
         )
 
-    async def list_bubbled_queries(self, status: str | None = None) -> list[BubbledQuery]:
+    async def list_bubbled_queries(
+        self, status: str | None = None
+    ) -> list[BubbledQuery]:
         async with async_transaction(self._engine) as tx:
             if status is not None and status != "all":
                 cursor = await tx.execute(
@@ -410,9 +449,11 @@ class Database:
                 root_problem=r["root_problem"],
                 status=r["status"],
                 created_at=datetime.fromisoformat(r["created_at"]),
-                resolved_at=datetime.fromisoformat(r["resolved_at"])
-                if r["resolved_at"]
-                else None,
+                resolved_at=(
+                    datetime.fromisoformat(r["resolved_at"])
+                    if r["resolved_at"]
+                    else None
+                ),
                 appeal_thoughts=json.loads(r["appeal_thoughts"]),
                 resolution=r["resolution"],
                 options=[BubbledOption(**o) for o in json.loads(r["options_json"])],
@@ -484,12 +525,16 @@ class Database:
             proposed_fact=row["proposed_fact"],
             status=row["status"],
             created_at=datetime.fromisoformat(row["created_at"]),
-            reviewed_at=datetime.fromisoformat(row["reviewed_at"])
-            if row["reviewed_at"]
-            else None,
+            reviewed_at=(
+                datetime.fromisoformat(row["reviewed_at"])
+                if row["reviewed_at"]
+                else None
+            ),
         )
 
-    async def list_memory_proposals(self, status: str | None = None) -> list[MemoryProposal]:
+    async def list_memory_proposals(
+        self, status: str | None = None
+    ) -> list[MemoryProposal]:
         async with async_transaction(self._engine) as tx:
             if status is not None and status != "all":
                 cursor = await tx.execute(
@@ -508,9 +553,11 @@ class Database:
                 proposed_fact=r["proposed_fact"],
                 status=r["status"],
                 created_at=datetime.fromisoformat(r["created_at"]),
-                reviewed_at=datetime.fromisoformat(r["reviewed_at"])
-                if r["reviewed_at"]
-                else None,
+                reviewed_at=(
+                    datetime.fromisoformat(r["reviewed_at"])
+                    if r["reviewed_at"]
+                    else None
+                ),
             )
             for r in rows
         ]
@@ -541,7 +588,9 @@ class Database:
 
     # --- Client Review Card Operations (6-Month Purge Gate) ---
 
-    async def create_client_review_card(self, card: ClientReviewCard) -> ClientReviewCard:
+    async def create_client_review_card(
+        self, card: ClientReviewCard
+    ) -> ClientReviewCard:
         async with async_transaction(self._engine) as tx:
             await tx.execute(
                 """
@@ -664,4 +713,181 @@ class Database:
             )
 
         return await self.get_client_review_card(review_id)
+
+    # --- Supervisor Tasks CRUD ---
+
+    async def create_supervisor_task(self, task: SupervisorTask) -> SupervisorTask:
+        report_json = (
+            task.verification_report.model_dump_json()
+            if task.verification_report
+            else None
+        )
+        team_str = (
+            task.assigned_team.value
+            if isinstance(task.assigned_team, OfficeTeam)
+            else str(task.assigned_team)
+        )
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
+                """
+                INSERT INTO supervisor_tasks (
+                    task_id, title, description, status, assigned_team,
+                    dependencies, verification_report, created_at, updated_at,
+                    last_activity_at, metadata
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    task.task_id,
+                    task.title,
+                    task.description,
+                    task.status,
+                    team_str,
+                    json.dumps(task.dependencies),
+                    report_json,
+                    task.created_at.isoformat(),
+                    task.updated_at.isoformat(),
+                    task.last_activity_at.isoformat(),
+                    json.dumps(task.metadata),
+                ),
+            )
+        return task
+
+    async def get_supervisor_task(self, task_id: str) -> SupervisorTask | None:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
+                """
+                SELECT task_id, title, description, status, assigned_team,
+                       dependencies, verification_report, created_at, updated_at,
+                       last_activity_at, metadata
+                FROM supervisor_tasks WHERE task_id = ?
+                """,
+                (task_id,),
+            )
+            row = cursor.fetchone()
+        if row is None:
+            return None
+
+        report = None
+        if row["verification_report"]:
+            report = VerificationReport.model_validate_json(row["verification_report"])
+
+        return SupervisorTask(
+            task_id=row["task_id"],
+            title=row["title"],
+            description=row["description"],
+            status=row["status"],
+            assigned_team=OfficeTeam(row["assigned_team"]),
+            dependencies=json.loads(row["dependencies"]),
+            verification_report=report,
+            created_at=datetime.fromisoformat(row["created_at"]),
+            updated_at=datetime.fromisoformat(row["updated_at"]),
+            last_activity_at=datetime.fromisoformat(row["last_activity_at"]),
+            metadata=json.loads(row["metadata"]),
+        )
+
+    async def list_supervisor_tasks(
+        self,
+        status: str | None = None,
+        team: str | None = None,
+    ) -> list[SupervisorTask]:
+        query = """
+            SELECT task_id, title, description, status, assigned_team,
+                   dependencies, verification_report, created_at, updated_at,
+                   last_activity_at, metadata
+            FROM supervisor_tasks
+        """
+        clauses: list[str] = []
+        params: list[Any] = []
+        if status is not None:
+            clauses.append("status = ?")
+            params.append(status)
+        if team is not None:
+            clauses.append("assigned_team = ?")
+            params.append(team)
+
+        if clauses:
+            query += " WHERE " + " AND ".join(clauses)
+        query += " ORDER BY created_at DESC"
+
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(query, tuple(params))
+            rows = cursor.fetchall()
+
+        tasks: list[SupervisorTask] = []
+        for r in rows:
+            report = None
+            if r["verification_report"]:
+                report = VerificationReport.model_validate_json(r["verification_report"])
+            tasks.append(
+                SupervisorTask(
+                    task_id=r["task_id"],
+                    title=r["title"],
+                    description=r["description"],
+                    status=r["status"],
+                    assigned_team=OfficeTeam(r["assigned_team"]),
+                    dependencies=json.loads(r["dependencies"]),
+                    verification_report=report,
+                    created_at=datetime.fromisoformat(r["created_at"]),
+                    updated_at=datetime.fromisoformat(r["updated_at"]),
+                    last_activity_at=datetime.fromisoformat(r["last_activity_at"]),
+                    metadata=json.loads(r["metadata"]),
+                )
+            )
+        return tasks
+
+    async def update_supervisor_task(self, task: SupervisorTask) -> SupervisorTask | None:
+        report_json = (
+            task.verification_report.model_dump_json()
+            if task.verification_report
+            else None
+        )
+        team_str = (
+            task.assigned_team.value
+            if isinstance(task.assigned_team, OfficeTeam)
+            else str(task.assigned_team)
+        )
+        now_iso = datetime.now(UTC).isoformat()
+        async with async_transaction(self._engine) as tx:
+            await tx.execute(
+                """
+                UPDATE supervisor_tasks
+                SET title = ?, description = ?, status = ?, assigned_team = ?,
+                    dependencies = ?, verification_report = ?, updated_at = ?,
+                    last_activity_at = ?, metadata = ?
+                WHERE task_id = ?
+                """,
+                (
+                    task.title,
+                    task.description,
+                    task.status,
+                    team_str,
+                    json.dumps(task.dependencies),
+                    report_json,
+                    now_iso,
+                    task.last_activity_at.isoformat(),
+                    json.dumps(task.metadata),
+                    task.task_id,
+                ),
+            )
+        return await self.get_supervisor_task(task.task_id)
+
+    async def delete_supervisor_task(self, task_id: str) -> bool:
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute(
+                "DELETE FROM supervisor_tasks WHERE task_id = ?",
+                (task_id,),
+            )
+            return cursor.rowcount > 0
+
+    async def is_sqlite_wal_mode(self) -> bool:
+        """Return True if connected to SQLite operating in Write-Ahead Logging (WAL) mode."""
+        if not is_sqlite(self.url):
+            return False
+        async with async_transaction(self._engine) as tx:
+            cursor = await tx.execute("PRAGMA journal_mode")
+            row = cursor.fetchone()
+            if row is None:
+                return False
+            val = next(iter(row.values())) if hasattr(row, "values") else row[0]
+            return str(val).lower() == "wal"
 

@@ -11,16 +11,30 @@ from whisker.music.db import PlayTracker
 from whisker.music.downloader import (
     WhiskerMusic,
     build_download_command,
+    build_embed_vorbis_comments_command,
     build_purge_from_205_command,
     build_sync_to_205_command,
     download_track,
+    embed_vorbis_comments,
     purge_file,
     purge_from_205,
     sync_to_205,
     validate_track_id,
 )
 from whisker.music.easyeffects import EffectsSwitcher, OutputKind, classify_sink
-from whisker.music.player import PlayerCtl
+from whisker.music.player import (
+    BrownNoiseGenerator,
+    NowPlaying,
+    PlaybackMonitor,
+    PlayerCtl,
+    dislike_purge,
+    generate_brown_noise_pcm,
+)
+from whisker.music.sync import (
+    build_incremental_rsync_command,
+    incremental_sync_flac,
+    sync_pending_tracks,
+)
 
 
 def _done(
@@ -498,3 +512,296 @@ def test_default_runner_gives_yt_dlp_longer_timeout(monkeypatch: pytest.MonkeyPa
     downloader.default_runner(["ssh", "host", "true"])
     assert seen["yt-dlp"] >= 600.0
     assert seen["ssh"] == 15.0
+
+
+def test_db_play_timestamps_and_history(tracker: PlayTracker) -> None:
+    tracker.ensure_track("track_time", "youtube_music", duration_s=100.0)
+    assert tracker.get_play_timestamps("track_time") == []
+    # Play below 50% does not add timestamp
+    tracker.record_listen("track_time", "youtube_music", 100.0, 40.0)
+    assert tracker.get_play_timestamps("track_time") == []
+    # Play above 50% adds timestamp
+    tracker.record_listen("track_time", "youtube_music", 100.0, 60.0)
+    ts = tracker.get_play_timestamps("track_time")
+    assert len(ts) == 1
+    assert "T" in ts[0]
+    # Check history
+    history = tracker.get_play_history("track_time")
+    assert len(history) == 2
+    assert history[0]["counted"] == 0
+    assert history[1]["counted"] == 1
+
+
+def test_playerctl_dbus_monitor_tracking_threshold(tracker: PlayTracker) -> None:
+    events: list[tuple[str, str, float, float]] = []
+
+    def on_played(tid: str, player: str, dur: float, pos: float) -> None:
+        events.append((tid, player, dur, pos))
+
+    monitor = PlaybackMonitor(tracker=tracker, threshold=0.5, on_played=on_played)
+
+    # 1. Below 50%: does not trigger log
+    now1 = NowPlaying(
+        player="chromium",
+        track_id="mpris_01",
+        title="Title 1",
+        artist="Artist 1",
+        duration_s=200.0,
+        position_s=80.0,
+        status="Playing",
+    )
+    assert monitor.update(now1) is False
+    assert tracker.get_play_count("mpris_01") == 0
+    assert events == []
+
+    # 2. Exceeds 50%: triggers log
+    now2 = NowPlaying(
+        player="chromium",
+        track_id="mpris_01",
+        title="Title 1",
+        artist="Artist 1",
+        duration_s=200.0,
+        position_s=105.0,
+        status="Playing",
+    )
+    assert monitor.update(now2) is True
+    assert tracker.get_play_count("mpris_01") == 1
+    assert len(events) == 1
+    assert events[0][0] == "mpris_01"
+
+    # 3. Continued play of same track above 50%: idempotent, does not log duplicate
+    now3 = NowPlaying(
+        player="chromium",
+        track_id="mpris_01",
+        title="Title 1",
+        artist="Artist 1",
+        duration_s=200.0,
+        position_s=150.0,
+        status="Playing",
+    )
+    assert monitor.update(now3) is False
+    assert tracker.get_play_count("mpris_01") == 1
+
+
+def test_playerctl_monitor_build_command() -> None:
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        return _done()
+
+    player = PlayerCtl(runner=fake_runner, source="spotify")
+    cmd = player.build_monitor_command()
+    assert cmd[0] == "playerctl"
+    assert "--follow" in cmd
+    assert "metadata" in cmd
+    assert "--player" in cmd
+    assert cmd[cmd.index("--player") + 1] == "spotify"
+
+
+def test_player_dislike_purge_deletes_file_and_blacklists(tracker: PlayTracker, tmp_path: Path) -> None:
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        return _done()
+
+    flac_file = tmp_path / "bad_song.flac"
+    flac_file.write_bytes(b"flac")
+    tracker.ensure_track("bad_song", "spotify")
+    tracker.mark_downloaded("bad_song", str(flac_file))
+
+    assert dislike_purge("bad_song", tracker, library_dir=tmp_path, runner=fake_runner) is True
+    assert not flac_file.exists()
+    assert tracker.is_disliked("bad_song") is True
+    assert tracker.get_track("bad_song")["blacklisted"] == 1  # type: ignore[index]
+    # Check remote purge call on 205
+    assert any("ssh" in c and "bad_song.flac" in " ".join(c) for c in calls)
+
+
+def test_playerctl_dislike_purge_method(tracker: PlayTracker, tmp_path: Path) -> None:
+    line = "chromium\tnow_bad\tBadSong\tBadArtist\t120000000\t10000000\tPlaying"
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        if "metadata" in argv:
+            return _done(stdout=line + "\n")
+        return _done()
+
+    player = PlayerCtl(runner=fake_runner, source="chromium")
+    flac_file = tmp_path / "now_bad.flac"
+    flac_file.write_bytes(b"flac")
+    tracker.ensure_track("now_bad", "chromium")
+    tracker.mark_downloaded("now_bad", str(flac_file))
+
+    assert player.dislike_purge(tracker=tracker, library_dir=tmp_path) is True
+    assert not flac_file.exists()
+    assert tracker.is_disliked("now_bad") is True
+
+
+def test_easyeffects_iem_target_and_speaker_curves() -> None:
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        return _done()
+
+    switcher = EffectsSwitcher(
+        presets={
+            OutputKind.HEADPHONES: "IEM-Target-Curve",
+            OutputKind.SPEAKERS: "Flat-Speaker-Calibration",
+        },
+        headphone_markers=("bluez", "headphone", "iem", "analog-output-headphones"),
+        runner=fake_runner,
+    )
+
+    # 1. PipeWire headphone node -> loads IEM target curve
+    assert switcher.on_sink_changed("alsa_output.pci-0000_00_1f.3.analog-output-headphones") is True
+    assert ["easyeffects", "-l", "IEM-Target-Curve"] in calls
+
+    # 2. Speaker node -> loads flat speaker calibration curve
+    assert switcher.on_sink_changed("alsa_output.pci-0000_00_1f.3.analog-stereo") is True
+    assert ["easyeffects", "-l", "Flat-Speaker-Calibration"] in calls
+
+
+def test_sync_to_205_incremental_commands(tmp_path: Path) -> None:
+    lib_dir = tmp_path / "music"
+    lib_dir.mkdir()
+    (lib_dir / "song1.flac").write_bytes(b"fLaC")
+
+    argv = build_incremental_rsync_command(lib_dir)
+    assert argv[0] == "rsync"
+    assert "-avz" in argv
+    assert "--partial" in argv
+    assert "--update" in argv
+    assert "tapas-aoi-neko.local:/storage/emulated/0/systems/Music/" in argv[-1]
+
+    calls: list[list[str]] = []
+
+    def fake_runner(a: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(a)
+        return _done()
+
+    assert incremental_sync_flac(lib_dir, runner=fake_runner) is True
+    assert len(calls) == 1
+    assert calls[0][0] == "rsync"
+
+
+def test_sync_pending_tracks(tracker: PlayTracker, tmp_path: Path) -> None:
+    f1 = tmp_path / "s1.flac"
+    f1.write_bytes(b"flac")
+    tracker.ensure_track("s1", "yt")
+    tracker.mark_downloaded("s1", str(f1))
+
+    calls: list[list[str]] = []
+
+    def fake_runner(a: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(a)
+        return _done()
+
+    synced = sync_pending_tracks(tracker, runner=fake_runner)
+    assert synced == [str(f1)]
+    assert tracker.pending_sync() == []
+
+
+def test_vorbis_comments_embedding(tmp_path: Path) -> None:
+    src_flac = tmp_path / "track_tag.flac"
+    src_flac.write_bytes(b"flac")
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        # Simulate creating tagged output file
+        out_path = Path(argv[-1])
+        out_path.write_bytes(b"tagged_flac")
+        return _done()
+
+    cmd = build_embed_vorbis_comments_command(
+        src_flac,
+        tmp_path / "out.flac",
+        artist="ArtistX",
+        album="AlbumY",
+        title="TitleZ",
+        year=2026,
+        bpm=128,
+    )
+    assert cmd[0] == "ffmpeg"
+    assert "-metadata" in cmd
+    assert "ARTIST=ArtistX" in cmd
+    assert "ALBUM=AlbumY" in cmd
+    assert "TITLE=TitleZ" in cmd
+    assert "DATE=2026" in cmd
+    assert "BPM=128" in cmd
+
+    assert embed_vorbis_comments(
+        src_flac,
+        artist="ArtistX",
+        album="AlbumY",
+        title="TitleZ",
+        year=2026,
+        bpm=128,
+        runner=fake_runner,
+    ) is True
+    assert src_flac.read_bytes() == b"tagged_flac"
+
+
+def test_brown_noise_generator_and_pcm() -> None:
+    # Test PCM generation
+    wav_bytes = generate_brown_noise_pcm(duration_s=0.05, sample_rate=8000)
+    assert wav_bytes[:4] == b"RIFF"
+    assert b"WAVE" in wav_bytes[:16]
+
+    calls: list[list[str]] = []
+
+    def fake_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        return _done()
+
+    gen = BrownNoiseGenerator(runner=fake_runner)
+    cmd = gen.build_command(duration_s=30.0, amplitude=0.4)
+    assert cmd[0] == "ffmpeg"
+    assert any("anoisesrc=" in arg and "c=brown" in arg for arg in cmd)
+
+    class FakeProc:
+        def poll(self) -> None:
+            return None
+
+        def terminate(self) -> None:
+            pass
+
+        def wait(self, timeout: float = 2.0) -> None:
+            pass
+
+    assert gen.start(popen_fn=lambda *args, **kwargs: FakeProc()) is True
+    assert gen.is_running() is True
+    assert gen.stop() is True
+    assert gen.is_running() is False
+
+
+def test_playerctl_brown_noise_integration() -> None:
+    player = PlayerCtl(runner=lambda _: _done())
+
+    class FakeProc:
+        def poll(self) -> None:
+            return None
+
+        def terminate(self) -> None:
+            pass
+
+        def wait(self, timeout: float = 2.0) -> None:
+            pass
+
+    assert player.start_brown_noise(popen_fn=lambda *args, **kwargs: FakeProc()) is True
+    assert player.is_brown_noise_running() is True
+    assert player.stop_brown_noise() is True
+    assert player.is_brown_noise_running() is False
+
+
+def test_phone_mic_bridge_script_syntax_and_structure() -> None:
+    script_path = Path("scripts/audio/phone_mic_bridge.sh")
+    assert script_path.exists()
+    content = script_path.read_text()
+    assert "node.name=phone_mic" in content
+    assert "node.name=phone_mic_src" in content
+    assert "5555" in content
+    assert "adb connect" in content
+    res = subprocess.run(["bash", "-n", str(script_path)], check=False, capture_output=True, text=True)
+    assert res.returncode == 0

@@ -1,0 +1,69 @@
+all:
+  children:
+    workstations:
+      hosts:
+        cezanne-shiroi-neko:
+          ansible_host: 10.0.0.204
+          ansible_user: lyra
+          device_id: "204"
+          hardware_vendor: "AMD"
+          gpu_vendor: "AMD"
+          primary_display: "HDMI-A-0"
+          secondary_display: "DisplayPort-0"
+        yoga-akai-neko:
+          ansible_host: 10.0.0.200
+          ansible_user: lyra
+          device_id: "200"
+          hardware_vendor: "Intel"
+          gpu_vendor: "Intel"
+          primary_display: "eDP-1"
+          secondary_display: ""
+
+    servers:
+      hosts:
+        cezanne-kuro-neko:
+          ansible_host: 10.0.0.3
+          ansible_user: root
+          device_id: "003"
+          hardware_vendor: "AMD"
+        ckn-omv-main:
+          ansible_host: 10.0.0.30
+          ansible_user: root
+          device_id: "030"
+          hardware_vendor: "AMD"
+        digitalfyre-kuro-neko:
+          ansible_host: 100.86.0.15
+          ansible_user: root
+          device_id: "015"
+          hardware_vendor: "KVM"
+
+    makers:
+      hosts:
+        whiskerframe:
+          ansible_host: 10.0.0.212
+          ansible_user: pi
+          device_id: "212"
+          hardware_vendor: "ARM"
+          architecture: "aarch64"
+
+    family:
+      hosts:
+        acer-shiroi-fukurou:
+          ansible_host: 10.0.0.203
+          device_id: "203"
+          ansible_connection: winrm
+          ansible_winrm_server_cert_validation: ignore
+
+    amd_hosts:
+      hosts:
+        cezanne-shiroi-neko:
+        cezanne-kuro-neko:
+        ckn-omv-main:
+
+    intel_hosts:
+      hosts:
+        yoga-akai-neko:
+
+    arm_hosts:
+      hosts:
+        whiskerframe:

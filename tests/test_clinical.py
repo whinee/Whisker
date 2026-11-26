@@ -53,16 +53,22 @@ def test_anti_guilt_assertion_rejects_shame_and_streaks() -> None:
             assert_anti_guilt(sample)
 
 
-def test_zero_streak_rule_enforced_across_logging_and_review(clinical_service: ClinicalService) -> None:
+def test_zero_streak_rule_enforced_across_logging_and_review(
+    clinical_service: ClinicalService,
+) -> None:
     """Verify zero streak tracking across logging operations and card generation."""
     with pytest.raises(AntiGuiltViolationError):
         clinical_service.log_mood(0.0, 0.0, note="Maintain your 7-day streak!")
 
     with pytest.raises(AntiGuiltViolationError):
-        clinical_service.checkin_medication("Meds", taken=False, side_effects_note="You missed yesterday")
+        clinical_service.checkin_medication(
+            "Meds", taken=False, side_effects_note="You missed yesterday"
+        )
 
     with pytest.raises(AntiGuiltViolationError):
-        clinical_service.log_side_effect(["Meds"], side_effects_text="Broken streak caused stress")
+        clinical_service.log_side_effect(
+            ["Meds"], side_effects_text="Broken streak caused stress"
+        )
 
     with pytest.raises(AntiGuiltViolationError):
         clinical_service.log_energy_and_sleep(notes="Lost streak penalty")
@@ -72,7 +78,9 @@ def test_zero_streak_rule_enforced_across_logging_and_review(clinical_service: C
     appt_id = clinical_service.db.create_appointment(appt)
     card = clinical_service.generate_pre_visit_review_card(appt_id, as_of=now)
 
-    energy_field = next(f for f in card.fields if f.field_id == "field_energy_sleep_summary")
+    energy_field = next(
+        f for f in card.fields if f.field_id == "field_energy_sleep_summary"
+    )
     assert "No energy or sleep entries logged" in str(energy_field.original_value)
     assert "streak" not in str(card.model_dump()).lower()
     assert "shame" not in str(card.model_dump()).lower()
@@ -150,7 +158,9 @@ def test_get_closest_emotions_exact_match() -> None:
 
 def test_get_closest_emotions_auto_normalization_0_to_100() -> None:
     """Test that coordinates given in 0-100 range are normalized when allow_legacy_scale=True."""
-    res = get_closest_emotions(85.0, 55.0, allow_legacy_scale=True)  # In 41.33: happy was (85, 55) -> (0.7, 0.1)
+    res = get_closest_emotions(
+        85.0, 55.0, allow_legacy_scale=True
+    )  # In 41.33: happy was (85, 55) -> (0.7, 0.1)
     assert res.status == "found"
     assert "happy" in res.closest_emotions
     assert abs(res.valence - 0.70) < 0.05
@@ -171,7 +181,9 @@ def test_get_closest_emotions_error_handling() -> None:
 # =============================================================================
 # 3. Medication, Adherence & Side Effects Journal Tests
 # =============================================================================
-def test_medication_registration_and_retrieval(clinical_service: ClinicalService) -> None:
+def test_medication_registration_and_retrieval(
+    clinical_service: ClinicalService,
+) -> None:
     """Verify medication definitions and active listing."""
     med = clinical_service.register_medication(
         name="Escitalopram",
@@ -197,12 +209,23 @@ def test_medication_registration_and_retrieval(clinical_service: ClinicalService
     assert all_meds[0].name == "Escitalopram"
 
 
-def test_medication_adherence_checkin_and_statistics(clinical_service: ClinicalService) -> None:
+def test_medication_adherence_checkin_and_statistics(
+    clinical_service: ClinicalService,
+) -> None:
     """Verify low-friction adherence logs and factual statistical calculations."""
     now = datetime.now(UTC)
-    clinical_service.checkin_medication(medication_name="Escitalopram", taken=True, timestamp=now - timedelta(days=2))
-    clinical_service.checkin_medication(medication_name="Escitalopram", taken=True, timestamp=now - timedelta(days=1))
-    clinical_service.checkin_medication(medication_name="Escitalopram", taken=False, side_effects_note="Felt mild nausea", timestamp=now)
+    clinical_service.checkin_medication(
+        medication_name="Escitalopram", taken=True, timestamp=now - timedelta(days=2)
+    )
+    clinical_service.checkin_medication(
+        medication_name="Escitalopram", taken=True, timestamp=now - timedelta(days=1)
+    )
+    clinical_service.checkin_medication(
+        medication_name="Escitalopram",
+        taken=False,
+        side_effects_note="Felt mild nausea",
+        timestamp=now,
+    )
 
     adh_stats = clinical_service.db.compute_adherence_statistics()
     assert adh_stats.total_logged == 3
@@ -265,7 +288,9 @@ def test_energy_and_sleep_logging(clinical_service: ClinicalService) -> None:
 # =============================================================================
 # 4. Longitudinal Mood Statistics & Source Citations Tests
 # =============================================================================
-def test_longitudinal_mood_statistics_and_regression(clinical_service: ClinicalService) -> None:
+def test_longitudinal_mood_statistics_and_regression(
+    clinical_service: ClinicalService,
+) -> None:
     """Verify linear regression trend and correlation metrics across multiple observations."""
     base_time = datetime(2026, 11, 1, 10, 0, tzinfo=UTC)
     # Simulate upward valence over 5 observations
@@ -323,12 +348,16 @@ def test_pre_visit_window_detection(clinical_service: ClinicalService) -> None:
     assert clinical_service.is_in_pre_visit_window(appt_10_days, as_of=now) is False
 
 
-def test_generate_and_edit_whiskerwork_review_card(clinical_service: ClinicalService) -> None:
+def test_generate_and_edit_whiskerwork_review_card(
+    clinical_service: ClinicalService,
+) -> None:
     """Test generating review card, preserving source values on edit, and annotating observations."""
     now = datetime.now(UTC)
     clinical_service.register_medication("Sertraline", 50.0, "mg")
     clinical_service.log_mood(0.3, 0.1, timestamp=now - timedelta(days=2))
-    clinical_service.checkin_medication("Sertraline", taken=True, timestamp=now - timedelta(days=2))
+    clinical_service.checkin_medication(
+        "Sertraline", taken=True, timestamp=now - timedelta(days=2)
+    )
 
     appt = Appointment(
         visit_date=now + timedelta(days=4),
@@ -337,7 +366,9 @@ def test_generate_and_edit_whiskerwork_review_card(clinical_service: ClinicalSer
     )
     appt_id = clinical_service.db.create_appointment(appt)
 
-    card = clinical_service.generate_pre_visit_review_card(appointment_id=appt_id, as_of=now)
+    card = clinical_service.generate_pre_visit_review_card(
+        appointment_id=appt_id, as_of=now
+    )
     assert card.appointment_id == appt_id
     assert len(card.fields) > 0
     assert len(card.source_citations) > 0
@@ -352,7 +383,9 @@ def test_generate_and_edit_whiskerwork_review_card(clinical_service: ClinicalSer
         annotation="Adjustment noted: felt significantly more energetic after morning walk",
     )
 
-    updated_field = next(f for f in edited_card.fields if f.field_id == target_field.field_id)
+    updated_field = next(
+        f for f in edited_card.fields if f.field_id == target_field.field_id
+    )
     assert updated_field.is_edited is True
     assert updated_field.original_value == orig_val  # Raw source preserved!
     assert updated_field.edited_value == 0.55
@@ -364,28 +397,34 @@ def test_generate_and_edit_whiskerwork_review_card(clinical_service: ClinicalSer
         field_id=target_field.field_id,
         redact=True,
     )
-    redacted_field = next(f for f in redacted_card.fields if f.field_id == target_field.field_id)
+    redacted_field = next(
+        f for f in redacted_card.fields if f.field_id == target_field.field_id
+    )
     assert redacted_field.is_redacted is True
 
 
 # =============================================================================
 # 6. Privacy & LLM Redaction Round-Trip Tests
 # =============================================================================
-def test_pre_flight_llm_redaction_and_restoration(clinical_service: ClinicalService) -> None:
+def test_pre_flight_llm_redaction_and_restoration(
+    clinical_service: ClinicalService,
+) -> None:
     """Verify that BidirectionalRedactor cleans PII before LLM calls and restores surrogate tokens."""
     sensitive_prompt = (
-        "Patient Lyra Phasma (email: whinyaan@gmail.com, phone: 0917-123-4567, IP: 10.0.0.12) "
+        "Patient Lyra Phasma (email: patient@example.com, phone: 0917-123-4567, IP: 10.0.0.12) "
         "reports stable mood on Sertraline with Dr. Santos."
     )
     custom_entities = {
-        "USER_GOV_NAME": "Jeremy Vien G. Arriola",
+        "USER_GOV_NAME": "Jane Doe",
         "PATIENT_NAME": "Lyra Phasma",
         "CLINICIAN": "Dr. Santos",
     }
-    redacted, context = clinical_service.redact_for_llm_summary(sensitive_prompt, custom_entities=custom_entities)
+    redacted, context = clinical_service.redact_for_llm_summary(
+        sensitive_prompt, custom_entities=custom_entities
+    )
 
     # Ensure sensitive entities replaced with surrogate tokens
-    assert "whinyaan@gmail.com" not in redacted
+    assert "patient@example.com" not in redacted
     assert "0917-123-4567" not in redacted
     assert "10.0.0.12" not in redacted
     assert "Lyra Phasma" not in redacted
@@ -395,7 +434,7 @@ def test_pre_flight_llm_redaction_and_restoration(clinical_service: ClinicalServ
     # Test round-trip restitution
     restored = clinical_service.restore_from_llm_summary(redacted, context=context)
     assert "Lyra Phasma" in restored
-    assert "whinyaan@gmail.com" in restored
+    assert "patient@example.com" in restored
     assert "0917-123-4567" in restored
     assert "10.0.0.12" in restored
     assert "Dr. Santos" in restored
@@ -404,13 +443,19 @@ def test_pre_flight_llm_redaction_and_restoration(clinical_service: ClinicalServ
 # =============================================================================
 # 7. XeLaTeX Template Generation & PDF Compilation Tests
 # =============================================================================
-def test_psychiatrist_packet_latex_generation(clinical_service: ClinicalService) -> None:
+def test_psychiatrist_packet_latex_generation(
+    clinical_service: ClinicalService,
+) -> None:
     """Verify generated XeLaTeX content includes source citations, audit trail, and excludes redacted fields."""
     now = datetime.now(UTC)
     med = clinical_service.register_medication("Escitalopram", 10.0, "mg")
     clinical_service.log_mood(0.4, 0.2, timestamp=now - timedelta(days=3))
-    clinical_service.checkin_medication("Escitalopram", taken=True, timestamp=now - timedelta(days=3))
-    clinical_service.log_side_effect(["Escitalopram"], "Occasional mild headache", timestamp=now - timedelta(days=2))
+    clinical_service.checkin_medication(
+        "Escitalopram", taken=True, timestamp=now - timedelta(days=3)
+    )
+    clinical_service.log_side_effect(
+        ["Escitalopram"], "Occasional mild headache", timestamp=now - timedelta(days=2)
+    )
 
     appt = Appointment(
         visit_date=now + timedelta(days=3),
@@ -418,7 +463,9 @@ def test_psychiatrist_packet_latex_generation(clinical_service: ClinicalService)
         clinic_location="Manila Doctors Hospital",
     )
     appt_id = clinical_service.db.create_appointment(appt)
-    card = clinical_service.generate_pre_visit_review_card(appointment_id=appt_id, as_of=now)
+    card = clinical_service.generate_pre_visit_review_card(
+        appointment_id=appt_id, as_of=now
+    )
 
     # Edit a field and redact another field
     card = clinical_service.edit_review_card_field(
@@ -471,7 +518,9 @@ def test_latexmk_xelatex_compiles_valid_pdf(clinical_service: ClinicalService) -
     now = datetime.now(UTC)
     med = clinical_service.register_medication("Sertraline", 50.0, "mg")
     clinical_service.log_mood(0.25, -0.15, timestamp=now - timedelta(days=2))
-    clinical_service.checkin_medication("Sertraline", taken=True, timestamp=now - timedelta(days=2))
+    clinical_service.checkin_medication(
+        "Sertraline", taken=True, timestamp=now - timedelta(days=2)
+    )
 
     appt = Appointment(
         visit_date=now + timedelta(days=4),
@@ -479,7 +528,9 @@ def test_latexmk_xelatex_compiles_valid_pdf(clinical_service: ClinicalService) -
         clinic_location="St. Luke's Medical Center",
     )
     appt_id = clinical_service.db.create_appointment(appt)
-    card = clinical_service.generate_pre_visit_review_card(appointment_id=appt_id, as_of=now)
+    card = clinical_service.generate_pre_visit_review_card(
+        appointment_id=appt_id, as_of=now
+    )
 
     generator = PsychiatristPacketGenerator()
     mood_stats = clinical_service.db.compute_mood_statistics()

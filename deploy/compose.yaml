@@ -1,233 +1,128 @@
 # ==============================================================================
 # Whisker Constellation Deployment Topology (deploy/compose.yaml)
 #
-# Declares core homelab services including OpenWebUI gateway, TEI embeddings,
-# Qdrant vector store, WhiskerLedger memory indexing, FastAPI headless core,
-# and the containerized WhiskerWork Oficina supervisor service.
+# Production hardened homelab deployment topology.
+# Declares core services: whisker-ui gateway, whisker-api headless core,
+# whiskerledger memory indexing, Qdrant vector store, TEI CPU Candle embeddings,
+# and PostgreSQL production database with native SQLite WAL fallback.
+#
+# Security Invariants:
+# - cap_drop: [ALL] on all service containers
+# - Long-syntax bind mounts with create_host_path: false
+# - Zero host port exposures on internal backends; only whisker-ui gateway binds host
+# - Tiered network isolation with whisker-internal (internal: true)
 # ==============================================================================
 
 services:
-  whisker-core:
-    image: ${WHISKER_CORE_IMAGE:-whisker-core:latest}
+  # ----------------------------------------------------------------------------
+  # 1. Frontend Gateway & Reverse Proxy (SvelteKit 5 + Tailwind + Node Gateway)
+  # Sole published host entrypoint for the entire constellation.
+  # ----------------------------------------------------------------------------
+  whisker-ui:
+    image: ${WHISKER_UI_IMAGE:-whisker-ui:latest}
     build:
       context: ..
-      dockerfile: Dockerfile
-    container_name: whisker-core
+      dockerfile: deploy/Dockerfile.ui
+    container_name: whisker-ui
     restart: unless-stopped
     init: true
+    user: "${WHISKER_UID:-1000}:${WHISKER_GID:-1000}"
+    cap_drop:
+      - ALL
     ports:
-      - "${BIND_IP:-127.0.0.1}:8000:8000"
+      - "${WHISKER_PORT:-3000}:8080"
+    networks:
+      - whisker-web
+    depends_on:
+      whisker-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ----------------------------------------------------------------------------
+  # 2. Whisker Core API (FastAPI Headless Backend)
+  # Runs unprivileged without published host ports. Accessible only via whisker-ui.
+  # ----------------------------------------------------------------------------
+  whisker-api:
+    image: ${WHISKER_API_IMAGE:-whisker-api:latest}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    container_name: whisker-api
+    restart: unless-stopped
+    init: true
+    user: "${WHISKER_UID:-1000}:${WHISKER_GID:-1000}"
+    cap_drop:
+      - ALL
     environment:
-      WHISKER_DB_PATH: /data/whisker.db
       WHISKER_API_KEY: ${WHISKER_API_KEY:-replace_with_32_char_random_hex_key}
-      WHISKER_SYSTEM: P01
+      WHISKER_SYSTEM: ${WHISKER_SYSTEM:-P01}
       WHISKER_AI_ROOT: /data/ai
+      WHISKER_DB_PATH: /data/whisker.db
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/whisker.db}
+      WHISKER_DATABASE_URL: ${DATABASE_URL:-sqlite:////data/whisker.db}
+      WHISKERLEDGER_URL: http://whiskerledger:8000
+      PYTHONUNBUFFERED: "1"
     volumes:
       - type: bind
-        source: ${DATA_DIR_CORE:-/srv/whisker/data/core}
+        source: ${DATA_DIR_API:-${DATA_DIR:-/srv/whisker/data}/api}
         target: /data
         bind:
           create_host_path: false
     networks:
-      whisker-net:
+      whisker-web:
         aliases:
-          - core-api
-          - whisker-core
+          - whisker-api
+          - api-backend
+      whisker-internal:
     depends_on:
-      - whiskerledger
+      whiskerledger:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
 
-  whiskerwork-supervisor:
-    image: ${WHISKERWORK_SUPERVISOR_IMAGE:-whiskerwork-supervisor:latest}
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile.supervisor
-    container_name: whiskerwork-oficina-supervisor
-    restart: unless-stopped
-    init: true
-    environment:
-      WHISKER_CORE_URL: ${WHISKER_CORE_URL:-http://whisker-core:8000}
-      WHISKER_API_KEY: ${WHISKER_API_KEY:-replace_with_32_char_random_hex_key}
-      SUPERVISOR_MODE: ${SUPERVISOR_MODE:-steady}
-      AMBIGUITY_THRESHOLD: "0.25"
-      MAX_CIRCUIT_FAILURES: "2"
-      POLL_INTERVAL_SECONDS: "5"
-    networks:
-      - whisker-net
-    depends_on:
-      - whisker-core
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  open-webui:
-    image: ${OPEN_WEBUI_IMAGE:-ghcr.io/open-webui/open-webui:latest}
-    container_name: whisker-open-webui
-    restart: unless-stopped
-    init: true
-    ports:
-      - "${BIND_IP:-127.0.0.1}:8019:8080"
-    environment:
-      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:-replace_with_generated_base64_secret_key}
-      WEBUI_URL: ${WEBUI_URL:-http://localhost:8019}
-      CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-http://localhost:8019}
-      WEBUI_SESSION_COOKIE_SECURE: "${WEBUI_SESSION_COOKIE_SECURE:-false}"
-      WEBUI_AUTH_COOKIE_SECURE: "${WEBUI_AUTH_COOKIE_SECURE:-false}"
-      WEBUI_SESSION_COOKIE_SAME_SITE: "lax"
-      WEBUI_AUTH_COOKIE_SAME_SITE: "lax"
-      WEBUI_ADMIN_EMAIL: ${WEBUI_ADMIN_EMAIL:-admin@example.top}
-      WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD:-replace_with_secure_initial_admin_password}
-      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
-      ENABLE_API_KEY: ${ENABLE_API_KEY:-true}
-      OPENAI_API_BASE_URLS: ${OPENAI_API_BASE_URLS:-http://host.docker.internal:11434/v1}
-      OPENAI_API_KEYS: ${OPENAI_API_KEYS:-EMPTY}
-      ENABLE_CODE_EXECUTION: ${ENABLE_CODE_EXECUTION:-true}
-      CODE_EXECUTION_ENGINE: ${CODE_EXECUTION_ENGINE:-default}
-      ENABLE_RAG_WEB_SEARCH: ${ENABLE_RAG_WEB_SEARCH:-true}
-      RAG_WEB_SEARCH_ENGINE: ${RAG_WEB_SEARCH_ENGINE:-searxng}
-      SEARXNG_QUERY_URL: ${SEARXNG_QUERY_URL:-http://searxng:8080/search?q=<query>}
-      RAG_WEB_SEARCH_RESULT_COUNT: ${RAG_WEB_SEARCH_RESULT_COUNT:-3}
-      ENABLE_SEARCH_QUERY_GENERATION: ${ENABLE_SEARCH_QUERY_GENERATION:-true}
-      CONTENT_EXTRACTION_ENGINE: ${CONTENT_EXTRACTION_ENGINE:-tika}
-      TIKA_SERVER_URL: ${TIKA_SERVER_URL:-http://tika:9998}
-      VECTOR_DB: "qdrant"
-      QDRANT_URI: ${QDRANT_URL:-http://qdrant:6333}
-      RAG_EMBEDDING_ENGINE: "openai"
-      RAG_OPENAI_API_BASE_URL: "${EMBEDDING_BASE_URL:-http://tei:80}/v1"
-      RAG_OPENAI_API_KEY: "EMPTY"
-      RAG_EMBEDDING_MODEL: "${RAG_EMBEDDING_MODEL:-${EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}}"
-      RAG_EMBEDDING_BATCH_SIZE: ${RAG_EMBEDDING_BATCH_SIZE:-32}
-    volumes:
-      - type: bind
-        source: ${DATA_DIR_OPENWEBUI:-/srv/whisker/data/open-webui}
-        target: /app/backend/data
-        bind:
-          create_host_path: false
-    networks:
-      - whisker-net
-      - proxy
-    depends_on:
-      - tei
-      - qdrant
-      - tika
-      - searxng
-      - whiskerledger
-      - whisker-core
-      - whiskerwork-supervisor
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  tika:
-    image: ${TIKA_IMAGE:-apache/tika:latest}
-    container_name: whisker-tika
-    restart: unless-stopped
-    networks:
-      - whisker-net
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  searxng:
-    image: ${SEARXNG_IMAGE:-searxng/searxng:latest}
-    container_name: whisker-searxng
-    restart: unless-stopped
-    ports:
-      - "${BIND_IP:-127.0.0.1}:8020:8080"
-    environment:
-      SEARXNG_BASE_URL: "http://${BIND_IP:-127.0.0.1}:8020/"
-    volumes:
-      - type: bind
-        source: ${DATA_DIR_SEARXNG:-/srv/whisker/data/searxng}
-        target: /etc/searxng
-        bind:
-          create_host_path: false
-    networks:
-      - whisker-net
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  tei:
-    image: ${TEI_IMAGE:-ghcr.io/huggingface/text-embeddings-inference:cpu-1.9}
-    container_name: whisker-tei
-    restart: unless-stopped
-    init: true
-    command:
-      - --model-id
-      - ${EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}
-      - --port
-      - "80"
-      - --max-batch-tokens
-      - "${TEI_MAX_BATCH_TOKENS:-16384}"
-      - --max-concurrent-requests
-      - "${TEI_MAX_CONCURRENT_REQUESTS:-32}"
-      - --max-client-batch-size
-      - "${TEI_MAX_CLIENT_BATCH_SIZE:-64}"
-      - --auto-truncate
-    volumes:
-      - type: bind
-        source: ${DATA_DIR_TEI:-/srv/whisker/data/tei}
-        target: /data
-        bind:
-          create_host_path: false
-    networks:
-      - whisker-net
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
-  qdrant:
-    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.20.0-unprivileged}
-    container_name: whisker-qdrant
-    restart: unless-stopped
-    environment:
-      QDRANT__SERVICE__HTTP_PORT: "6333"
-      QDRANT__LOG_LEVEL: "${QDRANT_LOG_LEVEL:-INFO}"
-    volumes:
-      - type: bind
-        source: ${DATA_DIR_QDRANT_STORAGE:-/srv/whisker/data/qdrant/storage}
-        target: /qdrant/storage
-        bind:
-          create_host_path: false
-      - type: bind
-        source: ${DATA_DIR_QDRANT_SNAPSHOTS:-/srv/whisker/data/qdrant/snapshots}
-        target: /qdrant/snapshots
-        bind:
-          create_host_path: false
-    networks:
-      - whisker-net
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
+  # ----------------------------------------------------------------------------
+  # 3. WhiskerLedger (Personal AI Memory & JDex Knowledge Indexing Service)
+  # Operates unprivileged on the internal network. Read-only notes vault mount.
+  # ----------------------------------------------------------------------------
   whiskerledger:
     image: ${WHISKERLEDGER_IMAGE:-whiskerledger:latest}
     build:
-      context: ./src/whiskerledger
+      context: ../src/whiskerledger
       dockerfile: Dockerfile
     container_name: whisker-whiskerledger
     restart: unless-stopped
     init: true
-    user: "${WHISKERLEDGER_UID:-1000}:${WHISKERLEDGER_GID:-1000}"
+    user: "${WHISKER_UID:-1000}:${WHISKER_GID:-1000}"
+    cap_drop:
+      - ALL
     environment:
-      MEMORY_API_KEY: ${MEMORY_API_KEY:-replace_with_32_char_random_hex_key}
+      MEMORY_API_KEY: ${WHISKER_API_KEY:-replace_with_32_char_random_hex_key}
       JDEX_ROOT: /knowledge/jdex
       MEMORY_ROOT: /memory
       MEMORY_DATA_DIR: /data
@@ -242,46 +137,219 @@ services:
       DEFAULT_SEARCH_LIMIT: ${DEFAULT_SEARCH_LIMIT:-6}
     volumes:
       - type: bind
-        source: ${JDEX_HOST_PATH:-/srv/whisker/knowledge/jdex}
+        source: ${JDEX_PATH:-/srv/whisker/knowledge/jdex}
         target: /knowledge/jdex
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ${MEMORY_HOST_PATH:-/srv/whisker/memory}
+        source: ${DATA_DIR_MEMORY:-${DATA_DIR:-/srv/whisker/data}/memory}
         target: /memory
-        read_only: false
         bind:
           create_host_path: false
       - type: bind
-        source: ${DATA_DIR_WHISKERLEDGER:-/srv/whisker/data/whiskerledger}
+        source: ${DATA_DIR_WHISKERLEDGER:-${DATA_DIR:-/srv/whisker/data}/whiskerledger}
         target: /data
         bind:
           create_host_path: false
-      - type: bind
-        source: ${INDEX_POLICY_HOST_PATH:-./src/whiskerledger/config/index-policy.yaml}
-        target: /app/config/index-policy.yaml
-        read_only: true
-        bind:
-          create_host_path: false
     networks:
-      whisker-net:
+      whisker-internal:
         aliases:
           - memory-api
           - whiskerledger
     depends_on:
       - tei
       - qdrant
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).read()\" || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
 
+  # ----------------------------------------------------------------------------
+  # 4. Qdrant Vector Store (Unprivileged High-Performance Vector Database)
+  # Strictly internal bridge network; isolated from external WAN ingress/egress.
+  # ----------------------------------------------------------------------------
+  qdrant:
+    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.20.0-unprivileged}
+    container_name: whisker-qdrant
+    restart: unless-stopped
+    user: "${WHISKER_UID:-1000}:${WHISKER_GID:-1000}"
+    cap_drop:
+      - ALL
+    environment:
+      QDRANT__SERVICE__HTTP_PORT: "6333"
+      QDRANT__LOG_LEVEL: "${QDRANT_LOG_LEVEL:-INFO}"
+    volumes:
+      - type: bind
+        source: ${DATA_DIR_QDRANT_STORAGE:-${DATA_DIR:-/srv/whisker/data}/qdrant/storage}
+        target: /qdrant/storage
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DATA_DIR_QDRANT_SNAPSHOTS:-${DATA_DIR:-/srv/whisker/data}/qdrant/snapshots}
+        target: /qdrant/snapshots
+        bind:
+          create_host_path: false
+    networks:
+      - whisker-internal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:6333/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ----------------------------------------------------------------------------
+  # 5. Text Embeddings Inference (TEI CPU Candle Inference Engine)
+  # Internal bridge network only; zero host port bindings.
+  # ----------------------------------------------------------------------------
+  tei:
+    image: ${TEI_IMAGE:-ghcr.io/huggingface/text-embeddings-inference:cpu-1.9}
+    container_name: whisker-tei
+    restart: unless-stopped
+    init: true
+    cap_drop:
+      - ALL
+    command:
+      - --model-id
+      - ${EMBEDDING_MODEL:-Qwen/Qwen3-Embedding-0.6B}
+      - --port
+      - "80"
+      - --max-batch-tokens
+      - "${TEI_MAX_BATCH_TOKENS:-16384}"
+      - --max-concurrent-requests
+      - "${TEI_MAX_CONCURRENT_REQUESTS:-32}"
+      - --max-client-batch-size
+      - "${TEI_MAX_CLIENT_BATCH_SIZE:-64}"
+      - --auto-truncate
+    volumes:
+      - type: bind
+        source: ${DATA_DIR_TEI:-${DATA_DIR:-/srv/whisker/data}/tei}
+        target: /data
+        bind:
+          create_host_path: false
+    networks:
+      - whisker-internal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:80/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ----------------------------------------------------------------------------
+  # 6. PostgreSQL Relational Database (Optional Production Store Profile)
+  # Activated via COMPOSE_PROFILES=postgres; fallback is native SQLite WAL.
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    container_name: whisker-postgres
+    restart: unless-stopped
+    profiles:
+      - postgres
+    cap_drop:
+      - ALL
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-whisker}
+      POSTGRES_USER: ${POSTGRES_USER:-whisker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-whisker_secret_pass}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - type: bind
+        source: ${DATA_DIR_POSTGRES:-${DATA_DIR:-/srv/whisker/data}/postgres}
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false
+    networks:
+      - whisker-internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-whisker} -d $${POSTGRES_DB:-whisker}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ----------------------------------------------------------------------------
+  # 7. WhiskerWork Supervisor (Oficina Multi-Agent Supervision Engine)
+  # ----------------------------------------------------------------------------
+  whisker-supervisor:
+    image: ${WHISKER_SUPERVISOR_IMAGE:-whisker-supervisor:latest}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.supervisor
+    container_name: whisker-supervisor
+    restart: unless-stopped
+    init: true
+    user: "${WHISKER_UID:-1000}:${WHISKER_GID:-1000}"
+    cap_drop:
+      - ALL
+    environment:
+      WHISKER_API_KEY: ${WHISKER_API_KEY:-replace_with_32_char_random_hex_key}
+      WHISKER_DB_PATH: /data/whisker.db
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/whisker.db}
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - type: bind
+        source: ${DATA_DIR_API:-${DATA_DIR:-/srv/whisker/data}/api}
+        target: /data
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - whisker-net
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ------------------------------------------------------------------------------
+# Network Definitions: Tiered Isolation Model
+# - whisker-web: Ingress routing bridge between reverse proxy gateway and API backend.
+# - whisker-internal: Air-gapped internal bridge (internal: true) isolating datastores and TEI.
+# - whisker-net: Private internal bridge for supervisor orchestration.
+# ------------------------------------------------------------------------------
 networks:
+  whisker-web:
+    name: whisker-web
+    driver: bridge
+  whisker-internal:
+    name: whisker-internal
+    driver: bridge
+    internal: true
   whisker-net:
     name: whisker-net
     driver: bridge
-  proxy:
-    name: proxy
-    external: true
+    internal: true
+

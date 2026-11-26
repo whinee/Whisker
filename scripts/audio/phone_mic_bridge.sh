@@ -15,6 +15,11 @@ if ! pw-cli list-objects Node 2>/dev/null | grep -q 'node.name = "phone_mic"'; t
   sleep 1
 fi
 
-adb connect "${RESOLVED_IP}:${PHONE_PORT}"
-
-PULSE_SINK=phone_mic PIPEWIRE_NODE=phone_mic scrcpy -s "${RESOLVED_IP}:${PHONE_PORT}" --no-video --no-window --audio-source=mic
+# Auto-reconnect ADB loop on port 5555 and stream audio into PipeWire virtual loopback
+while true; do
+  until adb connect "${RESOLVED_IP}:${PHONE_PORT}" 2>/dev/null | grep -q 'connected'; do
+    sleep 2
+  done
+  PULSE_SINK=phone_mic PIPEWIRE_NODE=phone_mic scrcpy -s "${RESOLVED_IP}:${PHONE_PORT}" --no-video --no-window --audio-source=mic || true
+  sleep 2
+done

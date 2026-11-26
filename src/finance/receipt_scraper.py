@@ -7,6 +7,8 @@ Persistence uses SQLModel tables created by the finance Alembic migrations.
 
 from __future__ import annotations
 
+import csv
+import io
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -107,6 +109,31 @@ class MariBankTracker:
                 )
                 for row in rows
             ]
+
+    def get_transaction(self, transaction_id: str | int) -> ReceiptTransaction | None:
+        """Retrieves a single transaction by ID or reference string."""
+        with Session(self._engine) as session:
+            if isinstance(transaction_id, int):
+                row = session.get(MariBankTransaction, transaction_id)
+            else:
+                row = session.exec(select(MariBankTransaction).where(MariBankTransaction.transaction_id == str(transaction_id))).first()
+            if not row:
+                return None
+            return ReceiptTransaction(
+                transaction_id=row.transaction_id,
+                merchant=row.merchant,
+                amount=row.amount,
+                currency=row.currency,
+                timestamp=utc(row.timestamp),
+                category=row.category,
+                raw_subject=row.raw_subject,
+                source=row.source,
+            )
+
+    def parse_csv(self, csv_content: str | Path, auto_deduct: bool = True) -> list[ReceiptTransaction]:
+        """Parses a MariBank CSV statement and optionally deducts transactions from balance."""
+        parser = MariBankCSVParser()
+        return parser.parse(csv_content, tracker=self, auto_deduct=auto_deduct)
 
     def close(self) -> None:
         self._engine.dispose()
@@ -257,3 +284,253 @@ class EmailReceiptScraper:
             self.tracker.deduct_expense(tx)
 
         return tx
+
+
+class MariBankCSVParser:
+    """Parser for MariBank CSV statements with header detection, validation, and auto-categorization."""
+
+    GCASH_PATTERN = re.compile(r"\b(gcash|g-xchange|mynt)\b", re.IGNORECASE)
+
+    DATE_HEADERS = ("date", "transaction date", "posting date", "txn date", "timestamp")
+    AMOUNT_HEADERS = ("amount", "transaction amount", "debit", "txn amount", "php amount", "total")
+    MERCHANT_HEADERS = ("merchant", "description", "details", "particulars", "payee", "to/from", "transaction details")
+    REF_HEADERS = ("reference", "reference no", "reference id", "ref no", "ref #", "transaction id", "txn id", "reference number")
+
+    def __init__(self, scraper: EmailReceiptScraper | None = None) -> None:
+        self.scraper = scraper or EmailReceiptScraper()
+
+    def parse(
+        self,
+        csv_content: str | Path,
+        tracker: MariBankTracker | None = None,
+        auto_deduct: bool = False,
+    ) -> list[ReceiptTransaction]:
+        """Parses CSV text or file, validates headers, and extracts transactions."""
+        if isinstance(csv_content, Path) or (isinstance(csv_content, str) and "\n" not in csv_content and Path(csv_content).exists()):
+            text = Path(csv_content).read_text(encoding="utf-8")
+        else:
+            text = str(csv_content)
+
+        if self.GCASH_PATTERN.search(text):
+            raise GCashBlockedError("GCash transactions are blocked and banned per personal security policy.")
+
+        reader = csv.reader(io.StringIO(text.strip()))
+        rows = [r for r in reader if any(cell.strip() for cell in r)]
+        if not rows:
+            raise ValueError("CSV statement is empty")
+
+        # Detect header row
+        header_idx = -1
+        col_map: dict[str, int] = {}
+        for idx, row in enumerate(rows[:10]):
+            lowered = [cell.strip().lower() for cell in row]
+            date_col = next((i for i, h in enumerate(lowered) if any(dh in h for dh in self.DATE_HEADERS)), None)
+            amount_col = next((i for i, h in enumerate(lowered) if any(ah in h for ah in self.AMOUNT_HEADERS)), None)
+            desc_col = next((i for i, h in enumerate(lowered) if any(mh in h for mh in self.MERCHANT_HEADERS)), None)
+            ref_col = next((i for i, h in enumerate(lowered) if any(rh in h for rh in self.REF_HEADERS)), None)
+
+            if date_col is not None and amount_col is not None and desc_col is not None:
+                header_idx = idx
+                col_map = {"date": date_col, "amount": amount_col, "merchant": desc_col}
+                if ref_col is not None:
+                    col_map["ref"] = ref_col
+                break
+
+        if header_idx == -1:
+            raise ValueError("Invalid MariBank CSV statement: missing required headers (Date, Description, Amount)")
+
+        transactions: list[ReceiptTransaction] = []
+        for row in rows[header_idx + 1:]:
+            if not row or all(not cell.strip() for cell in row):
+                continue
+            if len(row) <= max(col_map.values()):
+                continue
+
+            # Check individual row for GCash violation
+            row_str = " ".join(row)
+            if self.GCASH_PATTERN.search(row_str):
+                raise GCashBlockedError("GCash transactions are blocked and banned per personal security policy.")
+
+            # Parse date
+            raw_date = row[col_map["date"]].strip()
+            tx_date = self._parse_date(raw_date)
+
+            # Parse amount
+            raw_amount = row[col_map["amount"]].strip()
+            amount = self._parse_amount(raw_amount)
+            if amount <= 0:
+                continue
+
+            # Parse description / merchant
+            raw_desc = row[col_map["merchant"]].strip()
+            merchant, category = self.scraper.extract_merchant_and_category(raw_desc)
+
+            # Parse reference ID
+            ref_id = ""
+            if "ref" in col_map and col_map["ref"] < len(row):
+                ref_id = row[col_map["ref"]].strip()
+            if not ref_id:
+                ref_match = re.search(r"(?:ref|tx(?:id)?|id)[:\s#]*([A-Za-z0-9\-_]+)", raw_desc, re.IGNORECASE)
+                if ref_match:
+                    ref_id = ref_match.group(1)
+
+            tx = ReceiptTransaction(
+                merchant=merchant,
+                amount=amount,
+                currency="PHP",
+                timestamp=tx_date,
+                category=category,
+                raw_subject="MariBank CSV Statement",
+                source="csv",
+                transaction_id=ref_id,
+            )
+            if auto_deduct and tracker is not None:
+                tracker.deduct_expense(tx)
+            transactions.append(tx)
+
+        return transactions
+
+    def _parse_date(self, text: str) -> datetime:
+        clean = text.strip()
+        for fmt in (
+            "%Y-%m-%d %H:%M:%S",
+            "%Y-%m-%dT%H:%M:%S",
+            "%Y-%m-%dT%H:%M:%SZ",
+            "%Y-%m-%d",
+            "%d/%m/%Y %H:%M:%S",
+            "%d/%m/%Y",
+            "%m/%d/%Y",
+        ):
+            try:
+                dt = datetime.strptime(clean, fmt)
+                return dt.replace(tzinfo=UTC)
+            except ValueError:
+                continue
+        try:
+            dt = datetime.fromisoformat(clean)
+            return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
+        except ValueError:
+            return datetime.now(UTC)
+
+    def _parse_amount(self, text: str) -> float:
+        cleaned = re.sub(r"[₱$PHP, ]", "", text.strip())
+        try:
+            return abs(float(cleaned))
+        except ValueError:
+            return 0.0
+
+
+def parse_maribank_csv(
+    csv_content: str | Path,
+    tracker: MariBankTracker | None = None,
+    auto_deduct: bool = False,
+) -> list[ReceiptTransaction]:
+    """Convenience helper to parse a MariBank CSV statement."""
+    return MariBankCSVParser().parse(csv_content, tracker=tracker, auto_deduct=auto_deduct)
+
+
+def _scrub_jpeg_exif(data: bytes) -> bytes:
+    if not (data.startswith(b"\xff\xd8") and len(data) > 4):
+        return data
+    out = bytearray(b"\xff\xd8")
+    idx = 2
+    length = len(data)
+    while idx < length:
+        if data[idx] != 0xFF:
+            out.extend(data[idx:])
+            break
+        marker = data[idx + 1]
+        if marker == 0xD9:  # EOI
+            out.extend(b"\xff\xd9")
+            break
+        if marker == 0xDA:  # SOS (Start of Scan) - rest is entropy data
+            out.extend(data[idx:])
+            break
+        if marker in (0xD8, 0x00) or (0xD0 <= marker <= 0xD7):
+            out.extend(data[idx:idx + 2])
+            idx += 2
+            continue
+        if idx + 4 > length:
+            out.extend(data[idx:])
+            break
+        seg_len = int.from_bytes(data[idx + 2:idx + 4], "big")
+        seg_end = idx + 2 + seg_len
+        # Drop APP1 (0xE1: Exif/XMP), APP2 (0xE2), APP13 (0xED), COM (0xFE)
+        if marker in (0xE1, 0xE2, 0xED, 0xFE):
+            idx = seg_end
+            continue
+        out.extend(data[idx:seg_end])
+        idx = seg_end
+    return bytes(out)
+
+
+def _scrub_png_exif(data: bytes) -> bytes:
+    png_sig = b"\x89PNG\r\n\x1a\n"
+    if not data.startswith(png_sig):
+        return data
+    out = bytearray(png_sig)
+    idx = 8
+    length = len(data)
+    dropped_types = {b"eXIf", b"tEXt", b"zTXt", b"iTXt"}
+    while idx + 8 <= length:
+        chunk_len = int.from_bytes(data[idx:idx + 4], "big")
+        chunk_type = data[idx + 4:idx + 8]
+        chunk_total_len = 4 + 4 + chunk_len + 4
+        if idx + chunk_total_len > length:
+            out.extend(data[idx:])
+            break
+        if chunk_type in dropped_types:
+            idx += chunk_total_len
+            continue
+        out.extend(data[idx:idx + chunk_total_len])
+        idx += chunk_total_len
+        if chunk_type == b"IEND":
+            break
+    return bytes(out)
+
+
+def scrub_image_exif(image_bytes: bytes) -> bytes:
+    """Removes EXIF, GPS, and metadata chunks from JPEG and PNG images before storage."""
+    if image_bytes.startswith(b"\xff\xd8"):
+        return _scrub_jpeg_exif(image_bytes)
+    if image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return _scrub_png_exif(image_bytes)
+    return image_bytes
+
+
+def has_exif_metadata(image_bytes: bytes) -> bool:
+    """Checks whether image bytes contain EXIF or ancillary text metadata."""
+    if image_bytes.startswith(b"\xff\xd8"):
+        idx = 2
+        length = len(image_bytes)
+        while idx + 4 <= length:
+            if image_bytes[idx] != 0xFF:
+                break
+            marker = image_bytes[idx + 1]
+            if marker in (0xD9, 0xDA):
+                break
+            if marker in (0xD8, 0x00) or (0xD0 <= marker <= 0xD7):
+                idx += 2
+                continue
+            seg_len = int.from_bytes(image_bytes[idx + 2:idx + 4], "big")
+            if marker in (0xE1, 0xFE):
+                return True
+            idx += 2 + seg_len
+        return False
+    if image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        for chunk in (b"eXIf", b"tEXt", b"zTXt", b"iTXt"):
+            if chunk in image_bytes:
+                return True
+        return False
+    return False
+
+
+def scrub_image_file(input_path: str | Path, output_path: str | Path | None = None) -> Path:
+    """Reads an image file, scrubs all EXIF/metadata, and writes the clean image to disk."""
+    inp = Path(input_path)
+    out = Path(output_path) if output_path is not None else inp
+    raw_bytes = inp.read_bytes()
+    cleaned = scrub_image_exif(raw_bytes)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(cleaned)
+    return out

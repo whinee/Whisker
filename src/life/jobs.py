@@ -89,7 +89,9 @@ class JobListing:
     date_received: datetime | None = None
 
 
-def is_blocked_by_principles(text: str, custom_blocklist: list[str] | None = None) -> tuple[bool, str | None]:
+def is_blocked_by_principles(
+    text: str, custom_blocklist: list[str] | None = None
+) -> tuple[bool, str | None]:
     """Check if job description or title violates the core principle blocklist."""
     combined_blocklist = list(PRINCIPLE_BLOCKLIST)
     if custom_blocklist:
@@ -128,7 +130,9 @@ class JobIngestor:
                 body_parts.append(str(msg.get_payload() or ""))
         return "\n".join(body_parts)
 
-    def parse_email(self, raw_email_or_text: str | bytes, headers: dict[str, str] | None = None) -> list[JobListing]:
+    def parse_email(
+        self, raw_email_or_text: str | bytes, headers: dict[str, str] | None = None
+    ) -> list[JobListing]:
         """
         Parse raw RFC822 email or formatted email text into JobListing objects.
         Explicitly identifies LinkedIn and Indeed email alerts.
@@ -154,9 +158,17 @@ class JobIngestor:
         subject_lower = subject.lower()
         body_lower = body.lower()
 
-        if "linkedin" in sender_lower or "linkedin" in subject_lower or "linkedin.com/jobs" in body_lower:
+        if (
+            "linkedin" in sender_lower
+            or "linkedin" in subject_lower
+            or "linkedin.com/jobs" in body_lower
+        ):
             platform = "linkedin"
-        elif "indeed" in sender_lower or "indeed" in subject_lower or "indeed.com" in body_lower:
+        elif (
+            "indeed" in sender_lower
+            or "indeed" in subject_lower
+            or "indeed.com" in body_lower
+        ):
             platform = "indeed"
 
         listings: list[JobListing] = []
@@ -177,17 +189,23 @@ class JobIngestor:
 
         patterns = [
             r'<a[^>]+href=["\'](https?://[a-zA-Z0-9.-]*linkedin\.com/comm/jobs/view/[^"\']+|https?://[a-zA-Z0-9.-]*linkedin\.com/jobs/view/[^"\']+)["\'][^>]*>(.*?)</a>',
-            r'(?:Job Title|Role):\s*([^\n\r<]+).*?(?:Company):\s*([^\n\r<]+).*?(https?://[a-zA-Z0-9.-]*linkedin\.com/jobs/view/\d+)',
+            r"(?:Job Title|Role):\s*([^\n\r<]+).*?(?:Company):\s*([^\n\r<]+).*?(https?://[a-zA-Z0-9.-]*linkedin\.com/jobs/view/\d+)",
         ]
 
         found_links = re.findall(patterns[0], cleaned_body, re.IGNORECASE | re.DOTALL)
         if found_links:
             for idx, (url, raw_text) in enumerate(found_links, start=1):
                 clean_title = re.sub(r"<[^>]+>", " ", raw_text).strip()
-                if not clean_title or "unsubscribe" in clean_title.lower() or "view all" in clean_title.lower():
+                if (
+                    not clean_title
+                    or "unsubscribe" in clean_title.lower()
+                    or "view all" in clean_title.lower()
+                ):
                     continue
                 company_match = re.search(r"at\s+([A-Za-z0-9\s&.,-]+)", clean_title)
-                company = company_match.group(1).strip() if company_match else "LinkedIn Lead"
+                company = (
+                    company_match.group(1).strip() if company_match else "LinkedIn Lead"
+                )
                 listings.append(
                     JobListing(
                         id=f"li-{idx}-{int(datetime.now(UTC).timestamp())}",
@@ -203,15 +221,27 @@ class JobIngestor:
         if not listings:
             blocks = re.split(r"\n{2,}|<hr\s*/?>", cleaned_body)
             for idx, block in enumerate(blocks, start=1):
-                title_match = re.search(r"(?:title|position|role):\s*([^\n\r]+)", block, re.IGNORECASE)
-                company_match = re.search(r"(?:company|at):\s*([^\n\r]+)", block, re.IGNORECASE)
-                url_match = re.search(r"(https?://[^\s\"'<>]*linkedin\.com/[^\s\"'<>]+)", block, re.IGNORECASE)
+                title_match = re.search(
+                    r"(?:title|position|role):\s*([^\n\r]+)", block, re.IGNORECASE
+                )
+                company_match = re.search(
+                    r"(?:company|at):\s*([^\n\r]+)", block, re.IGNORECASE
+                )
+                url_match = re.search(
+                    r"(https?://[^\s\"'<>]*linkedin\.com/[^\s\"'<>]+)",
+                    block,
+                    re.IGNORECASE,
+                )
                 if title_match:
                     listings.append(
                         JobListing(
                             id=f"li-text-{idx}",
                             title=title_match.group(1).strip(),
-                            company=company_match.group(1).strip() if company_match else "LinkedIn Lead",
+                            company=(
+                                company_match.group(1).strip()
+                                if company_match
+                                else "LinkedIn Lead"
+                            ),
                             platform="linkedin",
                             url=url_match.group(1).strip() if url_match else "",
                             description=block.strip(),
@@ -234,7 +264,12 @@ class JobIngestor:
         if html_links:
             for idx, (url, raw_text) in enumerate(html_links, start=1):
                 clean_title = re.sub(r"<[^>]+>", " ", raw_text).strip()
-                if not clean_title or len(clean_title) < 3 or "unsubscribe" in clean_title.lower() or "manage" in clean_title.lower():
+                if (
+                    not clean_title
+                    or len(clean_title) < 3
+                    or "unsubscribe" in clean_title.lower()
+                    or "manage" in clean_title.lower()
+                ):
                     continue
                 listings.append(
                     JobListing(
@@ -251,19 +286,35 @@ class JobIngestor:
         if not listings:
             blocks = re.split(r"\n{2,}|<hr\s*/?>", cleaned_body)
             for idx, block in enumerate(blocks, start=1):
-                title_match = re.search(r"(?:job title|title|position):\s*([^\n\r]+)", block, re.IGNORECASE)
-                company_match = re.search(r"(?:company|employer):\s*([^\n\r]+)", block, re.IGNORECASE)
-                url_match = re.search(r"(https?://[^\s\"'<>]*indeed\.com/[^\s\"'<>]+)", block, re.IGNORECASE)
-                salary_match = re.search(r"(?:salary|compensation):\s*([^\n\r]+)", block, re.IGNORECASE)
+                title_match = re.search(
+                    r"(?:job title|title|position):\s*([^\n\r]+)", block, re.IGNORECASE
+                )
+                company_match = re.search(
+                    r"(?:company|employer):\s*([^\n\r]+)", block, re.IGNORECASE
+                )
+                url_match = re.search(
+                    r"(https?://[^\s\"'<>]*indeed\.com/[^\s\"'<>]+)",
+                    block,
+                    re.IGNORECASE,
+                )
+                salary_match = re.search(
+                    r"(?:salary|compensation):\s*([^\n\r]+)", block, re.IGNORECASE
+                )
                 if title_match:
                     listings.append(
                         JobListing(
                             id=f"ind-text-{idx}",
                             title=title_match.group(1).strip(),
-                            company=company_match.group(1).strip() if company_match else "Indeed Lead",
+                            company=(
+                                company_match.group(1).strip()
+                                if company_match
+                                else "Indeed Lead"
+                            ),
                             platform="indeed",
                             url=url_match.group(1).strip() if url_match else "",
-                            salary=salary_match.group(1).strip() if salary_match else None,
+                            salary=(
+                                salary_match.group(1).strip() if salary_match else None
+                            ),
                             description=block.strip(),
                             date_received=datetime.now(UTC),
                         )
@@ -276,15 +327,23 @@ class JobIngestor:
         listings: list[JobListing] = []
         blocks = re.split(r"\n{2,}", body.strip())
         for idx, block in enumerate(blocks, start=1):
-            title_match = re.search(r"(?:title|position|role):\s*([^\n\r]+)", block, re.IGNORECASE)
-            company_match = re.search(r"(?:company|at):\s*([^\n\r]+)", block, re.IGNORECASE)
+            title_match = re.search(
+                r"(?:title|position|role):\s*([^\n\r]+)", block, re.IGNORECASE
+            )
+            company_match = re.search(
+                r"(?:company|at):\s*([^\n\r]+)", block, re.IGNORECASE
+            )
             url_match = re.search(r"(https?://[^\s\"'<>]+)", block)
             if title_match:
                 listings.append(
                     JobListing(
                         id=f"job-{idx}",
                         title=title_match.group(1).strip(),
-                        company=company_match.group(1).strip() if company_match else "Direct Lead",
+                        company=(
+                            company_match.group(1).strip()
+                            if company_match
+                            else "Direct Lead"
+                        ),
                         platform="other",
                         url=url_match.group(1).strip() if url_match else "",
                         description=block.strip(),
@@ -353,7 +412,9 @@ class DesperationDial:
         """
         accepted_leads: list[JobListing] = []
         for job in jobs:
-            text_to_check = f"{job.title} {job.company} {job.description} {job.raw_snippet}"
+            text_to_check = (
+                f"{job.title} {job.company} {job.description} {job.raw_snippet}"
+            )
             blocked, _ = is_blocked_by_principles(text_to_check, self.custom_blocklist)
             if blocked:
                 continue
@@ -412,27 +473,57 @@ class ResumeCompiler:
     def render_latex(self, context: dict[str, Any]) -> str:
         """Render XeLaTeX source from template and context dictionary."""
         source = self.template_str
-        source = source.replace("<CANDIDATE_NAME>", escape_latex(str(context.get("name", "Lyra Phasma"))))
-        source = source.replace("<CONTACT_INFO>", escape_latex(str(context.get("contact", "whinyaan@disroot.org | github.com/whinee"))))
-        source = source.replace("<TAILORED_SUMMARY>", escape_latex(str(context.get("summary", "Software Developer and Automation Specialist focusing on resilient infrastructure and Python systems."))))
+        source = source.replace(
+            "<CANDIDATE_NAME>", escape_latex(str(context.get("name", "Lyra Phasma")))
+        )
+        source = source.replace(
+            "<CONTACT_INFO>",
+            escape_latex(
+                str(context.get("contact", "applicant@example.com | github.com/example"))
+            ),
+        )
+        source = source.replace(
+            "<TAILORED_SUMMARY>",
+            escape_latex(
+                str(
+                    context.get(
+                        "summary",
+                        "Software Developer and Automation Specialist focusing on resilient infrastructure and Python systems.",
+                    )
+                )
+            ),
+        )
 
-        skills = context.get("skills", ["Python", "FastAPI", "Linux", "Automation", "XeLaTeX"])
-        skills_items = "\n    ".join(f"\\item \\textbf{{{escape_latex(str(s))}}}" for s in skills)
+        skills = context.get(
+            "skills", ["Python", "FastAPI", "Linux", "Automation", "XeLaTeX"]
+        )
+        skills_items = "\n    ".join(
+            f"\\item \\textbf{{{escape_latex(str(s))}}}" for s in skills
+        )
         source = source.replace("<SKILLS_ITEMS>", skills_items)
 
-        experience = context.get("experience", "Software Developer @ Klik-A-Snap Photography Services (Automation & Infrastructure)")
+        experience = context.get(
+            "experience",
+            "Software Developer @ Klik-A-Snap Photography Services (Automation & Infrastructure)",
+        )
         source = source.replace("<EXPERIENCE_SECTION>", escape_latex(str(experience)))
 
-        projects = context.get("projects", "Whisker: Open-source personal cyberdeck & assistant framework.")
+        projects = context.get(
+            "projects", "Whisker: Open-source personal cyberdeck & assistant framework."
+        )
         source = source.replace("<PROJECTS_SECTION>", escape_latex(str(projects)))
 
         return source
 
-    def compile(self, context: dict[str, Any], output_pdf: Path | str, timeout: int = 60) -> Path:
+    def compile(
+        self, context: dict[str, Any], output_pdf: Path | str, timeout: int = 60
+    ) -> Path:
         """Compile resume to PDF using latexmk -xelatex."""
         output_pdf_path = Path(output_pdf).resolve()
         if output_pdf_path.suffix.lower() != ".pdf":
-            raise ValueError(f"Resume output must be a PDF file, got: {output_pdf_path.name}")
+            raise ValueError(
+                f"Resume output must be a PDF file, got: {output_pdf_path.name}"
+            )
 
         output_pdf_path.parent.mkdir(parents=True, exist_ok=True)
         latex_content = self.render_latex(context)
@@ -462,7 +553,9 @@ class ResumeCompiler:
             )
             compiled_pdf = tmp_path / "resume.pdf"
             if result.returncode != 0 or not compiled_pdf.exists():
-                raise RuntimeError(f"XeLaTeX compilation failed with exit code {result.returncode}:\n{result.stdout}\n{result.stderr}")
+                raise RuntimeError(
+                    f"XeLaTeX compilation failed with exit code {result.returncode}:\n{result.stdout}\n{result.stderr}"
+                )
 
             shutil.copy2(compiled_pdf, output_pdf_path)
 
@@ -475,7 +568,9 @@ class WhiskerDesktopLauncher:
     def __init__(self, browser_binary: str | None = None) -> None:
         self.browser_binary = browser_binary
 
-    def build_launch_command(self, job_url: str, resume_path: Path | str | None = None) -> list[str]:
+    def build_launch_command(
+        self, job_url: str, resume_path: Path | str | None = None
+    ) -> list[str]:
         """Construct the execution command for WhiskerDesktop browser tab."""
         parts = urlsplit(job_url)
         if parts.scheme not in ("http", "https") or not parts.netloc:
@@ -484,7 +579,9 @@ class WhiskerDesktopLauncher:
         args = [binary, job_url]
         return args
 
-    def launch(self, job_url: str, resume_path: Path | str | None = None, dry_run: bool = True) -> dict[str, Any]:
+    def launch(
+        self, job_url: str, resume_path: Path | str | None = None, dry_run: bool = True
+    ) -> dict[str, Any]:
         """
         Open the application tab in the browser. In dry_run mode, constructs and validates
         the command without spawning a background GUI process.

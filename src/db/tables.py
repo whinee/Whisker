@@ -123,6 +123,22 @@ class ClientReviewAuditRow(SQLModel, table=True):
     notes: str
 
 
+class SupervisorTaskRow(SQLModel, table=True):
+    __tablename__ = "supervisor_tasks"
+
+    task_id: str = Field(primary_key=True)
+    title: str
+    description: str = Field(default="", sa_column_kwargs={"server_default": ""})
+    status: str = Field(default="queued", index=True, sa_column_kwargs={"server_default": "queued"})
+    assigned_team: str = Field(default="planner", index=True, sa_column_kwargs={"server_default": "planner"})
+    dependencies: str = Field(default="[]", sa_column_kwargs={"server_default": "[]"})
+    verification_report: str | None = None
+    created_at: str
+    updated_at: str
+    last_activity_at: str
+    metadata_json: str = Field(sa_column=Column("metadata", String, nullable=False, server_default="{}"))
+
+
 # --- music ---
 
 
@@ -230,4 +246,3 @@ class LexicalAuditLogRow(SQLModel, table=True):
     point_ids_json: str
     reason: str
     actor: str
-

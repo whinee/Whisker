@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.lyra.personal/foldher/v1/foldher.schema.json",
+  "title": "FoldHerProjectTemplate",
+  "description": "Declarative, portable folder hierarchy and file templating specification for FoldHer and lyra project init.",
+  "type": "object",
+  "required": ["schema_version", "metadata", "variables", "features", "tree"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.0.0"],
+      "description": "FoldHer schema specification version."
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["name", "slug", "description", "version"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable name of the project template."
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Kebab-case identifier for the template."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed explanation of the template scope and target application."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+          "description": "SemVer 2.0.0 version of this template."
+        },
+        "author": {
+          "type": "string",
+          "description": "Author or maintainer entity."
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Categorization tags for filtering in the FoldHer UI."
+        }
+      }
+    },
+    "variables": {
+      "type": "object",
+      "description": "Dictionary of configurable template variables.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type", "description"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["string", "boolean", "integer", "number", "choice"]
+          },
+          "description": { "type": "string" },
+          "default": {
+            "type": ["string", "boolean", "number", "integer", "null"]
+          },
+          "choices": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Allowed values when type is 'choice'."
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Validation regular expression for string variables."
+          },
+          "secret": {
+            "type": "boolean",
+            "default": false,
+            "description": "Marks sensitive values that must not be echoed to logs."
+          }
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "description": "Dynamic feature flag definitions used to toggle subtrees.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "description", "default"],
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "default": { "type": "boolean" },
+          "category": {
+            "type": "string",
+            "enum": ["core", "tooling", "docs", "infra", "testing", "embedded"]
+          }
+        }
+      }
+    },
+    "presets": {
+      "type": "object",
+      "description": "Preconfigured bundles of feature flags and default variable values.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "description", "feature_overrides"],
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "feature_overrides": {
+            "type": "object",
+            "additionalProperties": { "type": "boolean" }
+          },
+          "variable_defaults": {
+            "type": "object",
+            "additionalProperties": { "type": ["string", "boolean", "number"] }
+          }
+        }
+      }
+    },
+    "tree": {
+      "type": "array",
+      "description": "Top-level array of filesystem nodes forming the root project directory.",
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "hooks": {
+      "type": "object",
+      "properties": {
+        "pre_init": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Commands to execute non-interactively before scaffolding begins."
+        },
+        "post_init": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Commands to execute non-interactively after files are rendered."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["name", "type"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Filename or directory name. Supports Jinja2 parameter interpolation (e.g. {{ project_slug }})."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["directory", "file", "symlink"],
+          "description": "Filesystem node entity type."
+        },
+        "when": {
+          "type": "string",
+          "description": "Boolean expression evaluated against feature flags and variables. Node is pruned if false."
+        },
+        "permissions": {
+          "type": "string",
+          "pattern": "^0[0-7]{3}$",
+          "description": "POSIX mode octal string (e.g. '0755', '0644'). Defaults to 0755 for dirs, 0644 for files."
+        },
+        "description": {
+          "type": "string",
+          "description": "Human documentation of this node's role within the architecture."
+        },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/node" },
+          "description": "Subordinate nodes. Only valid when type is 'directory'."
+        },
+        "git_keep": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically generates an empty .gitkeep file if the directory has no active files."
+        },
+        "clean_empty": {
+          "type": "boolean",
+          "default": false,
+          "description": "Prunes the directory entirely if all child files are toggled off by feature flags."
+        },
+        "template_type": {
+          "type": "string",
+          "enum": ["raw", "jinja2", "mustache"],
+          "default": "raw",
+          "description": "Interpolation engine for file content. Only valid when type is 'file'."
+        },
+        "source": {
+          "type": "string",
+          "description": "Relative path to external template asset in template repository."
+        },
+        "content": {
+          "type": "string",
+          "description": "Inline text content for the file. Mutually exclusive with 'source'."
+        },
+        "executable": {
+          "type": "boolean",
+          "default": false,
+          "description": "Shorthand to enforce POSIX 0755 executable permissions."
+        },
+        "overwrite_behavior": {
+          "type": "string",
+          "enum": ["overwrite", "skip", "error"],
+          "default": "error",
+          "description": "Action when target file already exists in output directory."
+        },
+        "target": {
+          "type": "string",
+          "description": "Link destination path. Required when type is 'symlink'."
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Arbitrary key-value metadata tags (e.g. Johnny Decimal area, category)."
+        }
+      }
+    }
+  }
+}

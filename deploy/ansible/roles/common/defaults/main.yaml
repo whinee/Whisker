@@ -1,0 +1,27 @@
+---
+# Defaults for common role
+common_packages_fedora:
+  - curl
+  - wget
+  - git
+  - rsync
+  - jq
+  - htop
+  - btop
+  - tmux
+  - inotify-tools
+  - ca-certificates
+  - gnupg2
+
+common_packages_debian:
+  - curl
+  - wget
+  - git
+  - rsync
+  - jq
+  - htop
+  - btop
+  - tmux
+  - inotify-tools
+  - ca-certificates
+  - gnupg

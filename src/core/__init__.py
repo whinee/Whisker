@@ -1,5 +1,6 @@
 """Whisker headless core backend package."""
 
+from . import auth, client_review_scan, tasks
 from .app import app, create_app
 from .database import Database
 from .models import (
@@ -21,19 +22,28 @@ from .models import (
     ClientReviewCreate,
     CognitiveEnergyMode,
     CognitiveModeUpdate,
+    HealthCheckResponse,
     KanbanCard,
     KanbanCardCreate,
     KanbanCardUpdate,
     MemoryProposal,
     MemoryProposalCreate,
     MemoryProposalReview,
+    OfficeTeam,
     ProposalFileItem,
     ProposalFileReviewRequest,
     SupervisorEvaluateRequest,
+    SupervisorEvent,
     SupervisorFailureRequest,
     SupervisorStatusResponse,
+    SupervisorTask,
+    SupervisorTaskCreate,
+    SupervisorTaskRouteRequest,
+    SupervisorTaskTransitionRequest,
     SupervisorTransitionRequest,
+    SystemStatusTelemetry,
     TaskNode,
+    VerificationReport,
 )
 from .supervisor import OficinaSupervisor
 
@@ -57,20 +67,32 @@ __all__ = [
     "CognitiveEnergyMode",
     "CognitiveModeUpdate",
     "Database",
+    "HealthCheckResponse",
     "KanbanCard",
     "KanbanCardCreate",
     "KanbanCardUpdate",
     "MemoryProposal",
     "MemoryProposalCreate",
     "MemoryProposalReview",
+    "OfficeTeam",
     "OficinaSupervisor",
     "ProposalFileItem",
     "ProposalFileReviewRequest",
     "SupervisorEvaluateRequest",
+    "SupervisorEvent",
     "SupervisorFailureRequest",
     "SupervisorStatusResponse",
+    "SupervisorTask",
+    "SupervisorTaskCreate",
+    "SupervisorTaskRouteRequest",
+    "SupervisorTaskTransitionRequest",
     "SupervisorTransitionRequest",
+    "SystemStatusTelemetry",
     "TaskNode",
+    "VerificationReport",
     "app",
+    "auth",
+    "client_review_scan",
     "create_app",
+    "tasks",
 ]

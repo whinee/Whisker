@@ -9,6 +9,7 @@ SQLModel tables created by Alembic migrations, and prevents bypass while cooling
 from __future__ import annotations
 
 import math
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -28,6 +29,24 @@ from ..db.engine import is_caller_awaiting
 from .models import CoolingOffAuditLog, CoolingOffItem, utc
 
 VaultItemRow = CoolingOffItem
+
+P0_THRESHOLD: float = 0.0
+
+ECOMMERCE_DOMAIN_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"https?://(?:[a-zA-Z0-9_\-]+\.)*(?:shopee|lazada|amazon|aliexpress|ebay|tiktok|shein|temu)\.[a-z\.]+", re.IGNORECASE),
+)
+
+POST_COOLING_QUESTIONS: tuple[str, ...] = (
+    "Do you still actively want or need this item after the cooling-off period?",
+    "Will purchasing this item directly advance your current projects or wellbeing?",
+    "Have you checked if you already own an alternative or can solve this with tools on hand?",
+    "Does this purchase fit within your available MariBank balance without dipping into your emergency buffer?",
+)
+
+
+def is_ecommerce_url(url: str) -> bool:
+    """Detects whether a URL belongs to a tracked ecommerce shopping or checkout platform."""
+    return any(p.search(url) is not None for p in ECOMMERCE_DOMAIN_PATTERNS)
 
 
 def _audit(item_id: str, action: str, timestamp: datetime, notes: str = "") -> CoolingOffAuditLog:
@@ -366,6 +385,173 @@ class CoolingOffVault:
 
     def reject_item(self, item_id: str, reason: str = "") -> Any:
         return AwaitableResult(run_sync(self.a_reject_item(item_id, reason=reason)))
+
+    async def a_get_locked_balance(self) -> float:
+        """Sums the price of all items currently locked in the cooling-off vault."""
+        async with self._manager.session() as session:
+            stmt = select(VaultItemRow).where(VaultItemRow.status == "cooling_off")
+            res = await session.exec(stmt)
+            rows = res.all()
+            return sum(row.price for row in rows)
+
+    def get_locked_balance(self) -> float:
+        return float(run_sync(self.a_get_locked_balance()))
+
+    async def a_get_available_balance(self, total_balance: float) -> float:
+        """Calculates balance available after deducting funds locked in cooling-off vault."""
+        locked = await self.a_get_locked_balance()
+        return max(0.0, total_balance - locked)
+
+    def get_available_balance(self, total_balance: float) -> float:
+        return float(run_sync(self.a_get_available_balance(total_balance)))
+
+    async def a_intercept_link(
+        self,
+        url: str,
+        title: str = "",
+        price: float = 0.0,
+        currency: str = "PHP",
+        researched: bool = False,
+        notes: str = "",
+        now: datetime | None = None,
+    ) -> tuple[bool, VaultItem | None]:
+        """Intercepts an ecommerce shopping link and holds it in the cooling vault."""
+        if not url.startswith(("http://", "https://")):
+            raise ValueError(f"Invalid ecommerce URL scheme: {url}")
+
+        if not is_ecommerce_url(url):
+            return False, None
+
+        item_title = title.strip()
+        if not item_title:
+            # Extract domain name as title fallback
+            match = re.search(r"https?://(?:www\.)?([^/]+)", url)
+            domain = match.group(1) if match else "Ecommerce"
+            item_title = f"{domain.capitalize()} Intercepted Item"
+
+        vault_notes = notes.strip()
+        if not vault_notes:
+            vault_notes = f"Intercepted from ecommerce checkout: {url}"
+
+        item = await self.a_add_item(
+            title=item_title,
+            price=price,
+            currency=currency,
+            url=url,
+            researched=researched,
+            notes=vault_notes,
+            now=now,
+        )
+        return True, item
+
+    def intercept_link(
+        self,
+        url: str,
+        title: str = "",
+        price: float = 0.0,
+        currency: str = "PHP",
+        researched: bool = False,
+        notes: str = "",
+        now: datetime | None = None,
+    ) -> tuple[bool, VaultItem | None]:
+        return run_sync(  # type: ignore[no-any-return]
+            self.a_intercept_link(
+                url=url,
+                title=title,
+                price=price,
+                currency=currency,
+                researched=researched,
+                notes=notes,
+                now=now,
+            )
+        )
+
+    async def a_get_reflection_prompt(self, item_id: str, now: datetime | None = None) -> dict[str, Any]:
+        """Returns the structured post-cooling reflection prompt. Fails closed if cooling period is still active."""
+        item = await self.a_get_item(item_id)
+        if not item:
+            raise KeyError(f"Item not found: {item_id}")
+        if item.status == "rejected":
+            raise PermissionError(f"Cannot request reflection for rejected candidate '{item.title}'")
+
+        current_time = now or datetime.now(UTC)
+        if current_time.tzinfo is None:
+            current_time = current_time.replace(tzinfo=UTC)
+
+        if current_time < item.cooldown_until:
+            remaining = round_remaining_cooldown(item.cooldown_until - current_time)
+            unit_str = f"{remaining.days} day(s)" if remaining.days > 0 else f"{int(remaining.total_seconds() // 3600)} hour(s)"
+            raise CoolingOffActiveError(
+                f"Bypass prevented: reflection prompt unavailable while cooling off: {unit_str} remaining (until {item.cooldown_until.isoformat()})."
+            )
+
+        return {
+            "item_id": item.item_id,
+            "title": item.title,
+            "price": item.price,
+            "currency": item.currency,
+            "url": item.url,
+            "status": "ready_for_reflection",
+            "questions": list(POST_COOLING_QUESTIONS),
+            "instructions": "Answer reflection questions honestly. Choose 'proceed' to unlock or 'reject' to cancel impulse purchase.",
+        }
+
+    def get_reflection_prompt(self, item_id: str, now: datetime | None = None) -> dict[str, Any]:
+        return run_sync(self.a_get_reflection_prompt(item_id, now=now))  # type: ignore[no-any-return]
+
+    async def a_submit_reflection(
+        self,
+        item_id: str,
+        reflection_notes: str | list[str] = "",
+        decision: str = "proceed",
+        confirm: bool | None = None,
+        now: datetime | None = None,
+        answers: list[str] | None = None,
+    ) -> VaultItem:
+        """Processes post-cooling reflection response, either unlocking the item or rejecting it."""
+        all_answers = answers if answers is not None else (reflection_notes if isinstance(reflection_notes, list) else [reflection_notes])
+        joined_notes = "; ".join(str(a) for a in all_answers if a)
+        effective_decision = decision
+        if confirm is not None:
+            effective_decision = "proceed" if confirm else "reject"
+
+        if effective_decision == "reject":
+            return await self.a_reject_item(item_id, reason=f"Post-cooling reflection cancelled: {joined_notes}")
+
+        # If proceeding, append reflection notes to record before attempting unlock
+        item = await self.a_get_item(item_id)
+        if not item:
+            raise KeyError(f"Item not found: {item_id}")
+
+        async with self._manager.session() as session:
+            row = await session.get(VaultItemRow, item_id)
+            if row is not None:
+                updated_notes = f"{row.notes} [Post-cooling reflection: {joined_notes}]".strip()
+                row.notes = updated_notes
+                session.add(row)
+                await session.commit()
+
+        return await self.a_attempt_unlock(item_id, now=now)
+
+    def submit_reflection(
+        self,
+        item_id: str,
+        reflection_notes: str | list[str] = "",
+        decision: str = "proceed",
+        confirm: bool | None = None,
+        now: datetime | None = None,
+        answers: list[str] | None = None,
+    ) -> VaultItem:
+        return run_sync(  # type: ignore[no-any-return]
+            self.a_submit_reflection(
+                item_id=item_id,
+                reflection_notes=reflection_notes,
+                decision=decision,
+                confirm=confirm,
+                now=now,
+                answers=answers,
+            )
+        )
 
     def _row_to_item(self, row: VaultItemRow) -> VaultItem:
         unlocked_at = utc(row.unlocked_at) if row.unlocked_at is not None else None

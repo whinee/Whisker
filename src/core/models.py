@@ -414,3 +414,123 @@ class SupervisorStatusResponse(BaseModel):
     open_bubbled_queries_count: int
     circuit_breaker_trips: int
 
+
+class HealthCheckResponse(BaseModel):
+    """Healthcheck response telemetry returning database and qdrant status."""
+
+    status: str = "ok"
+    database: str = "ok"
+    qdrant: str = "ok"
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class SystemStatusTelemetry(BaseModel):
+    """System status and health telemetry snapshot."""
+
+    status: str = "ok"
+    version: str = "0.1.0"
+    uptime_seconds: float = 0.0
+    database: str = "ok"
+    qdrant: str = "ok"
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+# --- Oficina Multi-Agent Supervision Models ---
+
+VALID_SUPERVISOR_TASK_STATUSES: frozenset[str] = frozenset(
+    {"queued", "planning", "in_progress", "verifying", "done", "blocked", "failed", "cancelled"}
+)
+
+
+class OfficeTeam(str, Enum):
+    """Oficina-inspired functional roles for agent delegation."""
+
+    PLANNER = "planner"
+    CODER = "coder"
+    VERIFIER = "verifier"
+
+
+class VerificationReport(BaseModel):
+    """Deterministic automated verification proof for zero self-certification."""
+
+    exit_code: int = 0
+    passed: bool = True
+    output: str = ""
+    test_suite: str = "pytest"
+    verified_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    verifier: str = "verifier"
+    gitleaks_passed: bool = True
+    lint_passed: bool = True
+
+    @model_validator(mode="after")
+    def validate_passed_state(self) -> Self:
+        if self.exit_code != 0:
+            self.passed = False
+        return self
+
+
+class SupervisorTask(BaseModel):
+    """Asynchronous task node orchestrated by the Oficina supervisor across team roles."""
+
+    task_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    description: str = ""
+    status: str = "queued"
+    assigned_team: OfficeTeam = OfficeTeam.PLANNER
+    dependencies: list[str] = Field(default_factory=list)
+    verification_report: VerificationReport | None = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    last_activity_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("status")
+    @classmethod
+    def validate_task_status(cls, v: str) -> str:
+        if v not in VALID_SUPERVISOR_TASK_STATUSES:
+            raise ValueError(
+                f"Invalid status '{v}'. Allowed: {sorted(VALID_SUPERVISOR_TASK_STATUSES)}"
+            )
+        return v
+
+
+class SupervisorEvent(BaseModel):
+    """Server-Sent Event (SSE) payload for live task transitions and telemetry."""
+
+    event_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    event_type: str = "state_transition"
+    task_id: str = ""
+    previous_state: str | None = None
+    new_state: str = ""
+    team_role: OfficeTeam = OfficeTeam.PLANNER
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    verification_report: VerificationReport | None = None
+    data: dict[str, Any] = Field(default_factory=dict)
+    message: str = ""
+
+
+class SupervisorTaskCreate(BaseModel):
+    """Payload to enqueue a new task into the supervisor task queue."""
+
+    title: str
+    description: str = ""
+    assigned_team: OfficeTeam = OfficeTeam.PLANNER
+    dependencies: list[str] = Field(default_factory=list)
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class SupervisorTaskTransitionRequest(BaseModel):
+    """Payload to transition a supervisor task state."""
+
+    target_status: str
+    verification_report: VerificationReport | None = None
+    actor: str = "agent"
+
+
+class SupervisorTaskRouteRequest(BaseModel):
+    """Payload to route a task to a different team role."""
+
+    target_team: OfficeTeam
+
+

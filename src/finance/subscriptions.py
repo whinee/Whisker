@@ -44,6 +44,7 @@ class SubscriptionItem:
     cancellation_url: str = ""
     billing_cycle: str = "monthly"
     notified_72h: bool = False
+    notified_48h: bool = False
     notified_24h: bool = False
     notified_2h: bool = False
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
@@ -96,6 +97,7 @@ class SubscriptionAlarmManager:
         self.ntfy_topic = ntfy_topic
         self.ntfy_sender = ntfy_sender or send_ntfy
         self._engine = make_engine(db_path)
+        self._notified_48h: set[str] = set()
         migrate(self._engine)
 
     def close(self) -> None:
@@ -251,6 +253,7 @@ class SubscriptionAlarmManager:
             for sub_row in rows:
                 sub = self._row_to_item(sub_row)
                 t_72 = sub.renewal_date - timedelta(hours=72)
+                t_48 = sub.renewal_date - timedelta(hours=48)
                 t_24 = sub.renewal_date - timedelta(hours=24)
                 t_2 = sub.renewal_date - timedelta(hours=2)
 
@@ -262,6 +265,12 @@ class SubscriptionAlarmManager:
                     alerts_emitted.append(alert)
                     sub_row.notified_72h = True
                     changed = True
+
+                # T-48h check (proactive 48h cancellation alert; bounded by t_24)
+                if t_48 <= current_time < t_24 and sub.item_id not in self._notified_48h:
+                    alert = self._dispatch_alert(sub, "T-48h", current_time)
+                    alerts_emitted.append(alert)
+                    self._notified_48h.add(sub.item_id)
 
                 # T-24h check
                 if current_time >= t_24 and not sub_row.notified_24h and current_time < sub.renewal_date:
@@ -283,9 +292,57 @@ class SubscriptionAlarmManager:
 
         return alerts_emitted
 
+    def check_proactive_cancellation_alerts(
+        self,
+        hours_before: int = 48,
+        now: datetime | None = None,
+    ) -> list[RenewalAlert]:
+        """Checks for subscriptions renewing within hours_before (default 48h) and emits proactive alerts."""
+        current_time = now or datetime.now(UTC)
+        if current_time.tzinfo is None:
+            current_time = current_time.replace(tzinfo=UTC)
+
+        alerts_emitted: list[RenewalAlert] = []
+        with Session(self._engine) as session:
+            rows = session.exec(select(SubscriptionRow).order_by(SubscriptionRow.renewal_date)).all()
+            for sub_row in rows:
+                sub = self._row_to_item(sub_row)
+                target_window = sub.renewal_date - timedelta(hours=hours_before)
+                if (
+                    current_time >= target_window
+                    and current_time < sub.renewal_date
+                    and sub.item_id not in self._notified_48h
+                ):
+                    alert = self.generate_cancellation_alert(sub, hours_before=hours_before, now=current_time)
+                    alerts_emitted.append(alert)
+                    self._notified_48h.add(sub.item_id)
+        return alerts_emitted
+
+    def generate_cancellation_alert(
+        self,
+        sub: SubscriptionItem,
+        hours_before: int = 48,
+        now: datetime | None = None,
+    ) -> RenewalAlert:
+        """Generates a proactive cancellation alert event for a subscription."""
+        current_time = now or datetime.now(UTC)
+        if current_time.tzinfo is None:
+            current_time = current_time.replace(tzinfo=UTC)
+        stage = f"T-{hours_before}h"
+        return self._dispatch_alert(sub, stage, current_time)
+
     def _dispatch_alert(self, sub: SubscriptionItem, stage: str, now: datetime) -> RenewalAlert:
         label = "Free Trial Expiration" if sub.is_free_trial else "Subscription Renewal"
-        time_msg = "3 days" if stage == "T-72h" else ("24 hours" if stage == "T-24h" else "2 hours")
+        if stage == "T-72h":
+            time_msg = "3 days"
+        elif stage == "T-48h":
+            time_msg = "48 hours"
+        elif stage == "T-24h":
+            time_msg = "24 hours"
+        elif stage == "T-2h":
+            time_msg = "2 hours"
+        else:
+            time_msg = stage
         symbol = "$" if sub.currency == "USD" else "₱"
 
         title = f"[{stage}] {label}: {sub.service_name}"

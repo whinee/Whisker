@@ -19,7 +19,13 @@ DEFAULT_PRESETS: dict[OutputKind, str] = {
     OutputKind.HEADPHONES: "IEM-Preset",
     OutputKind.SPEAKERS: "Speaker-Preset",
 }
-DEFAULT_HEADPHONE_MARKERS: tuple[str, ...] = ("bluez", "headphone", "iem")
+DEFAULT_HEADPHONE_MARKERS: tuple[str, ...] = (
+    "bluez",
+    "headphone",
+    "headphones",
+    "iem",
+    "analog-output-headphones",
+)
 
 
 def default_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
@@ -74,9 +80,14 @@ class EffectsSwitcher:
         result = self.runner(["easyeffects", "-l", preset])
         return result.returncode == 0
 
-    def on_sink_changed(self) -> bool:
+    def on_sink_changed(self, sink_name: str | None = None) -> bool:
         """Call when the default sink changes. Drops any manual override first."""
         self._manual = None
+        if sink_name is not None:
+            self._last_sink = sink_name
+            preset = self.presets[classify_sink(sink_name, self.headphone_markers)]
+            result = self.runner(["easyeffects", "-l", preset])
+            return result.returncode == 0
         self._last_sink = self.default_sink()
         return self.apply()
 

@@ -7,11 +7,16 @@ the thread URL so the human pastes and sends by hand.
 from __future__ import annotations
 
 import json
+import math
+import re
 import shutil
 import subprocess
 import urllib.error
 import urllib.request
+import uuid
 from collections.abc import Callable
+from dataclasses import dataclass, field
+from enum import Enum
 from typing import Any
 from urllib.parse import urlparse
 
@@ -101,3 +106,305 @@ def _run_clipboard(cmd: list[str], text: str) -> None:
 
 def _spawn(cmd: list[str]) -> None:
     subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+class DeliverableNotch(str, Enum):
+    """Desperation Dial notches for academic and project deliverables."""
+
+    NOTCH_1_DEPTH_75 = "depth_75"
+    NOTCH_2_CORE_50 = "core_50"
+    NOTCH_3_SURVIVAL_25 = "survival_25"
+
+    @property
+    def ratio(self) -> float:
+        """Numeric scaling ratio associated with this notch."""
+        if self == DeliverableNotch.NOTCH_1_DEPTH_75:
+            return 0.75
+        if self == DeliverableNotch.NOTCH_2_CORE_50:
+            return 0.50
+        return 0.25
+
+
+@dataclass
+class AcademicDeliverable:
+    """Academic deliverable container capturing task depth, requirements, and word count."""
+
+    title: str
+    requirements: list[str] = field(default_factory=list)
+    word_count: int | None = None
+    core_requirements: list[str] = field(default_factory=list)
+    mode: str = "full"
+    scale_factor: float = 1.0
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+class DeliverableDial:
+    """
+    Desperation Dial logic scaling deliverables to 75% depth, 50% core-only, and 25% emergency survival mode.
+    """
+
+    def __init__(self, notch: DeliverableNotch | float | str = DeliverableNotch.NOTCH_1_DEPTH_75) -> None:
+        self.notch = self.parse_notch(notch)
+
+    @classmethod
+    def parse_notch(cls, value: DeliverableNotch | float | str) -> DeliverableNotch:
+        """Parse raw notch representations (numeric, string, or enum) into DeliverableNotch."""
+        if isinstance(value, DeliverableNotch):
+            return value
+
+        if isinstance(value, (int, float)):
+            if value in (1, 0.75):
+                return DeliverableNotch.NOTCH_1_DEPTH_75
+            if value in (2, 0.50):
+                return DeliverableNotch.NOTCH_2_CORE_50
+            if value in (3, 0.25):
+                return DeliverableNotch.NOTCH_3_SURVIVAL_25
+            raise ValueError(f"Unsupported numeric deliverable notch: {value}. Expected 1 (0.75), 2 (0.50), or 3 (0.25).")
+
+        normalized = str(value).strip().lower()
+        if normalized in ("1", "0.75", "75%", "75", "depth", "depth_75", "selective"):
+            return DeliverableNotch.NOTCH_1_DEPTH_75
+        if normalized in ("2", "0.5", "0.50", "50%", "50", "core", "core_50", "balanced"):
+            return DeliverableNotch.NOTCH_2_CORE_50
+        if normalized in ("3", "0.25", "25%", "25", "survival", "survival_25", "emergency"):
+            return DeliverableNotch.NOTCH_3_SURVIVAL_25
+
+        raise ValueError(f"Unrecognized deliverable notch descriptor: '{value}'")
+
+    def set_notch(self, value: DeliverableNotch | float | str) -> None:
+        """Update active dial notch."""
+        self.notch = self.parse_notch(value)
+
+    def scale(
+        self,
+        deliverable: AcademicDeliverable | list[str] | dict[str, Any],
+        notch: DeliverableNotch | float | str | None = None,
+    ) -> AcademicDeliverable:
+        """
+        Scale deliverable based on active or specified notch:
+        - NOTCH_1_DEPTH_75: 75% depth of requirements and target length.
+        - NOTCH_2_CORE_50: 50% core-only requirements and target length.
+        - NOTCH_3_SURVIVAL_25: 25% emergency survival mode minimum viable deliverable.
+        """
+        active_notch = self.parse_notch(notch) if notch is not None else self.notch
+
+        if isinstance(deliverable, list):
+            obj = AcademicDeliverable(title="Deliverable", requirements=list(deliverable))
+        elif isinstance(deliverable, dict):
+            obj = AcademicDeliverable(**deliverable)
+        else:
+            obj = deliverable
+
+        reqs = list(obj.requirements)
+        core_reqs = list(obj.core_requirements)
+        ratio = active_notch.ratio
+
+        scaled_wc: int | None = None
+        if obj.word_count is not None:
+            scaled_wc = max(1, int(obj.word_count * ratio))
+
+        if active_notch == DeliverableNotch.NOTCH_1_DEPTH_75:
+            # 75% depth
+            count = max(1, math.ceil(len(reqs) * 0.75)) if reqs else 0
+            scaled_reqs = reqs[:count]
+            mode_name = "depth_75"
+        elif active_notch == DeliverableNotch.NOTCH_2_CORE_50:
+            # 50% core-only
+            if core_reqs:
+                scaled_reqs = core_reqs
+            else:
+                count = max(1, math.ceil(len(reqs) * 0.50)) if reqs else 0
+                scaled_reqs = reqs[:count]
+            mode_name = "core_50"
+        else:
+            # 25% emergency survival mode
+            count = max(1, math.ceil(len(reqs) * 0.25)) if reqs else 0
+            scaled_reqs = reqs[:count]
+            mode_name = "survival_25"
+
+        return AcademicDeliverable(
+            title=obj.title,
+            requirements=scaled_reqs,
+            word_count=scaled_wc,
+            core_requirements=core_reqs,
+            mode=mode_name,
+            scale_factor=ratio,
+            metadata=dict(obj.metadata),
+        )
+
+
+def scale_deliverable(
+    deliverable: AcademicDeliverable | list[str] | dict[str, Any],
+    notch: DeliverableNotch | float | str,
+) -> AcademicDeliverable:
+    """Helper function to scale an academic deliverable via Desperation Dial."""
+    return DeliverableDial(notch).scale(deliverable)
+
+
+@dataclass
+class CommuteFlashcard:
+    """5-minute commute micro-learning review card."""
+
+    id: str
+    topic: str
+    question: str
+    answer: str
+    estimated_minutes: int = 5
+    tags: list[str] = field(default_factory=list)
+
+
+class CommuteFlashcardGenerator:
+    """Generates 5-minute commute micro-learning flash review cards from notes and study outlines."""
+
+    def generate(self, content: str, topic: str = "Commute Review", max_cards: int = 5) -> list[CommuteFlashcard]:
+        """Extract bite-sized question/answer cards bounded to 5-minute micro-learning sessions."""
+        cards: list[CommuteFlashcard] = []
+        lines = [line.strip() for line in content.strip().splitlines() if line.strip()]
+
+        # Try parsing key: value / term: definition / Q: ... A: ... pairs
+        for line in lines:
+            if len(cards) >= max_cards:
+                break
+
+            # Format: Q: Question | A: Answer
+            qa_match = re.search(r"(?:Q:|Question:)\s*(.+?)\s*\|\s*(?:A:|Answer:)\s*(.+)", line, re.IGNORECASE)
+            if qa_match:
+                cards.append(
+                    CommuteFlashcard(
+                        id=f"card-{uuid.uuid4().hex[:8]}",
+                        topic=topic,
+                        question=qa_match.group(1).strip(),
+                        answer=qa_match.group(2).strip(),
+                        estimated_minutes=5,
+                    )
+                )
+                continue
+
+            # Format: - **Term**: Definition or Term: Definition
+            def_match = re.match(r"^[-*]?\s*(?:\*\*(.+?)\*\*|([^:]+)):\s*(.+)$", line)
+            if def_match:
+                term = (def_match.group(1) or def_match.group(2)).strip()
+                defn = def_match.group(3).strip()
+                if len(term) <= 60 and len(defn) >= 5:
+                    cards.append(
+                        CommuteFlashcard(
+                            id=f"card-{uuid.uuid4().hex[:8]}",
+                            topic=topic,
+                            question=f"What is {term}?",
+                            answer=defn,
+                            estimated_minutes=5,
+                            tags=[term.lower()],
+                        )
+                    )
+
+        # Fallback if no specific pattern matched: chunk sentences
+        if not cards and content.strip():
+            sentences = [s.strip() for s in re.split(r"[.!?]\s+", content.strip()) if len(s.strip()) > 15]
+            for idx, s in enumerate(sentences[:max_cards], 1):
+                cards.append(
+                    CommuteFlashcard(
+                        id=f"card-{uuid.uuid4().hex[:8]}",
+                        topic=topic,
+                        question=f"Key Concept {idx} ({topic})",
+                        answer=s,
+                        estimated_minutes=5,
+                    )
+                )
+
+        return cards
+
+
+def generate_commute_flashcards(
+    content: str,
+    topic: str = "Commute Review",
+    max_cards: int = 5,
+) -> list[CommuteFlashcard]:
+    """Helper function to generate 5-minute commute micro-learning flash review cards."""
+    return CommuteFlashcardGenerator().generate(content, topic=topic, max_cards=max_cards)
+
+
+PROHIBITED_HABIT_GUILT_TERMS: frozenset[str] = frozenset(
+    {
+        "streak",
+        "streaks",
+        "consecutive",
+        "you missed",
+        "missed days",
+        "shame",
+        "failure",
+        "broken streak",
+        "unproductive",
+        "penalty",
+        "inactivity penalty",
+    }
+)
+
+
+@dataclass
+class HabitItem:
+    """Anti-guilt habit checklist item supporting zero-penalty rollovers."""
+
+    id: str
+    title: str
+    completed: bool = False
+    created_date: str = ""
+    rollover_count: int = 0
+    notes: str = ""
+
+
+class AntiGuiltHabitChecklist:
+    """Anti-guilt habit checklist where uncompleted items rollover without penalty or streak shaming."""
+
+    def __init__(self, habits: list[HabitItem] | None = None) -> None:
+        self.habits: list[HabitItem] = list(habits) if habits is not None else []
+
+    def add_habit(self, title: str, habit_id: str | None = None, notes: str = "") -> HabitItem:
+        """Add habit to checklist."""
+        item = HabitItem(
+            id=habit_id or f"habit-{uuid.uuid4().hex[:8]}",
+            title=title.strip(),
+            completed=False,
+            rollover_count=0,
+            notes=notes,
+        )
+        self.habits.append(item)
+        return item
+
+    def complete_habit(self, habit_id: str) -> bool:
+        """Mark habit as completed."""
+        for h in self.habits:
+            if h.id == habit_id:
+                h.completed = True
+                return True
+        return False
+
+    def rollover_to_next_day(self) -> list[HabitItem]:
+        """
+        Rollover uncompleted items to the next day without penalty.
+        Increments rollover_count for tracking without any punitive metrics.
+        """
+        rolled_over: list[HabitItem] = []
+        for h in self.habits:
+            if not h.completed:
+                h.rollover_count += 1
+                rolled_over.append(h)
+            else:
+                # Reset completion for next cycle
+                h.completed = False
+        return rolled_over
+
+    def get_summary(self) -> str:
+        """Generate compassionate, non-punitive summary copy with zero streak metrics."""
+        uncompleted = [h for h in self.habits if not h.completed]
+        if not uncompleted:
+            summary = "All habits checked off peacefully for the day. Rest well."
+        else:
+            summary = f"Welcome back. {len(uncompleted)} item(s) active on your checklist. Take your time, zero rush."
+
+        # Rigorous anti-guilt verification
+        lower = summary.lower()
+        for term in PROHIBITED_HABIT_GUILT_TERMS:
+            if term in lower:
+                raise ValueError(f"Prohibited guilt term detected in habit summary: '{term}'")
+
+        return summary

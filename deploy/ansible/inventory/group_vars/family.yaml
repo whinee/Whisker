@@ -1,0 +1,8 @@
+# Family PC Profile (P01.21.203 Acer Shiroi Fukurou)
+# Excluded by default: all:!acer-shiroi-fukurou
+# Governed by Domain Specification 3 (§1)
+
+family_protection_policy:
+  autonomous_execution_allowed: false
+  family_files_protected: true
+  explicit_target_only: true

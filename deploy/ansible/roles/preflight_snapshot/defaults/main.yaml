@@ -1,0 +1,13 @@
+---
+# Defaults for preflight snapshot & backup role
+# Governed by REQ-HW-04: Automated Pre-Execution Safety Backups
+preflight_snapshot:
+  enabled: true
+  btrfs_enabled: true
+  borg_enabled: false
+  fallback_to_borg: true
+  btrfs_root_subvol: "/"
+  snapshot_dir: "/.snapshots"
+  etc_backup_dir: "/var/backups/ansible-preflight"
+  borg_repo_dir: "/var/backups/borg-preflight"
+  abort_on_failure: true

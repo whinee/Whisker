@@ -1,0 +1,36 @@
+# Workstation parity variables (P01.21.204 desktop & P01.21.200 laptop)
+# Governed by REQ-HW-04
+
+workstation_packages_fedora:
+  - i3
+  - i3status
+  - kitty
+  - rofi
+  - dunst
+  - easyeffects
+  - pavucontrol
+  - pulseaudio-utils
+  - playerctl
+  - xdotool
+  - xrandr
+  - clipit
+  - pinentry-gnome3
+  - dex
+  - mate-polkit
+  - brightnessctl
+  - btrfs-progs
+
+developer_toolchains:
+  - uv
+  - just
+
+preflight_snapshot:
+  enabled: true
+  btrfs_enabled: true
+  borg_enabled: false
+  fallback_to_borg: true
+  btrfs_root_subvol: "/"
+  snapshot_dir: "/.snapshots"
+  etc_backup_dir: "/var/backups/ansible-preflight"
+  borg_repo_dir: "/var/backups/borg-preflight"
+  abort_on_failure: true

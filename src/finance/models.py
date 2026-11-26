@@ -6,6 +6,7 @@ create these tables with ad-hoc DDL.
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from typing import Any, ClassVar
 
@@ -104,4 +105,82 @@ class CoolingOffAuditLog(SQLModel, table=True):
 
 # Alias for backward compatibility
 VaultItemRow = CoolingOffItem
+
+
+def mask_card_number(card: str) -> str:
+    """Enforces RA 10173 data minimization by masking all but the last 4 digits of a card number."""
+    raw = card.strip()
+    digits = re.sub(r"\D", "", raw)
+    if len(digits) < 4:
+        return "*" * len(raw) if raw else "****"
+    last_four = digits[-4:]
+    if "-" in raw:
+        parts = raw.split("-")
+        masked_parts = ["*" * len(p) for p in parts[:-1]] + [parts[-1][-4:] if len(parts[-1]) >= 4 else last_four]
+        return "-".join(masked_parts)
+    if " " in raw:
+        parts = raw.split(" ")
+        masked_parts = ["*" * len(p) for p in parts[:-1]] + [parts[-1][-4:] if len(parts[-1]) >= 4 else last_four]
+        return " ".join(masked_parts)
+    return "*" * (len(digits) - 4) + last_four
+
+
+class PaymentCard(SQLModel):
+    """Payment card record enforcing RA 10173 data minimization."""
+
+    card_id: str
+    cardholder_name: str
+    card_number: str
+    card_type: str = "debit"
+    bank: str = "MariBank"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    def __init__(self, **data: Any) -> None:
+        if "card_number" in data:
+            data["card_number"] = mask_card_number(str(data["card_number"]))
+        super().__init__(**data)
+
+
+class ExpenseBreakdown(SQLModel):
+    """Monthly recurring expense breakdown by category."""
+
+    category: str
+    total_amount: float
+    transaction_count: int
+    percentage: float
+
+
+class WeeklySpendingVariance(SQLModel):
+    """Weekly spending variance metric."""
+
+    current_week_spend: float
+    previous_week_spend: float
+    variance_amount: float
+    variance_percentage: float
+    trend: str  # "increased", "decreased", "stable"
+    calculated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class EmergencyBufferMetric(SQLModel):
+    """Emergency cash buffer health metric with visual runway gauge."""
+
+    current_balance: float
+    monthly_burn_rate: float
+    runway_months: float
+    status: str  # "critical", "warning", "healthy", "robust"
+    visual_gauge: str
+
+
+class StipendInvoiceRecord(SQLModel):
+    """Student stipend & freelance invoice ledger record."""
+
+    invoice_id: str
+    source_or_client: str
+    amount: float
+    currency: str = "PHP"
+    due_date: datetime
+    status: str = "pending"  # "pending", "paid", "overdue"
+    invoice_type: str = "stipend"  # "stipend", "freelance"
+    reminder_sent: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 

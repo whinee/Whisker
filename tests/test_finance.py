@@ -16,17 +16,37 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi.testclient import TestClient
 
+from src.core.app import create_app
 from src.finance.cooling_off import (
     CoolingOffActiveError,
     CoolingOffVault,
     calculate_cooldown_duration,
+    is_ecommerce_url,
     round_remaining_cooldown,
+)
+from src.finance.models import (
+    EmergencyBufferMetric,
+    ExpenseBreakdown,
+    MariBankTransaction,
+    PaymentCard,
+    StipendInvoiceRecord,
+    mask_card_number,
 )
 from src.finance.receipt_scraper import (
     EmailReceiptScraper,
     GCashBlockedError,
+    MariBankCSVParser,
     MariBankTracker,
+    has_exif_metadata,
+    scrub_image_exif,
+    scrub_image_file,
+)
+from src.finance.routes import (
+    calculate_weekly_spending_variance,
+    export_encrypted_backup,
+    import_encrypted_backup,
 )
 from src.finance.subscriptions import (
     SubscriptionAlarmManager,
@@ -442,4 +462,497 @@ def test_cooling_off_vault_lifecycle_and_bypass_prevention(tmp_path: Path) -> No
     assert persisted is not None
     assert persisted.status == "unlocked"
     reopened.close()
+
+
+# ----------------------------------------------------------------------
+# 4. MariBank CSV Statement Parser Tests (FIN-001 & FIN-002)
+# ----------------------------------------------------------------------
+
+
+def test_maribank_csv_statement_parser(tmp_path: Path) -> None:
+    csv_text = """Transaction Date,Description,Amount,Reference ID
+2026-11-18 14:30:00,Shopee Pay Merchant,1450.75,MB-TXN-001
+2026-11-19 09:12:00,MakerLab Electronics,820.00,MB-TXN-002
+2026-11-20 18:00:00,Steam Purchase,1200.00,MB-TXN-003
+"""
+    db_file = tmp_path / "maribank_csv.db"
+    tracker = MariBankTracker(db_path=db_file, initial_balance=10000.0)
+
+    # 1. Parse without auto-deduct
+    txs = tracker.parse_csv(csv_text, auto_deduct=False)
+    assert len(txs) == 3
+    assert txs[0].merchant == "Shopee"
+    assert txs[0].amount == 1450.75
+    assert txs[0].currency == "PHP"
+    assert txs[0].category == "shopping"
+    assert txs[0].transaction_id == "MB-TXN-001"
+    assert tracker.get_balance() == 10000.0
+
+    # 2. Parse with auto-deduct
+    txs_deducted = tracker.parse_csv(csv_text, auto_deduct=True)
+    assert len(txs_deducted) == 3
+    expected_balance = 10000.0 - (1450.75 + 820.00 + 1200.00)
+    assert round(tracker.get_balance(), 2) == round(expected_balance, 2)
+    tracker.close()
+
+
+def test_maribank_csv_header_variations_and_validation() -> None:
+    csv_alt = """Date,Merchant,Amount (PHP),Ref No
+2026-11-10T12:00:00Z,Lazada Order,499.00,REF-991
+"""
+    parser = MariBankCSVParser()
+    txs = parser.parse(csv_alt)
+    assert len(txs) == 1
+    assert txs[0].merchant == "Lazada"
+    assert txs[0].amount == 499.00
+    assert txs[0].transaction_id == "REF-991"
+
+    # Missing mandatory column raises ValueError
+    csv_invalid = """Date,Merchant
+2026-11-10,Unknown
+"""
+    with pytest.raises(ValueError, match="missing required headers"):
+        parser.parse(csv_invalid)
+
+
+# ----------------------------------------------------------------------
+# 5. ₱0 Proportional Vault Balance Locking Tests (FIN-003, FIN-004, FIN-005)
+# ----------------------------------------------------------------------
+
+
+def test_cooling_off_vault_p0_balance_locking(tmp_path: Path) -> None:
+    db_file = tmp_path / "vault_locking.db"
+    vault = CoolingOffVault(db_path=db_file)
+    now = datetime(2026, 11, 1, 10, 0, 0, tzinfo=UTC)
+
+    assert vault.get_locked_balance() == 0.0
+    assert vault.get_available_balance(15000.0) == 15000.0
+
+    # Add item 1: ₱2,500
+    item1 = vault.add_item(title="Mechanical Switch Set", price=2500.0, now=now)
+    assert vault.get_locked_balance() == 2500.0
+    assert vault.get_available_balance(15000.0) == 12500.0
+
+    # Add item 2: ₱1,200
+    item2 = vault.add_item(title="Trackball Module", price=1200.0, now=now)
+    assert vault.get_locked_balance() == 3700.0
+    assert vault.get_available_balance(15000.0) == 11300.0
+
+    # Reject item 1 -> releases locked funds
+    vault.reject_item(item1.item_id, reason="Changed mind")
+    assert vault.get_locked_balance() == 1200.0
+    assert vault.get_available_balance(15000.0) == 13800.0
+
+    # Fast forward item 2 to completion and unlock -> releases locked funds
+    later = now + timedelta(days=20)
+    vault.attempt_unlock(item2.item_id, now=later)
+    assert vault.get_locked_balance() == 0.0
+    assert vault.get_available_balance(15000.0) == 15000.0
+    vault.close()
+
+
+# ----------------------------------------------------------------------
+# 6. Ecommerce Interceptor & Post-Cooling Reflection (FIN-008 & FIN-014)
+# ----------------------------------------------------------------------
+
+
+def test_ecommerce_link_interceptor(tmp_path: Path) -> None:
+    db_file = tmp_path / "ecommerce_interceptor.db"
+    vault = CoolingOffVault(db_path=db_file)
+
+    assert is_ecommerce_url("https://shopee.ph/product/123/456") is True
+    assert is_ecommerce_url("https://www.lazada.com.ph/products/item.html") is True
+    assert is_ecommerce_url("https://amazon.com/dp/B000123") is True
+    assert is_ecommerce_url("https://aliexpress.com/item/1000.html") is True
+    assert is_ecommerce_url("https://tiktok.com/@shop/product/99") is True
+    assert is_ecommerce_url("https://temu.com/goods.html") is True
+    assert is_ecommerce_url("https://github.com/lyra/whisker") is False
+
+    # Intercept ecommerce URL
+    intercepted, item = vault.intercept_link(
+        url="https://shopee.ph/product/8812/9901",
+        title="Soldering Iron TS101",
+        price=2100.0,
+        notes="Impulse cart checkout",
+    )
+    assert intercepted is True
+    assert item is not None
+    assert item.title == "Soldering Iron TS101"
+    assert item.price == 2100.0
+    assert item.status == "cooling_off"
+
+    # Non-ecommerce URL is ignored
+    not_intercepted, none_item = vault.intercept_link(url="https://docs.whisker.local")
+    assert not_intercepted is False
+    assert none_item is None
+    vault.close()
+
+
+def test_post_cooling_reflection_prompt_workflow(tmp_path: Path) -> None:
+    db_file = tmp_path / "reflection.db"
+    vault = CoolingOffVault(db_path=db_file)
+    start_time = datetime(2026, 11, 1, 8, 0, 0, tzinfo=UTC)
+
+    item = vault.add_item(
+        title="Aesthetic Cyberdeck Screws",
+        price=350.0,
+        researched=True,  # 5-day cooldown
+        now=start_time,
+    )
+
+    # 1. During cooldown, reflection is blocked
+    with pytest.raises(CoolingOffActiveError, match="Bypass prevented"):
+        vault.get_reflection_prompt(item.item_id, now=start_time + timedelta(days=2))
+
+    # 2. After cooldown completes, reflection prompt is accessible
+    ready_time = start_time + timedelta(days=5, hours=1)
+    prompt_data = vault.get_reflection_prompt(item.item_id, now=ready_time)
+    assert prompt_data["status"] == "ready_for_reflection"
+    assert len(prompt_data["questions"]) >= 3
+
+    # 3. Submit reflection with rejection
+    answers = ["I already have enough screws", "Not aligned with current goals", "Will save the money"]
+    rejected_item = vault.submit_reflection(item.item_id, answers=answers, confirm=False, now=ready_time)
+    assert rejected_item.status == "rejected"
+    assert "Post-cooling reflection cancelled" in rejected_item.notes
+
+    # 4. Another item submitted with confirmation unlocks
+    item2 = vault.add_item(title="LiPo Battery 3000mAh", price=600.0, researched=True, now=start_time)
+    unlocked_item = vault.submit_reflection(item2.item_id, answers=["Crucial power source"], confirm=True, now=ready_time)
+    assert unlocked_item.status == "unlocked"
+    vault.close()
+
+
+# ----------------------------------------------------------------------
+# 7. Proactive 48-Hour Cancellation Alerts Tests (FIN-006 & FIN-007)
+# ----------------------------------------------------------------------
+
+
+def test_subscription_proactive_48h_cancellation_alerts() -> None:
+    dispatched_notifications: list[dict[str, Any]] = []
+
+    def fake_ntfy_sender(base_url: str, topic: str, title: str, message: str) -> None:
+        dispatched_notifications.append({"title": title, "message": message})
+
+    manager = SubscriptionAlarmManager(ntfy_sender=fake_ntfy_sender)
+    renewal_time = datetime(2026, 11, 20, 10, 0, 0, tzinfo=UTC)
+    sub = SubscriptionItem(
+        service_name="Cloud Backup Tier",
+        cost=350.0,
+        currency="PHP",
+        renewal_date=renewal_time,
+        is_free_trial=False,
+        cancellation_url="https://cloud.example.ph/cancel",
+    )
+    manager.add_subscription(sub)
+
+    # At T-50h, no alert
+    t_minus_50h = renewal_time - timedelta(hours=50)
+    alerts_50h = manager.check_proactive_cancellation_alerts(hours_before=48, now=t_minus_50h)
+    assert len(alerts_50h) == 0
+
+    # At T-48h, proactive alert is emitted
+    t_minus_48h = renewal_time - timedelta(hours=48)
+    alerts_48h = manager.check_proactive_cancellation_alerts(hours_before=48, now=t_minus_48h)
+    assert len(alerts_48h) == 1
+    assert alerts_48h[0].alert_stage == "T-48h"
+    assert alerts_48h[0].service_name == "Cloud Backup Tier"
+    assert alerts_48h[0].cancellation_url == "https://cloud.example.ph/cancel"
+    assert len(dispatched_notifications) == 1
+    assert "[T-48h]" in dispatched_notifications[0]["title"]
+    assert "https://cloud.example.ph/cancel" in dispatched_notifications[0]["message"]
+
+    # Calling again does not duplicate
+    dup = manager.check_proactive_cancellation_alerts(hours_before=48, now=t_minus_48h)
+    assert len(dup) == 0
+    manager.close()
+
+
+# ----------------------------------------------------------------------
+# 8. RA 10173 Data Minimization & Domain Models Tests (FIN-009 & FIN-010)
+# ----------------------------------------------------------------------
+
+
+def test_ra_10173_card_number_masking() -> None:
+    # 1. Standard dashes
+    assert mask_card_number("1234-5678-9012-3456") == "****-****-****-3456"
+    # 2. Spaces
+    assert mask_card_number("1234 5678 9012 3456") == "**** **** **** 3456"
+    # 3. Continuous digits
+    assert mask_card_number("1234567890123456") == "************3456"
+    # 4. Short / empty string
+    assert mask_card_number("12") == "**"
+    assert mask_card_number("") == "****"
+
+    # PaymentCard auto-masking on instantiation
+    card = PaymentCard(
+        card_id="card-001",
+        cardholder_name="Lyra",
+        card_number="5500-1234-5678-9999",
+        card_type="debit",
+        bank="MariBank",
+    )
+    assert card.card_number == "****-****-****-9999"
+
+
+def test_finance_domain_schemas() -> None:
+    breakdown = ExpenseBreakdown(
+        category="vps",
+        total_amount=1500.0,
+        transaction_count=2,
+        percentage=25.0,
+    )
+    assert breakdown.category == "vps"
+    assert breakdown.total_amount == 1500.0
+
+    buffer_metric = EmergencyBufferMetric(
+        current_balance=35000.0,
+        monthly_burn_rate=10000.0,
+        runway_months=3.5,
+        status="healthy",
+        visual_gauge="[=====>    ]",
+    )
+    assert buffer_metric.runway_months == 3.5
+
+    invoice = StipendInvoiceRecord(
+        invoice_id="inv-001",
+        source_or_client="DOST Stipend",
+        amount=8000.0,
+        due_date=datetime(2026, 12, 1, tzinfo=UTC),
+    )
+    assert invoice.source_or_client == "DOST Stipend"
+    assert invoice.status == "pending"
+
+
+# ----------------------------------------------------------------------
+# 9. Receipt Image EXIF Scrubber Tests (FIN-011)
+# ----------------------------------------------------------------------
+
+
+def test_receipt_image_exif_scrubber(tmp_path: Path) -> None:
+    # 1. Synthetic JPEG with APP1 Exif marker
+    fake_exif_payload = b"Exif\x00\x00CameraMetadataHere"
+    app1_marker = b"\xff\xe1" + len(fake_exif_payload + b"\x00\x02").to_bytes(2, "big") + fake_exif_payload
+    jpeg_with_exif = b"\xff\xd8" + app1_marker + b"\xff\xdb\x00\x04\x01\x02" + b"\xff\xd9"
+
+    assert has_exif_metadata(jpeg_with_exif) is True
+    scrubbed_jpeg = scrub_image_exif(jpeg_with_exif)
+    assert has_exif_metadata(scrubbed_jpeg) is False
+    assert b"CameraMetadataHere" not in scrubbed_jpeg
+
+    # 2. File scrubbing on disk
+    src_img = tmp_path / "raw_receipt.jpg"
+    src_img.write_bytes(jpeg_with_exif)
+    scrubbed_path = scrub_image_file(src_img)
+    assert has_exif_metadata(scrubbed_path.read_bytes()) is False
+
+
+# ----------------------------------------------------------------------
+# 10. Weekly Spending Variance Calculator Tests (FIN-013)
+# ----------------------------------------------------------------------
+
+
+def test_weekly_spending_variance_calculator() -> None:
+    now = datetime(2026, 11, 25, 12, 0, 0, tzinfo=UTC)
+
+    # Current week transactions (last 7 days)
+    t1 = MariBankTransaction(
+        id=1,
+        merchant="Shopee",
+        amount=1200.0,
+        currency="PHP",
+        timestamp=now - timedelta(days=2),
+        category="shopping",
+        source="email",
+        created_at=now,
+    )
+    t2 = MariBankTransaction(
+        id=2,
+        merchant="Lazada",
+        amount=800.0,
+        currency="PHP",
+        timestamp=now - timedelta(days=4),
+        category="shopping",
+        source="email",
+        created_at=now,
+    )
+    # Previous week transactions (8-14 days ago)
+    t3 = MariBankTransaction(
+        id=3,
+        merchant="Steam",
+        amount=1500.0,
+        currency="PHP",
+        timestamp=now - timedelta(days=10),
+        category="gaming",
+        source="email",
+        created_at=now,
+    )
+
+    variance = calculate_weekly_spending_variance([t1, t2, t3], now=now)
+    assert variance.current_week_spend == 2000.0
+    assert variance.previous_week_spend == 1500.0
+    assert variance.variance_amount == 500.0
+    assert variance.variance_percentage == round((500.0 / 1500.0) * 100.0, 2)
+    assert variance.trend == "increased"
+
+
+# ----------------------------------------------------------------------
+# 11. Authenticated Encrypted Backup Export & Import (FIN-015)
+# ----------------------------------------------------------------------
+
+
+def test_encrypted_backup_export_and_import() -> None:
+    secret_data = {
+        "balance": 24500.75,
+        "cards": [{"bank": "MariBank", "masked": "****-****-****-1234"}],
+        "subscriptions": [{"name": "VPS Kuro Neko", "cost": 6.0}],
+    }
+    passphrase = "master-whisker-vault-key-2026"
+
+    # Export
+    bundle = export_encrypted_backup(secret_data, passphrase)
+    assert bundle["format"] == "whisker-encrypted-finance-backup"
+    assert "ciphertext" in bundle
+    assert "tag" in bundle
+
+    # Import
+    restored = import_encrypted_backup(bundle, passphrase)
+    assert restored["balance"] == 24500.75
+    assert restored["cards"][0]["bank"] == "MariBank"
+    assert restored["subscriptions"][0]["name"] == "VPS Kuro Neko"
+
+    # Wrong passphrase raises ValueError
+    with pytest.raises(ValueError, match="Decryption failed"):
+        import_encrypted_backup(bundle, "wrong-passphrase")
+
+    # Tampered ciphertext fails authentication
+    tampered_bundle = dict(bundle)
+    tampered_bundle["ciphertext"] = "YWJjZGVm"  # corrupted base64
+    with pytest.raises(ValueError, match="Decryption failed"):
+        import_encrypted_backup(tampered_bundle, passphrase)
+
+
+# ----------------------------------------------------------------------
+# 12. FastAPI Finance Suite Endpoints Tests (FIN-012, FIN-013, FIN-015)
+# ----------------------------------------------------------------------
+
+
+def test_fastapi_finance_routes(tmp_path: Path) -> None:
+    api_key = "test-finance-secret-key"
+    app = create_app(db_path=tmp_path / "whisker_core.db", api_key=api_key)
+
+    with TestClient(app, headers={"Authorization": f"Bearer {api_key}"}) as client:
+        # 1. Balance Summary
+        res_bal = client.get("/api/v1/finance/balance")
+        assert res_bal.status_code == 200
+        assert "total_balance" in res_bal.json()
+        assert "locked_balance" in res_bal.json()
+
+        # Update balance
+        set_bal = client.post("/api/v1/finance/balance", json={"balance": 18000.0})
+        assert set_bal.status_code == 200
+        assert set_bal.json()["balance"] == 18000.0
+
+        # 2. Record Transaction
+        tx_res = client.post(
+            "/api/v1/finance/transactions",
+            json={
+                "merchant": "MakerLab",
+                "amount": 1500.0,
+                "currency": "PHP",
+                "category": "hardware",
+            },
+        )
+        assert tx_res.status_code == 201
+        assert tx_res.json()["merchant"] == "MakerLab"
+
+        # List transactions
+        list_tx = client.get("/api/v1/finance/transactions")
+        assert list_tx.status_code == 200
+        assert len(list_tx.json()) >= 1
+
+        # 3. Receipt parser with GCash rejection
+        receipt_email = """
+        MariBank Confirmation: Paid ₱350.00 to Shopee
+        Date: 2026-11-20
+        """
+        parse_res = client.post(
+            "/api/v1/finance/receipts/parse",
+            json={"email_text": receipt_email, "subject": "MariBank Notification"},
+        )
+        assert parse_res.status_code == 200
+        assert parse_res.json()["merchant"] == "Shopee"
+
+        # GCash is blocked with 400
+        gcash_res = client.post(
+            "/api/v1/finance/receipts/parse",
+            json={"email_text": "GCash wallet payment ₱200", "subject": "Receipt"},
+        )
+        assert gcash_res.status_code == 400
+        assert "GCash transactions are blocked and banned" in gcash_res.json()["detail"]
+
+        # 4. Subscriptions CRUD & proactive alerts
+        sub_res = client.post(
+            "/api/v1/finance/subscriptions",
+            json={
+                "service_name": "Proton VPN",
+                "cost": 299.0,
+                "currency": "PHP",
+                "renewal_date": (datetime.now(UTC) + timedelta(hours=36)).isoformat(),
+                "cancellation_url": "https://account.proton.me/cancel",
+            },
+        )
+        assert sub_res.status_code == 201
+
+        proactive_res = client.post("/api/v1/finance/subscriptions/proactive-alerts?hours_before=48")
+        assert proactive_res.status_code == 200
+
+        # 5. Cooling-Off Vault & Anti-Bypass
+        vault_res = client.post(
+            "/api/v1/finance/vault",
+            json={
+                "title": "USB-C Logic Analyzer",
+                "price": 2800.0,
+                "researched": False,
+            },
+        )
+        assert vault_res.status_code == 201
+        item_id = vault_res.json()["item_id"]
+
+        # Premature unlock must return 403 Forbidden
+        unlock_res = client.post(f"/api/v1/finance/vault/{item_id}/unlock")
+        assert unlock_res.status_code == 403
+        assert "Bypass prevented" in unlock_res.json()["detail"]
+
+        # 6. Payment Card with RA 10173 masking
+        card_res = client.post(
+            "/api/v1/finance/cards",
+            json={
+                "cardholder_name": "Lyra",
+                "card_number": "4111-2222-3333-4444",
+                "card_type": "debit",
+                "bank": "MariBank",
+            },
+        )
+        assert card_res.status_code == 201
+        assert card_res.json()["card_number"] == "****-****-****-4444"
+
+        # 7. Weekly Spending Variance
+        var_res = client.get("/api/v1/finance/variance/weekly")
+        assert var_res.status_code == 200
+        assert "variance_percentage" in var_res.json()
+
+        # 8. Encrypted Backup Export & Import
+        export_res = client.post("/api/v1/finance/backup/export", json={"passphrase": "super-strong-pass"})
+        assert export_res.status_code == 200
+        encrypted_backup = export_res.json()
+        assert "ciphertext" in encrypted_backup
+
+        import_res = client.post(
+            "/api/v1/finance/backup/import",
+            json={"backup": encrypted_backup, "passphrase": "super-strong-pass"},
+        )
+        assert import_res.status_code == 200
+        assert import_res.json()["status"] == "success"
+
 

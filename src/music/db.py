@@ -79,6 +79,36 @@ class PlayTracker:
         coro = self.a_get_play_count(track_id)
         return coro if is_caller_awaiting() else run_sync(coro)
 
+    async def a_get_play_timestamps(self, track_id: str) -> list[str]:
+        """Return all play timestamps (ISO format) for a given track."""
+        async with self._manager.begin() as tx:
+            rows = (
+                await tx.execute(
+                    "SELECT created_at FROM listens WHERE track_id = ? AND counted = 1 ORDER BY created_at ASC",
+                    (track_id,),
+                )
+            ).fetchall()
+        return [str(row["created_at"]) for row in rows]
+
+    def get_play_timestamps(self, track_id: str) -> Any:
+        coro = self.a_get_play_timestamps(track_id)
+        return coro if is_caller_awaiting() else run_sync(coro)
+
+    async def a_get_play_history(self, track_id: str) -> list[dict[str, object]]:
+        """Return the listen records for a given track."""
+        async with self._manager.begin() as tx:
+            rows = (
+                await tx.execute(
+                    "SELECT track_id, listened_s, duration_s, skipped, thumbs_down, counted, created_at FROM listens WHERE track_id = ? ORDER BY created_at ASC",
+                    (track_id,),
+                )
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def get_play_history(self, track_id: str) -> Any:
+        coro = self.a_get_play_history(track_id)
+        return coro if is_caller_awaiting() else run_sync(coro)
+
     async def a_record_listen(
         self,
         track_id: str,

@@ -1,0 +1,52 @@
+# Common fleet-wide variables
+ansible_python_interpreter: /usr/bin/python3
+
+common_packages_fedora:
+  - curl
+  - wget
+  - git
+  - rsync
+  - jq
+  - htop
+  - btop
+  - tmux
+  - inotify-tools
+  - ca-certificates
+  - gnupg2
+
+common_packages_debian:
+  - curl
+  - wget
+  - git
+  - rsync
+  - jq
+  - htop
+  - btop
+  - tmux
+  - inotify-tools
+  - ca-certificates
+  - gnupg
+
+netbird_management_url: "https://netbird.lyra-on.top"
+netbird_package_name: "netbird"
+
+docker_official_packages_fedora:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+docker_prerequisites_fedora:
+  - dnf-plugins-core
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+docker_prerequisites_debian:
+  - apt-transport-https
+  - ca-certificates
+  - docker.io
+  - docker-compose-plugin

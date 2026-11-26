@@ -166,7 +166,7 @@ Green R1 claims refuted here: DC-06 (links), DC-07 (in part: the file is copied,
 
 ### F15. LOW. Personal details hardcoded in publish code
 
-- **Location**: `41.28 lyra-on.top/scripts/publish_gate.py:21` has the absolute path `/home/lyra/systems/P01 Lyra Personal/...` as a fallback. `:29-30` allowlists `whinyaan@gmail.com` and `lyraphasma@gmail.com`. `:116-117` skips any email ending `@whinyaan.xyz` or `@lyra-on.top`.
+- **Location**: `41.28 lyra-on.top/scripts/publish_gate.py:21` has the absolute path `/home/lyra/systems/P01 Lyra Personal/...` as a fallback. `:29-30` allowlists `[REDACTED_USER_EMAIL]` and `[REDACTED_ALIAS_EMAIL]`. `:116-117` skips any email ending `@whinyaan.xyz` or `@lyra-on.top`.
 - **Impact**: The username and directory layout are in the code. If this repo is public, the path leaks. The allowlisted addresses pass the gate by design.
 - **Severity**: LOW. Policy question for Lyra: whether `lyra-on.top` is public.
 

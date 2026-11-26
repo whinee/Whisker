@@ -299,3 +299,124 @@ class VoiceInboxProcessor:
                 proposals.append(proposal)
 
         return proposals
+
+    def process_action_draft_to_inbox(
+        self,
+        audio_path: Path | str,
+        p01_inbox_dir: Path | str,
+        archive_dir: Path | str | None = None,
+    ) -> Path:
+        """
+        Transcribe voice note with faster-whisper, format into bulleted action drafts,
+        and write directly to P01.01 Inbox directory.
+        """
+        audio_file = Path(audio_path).resolve()
+        if not audio_file.exists():
+            raise FileNotFoundError(f"Audio file not found: {audio_file}")
+
+        inbox_path = Path(p01_inbox_dir).resolve()
+        inbox_path.mkdir(parents=True, exist_ok=True)
+
+        res = self.transcriber.transcribe(audio_file)
+        raw_text = res.text
+        cleaned_text = self.glossary.clean(raw_text)
+
+        title = self._generate_title(cleaned_text or raw_text)
+        timestamp = datetime.now(UTC)
+        slug = re.sub(r"[^\w-]", "-", title.lower()).strip("-")[:40] or "action-draft"
+        filename = f"{timestamp.strftime('%Y%m%d_%H%M%S')}_{slug}.md"
+        out_file = inbox_path / filename
+
+        draft_content = format_action_draft(
+            cleaned_text=cleaned_text,
+            raw_text=raw_text,
+            title=title,
+            audio_filename=audio_file.name,
+            timestamp=timestamp,
+        )
+        out_file.write_text(draft_content, encoding="utf-8")
+
+        if archive_dir:
+            arch_path = Path(archive_dir).resolve()
+            arch_path.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(audio_file), str(arch_path / audio_file.name))
+
+        return out_file
+
+
+def extract_action_items(text: str) -> list[str]:
+    """Extract actionable bullet items from transcribed voice notes."""
+    items: list[str] = []
+    lines = [line.strip() for line in re.split(r"(?<=[.!?])\s+|\n+", text) if line.strip()]
+    action_keywords = (
+        "need to",
+        "needs to",
+        "must",
+        "should",
+        "have to",
+        "remember to",
+        "todo",
+        "follow up",
+        "check",
+        "fix",
+        "update",
+        "port",
+        "implement",
+        "build",
+        "configure",
+        "review",
+        "submit",
+        "compile",
+        "send",
+        "write",
+    )
+    for line in lines:
+        lower = line.lower()
+        if any(kw in lower for kw in action_keywords) or len(lines) <= 2:
+            clean_item = re.sub(r"^[-*•]?\s*(please\s+|to\s+)?", "", line, flags=re.IGNORECASE).strip()
+            if clean_item and clean_item not in items:
+                items.append(clean_item)
+
+    if not items and lines:
+        items = [lines[0]]
+    return items
+
+
+def format_action_draft(
+    cleaned_text: str,
+    raw_text: str,
+    title: str,
+    audio_filename: str,
+    timestamp: datetime | None = None,
+    action_items: list[str] | None = None,
+) -> str:
+    """Format transcribed voice notes into bulleted action drafts in P01.01 Inbox."""
+    ts = timestamp or datetime.now(UTC)
+    items = action_items if action_items is not None else extract_action_items(cleaned_text or raw_text)
+
+    bullet_lines = "\n".join(f"- [ ] {item}" for item in items) if items else "- [ ] Review voice note"
+
+    return (
+        f"---\n"
+        f'title: "{title}"\n'
+        f'date: "{ts.isoformat()}"\n'
+        f'source_audio: "{audio_filename}"\n'
+        f'inbox: "P01.01 Inbox"\n'
+        f'category: "action_draft"\n'
+        f"status: \"inbox_draft\"\n"
+        f"tags:\n"
+        f'  - "voice-inbox"\n'
+        f'  - "action-draft"\n'
+        f'  - "p01-01"\n'
+        f"---\n\n"
+        f"# Action Draft: {title}\n\n"
+        f"## Action Items\n\n"
+        f"{bullet_lines}\n\n"
+        f"## Transcribed Notes\n\n"
+        f"{cleaned_text}\n\n"
+        f"<details>\n"
+        f"<summary>Raw Transcript</summary>\n\n"
+        f"{raw_text}\n"
+        f"</details>\n"
+    )
+

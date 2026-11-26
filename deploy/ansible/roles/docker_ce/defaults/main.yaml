@@ -1,0 +1,21 @@
+---
+# Defaults for Docker CE role
+# Governed by Hardware & Runtime Ground Truth (005-complete-archive.md:151)
+docker_ce_repo_url_fedora: "https://download.docker.com/linux/fedora/docker-ce.repo"
+docker_ce_repo_path_fedora: "/etc/yum.repos.d/docker-ce.repo"
+
+docker_ce_packages_fedora:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+docker_ce_packages_debian:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+moby_engine_guard_strict: true

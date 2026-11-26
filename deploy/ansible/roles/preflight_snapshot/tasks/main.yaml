@@ -1,0 +1,87 @@
+---
+# Pre-flight safety snapshot and backup role
+# Governed by REQ-HW-04: Automated Pre-Execution Safety Backups
+# Before playbooks run against 200 or 204, an automated pre-flight snapshot
+# (Btrfs subvolume snapshot or Borg backup of /etc and modified package lists)
+# is captured locally with zero-prompt abort if snapshot creation fails.
+
+- name: Create local backup directory for system configuration
+  ansible.builtin.file:
+    path: "{{ preflight_snapshot.etc_backup_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Capture installed package manifests on RedHat
+  ansible.builtin.shell:
+    cmd: "rpm -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > {{ preflight_snapshot.etc_backup_dir }}/packages-$(date +%Y%m%d%H%M%S).txt"
+  when: ansible_facts["os_family"] == 'RedHat'
+  changed_when: true
+
+- name: Capture installed package manifests on Debian
+  ansible.builtin.shell:
+    cmd: "dpkg -l > {{ preflight_snapshot.etc_backup_dir }}/packages-$(date +%Y%m%d%H%M%S).txt"
+  when: ansible_facts["os_family"] == 'Debian'
+  changed_when: true
+
+- name: Check if root filesystem is Btrfs
+  ansible.builtin.command:
+    cmd: "findmnt -n -o FSTYPE /"
+  register: root_fstype
+  changed_when: false
+
+- name: Perform automated pre-flight Btrfs snapshot hook
+  block:
+    - name: Ensure snapshot root directory exists
+      ansible.builtin.file:
+        path: "{{ preflight_snapshot.snapshot_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Take read-only Btrfs snapshot of root subvolume
+      ansible.builtin.command:
+        cmd: "btrfs subvolume snapshot -r {{ preflight_snapshot.btrfs_root_subvol }} {{ preflight_snapshot.snapshot_dir }}/preflight-$(date +%Y%m%d-%H%M%S)"
+      register: btrfs_snapshot_result
+  rescue:
+    - name: Zero-prompt abort on Btrfs snapshot failure
+      ansible.builtin.fail:
+        msg: "CRITICAL: Automated pre-flight Btrfs snapshot failed. Zero-prompt abort enforced per REQ-HW-04."
+  when:
+    - root_fstype.stdout == 'btrfs'
+    - preflight_snapshot.btrfs_enabled | default(true) | bool
+
+- name: Perform automated pre-flight Borg backup hook
+  block:
+    - name: Ensure Borg backup repository directory exists
+      ansible.builtin.file:
+        path: "{{ preflight_snapshot.borg_repo_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Check if Borg repository is initialized
+      ansible.builtin.command:
+        cmd: "borg info {{ preflight_snapshot.borg_repo_dir }}"
+      register: borg_info_result
+      changed_when: false
+      failed_when: false
+
+    - name: Initialize Borg repository if needed
+      ansible.builtin.command:
+        cmd: "borg init --encryption=none {{ preflight_snapshot.borg_repo_dir }}"
+      when: borg_info_result.rc != 0
+
+    - name: Create pre-flight Borg backup archive of /etc and packages
+      ansible.builtin.command:
+        cmd: "borg create --compression lz4 {{ preflight_snapshot.borg_repo_dir }}::preflight-$(date +%Y%m%d-%H%M%S) /etc {{ preflight_snapshot.etc_backup_dir }}"
+      register: borg_create_result
+  rescue:
+    - name: Zero-prompt abort on Borg backup failure
+      ansible.builtin.fail:
+        msg: "CRITICAL: Automated pre-flight Borg backup hook failed. Zero-prompt abort enforced per REQ-HW-04."
+  when:
+    - preflight_snapshot.borg_enabled | default(false) | bool or (root_fstype.stdout != 'btrfs' and preflight_snapshot.fallback_to_borg | default(true) | bool)

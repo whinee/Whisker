@@ -1,0 +1,64 @@
+---
+# Docker CE role tasks
+# Governed by Hardware & Runtime Ground Truth (005-complete-archive.md:151)
+# Fedora Docker Standard: Standardize strictly on official Docker CE packages; never install moby-engine.
+
+- name: Guard against Fedora upstream moby-engine conflict (check installed packages)
+  ansible.builtin.command:
+    cmd: rpm -q moby-engine
+  register: moby_engine_check
+  changed_when: false
+  failed_when: false
+  when: ansible_facts["os_family"] == 'RedHat'
+
+- name: Assert Fedora upstream moby-engine is NOT installed
+  ansible.builtin.assert:
+    that:
+      - moby_engine_check.rc != 0
+    fail_msg: "CRITICAL: Fedora upstream moby-engine detected on host. Standardize strictly on official Docker CE packages (docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin) per 005-complete-archive.md:151. Aborting."
+    success_msg: "Verified: Fedora upstream moby-engine is not installed."
+  when:
+    - ansible_facts["os_family"] == 'RedHat'
+    - moby_engine_guard_strict | default(true) | bool
+
+- name: Ensure Fedora upstream moby-engine package is absent
+  ansible.builtin.dnf:
+    name: moby-engine
+    state: absent
+  when: ansible_facts["os_family"] == 'RedHat'
+
+- name: Assert moby-engine is absent after removal pass
+  ansible.builtin.command:
+    cmd: rpm -q moby-engine
+  register: moby_engine_verify
+  changed_when: false
+  failed_when: moby_engine_verify.rc == 0
+  when: ansible_facts["os_family"] == 'RedHat'
+
+- name: Install DNF core plugins for repository management on Fedora
+  ansible.builtin.dnf:
+    name: dnf-plugins-core
+    state: present
+  when: ansible_facts["os_family"] == 'RedHat'
+
+- name: Add official Docker CE repository on Fedora
+  ansible.builtin.get_url:
+    url: "{{ docker_ce_repo_url_fedora }}"
+    dest: "{{ docker_ce_repo_path_fedora }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_facts["os_family"] == 'RedHat'
+
+- name: Install official Docker CE packages on Fedora
+  ansible.builtin.dnf:
+    name: "{{ docker_ce_packages_fedora }}"
+    state: present
+  when: ansible_facts["os_family"] == 'RedHat'
+
+- name: Enable and start Docker systemd service
+  ansible.builtin.systemd:
+    name: docker
+    state: started
+    enabled: true
+  ignore_errors: true

@@ -1,6 +1,6 @@
 """Whisker? I barely know 'er!"""
 
-from . import finance, life, music
+from . import finance, foldher, life, music
 from .clinical import (
     ClinicalDatabase,
     ClinicalService,
@@ -40,6 +40,7 @@ __all__ = [
     "create_app",
     "deep_merge",
     "finance",
+    "foldher",
     "ide",
     "ingest_directory",
     "life",

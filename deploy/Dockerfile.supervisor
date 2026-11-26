@@ -1,17 +1,28 @@
 FROM python:3.12-slim-bookworm
 
+ARG WHISKER_UID=1000
+ARG WHISKER_GID=1000
+
 WORKDIR /app
 
 ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends curl && \
     rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml /app/
-RUN pip install --no-cache-dir httpx pydantic fastapi uvicorn
+RUN pip install --no-cache-dir httpx pydantic fastapi uvicorn sqlmodel aiosqlite alembic pyyaml
 
 COPY src/ /app/src/
+
+RUN (getent group ${WHISKER_GID} || groupadd -g ${WHISKER_GID} whisker || true) && \
+    (getent passwd ${WHISKER_UID} || useradd -u ${WHISKER_UID} -g ${WHISKER_GID} -m -s /bin/bash whisker || true) && \
+    mkdir -p /data && \
+    chown -R ${WHISKER_UID}:${WHISKER_GID} /app /data
+
+USER ${WHISKER_UID}:${WHISKER_GID}
 
 CMD ["python", "-m", "src.core.supervisor"]
