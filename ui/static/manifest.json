@@ -1,0 +1,16 @@
+{
+  "name": "Whisker Oficina Supervisor",
+  "short_name": "Whisker",
+  "description": "Whisker Multi-Agent Supervision & Reactive Task DAG Desktop UI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#191a28",
+  "theme_color": "#191a28",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

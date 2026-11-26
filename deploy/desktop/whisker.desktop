@@ -1,0 +1,25 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Whisker
+GenericName=Homelab Supervisor & Cyberdeck
+Comment=Dedicated desktop window for Whisker homelab supervisor and cognitive task management
+Exec=bash -c "exec \"\$HOME/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.42 Whisker/scripts/desktop/launch_app.sh\""
+Icon=utilities-terminal
+Terminal=false
+Categories=Utility;
+StartupWMClass=WhiskerApp
+Keywords=Whisker;Oficina;Supervisor;Homelab;Komodo;
+Actions=Oficina;Chat;Code;
+
+[Desktop Action Oficina]
+Name=Whisker Oficina
+Exec=bash -c "exec \"\$HOME/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.42 Whisker/scripts/desktop/launch_app.sh\" --window-type=WhiskerWork"
+
+[Desktop Action Chat]
+Name=Whisker Chat
+Exec=bash -c "exec \"\$HOME/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.42 Whisker/scripts/desktop/launch_app.sh\" --window-type=WhiskerChat"
+
+[Desktop Action Code]
+Name=Whisker Code
+Exec=bash -c "exec \"\$HOME/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.42 Whisker/scripts/desktop/launch_app.sh\" --window-type=WhiskerCode"

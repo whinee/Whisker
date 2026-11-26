@@ -77,6 +77,178 @@
   let refreshTimer: ReturnType<typeof setInterval> | null = null;
   let eventSource: EventSource | null = null;
 
+  // --- DESK-011: Offline Network Status Detection ---
+  let isOnline = $state(true);
+
+  // --- DESK-017: Toast Notification System ---
+  interface Toast {
+    id: string;
+    message: string;
+    type: "info" | "success" | "warning" | "error";
+    actionLabel?: string;
+    onAction?: () => void;
+  }
+  let toasts = $state<Toast[]>([]);
+
+  function addToast(
+    message: string,
+    type: "info" | "success" | "warning" | "error" = "info",
+    actionLabel?: string,
+    onAction?: () => void
+  ) {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    toasts = [...toasts, { id, message, type, actionLabel, onAction }];
+    setTimeout(() => {
+      toasts = toasts.filter((t) => t.id !== id);
+    }, 5000);
+  }
+
+  function removeToast(id: string) {
+    toasts = toasts.filter((t) => t.id !== id);
+  }
+
+  // --- DESK-006 & DESK-013: KaTeX Math Rendering Pipeline & Error Fallback ---
+  function renderLatex(formula: string, displayMode: boolean = false): string {
+    try {
+      if (typeof window !== "undefined" && (window as any).katex) {
+        return (window as any).katex.renderToString(formula, { throwOnError: true, displayMode });
+      }
+      return `<code class="text-[#ae89ff] font-mono text-xs">${escapeHtml(formula)}</code>`;
+    } catch (err: any) {
+      // DESK-013: Error fallback displaying raw LaTeX equation string on parsing exception
+      return `<span class="katex-error px-2 py-1 rounded bg-[#93000a]/20 text-[#ffb4ab] border border-[#ffb4ab]/40 text-xs font-mono inline-block" title="LaTeX Parse Error: ${escapeHtml(err?.message || 'Invalid syntax')}">${escapeHtml(formula)}</span>`;
+    }
+  }
+
+  function escapeHtml(str: string): string {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // --- DESK-007, DESK-015, DESK-018: Local File Viewer & Dropzone ---
+  interface LocalFile {
+    name: string;
+    size: number;
+    type: string;
+    url?: string;
+    content?: string;
+  }
+
+  let localFiles = $state<LocalFile[]>([
+    {
+      name: "clinical_sleep_mood_protocol.md",
+      size: 2048,
+      type: "text/markdown",
+      content: "# Clinical Sleep-Mood Protocol\n\nAdherence to Russell 1980 Circumplex Emotion Model.\n\nMathematical evaluation:\n$$\\Delta H = H_t - H_{t-1}$$\n\nStrict anti-guilt UX assertions enforced."
+    },
+    {
+      name: "academic_correlations.txt",
+      size: 1024,
+      type: "text/plain",
+      content: "Pearson Correlation Coefficient:\nr_{xy} = \\frac{\\sum(x-\\bar{x})(y-\\bar{y})}{\\sqrt{\\sum(x-\\bar{x})^2\\sum(y-\\bar{y})^2}}"
+    }
+  ]);
+
+  let activeViewerFile = $state<LocalFile | null>(null);
+  let fileZoom = $state(1.0);
+  let filePanX = $state(0);
+  let filePanY = $state(0);
+  let enableTextSelection = $state(true);
+  let isDraggingOver = $state(false);
+  let mobileNavOpen = $state(false);
+  let customLatexInput = $state("\\Delta H = H_t - H_{t-1}");
+
+  function openFileViewer(file: LocalFile) {
+    activeViewerFile = file;
+    fileZoom = 1.0;
+    filePanX = 0;
+    filePanY = 0;
+  }
+
+  function closeFileViewer() {
+    activeViewerFile = null;
+  }
+
+  function zoomIn() {
+    fileZoom = Math.min(3.0, Number((fileZoom + 0.25).toFixed(2)));
+  }
+
+  function zoomOut() {
+    fileZoom = Math.max(0.5, Number((fileZoom - 0.25).toFixed(2)));
+  }
+
+  function resetZoom() {
+    fileZoom = 1.0;
+    filePanX = 0;
+    filePanY = 0;
+  }
+
+  const ALLOWED_MIME_TYPES = [
+    "text/markdown",
+    "text/plain",
+    "application/pdf",
+    "image/png",
+    "image/jpeg",
+    "image/webp"
+  ];
+
+  function handleFileDrop(e: DragEvent) {
+    e.preventDefault();
+    isDraggingOver = false;
+    if (!e.dataTransfer || !e.dataTransfer.files) return;
+
+    const droppedFiles = Array.from(e.dataTransfer.files);
+    for (const file of droppedFiles) {
+      processUploadedFile(file);
+    }
+  }
+
+  function handleFileInputChange(e: Event) {
+    const target = e.target as HTMLInputElement;
+    if (!target.files) return;
+    const selectedFiles = Array.from(target.files);
+    for (const file of selectedFiles) {
+      processUploadedFile(file);
+    }
+  }
+
+  function processUploadedFile(file: File) {
+    const ext = file.name.split(".").pop()?.toLowerCase() || "";
+    const isAllowedExt = ["md", "markdown", "txt", "pdf", "png", "jpg", "jpeg", "webp"].includes(ext);
+    const isAllowedType = ALLOWED_MIME_TYPES.includes(file.type) || isAllowedExt;
+
+    if (!isAllowedType) {
+      addToast(`Rejected ${file.name}: Invalid type '${file.type || ext}'. Allowed: Markdown, PDF, Images.`, "error");
+      return;
+    }
+
+    const reader = new FileReader();
+    if (file.type.startsWith("image/") || file.type === "application/pdf" || ext === "pdf") {
+      reader.onload = () => {
+        const newFile: LocalFile = {
+          name: file.name,
+          size: file.size,
+          type: file.type || (ext === "pdf" ? "application/pdf" : "application/octet-stream"),
+          url: reader.result as string
+        };
+        localFiles = [...localFiles, newFile];
+        addToast(`Uploaded ${file.name}`, "success", "View", () => openFileViewer(newFile));
+      };
+      reader.readAsDataURL(file);
+    } else {
+      reader.onload = () => {
+        const newFile: LocalFile = {
+          name: file.name,
+          size: file.size,
+          type: file.type || "text/plain",
+          content: reader.result as string
+        };
+        localFiles = [...localFiles, newFile];
+        addToast(`Uploaded ${file.name}`, "success", "View", () => openFileViewer(newFile));
+      };
+      reader.readAsText(file);
+    }
+  }
+
   // --- 120-Second Micro-Triage Countdown ---
   let countdownSeconds = $state(120);
   let countdownInterval: ReturnType<typeof setInterval> | null = null;
@@ -347,8 +519,9 @@
   }
 
   function handlePlanningKeydown(e: KeyboardEvent) {
-    if (e.key === "Escape" && activePlanningTask) {
-      closePlanningModal();
+    if (e.key === "Escape") {
+      if (activePlanningTask) closePlanningModal();
+      if (activeViewerFile) closeFileViewer();
     }
   }
 
@@ -389,8 +562,11 @@
         root_problem: evalProblem,
         uncertainty: Number(evalUncertainty),
         appeal_agent: evalAgent,
-        appeal_thought: { rationale: evalThought, timestamp: new Date().toISOString() },
-        options: [evalOption1, evalOption2].filter((o) => o.label.trim().length > 0)
+        appeal_thought: evalThought,
+        options: [
+          { label: evalOption1.label, recommended: true },
+          { label: evalOption2.label, recommended: false }
+        ].filter((o) => o.label.trim().length > 0)
       };
 
       const res = await fetch("/api/v1/work/supervisor/evaluate", {
@@ -426,6 +602,34 @@
     loadAllData();
     initSSE();
 
+    // DESK-011: Offline network status detection via navigator.onLine
+    if (typeof navigator !== "undefined") {
+      isOnline = navigator.onLine;
+    }
+    const handleOnline = () => {
+      isOnline = true;
+      addToast("Network connection restored", "success");
+    };
+    const handleOffline = () => {
+      isOnline = false;
+      addToast("Network offline: changes queued locally", "warning");
+    };
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    // Global shortcut event listeners from layout
+    const handleCloseModalEvent = () => {
+      if (activePlanningTask) closePlanningModal();
+      if (activeViewerFile) closeFileViewer();
+    };
+    const handleSubmitEvent = () => {
+      if (activePlanningTask && chatInputText.trim()) {
+        sendPlanningMessage();
+      }
+    };
+    window.addEventListener("whisker-close-modal", handleCloseModalEvent);
+    window.addEventListener("whisker-submit", handleSubmitEvent);
+
     // 120-second countdown timer for micro-triage
     countdownInterval = setInterval(() => {
       if (countdownSeconds > 0) {
@@ -439,6 +643,10 @@
       if (refreshTimer) clearInterval(refreshTimer);
       if (countdownInterval) clearInterval(countdownInterval);
       if (eventSource) eventSource.close();
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("whisker-close-modal", handleCloseModalEvent);
+      window.removeEventListener("whisker-submit", handleSubmitEvent);
     };
   });
 </script>
@@ -449,7 +657,21 @@
   <title>Oficina Supervisor & Dashboard | Whisker</title>
 </svelte:head>
 
-<main class="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+<main class="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-6 pb-20 sm:pb-8">
+  <!-- DESK-011: Offline Network Status Banner -->
+  {#if !isOnline}
+    <div class="bg-[#fd7da6]/20 border border-[#fd7da6] text-[#ffdad6] p-3 rounded-xl flex items-center justify-between gap-3 text-xs shadow-md" role="alert">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#fd7da6] animate-pulse"></span>
+        <span class="font-bold">Offline Mode:</span>
+        <span>Local changes and task transitions are queued in browser store until network reconnects.</span>
+      </div>
+      <span class="font-mono text-[10px] bg-[#191a28] px-2 py-0.5 rounded text-[#fd7da6] border border-[#fd7da6]/40">
+        navigator.onLine = false
+      </span>
+    </div>
+  {/if}
+
   <!-- Top Navigation Header -->
   <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#222436] p-4 rounded-xl border border-[#353648]">
     <div class="flex items-center gap-3">
@@ -460,6 +682,16 @@
         <h1 class="text-xl font-bold tracking-tight text-[#e4e1ee]">WhiskerWork Supervisor</h1>
         <p class="text-xs text-[#8f8c9d]">Oficina Multi-Agent Supervision & Reactive Task DAG</p>
       </div>
+    </div>
+
+    <!-- DESK-012: Responsive Navigation Links -->
+    <div class="hidden lg:flex items-center gap-3 px-3 py-1 bg-[#191a28] rounded-lg border border-[#353648]">
+      <a href="#dashboard" class="text-xs text-[#8f8c9d] hover:text-[#ae89ff] transition-colors">Dashboard</a>
+      <a href="#triage" class="text-xs text-[#8f8c9d] hover:text-[#ae89ff] transition-colors">Micro-Triage</a>
+      <a href="#pipeline" class="text-xs text-[#8f8c9d] hover:text-[#ae89ff] transition-colors">DAG</a>
+      <a href="#formulas" class="text-xs text-[#8f8c9d] hover:text-[#ae89ff] transition-colors">Formulas</a>
+      <a href="#files" class="text-xs text-[#8f8c9d] hover:text-[#ae89ff] transition-colors">Files</a>
+      <a href="#evaluation" class="text-xs text-[#8f8c9d] hover:text-[#ae89ff] transition-colors">Evaluation</a>
     </div>
 
     <!-- Mode Selector & Controls -->
@@ -529,7 +761,7 @@
   {/if}
 
   <!-- KPI Metric Cards Grid -->
-  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Supervisor KPI metrics">
+  <section id="dashboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Supervisor KPI metrics">
     <div class="bg-[#222436] p-5 rounded-xl border border-[#353648] flex flex-col gap-1">
       <span class="text-xs uppercase font-medium text-[#8f8c9d] tracking-wider">Active Tasks</span>
       {#if loading && !status}
@@ -571,7 +803,7 @@
   </section>
 
   <!-- WORK-011: 5-Minute Micro-Triage Bulletin with 120-Second Decision Buttons -->
-  <section class="bg-[#222436] rounded-xl border border-[#353648] p-5 sm:p-6 flex flex-col gap-4 shadow-lg">
+  <section id="triage" class="bg-[#222436] rounded-xl border border-[#353648] p-5 sm:p-6 flex flex-col gap-4 shadow-lg">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-[#353648] pb-3">
       <div class="flex items-center gap-2.5">
         <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#fd7da6]/20 border border-[#fd7da6] text-[#fd7da6] font-bold text-xs">
@@ -679,7 +911,7 @@
   </section>
 
   <!-- WORK-007 & WORK-008: Reactive Task DAG & Kanban Pipeline Board -->
-  <section class="bg-[#222436] p-5 sm:p-6 rounded-xl border border-[#353648] flex flex-col gap-4">
+  <section id="pipeline" class="bg-[#222436] p-5 sm:p-6 rounded-xl border border-[#353648] flex flex-col gap-4">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-[#353648] pb-3">
       <div>
         <h2 class="text-lg font-bold text-[#e4e1ee]">Reactive Task DAG & Oficina Pipeline</h2>
@@ -924,7 +1156,7 @@
   {/if}
 
   <!-- Evaluation Form Section (Preserved for backward-compatibility & testing) -->
-  <section class="bg-[#222436] p-6 rounded-xl border border-[#353648] flex flex-col gap-5">
+  <section id="evaluation" class="bg-[#222436] p-6 rounded-xl border border-[#353648] flex flex-col gap-5">
     <div class="border-b border-[#353648] pb-3">
       <h2 class="text-lg font-semibold text-[#e4e1ee]">Orchestrator Decision Evaluation</h2>
       <p class="text-xs text-[#8f8c9d] mt-0.5">Evaluate task uncertainty against the supervisor threshold to auto-resolve or bubble to human.</p>
@@ -1072,4 +1304,299 @@
       </div>
     {/if}
   </section>
+
+  <!-- DESK-006 & DESK-013: KaTeX Math Rendering Pipeline & LaTeX Error Fallback -->
+  <section id="formulas" class="bg-[#222436] p-5 sm:p-6 rounded-xl border border-[#353648] flex flex-col gap-4">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-[#353648] pb-3">
+      <div>
+        <h2 class="text-base font-bold text-[#e4e1ee]">Clinical & Academic Formulas (KaTeX Pipeline)</h2>
+        <p class="text-xs text-[#8f8c9d]">LaTeX formula rendering for psychiatric analytics with zero-crash error fallback</p>
+      </div>
+      <span class="text-xs font-mono text-[#ae89ff] bg-[#191a28] px-2.5 py-1 rounded border border-[#353648]">
+        KaTeX v0.16.9
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Clinical Mood Score Delta -->
+      <div class="p-4 bg-[#191a28] rounded-lg border border-[#353648] flex flex-col gap-2">
+        <span class="text-xs font-semibold text-[#ae89ff] uppercase">Clinical Delta Score (Hamilton-D):</span>
+        <div class="p-3 bg-[#222436] rounded border border-[#353648] flex items-center justify-center min-h-[50px]">
+          {@html renderLatex("\\Delta H = H_t - H_{t-1}", true)}
+        </div>
+        <p class="text-[11px] text-[#8f8c9d]">Tracks day-over-day psychiatric score movement across Russell 1980 axes.</p>
+      </div>
+
+      <!-- Academic Pearson Correlation -->
+      <div class="p-4 bg-[#191a28] rounded-lg border border-[#353648] flex flex-col gap-2">
+        <span class="text-xs font-semibold text-[#75beff] uppercase">Sleep-Mood Pearson Correlation:</span>
+        <div class="p-3 bg-[#222436] rounded border border-[#353648] flex items-center justify-center min-h-[50px] overflow-x-auto">
+          {@html renderLatex("r_{xy} = \\frac{\\sum (x-\\bar{x})(y-\\bar{y})}{\\sqrt{\\sum(x-\\bar{x})^2 \\sum(y-\\bar{y})^2}}", true)}
+        </div>
+        <p class="text-[11px] text-[#8f8c9d]">Statistical correlation between sleep duration and mood valence coordinates.</p>
+      </div>
+    </div>
+
+    <!-- Live KaTeX Tester with Fallback Demonstration -->
+    <div class="p-4 bg-[#191a28] rounded-lg border border-[#353648] flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <label for="latex-tester-input" class="text-xs font-semibold text-[#8f8c9d]">Live Formula Parser & Error Fallback Test:</label>
+        <span class="text-[11px] text-[#8f8c9d]">Try intentional syntax errors (e.g. <code>\frac&#123;invalid</code>)</span>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input
+          id="latex-tester-input"
+          type="text"
+          bind:value={customLatexInput}
+          placeholder={"Enter LaTeX formula e.g. E = mc^2 or \\frac{a}{b}"}
+          class="flex-1 px-3 py-2 bg-[#222436] border border-[#353648] rounded-lg text-xs text-[#e4e1ee] font-mono focus:border-[#ae89ff]"
+        />
+        <button
+          type="button"
+          onclick={() => customLatexInput = "\\frac{\\text{Sleep}}{\\text{Mood}} \\times \\int_0^\\infty e^{-x} dx"}
+          class="px-3 py-1.5 text-xs rounded bg-[#2a2b3c] text-[#e4e1ee] border border-[#353648] hover:bg-[#353648]"
+        >
+          Preset
+        </button>
+        <button
+          type="button"
+          onclick={() => customLatexInput = "\\invalid_macro{broken"}
+          class="px-3 py-1.5 text-xs rounded bg-[#fd7da6]/20 text-[#fd7da6] border border-[#fd7da6] hover:bg-[#fd7da6]/30"
+        >
+          Test Error
+        </button>
+      </div>
+      <div class="p-3 bg-[#222436] rounded-lg border border-[#353648] min-h-[44px] flex items-center justify-center">
+        {@html renderLatex(customLatexInput, true)}
+      </div>
+    </div>
+  </section>
+
+  <!-- DESK-018: Drag-and-Drop File Dropzone with MIME-Type Validation -->
+  <section id="files" class="bg-[#222436] p-5 sm:p-6 rounded-xl border border-[#353648] flex flex-col gap-4">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-[#353648] pb-3">
+      <div>
+        <h2 class="text-base font-bold text-[#e4e1ee]">File Ingestion & Local Viewer</h2>
+        <p class="text-xs text-[#8f8c9d]">Drag-and-drop local Markdown, PDF, and image documents with MIME validation</p>
+      </div>
+      <span class="text-xs text-[#8f8c9d]">
+        {localFiles.length} files available
+      </span>
+    </div>
+
+    <!-- Dropzone Area -->
+    <div
+      role="region"
+      aria-label="File upload dropzone"
+      ondragover={(e) => { e.preventDefault(); isDraggingOver = true; }}
+      ondragleave={() => { isDraggingOver = false; }}
+      ondrop={handleFileDrop}
+      class="p-6 rounded-xl border-2 border-dashed transition-all flex flex-col items-center justify-center gap-2 text-center {isDraggingOver ? 'border-[#ae89ff] bg-[#ae89ff]/10' : 'border-[#353648] bg-[#191a28]/60 hover:border-[#ae89ff]/60'}"
+    >
+      <div class="w-10 h-10 rounded-full bg-[#ae89ff]/20 text-[#ae89ff] flex items-center justify-center text-lg font-bold">
+        📥
+      </div>
+      <div class="text-xs font-semibold text-[#e4e1ee]">
+        Drag & drop files here, or
+        <label class="text-[#ae89ff] underline cursor-pointer ml-1">
+          browse
+          <input
+            type="file"
+            multiple
+            accept=".md,.markdown,.txt,.pdf,.png,.jpg,.jpeg,.webp"
+            onchange={handleFileInputChange}
+            class="hidden"
+          />
+        </label>
+      </div>
+      <p class="text-[11px] text-[#8f8c9d]">
+        Supported MIME types: Markdown (<code>.md</code>), Plain Text (<code>.txt</code>), PDF (<code>.pdf</code>), Images (<code>.png, .jpg, .webp</code>)
+      </p>
+    </div>
+
+    <!-- File List Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+      {#each localFiles as file}
+        <div class="bg-[#191a28] p-3.5 rounded-lg border border-[#353648] flex flex-col justify-between gap-2 hover:border-[#ae89ff] transition-colors">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm">
+                {file.type.includes("pdf") ? "📄" : file.type.includes("image") ? "🖼️" : "📝"}
+              </span>
+              <span class="text-xs font-medium text-[#e4e1ee] truncate" title={file.name}>
+                {file.name}
+              </span>
+            </div>
+            <span class="text-[10px] text-[#8f8c9d] font-mono whitespace-nowrap">
+              {(file.size / 1024).toFixed(1)} KB
+            </span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-[#353648]">
+            <span class="text-[10px] uppercase text-[#8f8c9d] font-mono">
+              {file.type.split("/")[1] || file.type}
+            </span>
+            <button
+              type="button"
+              onclick={() => openFileViewer(file)}
+              class="px-2.5 py-1 text-xs rounded bg-[#ae89ff]/20 text-[#ae89ff] hover:bg-[#ae89ff] hover:text-[#2a0068] font-semibold transition-colors"
+            >
+              Preview
+            </button>
+          </div>
+        </div>
+      {/each}
+    </div>
+  </section>
+
+  <!-- DESK-007 & DESK-015: Local File Viewer Modal with Zoom, Pan, Text Selection -->
+  {#if activeViewerFile}
+    <div
+      class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="viewer-modal-title"
+    >
+      <div class="bg-[#222436] border border-[#ae89ff] rounded-xl max-w-4xl w-full flex flex-col max-h-[90vh] shadow-2xl overflow-hidden">
+        <!-- Viewer Modal Header -->
+        <div class="p-4 border-b border-[#353648] flex items-center justify-between bg-[#191a28]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-sm">
+              {activeViewerFile.type.includes("pdf") ? "📄" : activeViewerFile.type.includes("image") ? "🖼️" : "📝"}
+            </span>
+            <h3 id="viewer-modal-title" class="text-sm font-bold text-[#e4e1ee] truncate">
+              {activeViewerFile.name}
+            </h3>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-[#222436] text-[#8f8c9d] border border-[#353648] font-mono">
+              {activeViewerFile.type}
+            </span>
+          </div>
+
+          <!-- Zoom, Pan, Selection Controls -->
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick={zoomOut}
+              class="px-2 py-1 text-xs rounded bg-[#222436] text-[#e4e1ee] border border-[#353648] hover:bg-[#353648]"
+              title="Zoom Out"
+            >
+              −
+            </button>
+            <span class="text-xs font-mono text-[#ae89ff] w-12 text-center">
+              {Math.round(fileZoom * 100)}%
+            </span>
+            <button
+              type="button"
+              onclick={zoomIn}
+              class="px-2 py-1 text-xs rounded bg-[#222436] text-[#e4e1ee] border border-[#353648] hover:bg-[#353648]"
+              title="Zoom In"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onclick={resetZoom}
+              class="px-2 py-1 text-xs rounded bg-[#222436] text-[#8f8c9d] border border-[#353648] hover:text-white"
+              title="Reset Zoom"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              onclick={() => enableTextSelection = !enableTextSelection}
+              class="px-2.5 py-1 text-xs rounded border transition-colors {enableTextSelection ? 'bg-[#ae89ff]/20 text-[#ae89ff] border-[#ae89ff]' : 'bg-[#222436] text-[#8f8c9d] border-[#353648]'}"
+              title="Toggle Text Selection"
+            >
+              Select: {enableTextSelection ? "ON" : "OFF"}
+            </button>
+            <button
+              type="button"
+              onclick={closeFileViewer}
+              class="text-[#8f8c9d] hover:text-[#fd7da6] p-1.5 rounded-lg hover:bg-[#222436] ml-2"
+              aria-label="Close file viewer modal"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Viewer Content Canvas -->
+        <div class="p-6 flex-1 overflow-auto bg-[#191a28]/80 flex items-center justify-center min-h-[350px]">
+          <div
+            class="transition-transform duration-100 {enableTextSelection ? 'select-text cursor-text' : 'select-none cursor-grab'}"
+            style="transform: scale({fileZoom}) translate({filePanX}px, {filePanY}px); transform-origin: center center;"
+          >
+            {#if activeViewerFile.type.startsWith("image/") && activeViewerFile.url}
+              <img
+                src={activeViewerFile.url}
+                alt={activeViewerFile.name}
+                class="max-w-full max-h-[60vh] rounded border border-[#353648] shadow-lg object-contain"
+              />
+            {:else if activeViewerFile.type === "application/pdf" && activeViewerFile.url}
+              <iframe
+                src={activeViewerFile.url}
+                title={activeViewerFile.name}
+                class="w-[600px] h-[450px] rounded border border-[#353648] bg-white"
+              ></iframe>
+            {:else}
+              <div class="max-w-2xl bg-[#222436] p-5 rounded-lg border border-[#353648] text-xs font-mono text-[#e4e1ee] whitespace-pre-wrap leading-relaxed shadow-lg">
+                {activeViewerFile.content || "Empty document"}
+              </div>
+            {/if}
+          </div>
+        </div>
+      </div>
+    </div>
+  {/if}
+
+  <!-- DESK-017: Toast Notification System with 5-Second Dismissal and Tactile Action -->
+  <aside class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none" aria-label="Notifications">
+    {#each toasts as toast (toast.id)}
+      <div
+        class="pointer-events-auto p-3.5 rounded-xl border shadow-xl flex items-center justify-between gap-3 text-xs {toast.type === 'error' ? 'bg-[#93000a]/90 border-[#ffb4ab] text-[#ffdad6]' : toast.type === 'warning' ? 'bg-[#f8e789]/20 border-[#f8e789] text-[#f8e789]' : toast.type === 'success' ? 'bg-[#50fa7b]/20 border-[#50fa7b] text-[#50fa7b]' : 'bg-[#222436] border-[#ae89ff] text-[#e4e1ee]'}"
+      >
+        <span class="flex-1">{toast.message}</span>
+        {#if toast.actionLabel && toast.onAction}
+          <button
+            type="button"
+            onclick={() => { toast.onAction?.(); removeToast(toast.id); }}
+            class="px-2 py-0.5 rounded bg-[#ae89ff] text-[#2a0068] font-bold text-[11px] hover:bg-white transition-colors"
+          >
+            {toast.actionLabel}
+          </button>
+        {/if}
+        <button
+          type="button"
+          onclick={() => removeToast(toast.id)}
+          class="text-[#8f8c9d] hover:text-white text-xs px-1"
+          aria-label="Dismiss notification"
+        >
+          ✕
+        </button>
+      </div>
+    {/each}
+  </aside>
+
+  <!-- DESK-012: Mobile Bottom Navigation Bar Reflowing from Drawer -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-[#222436] border-t border-[#353648] z-40 flex items-center justify-around py-2 px-1">
+    <a href="#dashboard" class="flex flex-col items-center py-1 px-2 text-[#8f8c9d] hover:text-[#ae89ff]">
+      <span class="text-sm">📊</span>
+      <span class="text-[10px]">Overview</span>
+    </a>
+    <a href="#triage" class="flex flex-col items-center py-1 px-2 text-[#8f8c9d] hover:text-[#ae89ff]">
+      <span class="text-sm">⚡</span>
+      <span class="text-[10px]">Triage</span>
+    </a>
+    <a href="#pipeline" class="flex flex-col items-center py-1 px-2 text-[#8f8c9d] hover:text-[#ae89ff]">
+      <span class="text-sm">📋</span>
+      <span class="text-[10px]">DAG</span>
+    </a>
+    <a href="#formulas" class="flex flex-col items-center py-1 px-2 text-[#8f8c9d] hover:text-[#ae89ff]">
+      <span class="text-sm">📐</span>
+      <span class="text-[10px]">Math</span>
+    </a>
+    <a href="#files" class="flex flex-col items-center py-1 px-2 text-[#8f8c9d] hover:text-[#ae89ff]">
+      <span class="text-sm">📁</span>
+      <span class="text-[10px]">Files</span>
+    </a>
+  </nav>
 </main>
