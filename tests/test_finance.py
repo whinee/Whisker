@@ -57,6 +57,7 @@ from src.finance.subscriptions import (
 # 1. MariBank Email Receipt Scraper & GCash Blocking Tests
 # ----------------------------------------------------------------------
 
+
 def test_maribank_receipt_parsing_php(tmp_path: Path) -> None:
     db_file = tmp_path / "maribank.db"
     tracker = MariBankTracker(db_path=db_file, initial_balance=10000.0)
@@ -149,7 +150,11 @@ def test_foreign_vps_usd_receipts() -> None:
     Payment method: Debit Card
     Timestamp: 2026-11-18T04:00:00Z
     """
-    tx_vps = scraper.parse_receipt(vps_email, subject="DigitalFyre Service Invoice Receipt", sender="billing@digitalfyre.net")
+    tx_vps = scraper.parse_receipt(
+        vps_email,
+        subject="DigitalFyre Service Invoice Receipt",
+        sender="billing@digitalfyre.net",
+    )
     assert tx_vps.merchant == "Digitalfyre"
     assert tx_vps.amount == 6.00
     assert tx_vps.currency == "USD"
@@ -160,7 +165,9 @@ def test_foreign_vps_usd_receipts() -> None:
     Amount: $15.00
     Thank you for your business.
     """
-    tx_pulsed = scraper.parse_receipt(pulsed_email, subject="Invoice #4912 Paid - Pulsed Media")
+    tx_pulsed = scraper.parse_receipt(
+        pulsed_email, subject="Invoice #4912 Paid - Pulsed Media"
+    )
     assert tx_pulsed.merchant == "Pulsed Media"
     assert tx_pulsed.amount == 15.00
     assert tx_pulsed.currency == "USD"
@@ -172,16 +179,31 @@ def test_gcash_explicit_blocking_and_rejection() -> None:
     scraper = EmailReceiptScraper(tracker=tracker)
 
     # 1. GCash in sender
-    with pytest.raises(GCashBlockedError, match="GCash transactions are blocked and banned"):
-        scraper.parse_receipt("Payment confirmed ₱200", subject="Transaction", sender="no-reply@gcash.com")
+    with pytest.raises(
+        GCashBlockedError, match="GCash transactions are blocked and banned"
+    ):
+        scraper.parse_receipt(
+            "Payment confirmed ₱200", subject="Transaction", sender="no-reply@gcash.com"
+        )
 
     # 2. GCash in subject
-    with pytest.raises(GCashBlockedError, match="GCash transactions are blocked and banned"):
-        scraper.parse_receipt("You sent ₱500 to Juan", subject="GCash Money Sent", sender="alerts@domain.ph")
+    with pytest.raises(
+        GCashBlockedError, match="GCash transactions are blocked and banned"
+    ):
+        scraper.parse_receipt(
+            "You sent ₱500 to Juan",
+            subject="GCash Money Sent",
+            sender="alerts@domain.ph",
+        )
 
     # 3. GCash in email body
-    with pytest.raises(GCashBlockedError, match="GCash transactions are blocked and banned"):
-        scraper.parse_receipt("Transaction via G-Xchange (GCash) account completed. ₱100.00", subject="Receipt")
+    with pytest.raises(
+        GCashBlockedError, match="GCash transactions are blocked and banned"
+    ):
+        scraper.parse_receipt(
+            "Transaction via G-Xchange (GCash) account completed. ₱100.00",
+            subject="Receipt",
+        )
 
     # Verify balance was unaffected
     assert tracker.get_balance() == 1000.0
@@ -192,6 +214,7 @@ def test_gcash_explicit_blocking_and_rejection() -> None:
 # 2. Subscription & Free-Trial Alarm Manager Tests
 # ----------------------------------------------------------------------
 
+
 def test_subscription_detection_from_email() -> None:
     manager = SubscriptionAlarmManager()
 
@@ -201,7 +224,11 @@ def test_subscription_detection_from_email() -> None:
     You will be charged $12.00 USD monthly unless cancelled.
     To manage or cancel your subscription: https://vpsmonitor.example.com/cancel-subscription
     """
-    sub = manager.detect_from_email(email_trial, subject="Your Free Trial has started!", sender="no-reply@vpsmonitor.example.com")
+    sub = manager.detect_from_email(
+        email_trial,
+        subject="Your Free Trial has started!",
+        sender="no-reply@vpsmonitor.example.com",
+    )
     assert sub is not None
     assert sub.is_free_trial is True
     assert sub.cost == 12.00
@@ -214,7 +241,9 @@ def test_subscription_detection_from_email() -> None:
     Upcoming charge: ₱850.00
     Manage billing settings at: https://registrar.example.ph/billing/manage
     """
-    sub2 = manager.detect_from_email(email_recurring, subject="Automatic renewal notice for domain.ph")
+    sub2 = manager.detect_from_email(
+        email_recurring, subject="Automatic renewal notice for domain.ph"
+    )
     assert sub2 is not None
     assert sub2.is_free_trial is False
     assert sub2.cost == 850.00
@@ -226,12 +255,14 @@ def test_subscription_alarms_t72_t24_t2() -> None:
     dispatched_notifications: list[dict[str, Any]] = []
 
     def fake_ntfy_sender(base_url: str, topic: str, title: str, message: str) -> None:
-        dispatched_notifications.append({
-            "base_url": base_url,
-            "topic": topic,
-            "title": title,
-            "message": message,
-        })
+        dispatched_notifications.append(
+            {
+                "base_url": base_url,
+                "topic": topic,
+                "title": title,
+                "message": message,
+            }
+        )
 
     manager = SubscriptionAlarmManager(ntfy_sender=fake_ntfy_sender)
 
@@ -295,6 +326,7 @@ def test_subscription_alarms_t72_t24_t2() -> None:
 # 3. ₱0 Proportional Impulse-Buy Cooling-Off Vault Tests
 # ----------------------------------------------------------------------
 
+
 def test_cooldown_duration_unresearched_vs_audited() -> None:
     # ₱0 baseline: 9 days unresearched, 5 days audited
     d_unresearched = calculate_cooldown_duration(price=0.0, researched=False)
@@ -304,15 +336,21 @@ def test_cooldown_duration_unresearched_vs_audited() -> None:
     assert d_audited == timedelta(days=5)
 
     # When price is below or at base reference price (1000 PHP)
-    d_500 = calculate_cooldown_duration(price=500.0, researched=False, base_reference_price=1000.0)
+    d_500 = calculate_cooldown_duration(
+        price=500.0, researched=False, base_reference_price=1000.0
+    )
     assert d_500 == timedelta(days=9)
 
     # When price exceeds reference price: proportional scaling
-    d_expensive = calculate_cooldown_duration(price=3000.0, researched=False, base_reference_price=1000.0)
+    d_expensive = calculate_cooldown_duration(
+        price=3000.0, researched=False, base_reference_price=1000.0
+    )
     # scale = 1.0 + (3000 - 1000) / 2000 = 2.0 -> 9 * 2.0 = 18 days
     assert d_expensive == timedelta(days=18)
 
-    d_expensive_audited = calculate_cooldown_duration(price=3000.0, researched=True, base_reference_price=1000.0)
+    d_expensive_audited = calculate_cooldown_duration(
+        price=3000.0, researched=True, base_reference_price=1000.0
+    )
     # 5 * 2.0 = 10 days
     assert d_expensive_audited == timedelta(days=10)
 
@@ -346,7 +384,9 @@ def test_round_remaining_cooldown_rules() -> None:
         (timedelta(hours=24, seconds=1), timedelta(days=2)),
     ],
 )
-def test_round_remaining_cooldown_boundaries(remaining: timedelta, expected: timedelta) -> None:
+def test_round_remaining_cooldown_boundaries(
+    remaining: timedelta, expected: timedelta
+) -> None:
     assert round_remaining_cooldown(remaining) == expected
 
 
@@ -362,14 +402,20 @@ def test_round_remaining_cooldown_boundaries(remaining: timedelta, expected: tim
         (1001.0, False, timedelta(days=9) * (1.0 + 1.0 / 2000.0)),
     ],
 )
-def test_calculate_cooldown_duration_boundaries(price: float, researched: bool, expected: timedelta) -> None:
+def test_calculate_cooldown_duration_boundaries(
+    price: float, researched: bool, expected: timedelta
+) -> None:
     assert calculate_cooldown_duration(price=price, researched=researched) == expected
 
     # Case 5: 11 hours 59 minutes (< 12 hours) -> rounded up to 12 hours
-    assert round_remaining_cooldown(timedelta(hours=11, minutes=59)) == timedelta(hours=12)
+    assert round_remaining_cooldown(timedelta(hours=11, minutes=59)) == timedelta(
+        hours=12
+    )
 
     # Case 6: 4 hours 15 minutes (< 12 hours) -> rounded up to 5 hours
-    assert round_remaining_cooldown(timedelta(hours=4, minutes=15)) == timedelta(hours=5)
+    assert round_remaining_cooldown(timedelta(hours=4, minutes=15)) == timedelta(
+        hours=5
+    )
 
     # Case 7: 20 minutes (< 12 hours) -> rounded up to 1 hour
     assert round_remaining_cooldown(timedelta(minutes=20)) == timedelta(hours=1)
@@ -424,7 +470,9 @@ def test_cooling_off_vault_lifecycle_and_bypass_prevention(tmp_path: Path) -> No
 
     # 2. Audited item completes 5 days -> unlock allowed at day 5
     unlock_time_audited = start_time + timedelta(days=5, minutes=1)
-    unlocked_audited = vault.attempt_unlock(item_audited.item_id, now=unlock_time_audited)
+    unlocked_audited = vault.attempt_unlock(
+        item_audited.item_id, now=unlock_time_audited
+    )
     assert unlocked_audited.status == "unlocked"
     assert unlocked_audited.unlocked_at is not None
     assert vault.is_cooling_off(item_audited.item_id, now=unlock_time_audited) is False
@@ -435,7 +483,9 @@ def test_cooling_off_vault_lifecycle_and_bypass_prevention(tmp_path: Path) -> No
 
     # 4. At day 9, unresearched item can be unlocked
     unlock_time_unresearched = start_time + timedelta(days=9, seconds=10)
-    unlocked_unresearched = vault.attempt_unlock(item_unresearched.item_id, now=unlock_time_unresearched)
+    unlocked_unresearched = vault.attempt_unlock(
+        item_unresearched.item_id, now=unlock_time_unresearched
+    )
     assert unlocked_unresearched.status == "unlocked"
 
     # 5. Rejecting an impulse buy during cooling off
@@ -444,7 +494,9 @@ def test_cooling_off_vault_lifecycle_and_bypass_prevention(tmp_path: Path) -> No
         price=450.0,
         now=start_time,
     )
-    rejected = vault.reject_item(item_to_cancel.item_id, reason="Realized I do not need it")
+    rejected = vault.reject_item(
+        item_to_cancel.item_id, reason="Realized I do not need it"
+    )
     assert rejected.status == "rejected"
     assert "Realized I do not need it" in rejected.notes
 
@@ -513,6 +565,58 @@ def test_maribank_csv_header_variations_and_validation() -> None:
 """
     with pytest.raises(ValueError, match="missing required headers"):
         parser.parse(csv_invalid)
+
+
+def test_maribank_csv_directory_or_invalid_path_raises_valueerror(
+    tmp_path: Path,
+) -> None:
+    parser = MariBankCSVParser()
+    with pytest.raises(ValueError, match="Target path must be a file, not directory"):
+        parser.parse(tmp_path)
+
+    with pytest.raises(ValueError, match="Target path must be a file, not directory"):
+        parser.parse("")
+
+    with pytest.raises(ValueError, match="Target path must be a file, not directory"):
+        parser.parse(str(tmp_path))
+
+    with pytest.raises(ValueError, match="Target path must be a file, not directory"):
+        scrub_image_file(tmp_path)
+
+
+def test_maribank_csv_refund_credit_sign_and_balance_increase(tmp_path: Path) -> None:
+    csv_text = """Date,Description,Amount,Reference ID
+2026-11-18 10:00:00,Shopee Pay Merchant,1000.00,MB-TXN-101
+2026-11-19 12:00:00,Shopee Refund,-300.00,MB-TXN-102
+2026-11-20 14:00:00,Refund from Merchant,200.00,MB-TXN-103
+2026-11-21 16:00:00,Cashback Reward,(150.00),MB-TXN-104
+"""
+    db_file = tmp_path / "maribank_refund.db"
+    tracker = MariBankTracker(db_path=db_file, initial_balance=5000.0)
+
+    txs = tracker.parse_csv(csv_text, auto_deduct=True)
+    assert len(txs) == 4
+    # Expense
+    assert txs[0].amount == 1000.0
+    assert txs[0].category == "shopping"
+    # Refunds / Credits have negative amounts
+    assert txs[1].amount == -300.0
+    assert txs[1].category == "refund"
+    assert txs[2].amount == -200.0
+    assert txs[2].category == "refund"
+    assert txs[3].amount == -150.0
+    assert txs[3].category == "refund"
+
+    # Initial 5000 - 1000 + 300 + 200 + 150 = 4650.0
+    assert tracker.get_balance() == 4650.0
+    tracker.close()
+
+
+def test_maribank_csv_invalid_date_raises_valueerror() -> None:
+    parser = MariBankCSVParser()
+    csv_data = "Date,Amount,Description\nINVALID_DATE,100.00,Test"
+    with pytest.raises(ValueError, match="Invalid or unparseable transaction date"):
+        parser.parse(csv_data)
 
 
 # ----------------------------------------------------------------------
@@ -611,14 +715,24 @@ def test_post_cooling_reflection_prompt_workflow(tmp_path: Path) -> None:
     assert len(prompt_data["questions"]) >= 3
 
     # 3. Submit reflection with rejection
-    answers = ["I already have enough screws", "Not aligned with current goals", "Will save the money"]
-    rejected_item = vault.submit_reflection(item.item_id, answers=answers, confirm=False, now=ready_time)
+    answers = [
+        "I already have enough screws",
+        "Not aligned with current goals",
+        "Will save the money",
+    ]
+    rejected_item = vault.submit_reflection(
+        item.item_id, answers=answers, confirm=False, now=ready_time
+    )
     assert rejected_item.status == "rejected"
     assert "Post-cooling reflection cancelled" in rejected_item.notes
 
     # 4. Another item submitted with confirmation unlocks
-    item2 = vault.add_item(title="LiPo Battery 3000mAh", price=600.0, researched=True, now=start_time)
-    unlocked_item = vault.submit_reflection(item2.item_id, answers=["Crucial power source"], confirm=True, now=ready_time)
+    item2 = vault.add_item(
+        title="LiPo Battery 3000mAh", price=600.0, researched=True, now=start_time
+    )
+    unlocked_item = vault.submit_reflection(
+        item2.item_id, answers=["Crucial power source"], confirm=True, now=ready_time
+    )
     assert unlocked_item.status == "unlocked"
     vault.close()
 
@@ -648,12 +762,16 @@ def test_subscription_proactive_48h_cancellation_alerts() -> None:
 
     # At T-50h, no alert
     t_minus_50h = renewal_time - timedelta(hours=50)
-    alerts_50h = manager.check_proactive_cancellation_alerts(hours_before=48, now=t_minus_50h)
+    alerts_50h = manager.check_proactive_cancellation_alerts(
+        hours_before=48, now=t_minus_50h
+    )
     assert len(alerts_50h) == 0
 
     # At T-48h, proactive alert is emitted
     t_minus_48h = renewal_time - timedelta(hours=48)
-    alerts_48h = manager.check_proactive_cancellation_alerts(hours_before=48, now=t_minus_48h)
+    alerts_48h = manager.check_proactive_cancellation_alerts(
+        hours_before=48, now=t_minus_48h
+    )
     assert len(alerts_48h) == 1
     assert alerts_48h[0].alert_stage == "T-48h"
     assert alerts_48h[0].service_name == "Cloud Backup Tier"
@@ -732,8 +850,14 @@ def test_finance_domain_schemas() -> None:
 def test_receipt_image_exif_scrubber(tmp_path: Path) -> None:
     # 1. Synthetic JPEG with APP1 Exif marker
     fake_exif_payload = b"Exif\x00\x00CameraMetadataHere"
-    app1_marker = b"\xff\xe1" + len(fake_exif_payload + b"\x00\x02").to_bytes(2, "big") + fake_exif_payload
-    jpeg_with_exif = b"\xff\xd8" + app1_marker + b"\xff\xdb\x00\x04\x01\x02" + b"\xff\xd9"
+    app1_marker = (
+        b"\xff\xe1"
+        + len(fake_exif_payload + b"\x00\x02").to_bytes(2, "big")
+        + fake_exif_payload
+    )
+    jpeg_with_exif = (
+        b"\xff\xd8" + app1_marker + b"\xff\xdb\x00\x04\x01\x02" + b"\xff\xd9"
+    )
 
     assert has_exif_metadata(jpeg_with_exif) is True
     scrubbed_jpeg = scrub_image_exif(jpeg_with_exif)
@@ -904,7 +1028,9 @@ def test_fastapi_finance_routes(tmp_path: Path) -> None:
         )
         assert sub_res.status_code == 201
 
-        proactive_res = client.post("/api/v1/finance/subscriptions/proactive-alerts?hours_before=48")
+        proactive_res = client.post(
+            "/api/v1/finance/subscriptions/proactive-alerts?hours_before=48"
+        )
         assert proactive_res.status_code == 200
 
         # 5. Cooling-Off Vault & Anti-Bypass
@@ -943,7 +1069,9 @@ def test_fastapi_finance_routes(tmp_path: Path) -> None:
         assert "variance_percentage" in var_res.json()
 
         # 8. Encrypted Backup Export & Import
-        export_res = client.post("/api/v1/finance/backup/export", json={"passphrase": "super-strong-pass"})
+        export_res = client.post(
+            "/api/v1/finance/backup/export", json={"passphrase": "super-strong-pass"}
+        )
         assert export_res.status_code == 200
         encrypted_backup = export_res.json()
         assert "ciphertext" in encrypted_backup
@@ -954,5 +1082,3 @@ def test_fastapi_finance_routes(tmp_path: Path) -> None:
         )
         assert import_res.status_code == 200
         assert import_res.json()["status"] == "success"
-
-

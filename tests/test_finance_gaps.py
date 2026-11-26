@@ -68,7 +68,9 @@ def test_gcash_strictly_blocked_and_never_parsed_across_all_fixtures() -> None:
     scraper = EmailReceiptScraper(tracker=tracker)
 
     for fixture in GCASH_FIXTURE_EMAILS:
-        with pytest.raises(GCashBlockedError, match="GCash transactions are blocked and banned"):
+        with pytest.raises(
+            GCashBlockedError, match="GCash transactions are blocked and banned"
+        ):
             scraper.parse_receipt(
                 email_text=fixture["body"],
                 subject=fixture["subject"],
@@ -106,6 +108,7 @@ def test_gcash_check_violation_direct_patterns() -> None:
 #       else rounded up to next whole hour when remaining < 12 hours.
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.parametrize(
     ("remaining_delta", "expected_rounded"),
     [
@@ -139,7 +142,9 @@ def test_gcash_check_violation_direct_patterns() -> None:
         (timedelta(hours=-5), timedelta(0)),
     ],
 )
-def test_rounding_rule_exact_boundaries(remaining_delta: timedelta, expected_rounded: timedelta) -> None:
+def test_rounding_rule_exact_boundaries(
+    remaining_delta: timedelta, expected_rounded: timedelta
+) -> None:
     assert round_remaining_cooldown(remaining_delta) == expected_rounded
 
 
@@ -147,21 +152,34 @@ def test_rounding_rule_exact_boundaries(remaining_delta: timedelta, expected_rou
 # 3. Cooling-Off Vault Price Proportionality & Anti-Bypass Invariants
 # ---------------------------------------------------------------------------
 
+
 def test_cooldown_calculation_proportional_scaling() -> None:
     """Verifies 9-day (unresearched) and 5-day (audited) base cooldowns and proportional price scaling."""
     # Under or equal to base reference price (₱1000)
     assert calculate_cooldown_duration(price=0.0, researched=False) == timedelta(days=9)
-    assert calculate_cooldown_duration(price=500.0, researched=False) == timedelta(days=9)
-    assert calculate_cooldown_duration(price=1000.0, researched=False) == timedelta(days=9)
+    assert calculate_cooldown_duration(price=500.0, researched=False) == timedelta(
+        days=9
+    )
+    assert calculate_cooldown_duration(price=1000.0, researched=False) == timedelta(
+        days=9
+    )
 
     assert calculate_cooldown_duration(price=0.0, researched=True) == timedelta(days=5)
-    assert calculate_cooldown_duration(price=500.0, researched=True) == timedelta(days=5)
-    assert calculate_cooldown_duration(price=1000.0, researched=True) == timedelta(days=5)
+    assert calculate_cooldown_duration(price=500.0, researched=True) == timedelta(
+        days=5
+    )
+    assert calculate_cooldown_duration(price=1000.0, researched=True) == timedelta(
+        days=5
+    )
 
     # Above base reference price: scale = 1.0 + (price - 1000) / 2000
     # Price 2000 -> scale = 1.0 + 1000 / 2000 = 1.5 -> 9 * 1.5 = 13.5 days; 5 * 1.5 = 7.5 days
-    assert calculate_cooldown_duration(price=2000.0, researched=False) == timedelta(days=13.5)
-    assert calculate_cooldown_duration(price=2000.0, researched=True) == timedelta(days=7.5)
+    assert calculate_cooldown_duration(price=2000.0, researched=False) == timedelta(
+        days=13.5
+    )
+    assert calculate_cooldown_duration(price=2000.0, researched=True) == timedelta(
+        days=7.5
+    )
 
 
 def test_cooling_off_vault_anti_bypass_error(tmp_path: Path) -> None:
@@ -183,7 +201,10 @@ def test_cooling_off_vault_anti_bypass_error(tmp_path: Path) -> None:
 
     # Attempt unlock 2 days in -> MUST raise CoolingOffActiveError
     two_days_later = now + timedelta(days=2)
-    with pytest.raises(CoolingOffActiveError, match="Bypass prevented: Item 'Wireless Mechanical Numpad' is locked"):
+    with pytest.raises(
+        CoolingOffActiveError,
+        match="Bypass prevented: Item 'Wireless Mechanical Numpad' is locked",
+    ):
         vault.attempt_unlock(item.item_id, now=two_days_later)
 
     vault.close()
@@ -192,6 +213,7 @@ def test_cooling_off_vault_anti_bypass_error(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 # 4. Subscription Alarm Fixture Detection Tests
 # ---------------------------------------------------------------------------
+
 
 def test_subscription_trial_fixtures_detection() -> None:
     """Verifies detection of free trials and automatic renewal notices from email fixtures."""
@@ -204,7 +226,11 @@ def test_subscription_trial_fixtures_detection() -> None:
     Unless cancelled, your monthly recurring charge of $20.00 USD will begin.
     Manage or cancel subscription at: https://console.hetzner.cloud/cancel-sub
     """
-    sub = manager.detect_from_email(trial_email, subject="Hetzner Cloud: Free Trial Activated", sender="support@hetzner.com")
+    sub = manager.detect_from_email(
+        trial_email,
+        subject="Hetzner Cloud: Free Trial Activated",
+        sender="support@hetzner.com",
+    )
     assert sub is not None
     assert sub.is_free_trial is True
     assert sub.cost == 20.0
@@ -217,7 +243,9 @@ def test_subscription_trial_fixtures_detection() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_direct_patch_done_refused_on_locked_vault_task(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_direct_patch_done_refused_on_locked_vault_task(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Verifies that attempting a direct PATCH to status='done' on a locked vault task returns 403 Forbidden."""
     vault_db = tmp_path / "vault.db"
     monkeypatch.setenv("WHISKER_COOLING_OFF_DB", str(vault_db))
@@ -253,7 +281,9 @@ def test_direct_patch_done_refused_on_locked_vault_task(tmp_path: Path, monkeypa
         card_id = create_res.json()["card_id"]
 
         # Attempt premature unlock via direct PATCH to 'done' -> MUST return 403 Forbidden
-        patch_res = client.patch(f"/api/v1/work/tasks/{card_id}", json={"status": "done"})
+        patch_res = client.patch(
+            f"/api/v1/work/tasks/{card_id}", json={"status": "done"}
+        )
         assert patch_res.status_code == 403
         assert "Bypass prevented" in patch_res.json()["detail"]
 
@@ -261,7 +291,6 @@ def test_direct_patch_done_refused_on_locked_vault_task(tmp_path: Path, monkeypa
         get_res = client.get(f"/api/v1/work/tasks/{card_id}")
         assert get_res.status_code == 200
         assert get_res.json()["status"] == "in_progress"
-
 
 
 def test_rejected_item_cannot_be_unlocked_after_cooldown(tmp_path: Path) -> None:
@@ -293,6 +322,11 @@ def test_lifecycle_actions_are_audited(tmp_path: Path) -> None:
     vault.close()
     engine = create_engine(f"sqlite:///{db_file}")
     with engine.connect() as conn:
-        actions = [r[0] for r in conn.execute(text("SELECT action FROM cooling_off_audit_log ORDER BY id"))]
+        actions = [
+            r[0]
+            for r in conn.execute(
+                text("SELECT action FROM cooling_off_audit_log ORDER BY id")
+            )
+        ]
     engine.dispose()
     assert actions == ["add", "unlock"]

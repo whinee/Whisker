@@ -33,7 +33,10 @@ VaultItemRow = CoolingOffItem
 P0_THRESHOLD: float = 0.0
 
 ECOMMERCE_DOMAIN_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"https?://(?:[a-zA-Z0-9_\-]+\.)*(?:shopee|lazada|amazon|aliexpress|ebay|tiktok|shein|temu)\.[a-z\.]+", re.IGNORECASE),
+    re.compile(
+        r"https?://(?:[a-zA-Z0-9_\-]+\.)*(?:shopee|lazada|amazon|aliexpress|ebay|tiktok|shein|temu)\.[a-z\.]+",
+        re.IGNORECASE,
+    ),
 )
 
 POST_COOLING_QUESTIONS: tuple[str, ...] = (
@@ -49,8 +52,16 @@ def is_ecommerce_url(url: str) -> bool:
     return any(p.search(url) is not None for p in ECOMMERCE_DOMAIN_PATTERNS)
 
 
-def _audit(item_id: str, action: str, timestamp: datetime, notes: str = "") -> CoolingOffAuditLog:
-    return CoolingOffAuditLog(item_id=item_id, action=action, timestamp=timestamp, operator="system", notes=notes)
+def _audit(
+    item_id: str, action: str, timestamp: datetime, notes: str = ""
+) -> CoolingOffAuditLog:
+    return CoolingOffAuditLog(
+        item_id=item_id,
+        action=action,
+        timestamp=timestamp,
+        operator="system",
+        notes=notes,
+    )
 
 
 class CoolingOffActiveError(PermissionError):
@@ -76,7 +87,9 @@ class VaultItem:
     def to_kanban_card(self) -> KanbanCard:
         """Constructs a WhiskerWork KanbanCard tracking this cooling-off vault candidate."""
         symbol = "$" if self.currency == "USD" else "₱"
-        research_tag = "Audited (5d base)" if self.researched else "Unresearched (9d base)"
+        research_tag = (
+            "Audited (5d base)" if self.researched else "Unresearched (9d base)"
+        )
         status_map = {
             "cooling_off": "in_progress",
             "unlocked": "done",
@@ -116,7 +129,9 @@ def calculate_cooldown_duration(
     effective_price = max(0.0, price)
 
     if effective_price > base_reference_price:
-        scale = 1.0 + ((effective_price - base_reference_price) / (base_reference_price * 2.0))
+        scale = 1.0 + (
+            (effective_price - base_reference_price) / (base_reference_price * 2.0)
+        )
         duration_days = base_days * scale
     else:
         duration_days = base_days
@@ -147,9 +162,13 @@ def round_remaining_cooldown(remaining: timedelta) -> timedelta:
 class CoolingOffVault:
     """SQLModel-backed vault for impulse-buy candidates enforcing cooling-off timers and bypass protection."""
 
-    def __init__(self, db_path: str | Path | None = None, *, url: str | None = None) -> None:
+    def __init__(
+        self, db_path: str | Path | None = None, *, url: str | None = None
+    ) -> None:
         """Open the async engine for ``WHISKER_DATABASE_URL``, or for ``db_path`` when the variable is unset."""
-        self._manager = EngineManager(path=str(db_path) if db_path is not None else None, url=url)
+        self._manager = EngineManager(
+            path=str(db_path) if db_path is not None else None, url=url
+        )
         self._engine = self._manager.engine
         self.db_path = self._manager.url
 
@@ -262,7 +281,11 @@ class CoolingOffVault:
         async with self._manager.session() as session:
             stmt = select(VaultItemRow).order_by(VaultItemRow.created_at.desc())
             if status is not None:
-                stmt = select(VaultItemRow).where(VaultItemRow.status == status).order_by(VaultItemRow.created_at.desc())
+                stmt = (
+                    select(VaultItemRow)
+                    .where(VaultItemRow.status == status)
+                    .order_by(VaultItemRow.created_at.desc())
+                )
             res = await session.exec(stmt)
             rows = res.all()
             return [self._row_to_item(row) for row in rows]
@@ -286,7 +309,9 @@ class CoolingOffVault:
     def create_whiskerwork_card(self, item_id: str) -> Any:
         return AwaitableResult(run_sync(self.a_create_whiskerwork_card(item_id)))
 
-    async def a_get_remaining_cooldown(self, item_id: str, now: datetime | None = None) -> timedelta:
+    async def a_get_remaining_cooldown(
+        self, item_id: str, now: datetime | None = None
+    ) -> timedelta:
         """Returns the rounded remaining cooldown duration for the given item."""
         item = await self.a_get_item(item_id)
         if not item:
@@ -300,7 +325,9 @@ class CoolingOffVault:
         return round_remaining_cooldown(raw_remaining)
 
     def get_remaining_cooldown(self, item_id: str, now: datetime | None = None) -> Any:
-        return AwaitableResult(run_sync(self.a_get_remaining_cooldown(item_id, now=now)))
+        return AwaitableResult(
+            run_sync(self.a_get_remaining_cooldown(item_id, now=now))
+        )
 
     async def a_is_cooling_off(self, item_id: str, now: datetime | None = None) -> bool:
         """Checks if the item is still in active cooling-off status."""
@@ -323,7 +350,9 @@ class CoolingOffVault:
             return coro
         return run_sync(coro)
 
-    async def a_attempt_unlock(self, item_id: str, now: datetime | None = None) -> VaultItem:
+    async def a_attempt_unlock(
+        self, item_id: str, now: datetime | None = None
+    ) -> VaultItem:
         """Attempts to unlock an item. Prevents bypass and raises CoolingOffActiveError if cooldown is active."""
         item = await self.a_get_item(item_id)
         if not item:
@@ -341,7 +370,11 @@ class CoolingOffVault:
 
         if current_time < item.cooldown_until:
             remaining = round_remaining_cooldown(item.cooldown_until - current_time)
-            unit_str = f"{remaining.days} day(s)" if remaining.days > 0 else f"{int(remaining.total_seconds() // 3600)} hour(s)"
+            unit_str = (
+                f"{remaining.days} day(s)"
+                if remaining.days > 0
+                else f"{int(remaining.total_seconds() // 3600)} hour(s)"
+            )
             raise CoolingOffActiveError(
                 f"Bypass prevented: Item '{item.title}' is locked in cooling-off vault. "
                 f"Mandatory waiting period active with {unit_str} remaining (until {item.cooldown_until.isoformat()})."
@@ -466,13 +499,17 @@ class CoolingOffVault:
             )
         )
 
-    async def a_get_reflection_prompt(self, item_id: str, now: datetime | None = None) -> dict[str, Any]:
+    async def a_get_reflection_prompt(
+        self, item_id: str, now: datetime | None = None
+    ) -> dict[str, Any]:
         """Returns the structured post-cooling reflection prompt. Fails closed if cooling period is still active."""
         item = await self.a_get_item(item_id)
         if not item:
             raise KeyError(f"Item not found: {item_id}")
         if item.status == "rejected":
-            raise PermissionError(f"Cannot request reflection for rejected candidate '{item.title}'")
+            raise PermissionError(
+                f"Cannot request reflection for rejected candidate '{item.title}'"
+            )
 
         current_time = now or datetime.now(UTC)
         if current_time.tzinfo is None:
@@ -480,7 +517,11 @@ class CoolingOffVault:
 
         if current_time < item.cooldown_until:
             remaining = round_remaining_cooldown(item.cooldown_until - current_time)
-            unit_str = f"{remaining.days} day(s)" if remaining.days > 0 else f"{int(remaining.total_seconds() // 3600)} hour(s)"
+            unit_str = (
+                f"{remaining.days} day(s)"
+                if remaining.days > 0
+                else f"{int(remaining.total_seconds() // 3600)} hour(s)"
+            )
             raise CoolingOffActiveError(
                 f"Bypass prevented: reflection prompt unavailable while cooling off: {unit_str} remaining (until {item.cooldown_until.isoformat()})."
             )
@@ -496,7 +537,9 @@ class CoolingOffVault:
             "instructions": "Answer reflection questions honestly. Choose 'proceed' to unlock or 'reject' to cancel impulse purchase.",
         }
 
-    def get_reflection_prompt(self, item_id: str, now: datetime | None = None) -> dict[str, Any]:
+    def get_reflection_prompt(
+        self, item_id: str, now: datetime | None = None
+    ) -> dict[str, Any]:
         return run_sync(self.a_get_reflection_prompt(item_id, now=now))  # type: ignore[no-any-return]
 
     async def a_submit_reflection(
@@ -509,14 +552,24 @@ class CoolingOffVault:
         answers: list[str] | None = None,
     ) -> VaultItem:
         """Processes post-cooling reflection response, either unlocking the item or rejecting it."""
-        all_answers = answers if answers is not None else (reflection_notes if isinstance(reflection_notes, list) else [reflection_notes])
+        all_answers = (
+            answers
+            if answers is not None
+            else (
+                reflection_notes
+                if isinstance(reflection_notes, list)
+                else [reflection_notes]
+            )
+        )
         joined_notes = "; ".join(str(a) for a in all_answers if a)
         effective_decision = decision
         if confirm is not None:
             effective_decision = "proceed" if confirm else "reject"
 
         if effective_decision == "reject":
-            return await self.a_reject_item(item_id, reason=f"Post-cooling reflection cancelled: {joined_notes}")
+            return await self.a_reject_item(
+                item_id, reason=f"Post-cooling reflection cancelled: {joined_notes}"
+            )
 
         # If proceeding, append reflection notes to record before attempting unlock
         item = await self.a_get_item(item_id)
@@ -526,7 +579,9 @@ class CoolingOffVault:
         async with self._manager.session() as session:
             row = await session.get(VaultItemRow, item_id)
             if row is not None:
-                updated_notes = f"{row.notes} [Post-cooling reflection: {joined_notes}]".strip()
+                updated_notes = (
+                    f"{row.notes} [Post-cooling reflection: {joined_notes}]".strip()
+                )
                 row.notes = updated_notes
                 session.add(row)
                 await session.commit()

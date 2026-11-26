@@ -96,7 +96,9 @@ class CoolingOffAuditLog(SQLModel, table=True):
     __table_args__: ClassVar[dict[str, Any]] = {"extend_existing": True}
 
     id: int | None = Field(default=None, primary_key=True)
-    item_id: str = Field(foreign_key="cooling_off_items.item_id", index=True, ondelete="CASCADE")
+    item_id: str = Field(
+        foreign_key="cooling_off_items.item_id", index=True, ondelete="CASCADE"
+    )
     action: str = Field(index=True)
     timestamp: datetime = Field(sa_type=DateTime(timezone=True))
     operator: str = "system"
@@ -116,11 +118,15 @@ def mask_card_number(card: str) -> str:
     last_four = digits[-4:]
     if "-" in raw:
         parts = raw.split("-")
-        masked_parts = ["*" * len(p) for p in parts[:-1]] + [parts[-1][-4:] if len(parts[-1]) >= 4 else last_four]
+        masked_parts = ["*" * len(p) for p in parts[:-1]] + [
+            parts[-1][-4:] if len(parts[-1]) >= 4 else last_four
+        ]
         return "-".join(masked_parts)
     if " " in raw:
         parts = raw.split(" ")
-        masked_parts = ["*" * len(p) for p in parts[:-1]] + [parts[-1][-4:] if len(parts[-1]) >= 4 else last_four]
+        masked_parts = ["*" * len(p) for p in parts[:-1]] + [
+            parts[-1][-4:] if len(parts[-1]) >= 4 else last_four
+        ]
         return " ".join(masked_parts)
     return "*" * (len(digits) - 4) + last_four
 
@@ -183,4 +189,3 @@ class StipendInvoiceRecord(SQLModel):
     invoice_type: str = "stipend"  # "stipend", "freelance"
     reminder_sent: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
-

@@ -146,7 +146,9 @@ class SubscriptionAlarmManager:
 
     def list_subscriptions(self) -> list[SubscriptionItem]:
         with Session(self._engine) as session:
-            rows = session.exec(select(SubscriptionRow).order_by(SubscriptionRow.renewal_date)).all()
+            rows = session.exec(
+                select(SubscriptionRow).order_by(SubscriptionRow.renewal_date)
+            ).all()
             return [self._row_to_item(row) for row in rows]
 
     def _row_to_item(self, row: SubscriptionRow) -> SubscriptionItem:
@@ -188,7 +190,17 @@ class SubscriptionAlarmManager:
         urls = self.URL_PATTERN.findall(email_text)
         for url in urls:
             lower_url = url.lower()
-            if any(k in lower_url for k in ("cancel", "manage", "subscription", "billing", "account", "unsubscribe")):
+            if any(
+                k in lower_url
+                for k in (
+                    "cancel",
+                    "manage",
+                    "subscription",
+                    "billing",
+                    "account",
+                    "unsubscribe",
+                )
+            ):
                 cancellation_url = url
                 break
         if not cancellation_url and urls:
@@ -197,7 +209,9 @@ class SubscriptionAlarmManager:
         # Extract service name
         service_name = ""
         if subject:
-            cleaned_subj = re.sub(r"(?i)^(fwd|re|notice|alert):\s*", "", subject).strip()
+            cleaned_subj = re.sub(
+                r"(?i)^(fwd|re|notice|alert):\s*", "", subject
+            ).strip()
             service_name = cleaned_subj
         elif sender and "@" in sender:
             service_name = sender.split("@")[-1].split(".")[0].capitalize()
@@ -208,8 +222,12 @@ class SubscriptionAlarmManager:
         extracted_cost = cost or 0.0
         extracted_currency = currency
         if cost is None:
-            usd_match = re.search(r"(?:\$|USD)\s*([0-9]+(?:\.[0-9]{2})?)", combined, re.IGNORECASE)
-            php_match = re.search(r"(?:₱|PHP)\s*([0-9]+(?:\.[0-9]{2})?)", combined, re.IGNORECASE)
+            usd_match = re.search(
+                r"(?:\$|USD)\s*([0-9]+(?:\.[0-9]{2})?)", combined, re.IGNORECASE
+            )
+            php_match = re.search(
+                r"(?:₱|PHP)\s*([0-9]+(?:\.[0-9]{2})?)", combined, re.IGNORECASE
+            )
             if usd_match:
                 extracted_cost = float(usd_match.group(1))
                 extracted_currency = "USD"
@@ -222,7 +240,9 @@ class SubscriptionAlarmManager:
         if extracted_renewal is None:
             date_match = re.search(r"([0-9]{4}-[0-9]{2}-[0-9]{2})", combined)
             if date_match:
-                extracted_renewal = datetime.fromisoformat(f"{date_match.group(1)}T00:00:00+00:00")
+                extracted_renewal = datetime.fromisoformat(
+                    f"{date_match.group(1)}T00:00:00+00:00"
+                )
             else:
                 extracted_renewal = datetime.now(UTC) + timedelta(days=3)
 
@@ -249,7 +269,9 @@ class SubscriptionAlarmManager:
         alerts_emitted: list[RenewalAlert] = []
 
         with Session(self._engine) as session:
-            rows = session.exec(select(SubscriptionRow).order_by(SubscriptionRow.renewal_date)).all()
+            rows = session.exec(
+                select(SubscriptionRow).order_by(SubscriptionRow.renewal_date)
+            ).all()
             for sub_row in rows:
                 sub = self._row_to_item(sub_row)
                 t_72 = sub.renewal_date - timedelta(hours=72)
@@ -260,27 +282,42 @@ class SubscriptionAlarmManager:
                 changed = False
 
                 # T-72h check
-                if current_time >= t_72 and not sub_row.notified_72h and current_time < sub.renewal_date:
+                if (
+                    current_time >= t_72
+                    and not sub_row.notified_72h
+                    and current_time < sub.renewal_date
+                ):
                     alert = self._dispatch_alert(sub, "T-72h", current_time)
                     alerts_emitted.append(alert)
                     sub_row.notified_72h = True
                     changed = True
 
                 # T-48h check (proactive 48h cancellation alert; bounded by t_24)
-                if t_48 <= current_time < t_24 and sub.item_id not in self._notified_48h:
+                if (
+                    t_48 <= current_time < t_24
+                    and sub.item_id not in self._notified_48h
+                ):
                     alert = self._dispatch_alert(sub, "T-48h", current_time)
                     alerts_emitted.append(alert)
                     self._notified_48h.add(sub.item_id)
 
                 # T-24h check
-                if current_time >= t_24 and not sub_row.notified_24h and current_time < sub.renewal_date:
+                if (
+                    current_time >= t_24
+                    and not sub_row.notified_24h
+                    and current_time < sub.renewal_date
+                ):
                     alert = self._dispatch_alert(sub, "T-24h", current_time)
                     alerts_emitted.append(alert)
                     sub_row.notified_24h = True
                     changed = True
 
                 # T-2h check
-                if current_time >= t_2 and not sub_row.notified_2h and current_time < sub.renewal_date:
+                if (
+                    current_time >= t_2
+                    and not sub_row.notified_2h
+                    and current_time < sub.renewal_date
+                ):
                     alert = self._dispatch_alert(sub, "T-2h", current_time)
                     alerts_emitted.append(alert)
                     sub_row.notified_2h = True
@@ -304,7 +341,9 @@ class SubscriptionAlarmManager:
 
         alerts_emitted: list[RenewalAlert] = []
         with Session(self._engine) as session:
-            rows = session.exec(select(SubscriptionRow).order_by(SubscriptionRow.renewal_date)).all()
+            rows = session.exec(
+                select(SubscriptionRow).order_by(SubscriptionRow.renewal_date)
+            ).all()
             for sub_row in rows:
                 sub = self._row_to_item(sub_row)
                 target_window = sub.renewal_date - timedelta(hours=hours_before)
@@ -313,7 +352,9 @@ class SubscriptionAlarmManager:
                     and current_time < sub.renewal_date
                     and sub.item_id not in self._notified_48h
                 ):
-                    alert = self.generate_cancellation_alert(sub, hours_before=hours_before, now=current_time)
+                    alert = self.generate_cancellation_alert(
+                        sub, hours_before=hours_before, now=current_time
+                    )
                     alerts_emitted.append(alert)
                     self._notified_48h.add(sub.item_id)
         return alerts_emitted
@@ -331,7 +372,9 @@ class SubscriptionAlarmManager:
         stage = f"T-{hours_before}h"
         return self._dispatch_alert(sub, stage, current_time)
 
-    def _dispatch_alert(self, sub: SubscriptionItem, stage: str, now: datetime) -> RenewalAlert:
+    def _dispatch_alert(
+        self, sub: SubscriptionItem, stage: str, now: datetime
+    ) -> RenewalAlert:
         label = "Free Trial Expiration" if sub.is_free_trial else "Subscription Renewal"
         if stage == "T-72h":
             time_msg = "3 days"

@@ -115,7 +115,9 @@ def export_encrypted_backup(data: dict[str, Any], passphrase: str) -> dict[str, 
     nonce = os.urandom(16)
 
     # Derive 64 bytes: 32 bytes for CTR keystream key, 32 bytes for HMAC auth key
-    derived = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64)
+    derived = hashlib.pbkdf2_hmac(
+        "sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64
+    )
     enc_key = derived[:32]
     mac_key = derived[32:]
 
@@ -159,7 +161,9 @@ def import_encrypted_backup(payload: dict[str, Any], passphrase: str) -> dict[st
     except (KeyError, ValueError, TypeError) as exc:
         raise ValueError("Invalid backup payload structure") from exc
 
-    derived = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64)
+    derived = hashlib.pbkdf2_hmac(
+        "sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64
+    )
     enc_key = derived[:32]
     mac_key = derived[32:]
 
@@ -371,7 +375,9 @@ def list_transactions(
 
 
 @router.post("/transactions", status_code=status.HTTP_201_CREATED)
-def record_transaction(payload: TransactionCreate, service: FinanceDep) -> ReceiptTransaction:
+def record_transaction(
+    payload: TransactionCreate, service: FinanceDep
+) -> ReceiptTransaction:
     """Manually records an expense transaction and automatically deducts from the balance."""
     tx = ReceiptTransaction(
         transaction_id=payload.transaction_id or f"TXN-{uuid.uuid4().hex[:8]}",
@@ -389,7 +395,9 @@ def record_transaction(payload: TransactionCreate, service: FinanceDep) -> Recei
 @router.get("/transactions/{transaction_id}")
 def get_transaction(transaction_id: str, service: FinanceDep) -> ReceiptTransaction:
     """Retrieves a specific transaction by its ID or reference number."""
-    lookup_id: int | str = int(transaction_id) if transaction_id.isdigit() else transaction_id
+    lookup_id: int | str = (
+        int(transaction_id) if transaction_id.isdigit() else transaction_id
+    )
     tx = service.tracker.get_transaction(lookup_id)
     if not tx:
         raise HTTPException(
@@ -405,7 +413,9 @@ def get_transaction(transaction_id: str, service: FinanceDep) -> ReceiptTransact
 
 
 @router.post("/receipts/parse")
-def parse_receipt(payload: ReceiptParseRequest, service: FinanceDep) -> ReceiptTransaction:
+def parse_receipt(
+    payload: ReceiptParseRequest, service: FinanceDep
+) -> ReceiptTransaction:
     """Parses an email receipt, strictly rejects GCash mentions, and optionally auto-deducts balance."""
     try:
         return service.scraper.parse_receipt(
@@ -472,7 +482,9 @@ def list_subscriptions(service: FinanceDep) -> list[SubscriptionItem]:
 
 
 @router.post("/subscriptions", status_code=status.HTTP_201_CREATED)
-def create_subscription(payload: SubscriptionCreate, service: FinanceDep) -> SubscriptionItem:
+def create_subscription(
+    payload: SubscriptionCreate, service: FinanceDep
+) -> SubscriptionItem:
     """Adds a new subscription or trial to track."""
     item = SubscriptionItem(
         service_name=payload.service_name,
@@ -510,7 +522,9 @@ def trigger_proactive_cancellation_alerts(
     hours_before: int = Query(48, ge=1, le=168),
 ) -> list[RenewalAlert]:
     """Generates proactive cancellation alerts for subscriptions renewing within the specified window."""
-    return service.subscriptions.check_proactive_cancellation_alerts(hours_before=hours_before)
+    return service.subscriptions.check_proactive_cancellation_alerts(
+        hours_before=hours_before
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -529,21 +543,23 @@ def list_vault_items(
     now = datetime.now(UTC)
     for it in items:
         rem = service.vault.get_remaining_cooldown(it.item_id, now=now)
-        results.append({
-            "item_id": it.item_id,
-            "title": it.title,
-            "price": it.price,
-            "currency": it.currency,
-            "url": it.url,
-            "researched": it.researched,
-            "notes": it.notes,
-            "created_at": it.created_at.isoformat(),
-            "cooldown_until": it.cooldown_until.isoformat(),
-            "status": it.status,
-            "unlocked_at": it.unlocked_at.isoformat() if it.unlocked_at else None,
-            "remaining_seconds": rem.total_seconds(),
-            "is_cooling_off": service.vault.is_cooling_off(it.item_id, now=now),
-        })
+        results.append(
+            {
+                "item_id": it.item_id,
+                "title": it.title,
+                "price": it.price,
+                "currency": it.currency,
+                "url": it.url,
+                "researched": it.researched,
+                "notes": it.notes,
+                "created_at": it.created_at.isoformat(),
+                "cooldown_until": it.cooldown_until.isoformat(),
+                "status": it.status,
+                "unlocked_at": it.unlocked_at.isoformat() if it.unlocked_at else None,
+                "remaining_seconds": rem.total_seconds(),
+                "is_cooling_off": service.vault.is_cooling_off(it.item_id, now=now),
+            }
+        )
     return results
 
 
@@ -820,7 +836,9 @@ def export_finance_backup(
                 "created_at": item.created_at.isoformat(),
                 "cooldown_until": item.cooldown_until.isoformat(),
                 "status": item.status,
-                "unlocked_at": item.unlocked_at.isoformat() if item.unlocked_at else None,
+                "unlocked_at": (
+                    item.unlocked_at.isoformat() if item.unlocked_at else None
+                ),
             }
             for item in service.vault.list_items()
         ],
