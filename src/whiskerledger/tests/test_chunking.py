@@ -108,4 +108,3 @@ def test_atomic_code_block_and_table_preservation() -> None:
     assert "| ID | Service | Port |" in full_text
     assert "| 2 | TEI | 8080 |" in full_text
     assert "def main():\n\n    return 'preserved'" in full_text
-

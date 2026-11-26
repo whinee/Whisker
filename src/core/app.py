@@ -184,14 +184,13 @@ def read_system_file(
         ) from exc
     except FileNotFoundError as exc:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=f"File not found: {payload.file_path}"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"File not found: {payload.file_path}",
         ) from exc
 
 
 # Browser origins allowed by CORS: localhost, 127.0.0.1, 100.86.* (any port) and *.lyra-on.top over https.
-CORS_ORIGIN_REGEX = (
-    r"^(https?://(localhost|127\.0\.0\.1|100\.86\.\d{1,3}\.\d{1,3})(:\d+)?|https://([a-z0-9-]+\.)*lyra-on\.top)$"
-)
+CORS_ORIGIN_REGEX = r"^(https?://(localhost|127\.0\.0\.1|100\.86\.\d{1,3}\.\d{1,3})(:\d+)?|https://([a-z0-9-]+\.)*lyra-on\.top)$"
 
 
 class ThrottleUpdate(BaseModel):
@@ -746,7 +745,6 @@ async def supervisor_set_cognitive_mode_put(
     return await supervisor.get_status()
 
 
-
 # --- Memory Proposal Endpoints ---
 
 
@@ -1156,10 +1154,20 @@ def create_app(
 
     @app_instance.middleware("http")
     async def inject_request_id_middleware(request: Request, call_next: Any) -> Any:
-        req_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        raw_id = request.headers.get("X-Request-ID")
+        if raw_id:
+            req_id = raw_id.replace("\r", "").replace("\n", "")
+        else:
+            req_id = str(uuid.uuid4())
         request.state.request_id = req_id
         response = await call_next(request)
         response.headers["X-Request-ID"] = req_id
+        for key, val in list(response.headers.items()):
+            clean_key = key.replace("\r", "").replace("\n", "")
+            clean_val = val.replace("\r", "").replace("\n", "")
+            if clean_key != key or clean_val != val:
+                del response.headers[key]
+                response.headers[clean_key] = clean_val
         return response
 
     resolved_path = db_path or os.environ.get("WHISKER_DB_PATH", "whisker.db")

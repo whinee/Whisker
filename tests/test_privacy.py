@@ -10,9 +10,7 @@ from whisker import BidirectionalRedactor
 
 def test_plain_text_round_trip() -> None:
     """Verify round-trip token replacement and restitution across plain text."""
-    redactor = BidirectionalRedactor(
-        custom_entities={"Jane Doe": "USER_GOV_NAME"}
-    )
+    redactor = BidirectionalRedactor(custom_entities={"Jane Doe": "USER_GOV_NAME"})
     original_text = (
         "Developer Jane Doe reported that node 10.0.0.204 and mesh node 100.86.0.15 "
         "can be reached at operator@example.com or via phone +63 917 123 4567. "
@@ -73,9 +71,7 @@ def test_alphanumeric_tokens_no_brackets() -> None:
 
 def test_latex_document_round_trip() -> None:
     """Verify lossless round-trip across XeLaTeX documents without syntax corruption."""
-    redactor = BidirectionalRedactor(
-        custom_entities={"Jane Doe": "USER_GOV_NAME"}
-    )
+    redactor = BidirectionalRedactor(custom_entities={"Jane Doe": "USER_GOV_NAME"})
     latex_document = r"""\documentclass[11pt,a4paper]{article}
 \usepackage{fontspec}
 \usepackage{hyperref}
@@ -121,9 +117,7 @@ Public fallback nameservers are resolved at \texttt{1.1.1.1}.
 
 def test_json_document_round_trip() -> None:
     """Verify lossless round-trip across serialized JSON payloads and strict json.loads/dumps parsing."""
-    redactor = BidirectionalRedactor(
-        custom_entities={"Jane Doe": "USER_GOV_NAME"}
-    )
+    redactor = BidirectionalRedactor(custom_entities={"Jane Doe": "USER_GOV_NAME"})
     original_data = {
         "operator": {
             "name": "Jane Doe",
@@ -252,12 +246,8 @@ def test_custom_entity_precedence_and_overlapping() -> None:
 
 def test_idempotency_of_redaction_and_restoration() -> None:
     """Verify redact and restore operations are strictly idempotent."""
-    redactor = BidirectionalRedactor(
-        custom_entities={"Jane Doe": "USER_GOV_NAME"}
-    )
-    original = (
-        "Hello Jane Doe, ping 10.0.0.1 or email operator@example.com."
-    )
+    redactor = BidirectionalRedactor(custom_entities={"Jane Doe": "USER_GOV_NAME"})
+    original = "Hello Jane Doe, ping 10.0.0.1 or email operator@example.com."
 
     redacted_1, ctx_1 = redactor.redact(original)
     redacted_2, ctx_2 = redactor.redact(redacted_1)
@@ -288,9 +278,7 @@ def test_unknown_token_handling() -> None:
 
 def test_context_orientation_and_default_behavior() -> None:
     """Verify restore handles {token: entity}, inverted {entity: token}, and context=None (internal)."""
-    redactor = BidirectionalRedactor(
-        custom_entities={"Jane Doe": "USER_GOV_NAME"}
-    )
+    redactor = BidirectionalRedactor(custom_entities={"Jane Doe": "USER_GOV_NAME"})
     text = "Operator Jane Doe active."
     redacted, ctx = redactor.redact(text)
 

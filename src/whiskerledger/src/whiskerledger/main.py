@@ -45,7 +45,9 @@ class SearchRequest(BaseModel):
         default_factory=lambda: ["memory", "jdex"], max_length=2
     )
     limit: int = Field(default=6, ge=1, le=20)
-    purpose: str = Field(default="software_development", description="RA 10173 retrieval purpose tag")
+    purpose: str = Field(
+        default="software_development", description="RA 10173 retrieval purpose tag"
+    )
 
 
 class TombstonePurgeRequest(BaseModel):

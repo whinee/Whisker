@@ -35,7 +35,10 @@ EXPECTED_SERVICES = [
 ]
 
 
-@pytest.fixture(params=[COMPOSE_PROD, COMPOSE_KOMODO], ids=["deploy/compose.yaml", "deploy/komodo/compose.yaml"])
+@pytest.fixture(
+    params=[COMPOSE_PROD, COMPOSE_KOMODO],
+    ids=["deploy/compose.yaml", "deploy/komodo/compose.yaml"],
+)
 def compose_data(request: pytest.FixtureRequest) -> tuple[Path, dict[str, Any]]:
     """Load and parse each docker compose YAML file."""
     compose_path = request.param
@@ -54,12 +57,18 @@ def test_dockerfiles_authoring_and_hardening() -> None:
     assert "python:3.13-slim" in api_content, "Dockerfile.api must use python:3.13-slim"
     assert "uv" in api_content, "Dockerfile.api must install dependencies via uv"
     assert "USER" in api_content, "Dockerfile.api must specify unprivileged USER"
-    assert "WHISKER_UID" in api_content or "1000" in api_content, "Dockerfile.api must support unprivileged UID"
-    assert "curl -f http://127.0.0.1:8000/api/v1/health" in api_content, "Dockerfile.api must include healthcheck with /api/v1/health"
+    assert (
+        "WHISKER_UID" in api_content or "1000" in api_content
+    ), "Dockerfile.api must support unprivileged UID"
+    assert (
+        "curl -f http://127.0.0.1:8000/api/v1/health" in api_content
+    ), "Dockerfile.api must include healthcheck with /api/v1/health"
 
     ui_content = DOCKERFILE_UI.read_text(encoding="utf-8")
     assert "node:22-slim" in ui_content, "Dockerfile.ui must use node:22-slim"
-    assert "npm run build" in ui_content or "build" in ui_content, "Dockerfile.ui must compile SvelteKit static/node assets"
+    assert (
+        "npm run build" in ui_content or "build" in ui_content
+    ), "Dockerfile.ui must compile SvelteKit static/node assets"
     assert "USER" in ui_content, "Dockerfile.ui must specify unprivileged USER"
 
 
@@ -73,35 +82,51 @@ def test_complete_service_topology(compose_data: tuple[Path, dict[str, Any]]) ->
         assert expected_svc in services, f"Service '{expected_svc}' missing from {path}"
 
 
-def test_cap_drop_all_on_all_containers(compose_data: tuple[Path, dict[str, Any]]) -> None:
+def test_cap_drop_all_on_all_containers(
+    compose_data: tuple[Path, dict[str, Any]],
+) -> None:
     """Verify that cap_drop: [ALL] is enforced on all service containers without exception."""
     path, data = compose_data
     services = data.get("services", {})
 
     for svc_name, svc_cfg in services.items():
         cap_drop = svc_cfg.get("cap_drop", [])
-        assert "ALL" in cap_drop, f"Service '{svc_name}' in {path} must enforce cap_drop: [ALL], found: {cap_drop}"
+        assert (
+            "ALL" in cap_drop
+        ), f"Service '{svc_name}' in {path} must enforce cap_drop: [ALL], found: {cap_drop}"
 
 
-def test_network_isolation_and_port_exposure(compose_data: tuple[Path, dict[str, Any]]) -> None:
+def test_network_isolation_and_port_exposure(
+    compose_data: tuple[Path, dict[str, Any]],
+) -> None:
     """Validate tiered network isolation and enforce zero host port exposure on internal backends."""
     path, data = compose_data
     networks = data.get("networks", {})
 
-    assert "whisker-internal" in networks, f"{path} must define 'whisker-internal' network"
-    assert networks["whisker-internal"].get("internal") is True, f"'whisker-internal' in {path} must have internal: true"
+    assert (
+        "whisker-internal" in networks
+    ), f"{path} must define 'whisker-internal' network"
+    assert (
+        networks["whisker-internal"].get("internal") is True
+    ), f"'whisker-internal' in {path} must have internal: true"
 
     services = data.get("services", {})
 
     for svc_name, svc_cfg in services.items():
         ports = svc_cfg.get("ports", [])
         if svc_name == "whisker-ui":
-            assert len(ports) > 0, f"whisker-ui gateway in {path} must expose the ingress port"
+            assert (
+                len(ports) > 0
+            ), f"whisker-ui gateway in {path} must expose the ingress port"
         else:
-            assert len(ports) == 0, f"Internal service '{svc_name}' in {path} must not expose host ports, found: {ports}"
+            assert (
+                len(ports) == 0
+            ), f"Internal service '{svc_name}' in {path} must not expose host ports, found: {ports}"
 
 
-def test_long_syntax_bind_mounts_safety(compose_data: tuple[Path, dict[str, Any]]) -> None:
+def test_long_syntax_bind_mounts_safety(
+    compose_data: tuple[Path, dict[str, Any]],
+) -> None:
     """Ensure all bind mounts use explicit long-syntax with create_host_path: false."""
     path, data = compose_data
     services = data.get("services", {})
@@ -117,7 +142,9 @@ def test_long_syntax_bind_mounts_safety(compose_data: tuple[Path, dict[str, Any]
                 )
 
 
-def test_healthchecks_and_api_health_endpoint(compose_data: tuple[Path, dict[str, Any]]) -> None:
+def test_healthchecks_and_api_health_endpoint(
+    compose_data: tuple[Path, dict[str, Any]],
+) -> None:
     """Verify healthchecks on all services, especially whisker-api with /api/v1/health."""
     path, data = compose_data
     services = data.get("services", {})
@@ -127,18 +154,27 @@ def test_healthchecks_and_api_health_endpoint(compose_data: tuple[Path, dict[str
     healthcheck = api_svc.get("healthcheck", {})
     test_cmd = healthcheck.get("test", [])
     test_str = " ".join(test_cmd) if isinstance(test_cmd, list) else str(test_cmd)
-    assert "curl -f http://127.0.0.1:8000/api/v1/health || exit 1" in test_str or "/api/v1/health" in test_str, (
-        f"whisker-api in {path} must check http://127.0.0.1:8000/api/v1/health, got: {test_str}"
-    )
+    assert (
+        "curl -f http://127.0.0.1:8000/api/v1/health || exit 1" in test_str
+        or "/api/v1/health" in test_str
+    ), f"whisker-api in {path} must check http://127.0.0.1:8000/api/v1/health, got: {test_str}"
 
     # 2. whisker-ui healthcheck
     ui_svc = services.get("whisker-ui", {})
     ui_hc = ui_svc.get("healthcheck", {})
-    ui_test = " ".join(ui_hc.get("test", [])) if isinstance(ui_hc.get("test"), list) else str(ui_hc.get("test"))
-    assert "/healthz" in ui_test or "/health" in ui_test, f"whisker-ui in {path} must have a valid healthcheck"
+    ui_test = (
+        " ".join(ui_hc.get("test", []))
+        if isinstance(ui_hc.get("test"), list)
+        else str(ui_hc.get("test"))
+    )
+    assert (
+        "/healthz" in ui_test or "/health" in ui_test
+    ), f"whisker-ui in {path} must have a valid healthcheck"
 
 
-def test_omv_vm_300_volume_tier_split(compose_data: tuple[Path, dict[str, Any]]) -> None:
+def test_omv_vm_300_volume_tier_split(
+    compose_data: tuple[Path, dict[str, Any]],
+) -> None:
     """Verify that volume paths support splitting NVMe (SQLite WAL / Qdrant) from secondary 1TB HDD mount."""
     path, data = compose_data
     services = data.get("services", {})
@@ -146,21 +182,21 @@ def test_omv_vm_300_volume_tier_split(compose_data: tuple[Path, dict[str, Any]])
     # Fast NVMe candidate: whisker-api (SQLite WAL database path)
     api_vols = services["whisker-api"].get("volumes", [])
     api_srcs = [v["source"] for v in api_vols if isinstance(v, dict)]
-    assert any("DATA_DIR_API" in src or "/api" in src for src in api_srcs), (
-        f"{path} whisker-api volumes must support isolated DATA_DIR_API override for NVMe placement"
-    )
+    assert any(
+        "DATA_DIR_API" in src or "/api" in src for src in api_srcs
+    ), f"{path} whisker-api volumes must support isolated DATA_DIR_API override for NVMe placement"
 
     # Fast NVMe candidate: qdrant (Vector storage collection)
     qdrant_vols = services["qdrant"].get("volumes", [])
     qdrant_srcs = [v["source"] for v in qdrant_vols if isinstance(v, dict)]
-    assert any("DATA_DIR_QDRANT_STORAGE" in src or "storage" in src for src in qdrant_srcs), (
-        f"{path} qdrant volumes must support isolated DATA_DIR_QDRANT_STORAGE override for NVMe placement"
-    )
+    assert any(
+        "DATA_DIR_QDRANT_STORAGE" in src or "storage" in src for src in qdrant_srcs
+    ), f"{path} qdrant volumes must support isolated DATA_DIR_QDRANT_STORAGE override for NVMe placement"
 
     # Bulk HDD candidate: qdrant snapshots
-    assert any("DATA_DIR_QDRANT_SNAPSHOTS" in src or "snapshots" in src for src in qdrant_srcs), (
-        f"{path} qdrant volumes must support isolated DATA_DIR_QDRANT_SNAPSHOTS override for HDD placement"
-    )
+    assert any(
+        "DATA_DIR_QDRANT_SNAPSHOTS" in src or "snapshots" in src for src in qdrant_srcs
+    ), f"{path} qdrant volumes must support isolated DATA_DIR_QDRANT_SNAPSHOTS override for HDD placement"
 
 
 def test_docker_compose_cli_validation() -> None:
@@ -177,16 +213,28 @@ def test_docker_compose_cli_validation() -> None:
             text=True,
             check=False,
         )
-        assert res.returncode == 0, f"docker compose config failed for {compose_file}: {res.stderr}"
+        assert (
+            res.returncode == 0
+        ), f"docker compose config failed for {compose_file}: {res.stderr}"
 
         # Stack with postgres profile validation
         res_pg = subprocess.run(
-            [docker_bin, "compose", "--profile", "postgres", "-f", str(compose_file), "config"],
+            [
+                docker_bin,
+                "compose",
+                "--profile",
+                "postgres",
+                "-f",
+                str(compose_file),
+                "config",
+            ],
             capture_output=True,
             text=True,
             check=False,
         )
-        assert res_pg.returncode == 0, f"docker compose config --profile postgres failed for {compose_file}: {res_pg.stderr}"
+        assert (
+            res_pg.returncode == 0
+        ), f"docker compose config --profile postgres failed for {compose_file}: {res_pg.stderr}"
 
 
 def test_environment_substitutions() -> None:

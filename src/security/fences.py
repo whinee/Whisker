@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ipaddress
 import re
+import socket
 import threading
 import time
 from collections.abc import Sequence
@@ -85,7 +86,14 @@ class NetworkFenceManager:
         """Classify a scan target into a network zone."""
         cleaned = re.sub(r"^https?://", "", target).split("/")[0].split(":")[0]
 
-        if cleaned == self.config.gateway_ip:
+        canonical_ip: str | None = None
+        try:
+            raw = socket.inet_aton(cleaned)
+            canonical_ip = str(ipaddress.IPv4Address(raw))
+        except (OSError, ValueError):
+            pass
+
+        if cleaned == self.config.gateway_ip or canonical_ip == self.config.gateway_ip:
             return TargetZone.GATEWAY
 
         for vps_id in self.config.vps_hosts:
@@ -93,7 +101,7 @@ class NetworkFenceManager:
                 return TargetZone.VPS
 
         try:
-            addr = ipaddress.IPv4Address(cleaned)
+            addr = ipaddress.IPv4Address(canonical_ip or cleaned)
             if str(addr) == self.config.gateway_ip:
                 return TargetZone.GATEWAY
             if addr in LAN_SUBNET:
@@ -119,6 +127,7 @@ class NetworkFenceManager:
         self,
         target: str,
         ports: Sequence[int] | int | None = None,
+        tokens: int = 1,
     ) -> tuple[TargetZone, float]:
         """
         Enforce rate limits, port flood checks, and concurrency guards prior to scanning target.
@@ -129,7 +138,13 @@ class NetworkFenceManager:
         Raises:
         `RemoteScanBlockedError`: If automated scan against remote IP is blocked under VPS abuse protection.
         `PortFloodDetectedError`: If port count exceeds flood threshold against local gateway.
+        `TypeError`: If tokens is not an integer.
+        `ValueError`: If tokens is <= 0 (prevents negative burst token evasion).
         """
+        if not isinstance(tokens, int) or isinstance(tokens, bool):
+            raise TypeError(f"Tokens must be an integer, got {type(tokens).__name__}")
+        if tokens <= 0:
+            raise ValueError(f"Tokens must be greater than 0, got {tokens}")
         zone = self.classify_target(target)
         cleaned = re.sub(r"^https?://", "", target).split("/")[0].split(":")[0]
         delay_applied = 0.0

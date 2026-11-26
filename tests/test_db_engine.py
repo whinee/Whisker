@@ -109,7 +109,9 @@ def test_env_var_wins_over_path(monkeypatch: pytest.MonkeyPatch) -> None:
     assert resolve_url("ignored.db") == POSTGRES_URL
 
 
-def test_database_preserves_sqlite_nullpool_when_url_starts_with_sqlite(tmp_path: Path) -> None:
+def test_database_preserves_sqlite_nullpool_when_url_starts_with_sqlite(
+    tmp_path: Path,
+) -> None:
     from whisker.core.database import Database
 
     db = Database(tmp_path / "core_test.db")
@@ -118,6 +120,7 @@ def test_database_preserves_sqlite_nullpool_when_url_starts_with_sqlite(tmp_path
         assert isinstance(db.engine.sync_engine.pool, NullPool)
     finally:
         import asyncio
+
         asyncio.run(db.close())
 
 

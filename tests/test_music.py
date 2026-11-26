@@ -895,8 +895,11 @@ def test_playerctl_missing_binary_graceful_fallback_and_typed_error() -> None:
 
     # Explicit raise_on_missing: raises typed PlayerNotFoundError
     strict_player = PlayerCtl(runner=broken_runner, raise_on_missing=True)
-    with pytest.raises(PlayerNotFoundError, match=r"playerctl binary not found in PATH"):
+    with pytest.raises(
+        PlayerNotFoundError, match=r"playerctl binary not found in PATH"
+    ):
         strict_player.play_pause()
-    with pytest.raises(PlayerNotFoundError, match=r"playerctl binary not found in PATH"):
+    with pytest.raises(
+        PlayerNotFoundError, match=r"playerctl binary not found in PATH"
+    ):
         strict_player.list_players()
-

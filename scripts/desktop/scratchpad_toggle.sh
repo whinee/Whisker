@@ -33,7 +33,7 @@ toggle_scratchpad() {
     if [[ -f "${STATE_FILE}" ]]; then
       local prev_win
       prev_win=$(cat "${STATE_FILE}")
-      if [[ -n "${prev_win}" ]]; then
+      if [[ "${prev_win}" =~ ^[0-9]+$ ]]; then
         i3-msg "[id=\"${prev_win}\"] focus" >/dev/null 2>&1 || true
       fi
       rm -f "${STATE_FILE}"

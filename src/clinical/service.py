@@ -167,8 +167,12 @@ class ClinicalService:
         user_id: str | None = None,
     ) -> dict[str, Any]:
         """Compute correlation between sleep hours and next-day mood variance (CLIN-012)."""
-        sleep_logs = self.db.list_energy_sleep_logs(start_date=start_date, end_date=end_date, user_id=user_id)
-        mood_logs = self.db.list_mood_logs(start_date=start_date, end_date=end_date, user_id=user_id)
+        sleep_logs = self.db.list_energy_sleep_logs(
+            start_date=start_date, end_date=end_date, user_id=user_id
+        )
+        mood_logs = self.db.list_mood_logs(
+            start_date=start_date, end_date=end_date, user_id=user_id
+        )
 
         # Map sleep by date
         sleep_by_date: dict[str, float] = {}

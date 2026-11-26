@@ -17,7 +17,9 @@ E2E_API_KEY = "test-ui-routes-key"  # gitleaks:allow
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.setenv("WHISKER_BACKUP_STATE_DIR", str(tmp_path / "backup-state"))
     app = create_app(tmp_path / "ui_test.db", api_key=E2E_API_KEY, purge_shredder=None)
-    with TestClient(app, headers={"Authorization": f"Bearer {E2E_API_KEY}"}) as test_client:
+    with TestClient(
+        app, headers={"Authorization": f"Bearer {E2E_API_KEY}"}
+    ) as test_client:
         return test_client
 
 
@@ -28,7 +30,9 @@ def test_ui_build_static_assets_exist() -> None:
     assert build_dir.exists(), "ui/build directory should exist after npm run build"
 
     index_html = build_dir / "index.html"
-    assert index_html.exists(), "ui/build/index.html must exist for static SPA deployment"
+    assert (
+        index_html.exists()
+    ), "ui/build/index.html must exist for static SPA deployment"
     content = index_html.read_text(encoding="utf-8")
     assert "Whisker Oficina Supervisor" in content
     assert 'rel="manifest"' in content
@@ -78,8 +82,8 @@ def test_supervisor_evaluate_decision_route_for_ui(client: TestClient) -> None:
         "appeal_thought": "Dry run verified cleanly",
         "options": [
             {"label": "Apply Migration", "recommended": True},
-            {"label": "Hold for Operator", "recommended": False}
-        ]
+            {"label": "Hold for Operator", "recommended": False},
+        ],
     }
     resp = client.post("/api/v1/work/supervisor/evaluate", json=eval_payload)
     assert resp.status_code == 200

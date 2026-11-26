@@ -18,10 +18,31 @@ DEFAULT_PRIVACY_AUDIT_LOG = Path("docs/dev/ai/audit/privacy-audit-log.jsonl")
 
 DIRECT_IDENTIFIER_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"), "USER_EMAIL"),
-    (re.compile(r"(?<!\d)(?:(?:\+63|0063|\(\+63\))[\s.-]?(?:\(0\))?9\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|09\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|\(09\d{2}\)[\s.-]?\d{3}[\s.-]?\d{4}\b|\+[1-9]\d{0,2}[\s.-]?(?:\(\d{1,4}\)[\s.-]?|\d{1,4}[\s.-]?){1,3}\d{3,4}\b)"), "PHONE_NUM"),
-    (re.compile(r"\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|Bearer\s+[A-Za-z0-9._~+/-]{20,})\b"), "API_SECRET"),
-    (re.compile(r"\b(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\/(?:3[0-2]|[12]?[0-9]))?\b"), "LAN_IP"),
-    (re.compile(r"\b(?:Lyra\s+Phasma|Jeremy\s+Vien\s+G\.?\s+Arriola|Jeremy\s+Vien\s+Arriola|Jane\s+Doe|John\s+Doe)\b", re.IGNORECASE), "USER_GOV_NAME"),
+    (
+        re.compile(
+            r"(?<!\d)(?:(?:\+63|0063|\(\+63\))[\s.-]?(?:\(0\))?9\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|09\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|\(09\d{2}\)[\s.-]?\d{3}[\s.-]?\d{4}\b|\+[1-9]\d{0,2}[\s.-]?(?:\(\d{1,4}\)[\s.-]?|\d{1,4}[\s.-]?){1,3}\d{3,4}\b)"
+        ),
+        "PHONE_NUM",
+    ),
+    (
+        re.compile(
+            r"\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|Bearer\s+[A-Za-z0-9._~+/-]{20,})\b"
+        ),
+        "API_SECRET",
+    ),
+    (
+        re.compile(
+            r"\b(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\/(?:3[0-2]|[12]?[0-9]))?\b"
+        ),
+        "LAN_IP",
+    ),
+    (
+        re.compile(
+            r"\b(?:Lyra\s+Phasma|Jeremy\s+Vien\s+G\.?\s+Arriola|Jeremy\s+Vien\s+Arriola|Jane\s+Doe|John\s+Doe)\b",
+            re.IGNORECASE,
+        ),
+        "USER_GOV_NAME",
+    ),
     (re.compile(r"\b\d{4}-\d{5}\b"), "STUDENT_ID"),
 )
 
@@ -33,10 +54,12 @@ def anonymize_for_research(
     text = content
     counters: dict[str, int] = {}
     for pattern, cat in DIRECT_IDENTIFIER_PATTERNS:
+
         def repl(match: re.Match[str]) -> str:
             val = counters.get(cat, 1)
             counters[cat] = val + 1
             return f"VAR_{cat}_{val:03d}"
+
         text = pattern.sub(repl, text)
 
     metrics: dict[str, Any] = {
@@ -60,26 +83,40 @@ class RetrievalPurpose(StrEnum):
     ROUTINE_QUERY = "routine_query"
 
 
-ROUTINE_PURPOSES: frozenset[str] = frozenset({
-    "software_development",
-    "coding",
-    "routine_query",
-    "routine",
-    "engineering",
-    "dev",
-})
+ROUTINE_PURPOSES: frozenset[str] = frozenset(
+    {
+        "software_development",
+        "coding",
+        "routine_query",
+        "routine",
+        "engineering",
+        "dev",
+    }
+)
 
 CLINICAL_PATH_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"(?:00-09\s+System/00\s+Management/05\s+AI/memory/clinical/|memory/clinical/|clinical/)", re.IGNORECASE),
+    re.compile(
+        r"(?:00-09\s+System/00\s+Management/05\s+AI/memory/clinical/|memory/clinical/|clinical/)",
+        re.IGNORECASE,
+    ),
 )
 
 BANKING_PATH_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"(?:40-49\s+Finance/41\s+Banking/|banking|bank_accounts|bank_statements|finance/accounts)", re.IGNORECASE),
+    re.compile(
+        r"(?:40-49\s+Finance/41\s+Banking/|banking|bank_accounts|bank_statements|finance/accounts)",
+        re.IGNORECASE,
+    ),
 )
 
 FORBIDDEN_QUERY_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"(?:00-09\s+System/00\s+Management/05\s+AI/memory/clinical/|memory/clinical/|\b(?:clinical\s+care|psychiatry|psychiatric|therapy|prescription|medication|diagnosis|clinical\s+notes?)\b)", re.IGNORECASE),
-    re.compile(r"\b(?:bank\s+accounts?|banking\s+records?|bank\s+statements?|account\s+numbers?|routing\s+numbers?|sensitive\s+banking)\b", re.IGNORECASE),
+    re.compile(
+        r"(?:00-09\s+System/00\s+Management/05\s+AI/memory/clinical/|memory/clinical/|\b(?:clinical\s+care|psychiatry|psychiatric|therapy|prescription|medication|diagnosis|clinical\s+notes?)\b)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:bank\s+accounts?|banking\s+records?|bank\s+statements?|account\s+numbers?|routing\s+numbers?|sensitive\s+banking)\b",
+        re.IGNORECASE,
+    ),
 )
 
 
@@ -104,7 +141,9 @@ def resolve_audit_log_path(override_path: Path | None = None) -> Path:
     return cur / DEFAULT_PRIVACY_AUDIT_LOG
 
 
-def record_audit_log_entry(entry: dict[str, Any], audit_log_path: Path | None = None) -> dict[str, Any]:
+def record_audit_log_entry(
+    entry: dict[str, Any], audit_log_path: Path | None = None
+) -> dict[str, Any]:
     resolved = resolve_audit_log_path(audit_log_path)
     resolved.parent.mkdir(parents=True, exist_ok=True)
     raw_payload = json.dumps(entry, sort_keys=True, ensure_ascii=False)
@@ -122,22 +161,33 @@ class PurposeScopeACL:
     """Enforces purpose specification Access Control Lists (ACLs) for retrieval under RA 10173."""
 
     @staticmethod
-    def is_clinical_scope(source_path: str, tags: list[str] | None = None, title: str = "") -> bool:
+    def is_clinical_scope(
+        source_path: str, tags: list[str] | None = None, title: str = ""
+    ) -> bool:
         norm_path = source_path.replace("\\", "/").strip("/")
         if any(pat.search(norm_path) for pat in CLINICAL_PATH_PATTERNS):
             return True
-        if tags and any(str(t).casefold() in {"clinical", "psychiatric", "therapy", "medical"} for t in tags):
+        if tags and any(
+            str(t).casefold() in {"clinical", "psychiatric", "therapy", "medical"}
+            for t in tags
+        ):
             return True
         if "clinical" in title.casefold() or "psychiatric" in title.casefold():
             return True
         return False
 
     @staticmethod
-    def is_banking_scope(source_path: str, tags: list[str] | None = None, title: str = "") -> bool:
+    def is_banking_scope(
+        source_path: str, tags: list[str] | None = None, title: str = ""
+    ) -> bool:
         norm_path = source_path.replace("\\", "/").strip("/")
         if any(pat.search(norm_path) for pat in BANKING_PATH_PATTERNS):
             return True
-        if tags and any(str(t).casefold() in {"banking", "bank", "bank-records", "sensitive-banking"} for t in tags):
+        if tags and any(
+            str(t).casefold()
+            in {"banking", "bank", "bank-records", "sensitive-banking"}
+            for t in tags
+        ):
             return True
         if "banking" in title.casefold() or "bank account" in title.casefold():
             return True
@@ -186,7 +236,11 @@ class PurposeScopeACL:
                 ),
             }
             record_audit_log_entry(entry, audit_log_path)
-            logger.warning("Unauthorized retrieval blocked: %s for purpose %s", source_path, purpose)
+            logger.warning(
+                "Unauthorized retrieval blocked: %s for purpose %s",
+                source_path,
+                purpose,
+            )
             raise ScopeAccessDeniedError(entry["reason"])
 
     @classmethod
@@ -220,7 +274,9 @@ class PurposeScopeACL:
                 ),
             }
             record_audit_log_entry(entry, audit_log_path)
-            logger.warning("Unauthorized query intent blocked: '%s' for purpose %s", query, purpose)
+            logger.warning(
+                "Unauthorized query intent blocked: '%s' for purpose %s", query, purpose
+            )
             raise ScopeAccessDeniedError(entry["reason"])
 
 

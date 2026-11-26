@@ -1162,31 +1162,58 @@ def test_strict_cors_origin_validation(client: TestClient) -> None:
     }
 
     # Allowed: 127.0.0.1
-    res = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "http://127.0.0.1:8000"})
+    res = client.options(
+        "/api/v1/work/tasks",
+        headers={**cors_headers, "Origin": "http://127.0.0.1:8000"},
+    )
     assert res.headers.get("access-control-allow-origin") == "http://127.0.0.1:8000"
 
     # Allowed: localhost
-    res_local = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "http://localhost:5173"})
-    assert res_local.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    res_local = client.options(
+        "/api/v1/work/tasks",
+        headers={**cors_headers, "Origin": "http://localhost:5173"},
+    )
+    assert (
+        res_local.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    )
 
     # Allowed: NetBird 100.86.* mesh IP
-    res_mesh = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "http://100.86.1.30:8000"})
-    assert res_mesh.headers.get("access-control-allow-origin") == "http://100.86.1.30:8000"
+    res_mesh = client.options(
+        "/api/v1/work/tasks",
+        headers={**cors_headers, "Origin": "http://100.86.1.30:8000"},
+    )
+    assert (
+        res_mesh.headers.get("access-control-allow-origin") == "http://100.86.1.30:8000"
+    )
 
     # Allowed: HTTPS lyra-on.top
-    res_top = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "https://whisker.lyra-on.top"})
-    assert res_top.headers.get("access-control-allow-origin") == "https://whisker.lyra-on.top"
+    res_top = client.options(
+        "/api/v1/work/tasks",
+        headers={**cors_headers, "Origin": "https://whisker.lyra-on.top"},
+    )
+    assert (
+        res_top.headers.get("access-control-allow-origin")
+        == "https://whisker.lyra-on.top"
+    )
 
     # Rejected: arbitrary external origin
-    res_bad = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "http://malicious-site.com"})
+    res_bad = client.options(
+        "/api/v1/work/tasks",
+        headers={**cors_headers, "Origin": "http://malicious-site.com"},
+    )
     assert "access-control-allow-origin" not in res_bad.headers
 
     # Rejected: arbitrary local LAN
-    res_lan = client.options("/api/v1/work/tasks", headers={**cors_headers, "Origin": "http://192.168.1.100:8000"})
+    res_lan = client.options(
+        "/api/v1/work/tasks",
+        headers={**cors_headers, "Origin": "http://192.168.1.100:8000"},
+    )
     assert "access-control-allow-origin" not in res_lan.headers
 
 
-def test_api_health_probe_returns_database_and_qdrant_status(client: TestClient) -> None:
+def test_api_health_probe_returns_database_and_qdrant_status(
+    client: TestClient,
+) -> None:
     """Verify /api/v1/health probe returns database and qdrant status (CORE-011)."""
     res = client.get("/api/v1/health")
     assert res.status_code == 200
@@ -1212,7 +1239,9 @@ async def test_exponential_backoff_retry_handler() -> None:
     )
 
     # 1. Delay computation
-    handler = ExponentialBackoffRetry(max_retries=3, base_delay=0.01, backoff_factor=2.0)
+    handler = ExponentialBackoffRetry(
+        max_retries=3, base_delay=0.01, backoff_factor=2.0
+    )
     assert handler.compute_delay(0) == 0.01
     assert handler.compute_delay(1) == 0.02
     assert handler.compute_delay(2) == 0.04
@@ -1352,4 +1381,3 @@ def test_bearer_token_non_ascii_and_size_dos_hardening(client: TestClient) -> No
         verify_api_key(huge_token, TEST_API_KEY)
     assert exc_huge.value.status_code == 401
     assert exc_huge.value.detail == "Invalid authentication credentials"
-

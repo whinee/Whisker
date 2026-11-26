@@ -275,7 +275,9 @@ async def test_supervisor_card_zero_self_certification_by_agent(
 async def test_supervisor_question_bubbling_tray_verbatim_root(
     supervisor: OficinaSupervisor,
 ) -> None:
-    root_question = "Which database schema migration strategy should be executed for v2?"
+    root_question = (
+        "Which database schema migration strategy should be executed for v2?"
+    )
     query = await supervisor.bubble_question(
         root_problem=root_question,
         source_agent="coder",

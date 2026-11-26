@@ -392,7 +392,9 @@ def resolve_audit_log_path(override_path: Path | None = None) -> Path:
     return cur / DEFAULT_PRIVACY_AUDIT_LOG
 
 
-def append_privacy_audit_log(entry: dict[str, Any], audit_log_path: Path | None = None) -> dict[str, Any]:
+def append_privacy_audit_log(
+    entry: dict[str, Any], audit_log_path: Path | None = None
+) -> dict[str, Any]:
     resolved = resolve_audit_log_path(audit_log_path)
     try:
         resolved.parent.mkdir(parents=True, exist_ok=True)
@@ -455,7 +457,9 @@ class BoundaryGuard:
             "timestamp": datetime.now(UTC).isoformat(),
             "event": "boundary_violation_blocked",
             "statutory_basis": "RA 10173 Section 11 & Multi-Entity Boundary Isolation",
-            "accessor": accessor.value if isinstance(accessor, System) else str(accessor),
+            "accessor": (
+                accessor.value if isinstance(accessor, System) else str(accessor)
+            ),
             "owner": owner.value if isinstance(owner, System) else str(owner),
             "operation": operation,
             "context": context,
@@ -497,7 +501,13 @@ class BoundaryGuard:
         """
         if accessor == owner or self._override_active:
             return
-        self.log_violation(accessor, owner, context=context, operation=operation, audit_log_path=audit_log_path)
+        self.log_violation(
+            accessor,
+            owner,
+            context=context,
+            operation=operation,
+            audit_log_path=audit_log_path,
+        )
         raise BoundaryViolation(
             f"BOUNDARY WARNING: {accessor} is accessing {owner} data. "
             f"Cross-system access is refused without {OVERRIDE_NAME}."
@@ -512,7 +522,12 @@ def detect_system_from_path(path: str | Path) -> System | None:
 
     for sys_enum in (System.K11, System.R41, System.P01):
         s_val = sys_enum.value.casefold()
-        if any(s_val in part for part in parts) or f"systems/{s_val}" in lower_str or f"/{s_val}/" in lower_str or f"/{s_val} " in lower_str:
+        if (
+            any(s_val in part for part in parts)
+            or f"systems/{s_val}" in lower_str
+            or f"/{s_val}/" in lower_str
+            or f"/{s_val} " in lower_str
+        ):
             return sys_enum
     return None
 

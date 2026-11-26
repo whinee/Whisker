@@ -927,14 +927,21 @@ def test_foldher_circular_template_inheritance_cycle_detection(tmp_path: Path) -
     p_self = tmp_path / "tmpl_self.json"
     tmpl_self = {
         "schema_version": "1.0.0",
-        "metadata": {"name": "SelfRef", "slug": "self-ref", "description": "Self", "version": "1.0.0"},
+        "metadata": {
+            "name": "SelfRef",
+            "slug": "self-ref",
+            "description": "Self",
+            "version": "1.0.0",
+        },
         "extends": str(p_self),
         "variables": {},
         "features": {},
         "tree": [],
     }
     p_self.write_text(json.dumps(tmpl_self), encoding="utf-8")
-    with pytest.raises(ValueError, match=r"Circular template inheritance detected: SelfRef -> SelfRef"):
+    with pytest.raises(
+        ValueError, match=r"Circular template inheritance detected: SelfRef -> SelfRef"
+    ):
         TemplateInheritanceEngine.load_and_resolve(p_self)
 
     # 2. Mutual cycle (A -> B -> A)
@@ -958,7 +965,9 @@ def test_foldher_circular_template_inheritance_cycle_detection(tmp_path: Path) -
     }
     p1.write_text(json.dumps(tmpl_a), encoding="utf-8")
     p2.write_text(json.dumps(tmpl_b), encoding="utf-8")
-    with pytest.raises(ValueError, match=r"Circular template inheritance detected: A -> B -> A"):
+    with pytest.raises(
+        ValueError, match=r"Circular template inheritance detected: A -> B -> A"
+    ):
         TemplateInheritanceEngine.load_and_resolve(p1)
 
     # 3. Multi-node cycle (A -> B -> C -> A)
@@ -976,7 +985,9 @@ def test_foldher_circular_template_inheritance_cycle_detection(tmp_path: Path) -
     p1.write_text(json.dumps(tmpl_a), encoding="utf-8")
     p2.write_text(json.dumps(tmpl_b), encoding="utf-8")
     p_c.write_text(json.dumps(tmpl_c), encoding="utf-8")
-    with pytest.raises(ValueError, match=r"Circular template inheritance detected: A -> B -> C -> A"):
+    with pytest.raises(
+        ValueError, match=r"Circular template inheritance detected: A -> B -> C -> A"
+    ):
         TemplateInheritanceEngine.load_and_resolve(p1)
 
     bad_tmpl_underscore = FoldHerProjectTemplate(

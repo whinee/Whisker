@@ -49,20 +49,34 @@ CORE_AUTH = {"Authorization": f"Bearer {TEST_API_KEY}"}
 # ============================================================================
 
 
-def test_purpose_scope_acl_blocks_clinical_and_banking_for_routine_queries(tmp_path: Path) -> None:
+def test_purpose_scope_acl_blocks_clinical_and_banking_for_routine_queries(
+    tmp_path: Path,
+) -> None:
     audit_file = tmp_path / "privacy-audit-log.jsonl"
 
     # Routine coding purposes
     for purpose in ["software_development", "routine_query", "coding", "dev"]:
         # Clinical path must be forbidden
-        assert PurposeScopeACL.is_scope_forbidden(purpose, "00-09 System/00 Management/05 AI/memory/clinical/note.md")
-        assert PurposeScopeACL.is_scope_forbidden(purpose, "notes/general.md", tags=["clinical"])
-        assert PurposeScopeACL.is_scope_forbidden(purpose, "notes/general.md", title="Psychiatric Treatment Plan")
+        assert PurposeScopeACL.is_scope_forbidden(
+            purpose, "00-09 System/00 Management/05 AI/memory/clinical/note.md"
+        )
+        assert PurposeScopeACL.is_scope_forbidden(
+            purpose, "notes/general.md", tags=["clinical"]
+        )
+        assert PurposeScopeACL.is_scope_forbidden(
+            purpose, "notes/general.md", title="Psychiatric Treatment Plan"
+        )
 
         # Banking records must be forbidden
-        assert PurposeScopeACL.is_scope_forbidden(purpose, "40-49 Finance/41 Banking/account_summary.md")
-        assert PurposeScopeACL.is_scope_forbidden(purpose, "docs/bank.md", tags=["sensitive-banking"])
-        assert PurposeScopeACL.is_scope_forbidden(purpose, "docs/report.md", title="Bank Account Statement")
+        assert PurposeScopeACL.is_scope_forbidden(
+            purpose, "40-49 Finance/41 Banking/account_summary.md"
+        )
+        assert PurposeScopeACL.is_scope_forbidden(
+            purpose, "docs/bank.md", tags=["sensitive-banking"]
+        )
+        assert PurposeScopeACL.is_scope_forbidden(
+            purpose, "docs/report.md", title="Bank Account Statement"
+        )
 
         # Must raise ScopeAccessDeniedError and write audit log
         with pytest.raises(ScopeAccessDeniedError, match="strictly forbidden"):
@@ -80,16 +94,27 @@ def test_purpose_scope_acl_blocks_clinical_and_banking_for_routine_queries(tmp_p
             )
 
     # Authorized purposes (clinical_care, personal_planning) must be allowed
-    assert not PurposeScopeACL.is_scope_forbidden("clinical_care", "00-09 System/00 Management/05 AI/memory/clinical/note.md")
-    assert not PurposeScopeACL.is_scope_forbidden("personal_planning", "40-49 Finance/41 Banking/account_summary.md")
+    assert not PurposeScopeACL.is_scope_forbidden(
+        "clinical_care", "00-09 System/00 Management/05 AI/memory/clinical/note.md"
+    )
+    assert not PurposeScopeACL.is_scope_forbidden(
+        "personal_planning", "40-49 Finance/41 Banking/account_summary.md"
+    )
 
     # Routine query accessing ordinary documentation must be allowed
-    assert not PurposeScopeACL.is_scope_forbidden("software_development", "src/whisker/main.py")
-    assert not PurposeScopeACL.is_scope_forbidden("software_development", "docs/architecture.md", tags=["architecture"])
+    assert not PurposeScopeACL.is_scope_forbidden(
+        "software_development", "src/whisker/main.py"
+    )
+    assert not PurposeScopeACL.is_scope_forbidden(
+        "software_development", "docs/architecture.md", tags=["architecture"]
+    )
 
     # Verify audit log entries
     assert audit_file.exists()
-    entries = [json.loads(line) for line in audit_file.read_text(encoding="utf-8").strip().splitlines()]
+    entries = [
+        json.loads(line)
+        for line in audit_file.read_text(encoding="utf-8").strip().splitlines()
+    ]
     assert len(entries) >= 8
     for entry in entries:
         assert entry["event"] == "unauthorized_scope_retrieval_blocked"
@@ -110,8 +135,12 @@ def test_purpose_scope_acl_blocks_forbidden_query_intent(tmp_path: Path) -> None
 
     for q in forbidden_queries:
         assert PurposeScopeACL.is_query_intent_forbidden("software_development", q)
-        with pytest.raises(ScopeAccessDeniedError, match="attempted to target protected"):
-            PurposeScopeACL.check_query_intent("software_development", q, audit_log_path=audit_file)
+        with pytest.raises(
+            ScopeAccessDeniedError, match="attempted to target protected"
+        ):
+            PurposeScopeACL.check_query_intent(
+                "software_development", q, audit_log_path=audit_file
+            )
 
     # Allowed query intents for software development
     allowed_queries = [
@@ -121,7 +150,9 @@ def test_purpose_scope_acl_blocks_forbidden_query_intent(tmp_path: Path) -> None
     ]
     for q in allowed_queries:
         assert not PurposeScopeACL.is_query_intent_forbidden("software_development", q)
-        PurposeScopeACL.check_query_intent("software_development", q, audit_log_path=audit_file)
+        PurposeScopeACL.check_query_intent(
+            "software_development", q, audit_log_path=audit_file
+        )
 
 
 def test_whiskerledger_api_purpose_scoping_enforcement(tmp_path: Path) -> None:
@@ -133,10 +164,15 @@ def test_whiskerledger_api_purpose_scoping_enforcement(tmp_path: Path) -> None:
     jdex_root.mkdir(parents=True, exist_ok=True)
     memory_root.mkdir(parents=True, exist_ok=True)
     data_dir.mkdir(parents=True, exist_ok=True)
-    policy_file.write_text("jdex:\n  exclude_prefixes: []\nmemory:\n  exclude_prefixes: []\n", encoding="utf-8")
+    policy_file.write_text(
+        "jdex:\n  exclude_prefixes: []\nmemory:\n  exclude_prefixes: []\n",
+        encoding="utf-8",
+    )
 
     # Create a clinical note in memory root
-    clinical_dir = memory_root / "00-09 System" / "00 Management" / "05 AI" / "memory" / "clinical"
+    clinical_dir = (
+        memory_root / "00-09 System" / "00 Management" / "05 AI" / "memory" / "clinical"
+    )
     clinical_dir.mkdir(parents=True, exist_ok=True)
     clinical_note = clinical_dir / "adhd-treatment.md"
     clinical_note.write_text(
@@ -165,6 +201,7 @@ def test_whiskerledger_api_purpose_scoping_enforcement(tmp_path: Path) -> None:
     mock_svc.settings = settings
     app.state.services = mock_svc
     from whiskerledger.main import get_services
+
     app.dependency_overrides[get_services] = lambda: mock_svc
     auth_headers = {"Authorization": f"Bearer {TEST_API_KEY}"}
 
@@ -179,7 +216,10 @@ def test_whiskerledger_api_purpose_scoping_enforcement(tmp_path: Path) -> None:
             headers=auth_headers,
         )
         assert res.status_code == 403
-        assert "ScopeAccessDeniedError" in res.json()["detail"] or "attempted to target" in res.json()["detail"]
+        assert (
+            "ScopeAccessDeniedError" in res.json()["detail"]
+            or "attempted to target" in res.json()["detail"]
+        )
 
         # 2. Reading clinical document with routine purpose -> 403 Forbidden
         res = client.post(
@@ -222,12 +262,16 @@ def test_boundary_guard_multi_entity_partitioning(tmp_path: Path) -> None:
 
     # Cross-entity operations without override trigger insistent warning and fail-closed
     with pytest.raises(BoundaryViolation) as exc_p01_k11:
-        guard.check(System.K11, System.P01, context="invoice_lookup", audit_log_path=audit_file)
+        guard.check(
+            System.K11, System.P01, context="invoice_lookup", audit_log_path=audit_file
+        )
     assert "BOUNDARY WARNING" in str(exc_p01_k11.value)
     assert OVERRIDE_NAME in str(exc_p01_k11.value)
 
     with pytest.raises(BoundaryViolation) as exc_p01_r41:
-        guard.check(System.P01, System.R41, context="payroll_read", audit_log_path=audit_file)
+        guard.check(
+            System.P01, System.R41, context="payroll_read", audit_log_path=audit_file
+        )
     assert "BOUNDARY WARNING" in str(exc_p01_r41.value)
 
     # Session override allows cross-entity access
@@ -244,7 +288,10 @@ def test_boundary_guard_multi_entity_partitioning(tmp_path: Path) -> None:
 
     # Verify audit log captures violations
     assert audit_file.exists()
-    records = [json.loads(line) for line in audit_file.read_text(encoding="utf-8").strip().splitlines()]
+    records = [
+        json.loads(line)
+        for line in audit_file.read_text(encoding="utf-8").strip().splitlines()
+    ]
     blocked = [r for r in records if r.get("event") == "boundary_violation_blocked"]
     assert len(blocked) >= 2
     for r in blocked:
@@ -258,9 +305,18 @@ def test_boundary_safe_read_file_and_detection(tmp_path: Path) -> None:
     guard = BoundaryGuard()
 
     # Path entity detection
-    assert detect_system_from_path("/home/lyra/systems/P01 Lyra Personal/notes.md") == System.P01
-    assert detect_system_from_path("/home/lyra/systems/K11 Klik-A-Snap/clients.md") == System.K11
-    assert detect_system_from_path("/home/lyra/systems/R41 Raizen Systems/contracts.md") == System.R41
+    assert (
+        detect_system_from_path("/home/lyra/systems/P01 Lyra Personal/notes.md")
+        == System.P01
+    )
+    assert (
+        detect_system_from_path("/home/lyra/systems/K11 Klik-A-Snap/clients.md")
+        == System.K11
+    )
+    assert (
+        detect_system_from_path("/home/lyra/systems/R41 Raizen Systems/contracts.md")
+        == System.R41
+    )
     assert detect_system_from_path("/tmp/standalone.md") is None
 
     # Create dummy files for P01 and K11
@@ -275,7 +331,9 @@ def test_boundary_safe_read_file_and_detection(tmp_path: Path) -> None:
     k11_file.write_text("# Customer Orders", encoding="utf-8")
 
     # Accessing own system succeeds
-    assert "Personal Journal" in safe_read_file(p01_file, System.P01, guard, audit_log_path=audit_file)
+    assert "Personal Journal" in safe_read_file(
+        p01_file, System.P01, guard, audit_log_path=audit_file
+    )
 
     # Accessing K11 file from P01 context without override fails closed
     with pytest.raises(BoundaryViolation, match="BOUNDARY WARNING"):
@@ -283,14 +341,18 @@ def test_boundary_safe_read_file_and_detection(tmp_path: Path) -> None:
 
     # With override, reading succeeds
     guard.override_until_session_close()
-    assert "Customer Orders" in safe_read_file(k11_file, System.P01, guard, audit_log_path=audit_file)
+    assert "Customer Orders" in safe_read_file(
+        k11_file, System.P01, guard, audit_log_path=audit_file
+    )
     guard.close_session()
 
 
 def test_core_app_boundary_interception_middleware(tmp_path: Path) -> None:
     guard = BoundaryGuard()
     db_file = tmp_path / "core_test.db"
-    app = create_app(db_file, api_key=TEST_API_KEY, system=System.P01, boundary_guard=guard)
+    app = create_app(
+        db_file, api_key=TEST_API_KEY, system=System.P01, boundary_guard=guard
+    )
 
     # Create a test file
     test_file = tmp_path / "test_file.txt"
@@ -375,14 +437,22 @@ def test_atomic_tombstone_purge_whiskerledger(tmp_path: Path) -> None:
     )
 
     assert purged_ids == ["point_001", "point_002"]
-    mock_vectors.delete_source.assert_called_once_with("personal_memory", "memory", source_path)
+    mock_vectors.delete_source.assert_called_once_with(
+        "personal_memory", "memory", source_path
+    )
     mock_lexical.purge_source.assert_called_once_with(
-        corpus="memory", source_path=source_path, reason="status: tombstone", actor="dpo_officer"
+        corpus="memory",
+        source_path=source_path,
+        reason="status: tombstone",
+        actor="dpo_officer",
     )
 
     # Verify audit log entry
     assert audit_file.exists()
-    records = [json.loads(line) for line in audit_file.read_text(encoding="utf-8").strip().splitlines()]
+    records = [
+        json.loads(line)
+        for line in audit_file.read_text(encoding="utf-8").strip().splitlines()
+    ]
     purge_record = records[-1]
     assert purge_record["event"] == "atomic_tombstone_purge"
     assert purge_record["statutory_basis"] == "RA 10173 Section 16 Right to Erasure"
@@ -428,7 +498,9 @@ def test_atomic_tombstone_purge_core_purge(tmp_path: Path) -> None:
     )
 
     assert record["event"] == "atomic_tombstone_purge"
-    assert record["statutory_basis"] == "RA 10173 Section 16 Right to Erasure and Blocking"
+    assert (
+        record["statutory_basis"] == "RA 10173 Section 16 Right to Erasure and Blocking"
+    )
     assert record["purged_point_ids"] == ["point_101"]
     mock_vectors.delete_source.assert_called_once()
     mock_lexical.purge_source.assert_called_once()

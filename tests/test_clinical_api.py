@@ -636,11 +636,21 @@ def test_sleep_mood_correlation_endpoint(client: TestClient) -> None:
 
     client.post(
         "/api/v1/clinical/energy-sleep",
-        json={"energy_level": 0.8, "sleep_hours": 8.5, "notes": "Solid rest", "timestamp": _iso(day1)},
+        json={
+            "energy_level": 0.8,
+            "sleep_hours": 8.5,
+            "notes": "Solid rest",
+            "timestamp": _iso(day1),
+        },
     )
     client.post(
         "/api/v1/clinical/moods",
-        json={"valence": 0.6, "arousal": 0.4, "note": "Woke up energized", "timestamp": _iso(day2)},
+        json={
+            "valence": 0.6,
+            "arousal": 0.4,
+            "note": "Woke up energized",
+            "timestamp": _iso(day2),
+        },
     )
 
     resp = client.get("/api/v1/clinical/correlations/sleep-mood")
@@ -654,7 +664,12 @@ def test_encrypted_history_export_and_decryption(client: TestClient) -> None:
     now = datetime.now(UTC)
     res = client.post(
         "/api/v1/clinical/moods",
-        json={"valence": 0.5, "arousal": 0.2, "note": "Export testing", "timestamp": _iso(now)},
+        json={
+            "valence": 0.5,
+            "arousal": 0.2,
+            "note": "Export testing",
+            "timestamp": _iso(now),
+        },
     )
     assert res.status_code == 201
 
@@ -674,7 +689,9 @@ def test_encrypted_history_export_and_decryption(client: TestClient) -> None:
     import io
     import zipfile
 
-    derived = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64)
+    derived = hashlib.pbkdf2_hmac(
+        "sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64
+    )
     enc_key = derived[:32]
     mac_key = derived[32:]
 
@@ -684,7 +701,9 @@ def test_encrypted_history_export_and_decryption(client: TestClient) -> None:
     block_count = (len(ciphertext) + 31) // 32
     keystream_chunks = []
     for i in range(block_count):
-        keystream_chunks.append(hmac.new(enc_key, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest())
+        keystream_chunks.append(
+            hmac.new(enc_key, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest()
+        )
     keystream = b"".join(keystream_chunks)[: len(ciphertext)]
     decrypted_bytes = bytes(a ^ b for a, b in zip(ciphertext, keystream, strict=True))
 
@@ -723,6 +742,7 @@ def test_note_encryption_at_rest_in_sqlite(tmp_path: Path) -> None:
     db = ClinicalDatabase(tmp_path / "enc_test.db")
     try:
         from src.clinical.models import MoodLog
+
         log = MoodLog(
             user_id="user_enc",
             valence=0.1,
@@ -733,6 +753,7 @@ def test_note_encryption_at_rest_in_sqlite(tmp_path: Path) -> None:
 
         # Inspect raw SQL row
         import sqlite3
+
         conn = sqlite3.connect(tmp_path / "enc_test.db")
         cursor = conn.cursor()
         cursor.execute("SELECT note FROM mood_logs WHERE user_id = 'user_enc'")
@@ -750,7 +771,6 @@ def test_note_encryption_at_rest_in_sqlite(tmp_path: Path) -> None:
         assert read_logs[0].note == "Sensitive psychiatric note"
     finally:
         db.close()
-
 
 
 def test_appointment_lifecycle_and_tenant_isolation(app: FastAPI) -> None:

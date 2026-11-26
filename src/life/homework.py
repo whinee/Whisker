@@ -65,7 +65,7 @@ def validate_clean_room_format(file_path: Path | str) -> None:
     """Enforce the strictly zero .docx and zero raw draft policy across all academic deliverables."""
     path_obj = Path(file_path)
     suffix = path_obj.suffix.lower()
-    if suffix in BANNED_EXTENSIONS or ".docx" in path_obj.name.lower():
+    if suffix != ".pdf" or ".docx" in path_obj.name.lower():
         raise ValueError(
             f"Strictly zero .docx policy: academic writing only exports directly to PDF via latexmk -xelatex (never submit raw drafts). Rejected format: {suffix}"
         )
@@ -218,20 +218,36 @@ class HomeworkAssistant:
                 f"-output-directory={tmp_dir}",
                 str(tex_file),
             ]
-            result = subprocess.run(
-                cmd,
-                check=False,
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-            )
-            compiled_pdf = tmp_path / "submission.pdf"
-            if result.returncode != 0 or not compiled_pdf.exists():
-                raise RuntimeError(
-                    f"Academic XeLaTeX compilation failed with exit code {result.returncode}:\n{result.stdout}\n{result.stderr}"
+            proc = None
+            try:
+                proc = subprocess.Popen(
+                    cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
                 )
+                stdout, stderr = proc.communicate(timeout=timeout)
+                compiled_pdf = tmp_path / "submission.pdf"
+                if proc.returncode != 0 or not compiled_pdf.exists():
+                    raise RuntimeError(
+                        f"Academic XeLaTeX compilation failed with exit code {proc.returncode}:\n{stdout}\n{stderr}"
+                    )
 
-            shutil.copy2(compiled_pdf, pdf_path)
+                shutil.copy2(compiled_pdf, pdf_path)
+            finally:
+                if proc is not None:
+                    for pipe in (proc.stdout, proc.stderr, proc.stdin):
+                        if pipe and not pipe.closed:
+                            try:
+                                pipe.close()
+                            except Exception:
+                                pass
+                    if proc.poll() is None:
+                        try:
+                            proc.kill()
+                            proc.wait(timeout=1.0)
+                        except Exception:
+                            pass
 
         return pdf_path
 
@@ -380,20 +396,36 @@ class LatexPacketCompiler:
                 f"-output-directory={tmp_dir}",
                 str(tex_file),
             ]
-            result = subprocess.run(
-                cmd,
-                check=False,
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-            )
-            compiled_pdf = tmp_path / "packet.pdf"
-            if result.returncode != 0 or not compiled_pdf.exists():
-                raise RuntimeError(
-                    f"Academic Packet XeLaTeX compilation failed with exit code {result.returncode}:\n{result.stdout}\n{result.stderr}"
+            proc = None
+            try:
+                proc = subprocess.Popen(
+                    cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
                 )
+                stdout, stderr = proc.communicate(timeout=timeout)
+                compiled_pdf = tmp_path / "packet.pdf"
+                if proc.returncode != 0 or not compiled_pdf.exists():
+                    raise RuntimeError(
+                        f"Academic Packet XeLaTeX compilation failed with exit code {proc.returncode}:\n{stdout}\n{stderr}"
+                    )
 
-            shutil.copy2(compiled_pdf, pdf_path)
+                shutil.copy2(compiled_pdf, pdf_path)
+            finally:
+                if proc is not None:
+                    for pipe in (proc.stdout, proc.stderr, proc.stdin):
+                        if pipe and not pipe.closed:
+                            try:
+                                pipe.close()
+                            except Exception:
+                                pass
+                    if proc.poll() is None:
+                        try:
+                            proc.kill()
+                            proc.wait(timeout=1.0)
+                        except Exception:
+                            pass
 
         return pdf_path
 

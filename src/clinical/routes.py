@@ -12,14 +12,17 @@ import csv
 import hashlib
 import hmac
 import io
+import ipaddress
 import json
 import os
 import re
+import socket
 import tempfile
 import zipfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
@@ -893,7 +896,9 @@ def get_sleep_mood_correlation(
     end: datetime | None = None,
 ) -> dict:
     service = _service(request)
-    return service.compute_sleep_mood_correlation(start_date=start, end_date=end, user_id=user_id)
+    return service.compute_sleep_mood_correlation(
+        start_date=start, end_date=end, user_id=user_id
+    )
 
 
 # -----------------------------------------------------------------------------
@@ -910,10 +915,18 @@ def export_encrypted_history(
 
     # Compile structured history payloads
     mood_data = [m.model_dump(mode="json") for m in db.list_mood_logs(user_id=user_id)]
-    adherence_data = [a.model_dump(mode="json") for a in db.list_adherence_logs(user_id=user_id)]
-    side_effects_data = [s.model_dump(mode="json") for s in db.list_side_effects(user_id=user_id)]
-    appointments_data = [apt.model_dump(mode="json") for apt in db.list_appointments(user_id=user_id)]
-    sleep_data = [sl.model_dump(mode="json") for sl in db.list_energy_sleep_logs(user_id=user_id)]
+    adherence_data = [
+        a.model_dump(mode="json") for a in db.list_adherence_logs(user_id=user_id)
+    ]
+    side_effects_data = [
+        s.model_dump(mode="json") for s in db.list_side_effects(user_id=user_id)
+    ]
+    appointments_data = [
+        apt.model_dump(mode="json") for apt in db.list_appointments(user_id=user_id)
+    ]
+    sleep_data = [
+        sl.model_dump(mode="json") for sl in db.list_energy_sleep_logs(user_id=user_id)
+    ]
 
     zip_buffer = io.BytesIO()
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -927,14 +940,18 @@ def export_encrypted_history(
 
     salt = os.urandom(16)
     nonce = os.urandom(16)
-    derived = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64)
+    derived = hashlib.pbkdf2_hmac(
+        "sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64
+    )
     enc_key = derived[:32]
     mac_key = derived[32:]
 
     block_count = (len(raw_zip) + 31) // 32
     keystream_chunks: list[bytes] = []
     for i in range(block_count):
-        keystream_chunks.append(hmac.new(enc_key, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest())
+        keystream_chunks.append(
+            hmac.new(enc_key, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest()
+        )
     keystream = b"".join(keystream_chunks)[: len(raw_zip)]
     ciphertext = bytes(a ^ b for a, b in zip(raw_zip, keystream, strict=True))
     mac = hmac.new(mac_key, salt + nonce + ciphertext, hashlib.sha256).digest()
@@ -952,11 +969,54 @@ def export_encrypted_history(
 
     return JSONResponse(
         content=encrypted_payload,
-        headers={"Content-Disposition": 'attachment; filename="pebble-clinical-archive.encrypted.json"'},
+        headers={
+            "Content-Disposition": 'attachment; filename="pebble-clinical-archive.encrypted.json"'
+        },
     )
 
 
 # -----------------------------------------------------------------------------
+def _validate_webhook_url(url: str) -> None:
+    try:
+        parsed = urlsplit(url)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Malformed URL")
+    if parsed.scheme.lower() not in ("http", "https"):
+        raise HTTPException(status_code=400, detail="Invalid URL scheme")
+    hostname = parsed.hostname
+    if not hostname:
+        raise HTTPException(status_code=400, detail="Missing hostname")
+    if hostname.lower() in ("localhost", "metadata.google.internal") or "localhost" in hostname.lower():
+        raise HTTPException(status_code=400, detail="Prohibited host")
+    try:
+        ip = ipaddress.ip_address(int(hostname) if hostname.isdigit() else hostname)
+        if ip.is_loopback or ip.is_link_local or ip.is_private or ip.is_reserved or ip.is_unspecified:
+            raise HTTPException(status_code=400, detail="Prohibited IP address")
+    except ValueError:
+        try:
+            addr_info = socket.getaddrinfo(hostname, None)
+            for item in addr_info:
+                sockaddr = item[4]
+                ip_str = sockaddr[0]
+                ip = ipaddress.ip_address(ip_str)
+                if (
+                    ip.is_loopback
+                    or ip.is_link_local
+                    or ip.is_private
+                    or ip.is_reserved
+                    or ip.is_unspecified
+                ):
+                    raise HTTPException(
+                        status_code=400, detail="Prohibited resolved IP address"
+                    )
+        except socket.gaierror:
+            pass
+
+
+class WebhookDispatchIn(BaseModel):
+    webhook_url: str | None = None
+
+
 # CLIN-015 Upcoming Appointment Alert Webhook (NetBird LAN Dispatch)
 # -----------------------------------------------------------------------------
 @router.post("/appointments/{appointment_id}/dispatch-webhook")
@@ -964,6 +1024,7 @@ def dispatch_appointment_alert_webhook(
     appointment_id: str,
     request: Request,
     user_id: CurrentUser,
+    body: WebhookDispatchIn | None = None,
     webhook_url: str | None = None,
 ) -> dict:
     service = _service(request)
@@ -971,7 +1032,14 @@ def dispatch_appointment_alert_webhook(
     if appt is None:
         raise _not_found("Appointment")
 
-    target_url = webhook_url or os.environ.get("WHISKER_NETBIRD_WEBHOOK_URL", "http://100.86.0.1:8080/alerts/appointment")
+    user_target = (body.webhook_url if body else None) or webhook_url
+    if user_target:
+        _validate_webhook_url(user_target)
+        target_url = user_target
+    else:
+        target_url = os.environ.get(
+            "WHISKER_NETBIRD_WEBHOOK_URL", "http://100.86.0.1:8080/alerts/appointment"
+        )
     payload = {
         "event": "appointment_reminder",
         "appointment_id": appt.appointment_id,
@@ -990,4 +1058,3 @@ def dispatch_appointment_alert_webhook(
         "target_url": target_url,
         "payload": payload,
     }
-

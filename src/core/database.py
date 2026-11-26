@@ -6,19 +6,29 @@ The database comes from ``WHISKER_DATABASE_URL`` (see ``src/db/engine.py``). Wit
 
 from __future__ import annotations
 
+import asyncio
+import functools
+import inspect
 import json
+import logging
+import sqlite3
 import uuid
+from collections.abc import Callable, Coroutine
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from types import TracebackType
-from typing import Any, Self
+from typing import Any, Self, TypeVar
 
 from sqlalchemy import event
+from sqlalchemy.exc import DBAPIError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncEngine
 from sqlalchemy.pool import NullPool
 
 from ..db.engine import (
-    async_transaction,
+    async_transaction as _base_async_transaction,
+)
+from ..db.engine import (
     build_async_engine,
     ensure_schema,
     is_sqlite,
@@ -37,15 +47,111 @@ from .models import (
     TaskNode,
     VerificationReport,
 )
+from .tasks import ExponentialBackoffRetry, MaxRetriesExceededError
+
+logger = logging.getLogger(__name__)
+
+T = TypeVar("T")
+
+
+def _is_db_locked_error(exc: BaseException) -> bool:
+    msg = str(exc).lower()
+    return "database is locked" in msg or "database table is locked" in msg or "busy" in msg
+
+
+class DatabaseLockRetry(ExponentialBackoffRetry):
+    """Exponential backoff retry handler for SQLite database lock errors."""
+
+    def __init__(
+        self,
+        max_retries: int = 5,
+        base_delay: float = 0.05,
+        max_delay: float = 2.0,
+        backoff_factor: float = 2.0,
+    ) -> None:
+        super().__init__(
+            max_retries=max_retries,
+            base_delay=base_delay,
+            max_delay=max_delay,
+            backoff_factor=backoff_factor,
+            retryable_exceptions=(OperationalError, sqlite3.OperationalError, DBAPIError),
+        )
+
+    async def execute_async(
+        self,
+        fn: Callable[..., Coroutine[Any, Any, T]],
+        *args: Any,
+        **kwargs: Any,
+    ) -> T:
+        last_exc: BaseException | None = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                return await fn(*args, **kwargs)
+            except (OperationalError, sqlite3.OperationalError, DBAPIError) as exc:
+                if not _is_db_locked_error(exc):
+                    raise
+                last_exc = exc
+                if attempt == self.max_retries:
+                    break
+                delay = self.compute_delay(attempt)
+                logger.warning(
+                    "Database lock detected on attempt %d/%d: %s. Retrying in %.3fs",
+                    attempt + 1,
+                    self.max_retries,
+                    exc,
+                    delay,
+                )
+                await asyncio.sleep(delay)
+
+        raise MaxRetriesExceededError(
+            f"Database operation failed after {self.max_retries} retries due to lock: {last_exc}",
+            last_exception=last_exc,
+        ) from last_exc
+
+
+@asynccontextmanager
+async def async_transaction(engine: AsyncEngine) -> Any:
+    handler = DatabaseLockRetry(max_retries=5, base_delay=0.05, max_delay=2.0)
+    async with _base_async_transaction(engine) as tx:
+        orig_execute = tx.execute
+        orig_executemany = tx.executemany
+
+        async def _execute_with_retry(*args: Any, **kwargs: Any) -> Any:
+            return await handler.execute_async(orig_execute, *args, **kwargs)
+
+        async def _executemany_with_retry(*args: Any, **kwargs: Any) -> Any:
+            return await handler.execute_async(orig_executemany, *args, **kwargs)
+
+        tx.execute = _execute_with_retry  # type: ignore[method-assign]
+        tx.executemany = _executemany_with_retry  # type: ignore[method-assign]
+        yield tx
 
 
 def _configure_sqlite_wal(dbapi_connection: Any, _record: Any) -> None:
-    """Connection hook to ensure SQLite connections execute PRAGMA journal_mode = WAL."""
+    """Connection hook to ensure SQLite connections execute PRAGMA journal_mode = WAL and PRAGMA busy_timeout = 5000."""
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA journal_mode = WAL")
+    cursor.execute("PRAGMA busy_timeout = 5000")
     cursor.close()
 
 
+def with_db_lock_retry[R](fn: Callable[..., Coroutine[Any, Any, R]]) -> Callable[..., Coroutine[Any, Any, R]]:
+    @functools.wraps(fn)
+    async def wrapper(self: Any, *args: Any, **kwargs: Any) -> R:
+        handler: DatabaseLockRetry = getattr(self, "retry_handler", None) or DatabaseLockRetry()
+        return await handler.execute_async(fn, self, *args, **kwargs)
+
+    return wrapper
+
+
+def _apply_db_lock_retries[C: type](cls: C) -> C:
+    for attr_name, attr_val in list(cls.__dict__.items()):
+        if inspect.iscoroutinefunction(attr_val) and not attr_name.startswith("__") and attr_name not in ("close",):
+            setattr(cls, attr_name, with_db_lock_retry(attr_val))
+    return cls
+
+
+@_apply_db_lock_retries
 class Database:
     """Async database manager for chat, tasks, bubbled queries, and memory proposals."""
 
@@ -66,6 +172,7 @@ class Database:
         url = resolve_url(self.db_path)
         ensure_schema(url)
         self.url = url
+        self.retry_handler = DatabaseLockRetry(max_retries=5, base_delay=0.05, max_delay=2.0)
 
         if self.url.startswith("sqlite") or is_sqlite(self.url):
             self._engine: AsyncEngine = build_async_engine(url)
@@ -817,7 +924,9 @@ class Database:
         for r in rows:
             report = None
             if r["verification_report"]:
-                report = VerificationReport.model_validate_json(r["verification_report"])
+                report = VerificationReport.model_validate_json(
+                    r["verification_report"]
+                )
             tasks.append(
                 SupervisorTask(
                     task_id=r["task_id"],
@@ -835,7 +944,9 @@ class Database:
             )
         return tasks
 
-    async def update_supervisor_task(self, task: SupervisorTask) -> SupervisorTask | None:
+    async def update_supervisor_task(
+        self, task: SupervisorTask
+    ) -> SupervisorTask | None:
         report_json = (
             task.verification_report.model_dump_json()
             if task.verification_report
@@ -890,4 +1001,3 @@ class Database:
                 return False
             val = next(iter(row.values())) if hasattr(row, "values") else row[0]
             return str(val).lower() == "wal"
-

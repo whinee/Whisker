@@ -173,9 +173,7 @@ class TemplateInheritanceEngine:
                 (s for s in stack if s in ident_keys or s == name), name
             )
             cycle_path = " -> ".join(stack + [matching_name])
-            raise ValueError(
-                f"Circular template inheritance detected: {cycle_path}"
-            )
+            raise ValueError(f"Circular template inheritance detected: {cycle_path}")
 
         visited.update(ident_keys)
         stack.append(name)
@@ -187,9 +185,7 @@ class TemplateInheritanceEngine:
         parent_ref = tmpl.extends
         if parent_ref in ident_keys:
             cycle_path = f"{name} -> {name}"
-            raise ValueError(
-                f"Circular template inheritance detected: {cycle_path}"
-            )
+            raise ValueError(f"Circular template inheritance detected: {cycle_path}")
 
         # Locate parent
         parent_path: Path | None = None
@@ -202,9 +198,7 @@ class TemplateInheritanceEngine:
 
         if parent_path and source_path and parent_path == source_path:
             cycle_path = f"{name} -> {name}"
-            raise ValueError(
-                f"Circular template inheritance detected: {cycle_path}"
-            )
+            raise ValueError(f"Circular template inheritance detected: {cycle_path}")
 
         if parent_path and parent_path.exists():
             parent_tmpl = cls.load_and_resolve(

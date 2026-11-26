@@ -2,3 +2,6 @@ docs/dev/ai/audit/red-team-r3-full-sweep.md:generic-api-key:156
 docs/dev/ai/audit/red-team-r4-counter-audit.md:generic-api-key:270
 docs/dev/ai/audit/red-team-r4-counter-audit.md:generic-api-key:272
 docs/dev/ai/audit/step1-auth-fix.diff:generic-api-key:467
+tests/adversarial/test_adv_01_core.py:generic-api-key:111
+tests/adversarial/test_adv_04_finance.py:generic-api-key:38
+tests/adversarial/test_adv_10_security.py:github-pat:117

@@ -7,7 +7,6 @@ preserves YAML frontmatter metadata, and detects conflict state using determinis
 from __future__ import annotations
 
 import hashlib
-import os
 import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -30,7 +29,7 @@ def extract_frontmatter(text: str) -> tuple[dict[str, Any], str]:
         metadata = raw_meta if isinstance(raw_meta, dict) else {}
     except yaml.YAMLError:
         metadata = {}
-    return metadata, text[match.end():]
+    return metadata, text[match.end() :]
 
 
 def inject_frontmatter(metadata: dict[str, Any], body: str) -> str:
@@ -43,29 +42,34 @@ def inject_frontmatter(metadata: dict[str, Any], body: str) -> str:
 
 def wikilinks_to_hibi(text: str) -> str:
     """Convert Obsidian [[Target|Label]] or [[Target]] to Hibi Markdown links."""
+
     def _replace(match: re.Match[str]) -> str:
         target = match.group(1).strip()
         label = match.group(2).strip() if match.group(2) else target
         slug = re.sub(r"[^\w\-_/.]", "-", target.lower()).strip("-")
         return f"[{label}]({slug}.md)"
+
     return WIKILINK_RE.sub(_replace, text)
 
 
 def hibi_to_wikilinks(text: str) -> str:
     """Convert Markdown links targeting relative .md files back to Obsidian wikilinks."""
     pattern = re.compile(r"\[([^\]]+)\]\(([^)]+?)\.md\)")
+
     def _replace(match: re.Match[str]) -> str:
         label = match.group(1).strip()
         target = match.group(2).strip()
         if label.lower() == target.lower():
             return f"[[{target}]]"
         return f"[[{target}|{label}]]"
+
     return pattern.sub(_replace, text)
 
 
 @dataclass
 class SyncResult:
     """Telemetry report of two-way note sync operations."""
+
     copied_to_hibi: list[str] = field(default_factory=list)
     copied_to_obsidian: list[str] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)
@@ -91,8 +95,14 @@ class NoteSyncAdapter:
         self.hibi_dir.mkdir(parents=True, exist_ok=True)
 
         result = SyncResult()
-        obsidian_files = {p.relative_to(self.obsidian_dir).as_posix(): p for p in self.obsidian_dir.rglob("*.md")}
-        hibi_files = {p.relative_to(self.hibi_dir).as_posix(): p for p in self.hibi_dir.rglob("*.md")}
+        obsidian_files = {
+            p.relative_to(self.obsidian_dir).as_posix(): p
+            for p in self.obsidian_dir.rglob("*.md")
+        }
+        hibi_files = {
+            p.relative_to(self.hibi_dir).as_posix(): p
+            for p in self.hibi_dir.rglob("*.md")
+        }
 
         all_rel_paths = sorted(set(obsidian_files.keys()) | set(hibi_files.keys()))
 

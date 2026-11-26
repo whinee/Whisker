@@ -17,6 +17,7 @@ except ImportError:
 
 try:
     from faster_whisper import WhisperModel
+
     FASTER_WHISPER_AVAILABLE = True
 except ImportError:
     WhisperModel = None

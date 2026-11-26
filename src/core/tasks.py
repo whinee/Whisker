@@ -18,7 +18,9 @@ T = TypeVar("T")
 class MaxRetriesExceededError(RuntimeError):
     """Raised when a background task fails after exhausting all retry attempts."""
 
-    def __init__(self, message: str, last_exception: BaseException | None = None) -> None:
+    def __init__(
+        self, message: str, last_exception: BaseException | None = None
+    ) -> None:
         super().__init__(message)
         self.last_exception = last_exception
 

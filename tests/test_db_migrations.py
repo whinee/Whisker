@@ -219,7 +219,10 @@ async def test_sqlite_fallback_when_postgresql_absent(
 
 def _load_alembic_env():
     import importlib.util
-    spec = importlib.util.spec_from_file_location("whisker_alembic_env", ALEMBIC_DIR / "env.py")
+
+    spec = importlib.util.spec_from_file_location(
+        "whisker_alembic_env", ALEMBIC_DIR / "env.py"
+    )
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -245,7 +248,9 @@ def test_migration_url_strips_asyncpg_and_enforces_psycopg2() -> None:
     assert res_sqlite == "sqlite:///whisker.db"
 
 
-def test_offline_migration_enforces_psycopg2_binary_and_strips_asyncpg(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_offline_migration_enforces_psycopg2_binary_and_strips_asyncpg(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     """Verify offline migration configuration enforces psycopg2-binary and rejects unstripped asyncpg."""
     from alembic.config import Config
 

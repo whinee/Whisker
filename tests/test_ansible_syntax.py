@@ -373,7 +373,9 @@ def test_fleet_advanced_invariants() -> None:
             for c in conds:
                 if "5368709120" in str(c):
                     found_disk_check = True
-    assert found_disk_check, "Disk space check asserting 5GB minimum (FLEET-011) must exist in preflight_snapshot tasks"
+    assert (
+        found_disk_check
+    ), "Disk space check asserting 5GB minimum (FLEET-011) must exist in preflight_snapshot tasks"
 
     # FLEET-012: Tag-based selective execution
     parity_playbook = PLAYBOOKS_DIR / "workstation_parity.yaml"
@@ -384,13 +386,22 @@ def test_fleet_advanced_invariants() -> None:
     for r in roles:
         if isinstance(r, dict) and "tags" in r:
             all_tags.update(r["tags"])
-    assert {"packages", "config", "security"}.issubset(all_tags), f"Missing required tags in workstation_parity.yaml: {all_tags}"
+    assert {"packages", "config", "security"}.issubset(
+        all_tags
+    ), f"Missing required tags in workstation_parity.yaml: {all_tags}"
 
     # FLEET-013: ansible.cfg SSH multiplexing and strict host checking
     cfg_text = (DEPLOY_ANSIBLE / "ansible.cfg").read_text(encoding="utf-8")
-    assert "host_key_checking = True" in cfg_text, "Strict host key checking must be enabled in ansible.cfg"
-    assert "ControlMaster=auto" in cfg_text, "SSH ControlMaster must be configured in ansible.cfg"
-    assert "result_format = yaml" in cfg_text or "stdout_callback = ansible.builtin.default" in cfg_text
+    assert (
+        "host_key_checking = True" in cfg_text
+    ), "Strict host key checking must be enabled in ansible.cfg"
+    assert (
+        "ControlMaster=auto" in cfg_text
+    ), "SSH ControlMaster must be configured in ansible.cfg"
+    assert (
+        "result_format = yaml" in cfg_text
+        or "stdout_callback = ansible.builtin.default" in cfg_text
+    )
 
     # FLEET-014: Drift audit report task
     parity_tasks_file = ROLES_DIR / "workstation_parity" / "tasks" / "main.yaml"
@@ -403,5 +414,6 @@ def test_fleet_advanced_invariants() -> None:
             dest = copy_obj.get("dest", "")
             if "fleet-drift-latest.md" in dest:
                 found_drift_report = True
-    assert found_drift_report, "Task generating fleet-drift-latest.md (FLEET-014) must exist in workstation_parity tasks"
-
+    assert (
+        found_drift_report
+    ), "Task generating fleet-drift-latest.md (FLEET-014) must exist in workstation_parity tasks"

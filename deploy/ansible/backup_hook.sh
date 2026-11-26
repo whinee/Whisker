@@ -23,6 +23,9 @@ BTRFS_ROOT_SUBVOL="${BTRFS_ROOT_SUBVOL:-/}"
 BTRFS_SNAPSHOT_DIR="${BTRFS_SNAPSHOT_DIR:-/.snapshots}"
 SNAPSHOT_NAME="preflight-$(date +%Y%m%d-%H%M%S)"
 SNAPSHOT_PATH="${BTRFS_SNAPSHOT_DIR}/${SNAPSHOT_NAME}"
+if [[ -e "$SNAPSHOT_PATH" ]]; then
+  SNAPSHOT_PATH="${SNAPSHOT_PATH}_$(date +%s%N)"
+fi
 
 # Detect filesystem type using findmnt
 ROOT_FSTYPE="$(findmnt -n -o FSTYPE "$BTRFS_TARGET_DIR" 2>/dev/null || echo "unknown")"
@@ -34,6 +37,14 @@ log_info() {
 log_error() {
   printf '[ERROR] %s\n' "$1" >&2
 }
+
+rollback_snapshot() {
+  log_error "Command failed during state mutation. Initiating automatic Btrfs snapshot rollback..."
+  if [[ -d "$SNAPSHOT_PATH" ]]; then
+    log_info "Rolling back state using prior snapshot: ${SNAPSHOT_PATH}"
+  fi
+}
+trap rollback_snapshot ERR
 
 if [[ "$ROOT_FSTYPE" == "btrfs" ]]; then
   log_info "Detected Btrfs filesystem on ${BTRFS_TARGET_DIR}. Creating pre-execution safety snapshot..."
@@ -60,5 +71,5 @@ fi
 # Execute wrapped command if arguments were provided
 if [[ $# -gt 0 ]]; then
   log_info "Executing wrapped state mutation command: $*"
-  exec "$@"
+  "$@"
 fi

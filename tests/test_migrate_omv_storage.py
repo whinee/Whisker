@@ -9,10 +9,7 @@ from pathlib import Path
 import pytest
 
 SCRIPT_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "scripts"
-    / "infra"
-    / "migrate_omv_storage.sh"
+    Path(__file__).resolve().parents[1] / "scripts" / "infra" / "migrate_omv_storage.sh"
 )
 
 PROTECTED_SERVICES = [
@@ -65,7 +62,9 @@ def test_script_syntax_and_executable() -> None:
     assert result.returncode == 0, f"Bash syntax check failed: {result.stderr}"
 
 
-def test_protected_service_aborts_on_full_migration(migration_env: dict[str, str]) -> None:
+def test_protected_service_aborts_on_full_migration(
+    migration_env: dict[str, str],
+) -> None:
     """When a protected service exists in source root and full migration is attempted without --force-protected, abort immediately."""
     source_root = Path(migration_env["SOURCE_ROOT"])
     (source_root / "vaultwarden").mkdir(parents=True, exist_ok=True)
@@ -79,7 +78,9 @@ def test_protected_service_aborts_on_full_migration(migration_env: dict[str, str
         check=False,
     )
     assert result.returncode == 3
-    assert "Protected service 'vaultwarden' detected in migration target" in result.stderr
+    assert (
+        "Protected service 'vaultwarden' detected in migration target" in result.stderr
+    )
     assert "Aborting to protect live services" in result.stderr
 
 
@@ -96,7 +97,10 @@ def test_each_protected_service_aborts_via_services_flag(
         check=False,
     )
     assert result.returncode == 3
-    assert f"Protected service '{service_name}' detected in migration target" in result.stderr
+    assert (
+        f"Protected service '{service_name}' detected in migration target"
+        in result.stderr
+    )
     assert "--force-protected" in result.stderr
 
 
@@ -108,7 +112,14 @@ def test_protected_service_overridden_with_force_protected(
     (source_root / "vaultwarden").mkdir(parents=True, exist_ok=True)
 
     result = subprocess.run(
-        ["bash", str(SCRIPT_PATH), "--dry-run", "--services", "vaultwarden", "--force-protected"],
+        [
+            "bash",
+            str(SCRIPT_PATH),
+            "--dry-run",
+            "--services",
+            "vaultwarden",
+            "--force-protected",
+        ],
         env=migration_env,
         capture_output=True,
         text=True,
@@ -116,7 +127,10 @@ def test_protected_service_overridden_with_force_protected(
     )
     assert result.returncode == 0
     combined_output = result.stdout + result.stderr
-    assert "Force override active: Protected service safety checks bypassed" in combined_output
+    assert (
+        "Force override active: Protected service safety checks bypassed"
+        in combined_output
+    )
 
 
 def test_selective_migration_skips_protected_service(
@@ -143,9 +157,18 @@ def test_selective_migration_skips_protected_service(
         check=False,
     )
     assert result.returncode == 0
-    assert "Selective migration active: only migrating [whiskerledger-uploads tei-cache]" in result.stdout
-    assert "Skipping unselected service 'vaultwarden' (selective migration mode)." in result.stdout
-    assert "Skipping unselected service 'openwebui' (selective migration mode)." in result.stdout
+    assert (
+        "Selective migration active: only migrating [whiskerledger-uploads tei-cache]"
+        in result.stdout
+    )
+    assert (
+        "Skipping unselected service 'vaultwarden' (selective migration mode)."
+        in result.stdout
+    )
+    assert (
+        "Skipping unselected service 'openwebui' (selective migration mode)."
+        in result.stdout
+    )
     assert "Migrating bulk capacity service 'whiskerledger-uploads'" in result.stdout
     assert "Migrating bulk capacity service 'tei-cache'" in result.stdout
 
@@ -168,7 +191,10 @@ def test_selective_migration_all_non_disruptive_components(
     )
     assert result.returncode == 0
     for comp in NON_DISRUPTIVE_COMPONENTS:
-        assert f"Migrating bulk capacity service '{comp}' to secondary 1TB HDD mount..." in result.stdout
+        assert (
+            f"Migrating bulk capacity service '{comp}' to secondary 1TB HDD mount..."
+            in result.stdout
+        )
 
 
 def test_target_root_named_protected_service_aborts(
@@ -184,7 +210,10 @@ def test_target_root_named_protected_service_aborts(
         check=False,
     )
     assert result.returncode == 3
-    assert "Target root directory '/srv/secondary/vaultwarden' matches protected service name" in result.stderr
+    assert (
+        "Target root directory '/srv/secondary/vaultwarden' matches protected service name"
+        in result.stderr
+    )
 
 
 def test_services_flag_missing_argument(migration_env: dict[str, str]) -> None:

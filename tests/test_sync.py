@@ -385,12 +385,17 @@ def test_notes_adapter_bidirectional_sync(tmp_path: Path) -> None:
 
     # Wikilink to Hibi conversion
     obsidian_text = "See [[Hardware Guide]] and [[Projects|My Projects]] here."
-    hibi_expected = "See [Hardware Guide](hardware-guide.md) and [My Projects](projects.md) here."
+    hibi_expected = (
+        "See [Hardware Guide](hardware-guide.md) and [My Projects](projects.md) here."
+    )
     assert wikilinks_to_hibi(obsidian_text) == hibi_expected
 
     # Hibi to Wikilink conversion
     roundtrip = hibi_to_wikilinks(hibi_expected)
-    assert "[[hardware-guide|Hardware Guide]]" in roundtrip or "[[Hardware Guide]]" in roundtrip
+    assert (
+        "[[hardware-guide|Hardware Guide]]" in roundtrip
+        or "[[Hardware Guide]]" in roundtrip
+    )
 
     # Two-way folder sync
     obsidian_vault = tmp_path / "obsidian"

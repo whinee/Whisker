@@ -24,6 +24,9 @@ def reciprocal_rank_fusion(
     RRF score = sum(1.0 / (k + rank)) across retrieval methods.
     Returns results sorted by fusion_score descending, capped at limit.
     """
+    if k <= 0:
+        raise ValueError("k must be greater than 0")
+
     fused: dict[str, dict[str, Any]] = {}
 
     for rank, item in enumerate(dense, start=1):
@@ -83,4 +86,6 @@ def hybrid_search(
         dense.extend(vectors.search(collection, query_vector, limit * 3))
 
     lexical_results = lexical.search(query, clean_corpora, limit * 3)
-    return reciprocal_rank_fusion(dense, lexical_results, limit=limit, k=k, min_score=min_score)
+    return reciprocal_rank_fusion(
+        dense, lexical_results, limit=limit, k=k, min_score=min_score
+    )

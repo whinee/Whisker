@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -480,7 +481,13 @@ class MariBankCSVParser:
             # Check for refund/credit indicators
             is_credit_keyword = any(
                 kw in raw_desc.lower()
-                for kw in ("refund", "reversal", "cashback", "credit back", "return refund")
+                for kw in (
+                    "refund",
+                    "reversal",
+                    "cashback",
+                    "credit back",
+                    "return refund",
+                )
             )
             if is_credit_keyword or amount < 0:
                 amount = -abs(amount)
@@ -540,16 +547,22 @@ class MariBankCSVParser:
 
     def _parse_amount(self, text: str) -> float:
         clean = text.strip()
+        if not clean:
+            return 0.0
         is_negative = False
         if clean.startswith("(") and clean.endswith(")"):
             is_negative = True
             clean = clean[1:-1]
         cleaned = re.sub(r"[₱$PHP, ]", "", clean.strip())
+        if not cleaned:
+            return 0.0
         try:
             val = float(cleaned)
+            if math.isnan(val) or math.isinf(val):
+                raise ValueError(f"Invalid transaction amount: {text}")
             return -abs(val) if is_negative else val
-        except ValueError:
-            return 0.0
+        except ValueError as exc:
+            raise ValueError(f"Invalid numeric transaction amount: {text}") from exc
 
 
 def parse_maribank_csv(

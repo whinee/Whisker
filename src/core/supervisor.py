@@ -62,22 +62,28 @@ class OficinaSupervisor:
     # --- Server-Sent Events (SSE) Streaming (WORK-002) ---
 
     async def publish_event(self, event: SupervisorEvent) -> None:
-        """Broadcast state transition event to all connected SSE subscriber queues."""
-        stale_queues: list[asyncio.Queue[SupervisorEvent | None]] = []
-        for q in self._subscribers:
+        """Broadcast state transition event to all connected SSE subscriber queues, dropping oldest on overflow."""
+        for q in list(self._subscribers):
             try:
                 q.put_nowait(event)
             except asyncio.QueueFull:
-                stale_queues.append(q)
-        for q in stale_queues:
-            self._subscribers.discard(q)
+                try:
+                    q.get_nowait()
+                except asyncio.QueueEmpty:
+                    pass
+                try:
+                    q.put_nowait(event)
+                except asyncio.QueueFull:
+                    pass
 
-    async def stream_events(self) -> AsyncIterator[str]:
+    async def stream_events(self, maxsize: int = 1000) -> AsyncIterator[str]:
         """Async generator yielding Server-Sent Events (SSE) formatted state transition frames."""
-        q: asyncio.Queue[SupervisorEvent | None] = asyncio.Queue(maxsize=128)
+        q: asyncio.Queue[SupervisorEvent | None] = asyncio.Queue(maxsize=maxsize)
         self._subscribers.add(q)
         try:
-            connect_payload = json.dumps({"status": "connected", "timestamp": datetime.now(UTC).isoformat()})
+            connect_payload = json.dumps(
+                {"status": "connected", "timestamp": datetime.now(UTC).isoformat()}
+            )
             yield f"event: connected\ndata: {connect_payload}\n\n"
             while True:
                 event = await q.get()
@@ -110,7 +116,10 @@ class OficinaSupervisor:
         task.updated_at = datetime.now(UTC)
         updated = await self.db.update_supervisor_task(task)
 
-        event_data: dict[str, Any] = {"action": "routed", "assigned_team": team_enum.value}
+        event_data: dict[str, Any] = {
+            "action": "routed",
+            "assigned_team": team_enum.value,
+        }
         if reason:
             event_data["reason"] = reason
 
@@ -431,7 +440,9 @@ class OficinaSupervisor:
 
         for task in tasks:
             if task.status in {"in_progress", "verifying"}:
-                inactivity_seconds = (current_time - task.last_activity_at).total_seconds()
+                inactivity_seconds = (
+                    current_time - task.last_activity_at
+                ).total_seconds()
                 if inactivity_seconds >= self.timeout_seconds:
                     logger.warning(
                         "Task '%s' exceeded inactivity timeout (%.1fs >= %.1fs). Cancelling.",
@@ -460,8 +471,14 @@ class OficinaSupervisor:
                             }
                         ],
                         options=[
-                            BubbledOption(label="Requeue task with fresh timeout", recommended=False),
-                            BubbledOption(label="Keep cancelled and inspect logs", recommended=True),
+                            BubbledOption(
+                                label="Requeue task with fresh timeout",
+                                recommended=False,
+                            ),
+                            BubbledOption(
+                                label="Keep cancelled and inspect logs",
+                                recommended=True,
+                            ),
                         ],
                     )
                     await self.db.create_bubbled_query(query)
@@ -474,7 +491,10 @@ class OficinaSupervisor:
                             new_state="cancelled",
                             team_role=task.assigned_team,
                             timestamp=current_time,
-                            data={"reason": "inactivity_timeout", "inactivity_seconds": inactivity_seconds},
+                            data={
+                                "reason": "inactivity_timeout",
+                                "inactivity_seconds": inactivity_seconds,
+                            },
                         )
                     )
 

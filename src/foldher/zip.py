@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import io
+import os
 import stat
 import zipfile
+from pathlib import Path
 from typing import Any
 
 from .generator import interpolate_text
@@ -33,6 +35,12 @@ class ZipPackager:
     generate_bundle = generate_zip
 
     @classmethod
+    def _sanitize_path(cls, path: str) -> str:
+        normalized = path.replace("\\", "/")
+        parts = [p for p in normalized.split("/") if p and p != ".." and p != "."]
+        return "/".join(parts)
+
+    @classmethod
     def _write_zip_nodes(
         cls,
         zf: zipfile.ZipFile,
@@ -42,7 +50,10 @@ class ZipPackager:
     ) -> None:
         for node in nodes:
             node_name = interpolate_text(node.name, eval_ctx)
-            rel_path = f"{parent_path}/{node_name}" if parent_path else node_name
+            raw_path = f"{parent_path}/{node_name}" if parent_path else node_name
+            rel_path = cls._sanitize_path(raw_path)
+            if not rel_path:
+                continue
 
             if node.type == "directory":
                 dir_entry = rel_path.rstrip("/") + "/"
@@ -129,9 +140,35 @@ class ZipPackager:
                 raise
             raise ValueError(f"Archive corruption detected: {err}") from err
 
+    @classmethod
+    def unpack_zip(cls, archive_data: bytes | io.BytesIO, dest_dir: str | Path) -> list[Path]:
+        """Safely unpack zip archive with strict Zip Slip path traversal confinement."""
+        dest_path = Path(dest_dir).resolve()
+        dest_path.mkdir(parents=True, exist_ok=True)
+        stream = (
+            io.BytesIO(archive_data)
+            if isinstance(archive_data, (bytes, bytearray))
+            else archive_data
+        )
+        stream.seek(0)
+        extracted: list[Path] = []
+        dest_prefix = str(dest_path) + os.sep
+        with zipfile.ZipFile(stream, "r") as zf:
+            for member in zf.infolist():
+                target = (dest_path / member.filename).resolve()
+                if not (str(target) == str(dest_path) or str(target).startswith(dest_prefix) or target.is_relative_to(dest_path)):
+                    raise ValueError("Zip Slip directory traversal detected")
+                zf.extract(member, dest_path)
+                extracted.append(target)
+        return extracted
+
+    extract_zip = unpack_zip
+
 
 pack_zip = ZipPackager.generate_zip
 generate_zip = ZipPackager.generate_zip
 generate_bundle = ZipPackager.generate_bundle
 verify_zip_stream = ZipPackager.verify_zip_stream
 verify_zip_archive = ZipPackager.verify_zip_stream
+unpack_zip = ZipPackager.unpack_zip
+extract_zip = ZipPackager.unpack_zip

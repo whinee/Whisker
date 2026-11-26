@@ -92,7 +92,11 @@ def _range_clauses(
 
 
 def _get_encryption_key() -> bytes:
-    key_env = os.environ.get("WHISKER_CLINICAL_SECRET_KEY") or os.environ.get("WHISKER_API_KEY") or "whisker-sovereign-local-key"
+    key_env = (
+        os.environ.get("WHISKER_CLINICAL_SECRET_KEY")
+        or os.environ.get("WHISKER_API_KEY")
+        or "whisker-sovereign-local-key"
+    )
     return hashlib.sha256(key_env.encode("utf-8")).digest()
 
 
@@ -108,8 +112,10 @@ def encrypt_note(note: str, key: bytes | None = None) -> str:
     block_count = (len(plaintext) + 31) // 32
     keystream_chunks = []
     for i in range(block_count):
-        keystream_chunks.append(hmac.new(k, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest())
-    keystream = b"".join(keystream_chunks)[:len(plaintext)]
+        keystream_chunks.append(
+            hmac.new(k, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest()
+        )
+    keystream = b"".join(keystream_chunks)[: len(plaintext)]
     ciphertext = bytes(a ^ b for a, b in zip(plaintext, keystream, strict=True))
     payload = nonce + ciphertext
     return f"enc:v1:{base64.b64encode(payload).decode('ascii')}"
@@ -127,8 +133,10 @@ def decrypt_note(token: str, key: bytes | None = None) -> str:
         block_count = (len(ciphertext) + 31) // 32
         keystream_chunks = []
         for i in range(block_count):
-            keystream_chunks.append(hmac.new(k, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest())
-        keystream = b"".join(keystream_chunks)[:len(ciphertext)]
+            keystream_chunks.append(
+                hmac.new(k, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest()
+            )
+        keystream = b"".join(keystream_chunks)[: len(ciphertext)]
         plaintext = bytes(a ^ b for a, b in zip(ciphertext, keystream, strict=True))
         return plaintext.decode("utf-8", errors="replace")
     except Exception:

@@ -439,7 +439,16 @@ class SystemStatusTelemetry(BaseModel):
 # --- Oficina Multi-Agent Supervision Models ---
 
 VALID_SUPERVISOR_TASK_STATUSES: frozenset[str] = frozenset(
-    {"queued", "planning", "in_progress", "verifying", "done", "blocked", "failed", "cancelled"}
+    {
+        "queued",
+        "planning",
+        "in_progress",
+        "verifying",
+        "done",
+        "blocked",
+        "failed",
+        "cancelled",
+    }
 )
 
 
@@ -532,5 +541,3 @@ class SupervisorTaskRouteRequest(BaseModel):
     """Payload to route a task to a different team role."""
 
     target_team: OfficeTeam
-
-

@@ -200,6 +200,19 @@ class ResumeCompiler:
         rendered = rendered.replace("<<PROJECTS_BLOCK>>", proj_block)
         rendered = rendered.replace("<<EDUCATION_BLOCK>>", edu_block)
 
+        keywords = candidate_data.get("keywords")
+        if keywords:
+            if isinstance(keywords, list):
+                kw_items = "\n".join(
+                    f"    \\item \\textbf{{{escape_latex(str(k))}}}" for k in keywords
+                )
+                rendered = rendered.replace("<<KEYWORDS_BLOCK>>", kw_items)
+                rendered = rendered.replace(
+                    "<<KEYWORDS>>", ", ".join(escape_latex(str(k)) for k in keywords)
+                )
+            else:
+                rendered = rendered.replace("<<KEYWORDS>>", escape_latex(str(keywords)))
+
         return rendered
 
     def compile(

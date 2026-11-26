@@ -17,6 +17,20 @@ from .sync import TARGET_205_HOST, TARGET_205_PATH
 
 Runner = Callable[[list[str]], subprocess.CompletedProcess[str]]
 
+try:
+    from gi.repository import GLib  # type: ignore
+except Exception:
+    class _GLib:
+        class Error(Exception):
+            """GLib Error placeholder."""
+    GLib = _GLib()  # type: ignore
+
+try:
+    from dbus.exceptions import DBusException  # type: ignore
+except Exception:
+    class DBusException(Exception):  # type: ignore
+        """DBus Exception placeholder."""
+
 # Substrings matched against the MPRIS player name (playerctl -l).
 SOURCE_PLAYERS: dict[str, str] = {
     "youtube_music": "chromium",
@@ -288,14 +302,33 @@ class PlayerCtl:
             base += ["--player", self._source]
         return base + list(args)
 
+    def _run_with_retry(
+        self,
+        argv: list[str],
+        max_retries: int = 2,
+        delay: float = 0.01,
+    ) -> subprocess.CompletedProcess[str] | None:
+        """Execute runner with retry loop catching GLib.Error, DBusException, and SubprocessError."""
+        import time
+        for attempt in range(max_retries + 1):
+            try:
+                return self._run(argv)
+            except FileNotFoundError as err:
+                if self._raise_on_missing:
+                    raise PlayerNotFoundError("playerctl binary not found in PATH") from err
+                return None
+            except (GLib.Error, DBusException, subprocess.SubprocessError, OSError):
+                if attempt < max_retries:
+                    time.sleep(delay)
+                    continue
+                return None
+        return None
+
     def _text(self, *args: str) -> str | None:
-        try:
-            result = self._run(self._argv(*args))
-            return result.stdout.strip() if result.returncode == 0 else None
-        except FileNotFoundError as err:
-            if self._raise_on_missing:
-                raise PlayerNotFoundError("playerctl binary not found in PATH") from err
-            return None
+        result = self._run_with_retry(self._argv(*args))
+        if result is not None and result.returncode == 0:
+            return result.stdout.strip()
+        return None
 
     def play_pause(self) -> bool:
         return self._text("play-pause") is not None
@@ -354,14 +387,11 @@ class PlayerCtl:
 
     def list_players(self) -> list[str]:
         """List active MPRIS players via playerctl -l."""
-        try:
-            result = self._run(["playerctl", "-l"])
-            if result.returncode == 0 and result.stdout.strip():
-                return [p.strip() for p in result.stdout.strip().splitlines() if p.strip()]
-        except FileNotFoundError as err:
-            if self._raise_on_missing:
-                raise PlayerNotFoundError("playerctl binary not found in PATH") from err
-            return []
+        result = self._run_with_retry(["playerctl", "-l"])
+        if result is not None and result.returncode == 0 and result.stdout.strip():
+            return [
+                p.strip() for p in result.stdout.strip().splitlines() if p.strip()
+            ]
         return []
 
     def now_playing(self) -> NowPlaying | None:
@@ -378,13 +408,18 @@ class PlayerCtl:
             player, track_id, title, artist, length_us, position_us, status = parts
         else:
             return None
+        try:
+            duration_s = _micro_to_s(length_us)
+            position_s = _micro_to_s(position_us)
+        except (ValueError, TypeError):
+            return None
         return NowPlaying(
             player=player,
             track_id=track_id,
             title=title,
             artist=artist,
-            duration_s=_micro_to_s(length_us),
-            position_s=_micro_to_s(position_us),
+            duration_s=duration_s,
+            position_s=position_s,
             status=status,
             url=url,
         )
@@ -443,7 +478,4 @@ class PlayerCtl:
 
 
 def _micro_to_s(value: str) -> float:
-    try:
-        return int(value) / 1_000_000
-    except ValueError:
-        return 0.0
+    return int(value) / 1_000_000

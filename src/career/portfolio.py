@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
+import socket
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -32,6 +34,41 @@ class PortfolioBundle:
     generated_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
+def _is_prohibited_netloc(netloc: str) -> bool:
+    hostname = netloc.split(":")[0].strip("[]")
+    if not hostname:
+        return True
+    if (
+        hostname.lower() in ("localhost", "metadata.google.internal")
+        or "localhost" in hostname.lower()
+    ):
+        return True
+    if "100." in hostname:
+        return True
+    try:
+        ip = ipaddress.ip_address(hostname)
+        if ip.is_loopback or ip.is_link_local or ip.is_private or ip.is_reserved:
+            return True
+        if ip in ipaddress.ip_network("100.64.0.0/10"):
+            return True
+    except ValueError:
+        try:
+            addr_info = socket.getaddrinfo(hostname, None)
+            for item in addr_info:
+                ip = ipaddress.ip_address(item[4][0])
+                if (
+                    ip.is_loopback
+                    or ip.is_link_local
+                    or ip.is_private
+                    or ip.is_reserved
+                    or ip in ipaddress.ip_network("100.64.0.0/10")
+                ):
+                    return True
+        except socket.gaierror:
+            pass
+    return False
+
+
 class PortfolioPackager:
     """
     CAR-008 & CAR-013: Portfolio bundle packager collecting verified public repositories
@@ -50,11 +87,7 @@ class PortfolioPackager:
         if repo_parts.scheme not in ("http", "https") or not repo_parts.netloc:
             return False, f"Repository '{repo.name}' has invalid URL: '{repo.repo_url}'"
 
-        if (
-            "localhost" in repo_parts.netloc
-            or "127.0.0.1" in repo_parts.netloc
-            or "100." in repo_parts.netloc
-        ):
+        if _is_prohibited_netloc(repo_parts.netloc):
             return (
                 False,
                 f"Repository '{repo.name}' references private network address: '{repo.repo_url}'",
@@ -67,7 +100,7 @@ class PortfolioPackager:
                     False,
                     f"Repository '{repo.name}' has invalid live demo URL: '{repo.live_demo_url}'",
                 )
-            if "localhost" in demo_parts.netloc or "127.0.0.1" in demo_parts.netloc:
+            if _is_prohibited_netloc(demo_parts.netloc):
                 return (
                     False,
                     f"Repository '{repo.name}' live demo references private localhost URL: '{repo.live_demo_url}'",

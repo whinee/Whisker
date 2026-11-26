@@ -479,7 +479,9 @@ class ResumeCompiler:
         source = source.replace(
             "<CONTACT_INFO>",
             escape_latex(
-                str(context.get("contact", "applicant@example.com | github.com/example"))
+                str(
+                    context.get("contact", "applicant@example.com | github.com/example")
+                )
             ),
         )
         source = source.replace(

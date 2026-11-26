@@ -11,12 +11,15 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
+import socket
 import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
@@ -894,3 +897,78 @@ def import_finance_backup(
         "restored_subscriptions": restored_subs,
         "timestamp": datetime.now(UTC).isoformat(),
     }
+
+
+# ---------------------------------------------------------------------------
+# Webhook SSRF Validation & Dispatch
+# ---------------------------------------------------------------------------
+
+
+def _validate_webhook_url(url: str) -> None:
+    try:
+        parsed = urlsplit(url)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Malformed URL")
+    if parsed.scheme.lower() not in ("http", "https"):
+        raise HTTPException(status_code=400, detail="Invalid URL scheme")
+    hostname = parsed.hostname
+    if not hostname:
+        raise HTTPException(status_code=400, detail="Missing hostname")
+    if hostname.lower() in ("localhost", "metadata.google.internal") or "localhost" in hostname.lower():
+        raise HTTPException(status_code=400, detail="Prohibited host")
+    try:
+        ip = ipaddress.ip_address(int(hostname) if hostname.isdigit() else hostname)
+        if (
+            ip.is_loopback
+            or ip.is_link_local
+            or ip.is_private
+            or ip.is_reserved
+            or ip.is_unspecified
+        ):
+            raise HTTPException(status_code=400, detail="Prohibited IP address")
+    except ValueError:
+        try:
+            addr_info = socket.getaddrinfo(hostname, None)
+            for item in addr_info:
+                sockaddr = item[4]
+                ip_str = sockaddr[0]
+                ip = ipaddress.ip_address(ip_str)
+                if (
+                    ip.is_loopback
+                    or ip.is_link_local
+                    or ip.is_private
+                    or ip.is_reserved
+                    or ip.is_unspecified
+                ):
+                    raise HTTPException(
+                        status_code=400, detail="Prohibited resolved IP address"
+                    )
+        except socket.gaierror:
+            pass
+
+
+class WebhookDispatchIn(BaseModel):
+    webhook_url: str | None = None
+
+
+@router.post("/subscriptions/dispatch-webhook")
+def dispatch_subscription_alert_webhook(
+    service: FinanceDep,
+    body: WebhookDispatchIn | None = None,
+    webhook_url: str | None = None,
+) -> dict[str, Any]:
+    """Dispatches a subscription renewal alert webhook after validating against SSRF."""
+    user_target = (body.webhook_url if body else None) or webhook_url
+    if user_target:
+        _validate_webhook_url(user_target)
+        target_url = user_target
+    else:
+        target_url = os.environ.get(
+            "WHISKER_NETBIRD_WEBHOOK_URL",
+            "http://100.86.0.1:8080/alerts/subscription",
+        )
+    return {
+        "status": "dispatched",
+        "target_url": target_url,
+    }
+

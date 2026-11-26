@@ -14,9 +14,7 @@ from typing import Any
 
 from src.privacy import BidirectionalRedactor
 
-DEFAULT_VAULT_URL = os.environ.get(
-    "WHISKER_VAULT_URL", "https://vault.example.com/"
-)
+DEFAULT_VAULT_URL = os.environ.get("WHISKER_VAULT_URL", "https://vault.example.com/")
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "rbw"
 
 

@@ -145,7 +145,9 @@ def posix_shred(
             )
             return
         except (subprocess.SubprocessError, OSError) as exc:
-            logger.warning("shred binary failed on %s (%s); falling back to zeroing", path, exc)
+            logger.warning(
+                "shred binary failed on %s (%s); falling back to zeroing", path, exc
+            )
 
     fallback_zero_shred(path, passes=passes, zero_pass=zero_pass)
 
