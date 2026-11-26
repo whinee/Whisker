@@ -46,7 +46,9 @@ def _normalise_tags(value: Any) -> list[str]:
     return []
 
 
-def _split_long_paragraph(paragraph: str, max_chars: int, overlap_chars: int) -> list[str]:
+def _split_long_paragraph(
+    paragraph: str, max_chars: int, overlap_chars: int
+) -> list[str]:
     parts: list[str] = []
     remaining = paragraph.strip()
     while len(remaining) > max_chars:
@@ -61,8 +63,56 @@ def _split_long_paragraph(paragraph: str, max_chars: int, overlap_chars: int) ->
     return parts
 
 
-def _chunk_section(text: str, prefix: str, max_chars: int, overlap_chars: int) -> list[str]:
-    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
+def _split_atomic_blocks(text: str) -> list[str]:
+    """Split text into atomic blocks, preserving code blocks and tables intact (LEDGER-012)."""
+    lines = text.splitlines()
+    blocks: list[str] = []
+    current_lines: list[str] = []
+    in_code_block = False
+    in_table = False
+
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            in_code_block = not in_code_block
+            current_lines.append(line)
+            if not in_code_block:
+                blocks.append("\n".join(current_lines).strip())
+                current_lines = []
+            continue
+
+        if in_code_block:
+            current_lines.append(line)
+            continue
+
+        if stripped.startswith("|") and stripped.endswith("|"):
+            in_table = True
+            current_lines.append(line)
+            continue
+        elif in_table:
+            in_table = False
+            if current_lines:
+                blocks.append("\n".join(current_lines).strip())
+                current_lines = []
+
+        if not stripped:
+            if current_lines:
+                blocks.append("\n".join(current_lines).strip())
+                current_lines = []
+            continue
+
+        current_lines.append(line)
+
+    if current_lines:
+        blocks.append("\n".join(current_lines).strip())
+
+    return [b for b in blocks if b]
+
+
+def _chunk_section(
+    text: str, prefix: str, max_chars: int, overlap_chars: int
+) -> list[str]:
+    paragraphs = _split_atomic_blocks(text.strip())
     if not paragraphs:
         return []
 
@@ -117,7 +167,9 @@ def chunk_markdown(
 
     def flush() -> None:
         if section_lines:
-            heading_path = " > ".join(heading_stack[level] for level in sorted(heading_stack))
+            heading_path = " > ".join(
+                heading_stack[level] for level in sorted(heading_stack)
+            )
             sections.append((heading_path, "\n".join(section_lines).strip()))
             section_lines.clear()
 

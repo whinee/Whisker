@@ -17,6 +17,7 @@ def reciprocal_rank_fusion(
     lexical: list[dict[str, Any]],
     limit: int = 10,
     k: int = 60,
+    min_score: float = 0.0,
 ) -> list[dict[str, Any]]:
     """Fuse dense vector results and lexical search results via Reciprocal Rank Fusion at k.
 
@@ -54,6 +55,8 @@ def reciprocal_rank_fusion(
                 fused[point_id]["retrieval_methods"].append("lexical")
 
     output = sorted(fused.values(), key=lambda item: item["fusion_score"], reverse=True)
+    if min_score > 0.0:
+        output = [item for item in output if item["fusion_score"] >= min_score]
     return output[:limit]
 
 
@@ -66,6 +69,7 @@ def hybrid_search(
     embeddings: EmbeddingProvider,
     limit: int = 10,
     k: int = 60,
+    min_score: float = 0.0,
 ) -> list[dict[str, Any]]:
     """Perform hybrid retrieval: dense vector search fused with FTS5 BM25 lexical search via RRF (k=60)."""
     clean_corpora = list(dict.fromkeys(corpora))
@@ -79,4 +83,4 @@ def hybrid_search(
         dense.extend(vectors.search(collection, query_vector, limit * 3))
 
     lexical_results = lexical.search(query, clean_corpora, limit * 3)
-    return reciprocal_rank_fusion(dense, lexical_results, limit=limit, k=k)
+    return reciprocal_rank_fusion(dense, lexical_results, limit=limit, k=k, min_score=min_score)

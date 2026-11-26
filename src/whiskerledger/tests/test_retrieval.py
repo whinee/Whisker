@@ -52,7 +52,9 @@ def test_reciprocal_rank_fusion_k60_math() -> None:
 
 def test_reciprocal_rank_fusion_respects_limit() -> None:
     dense = [{"point_id": f"doc-{i}", "title": f"Doc {i}"} for i in range(10)]
-    lexical = [{"point_id": f"doc-{i + 10}", "title": f"Doc {i + 10}"} for i in range(10)]
+    lexical = [
+        {"point_id": f"doc-{i + 10}", "title": f"Doc {i + 10}"} for i in range(10)
+    ]
 
     results = reciprocal_rank_fusion(dense, lexical, limit=4, k=60)
     assert len(results) == 4
@@ -139,3 +141,13 @@ def test_hybrid_search_empty_corpora(
         k=60,
     )
     assert results == []
+
+
+def test_reciprocal_rank_fusion_min_score_cutoff() -> None:
+    """Verify RRF min_score cutoff filter prunes low-confidence fused results (LEDGER-009)."""
+    dense = [{"point_id": "doc-high", "title": "High"}, {"point_id": "doc-low", "title": "Low"}]
+    # doc-high score = 1/61 (~0.01639), doc-low score = 1/62 (~0.01612)
+    filtered = reciprocal_rank_fusion(dense, [], limit=10, k=60, min_score=0.0162)
+    assert len(filtered) == 1
+    assert filtered[0]["point_id"] == "doc-high"
+

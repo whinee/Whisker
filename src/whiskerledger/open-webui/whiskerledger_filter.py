@@ -139,7 +139,9 @@ class Filter:
         if len(query) < 2 or not self.valves.API_KEY:
             return body
 
-        corpora = [item.strip() for item in self.valves.CORPORA.split(",") if item.strip()]
+        corpora = [
+            item.strip() for item in self.valves.CORPORA.split(",") if item.strip()
+        ]
         payload = {
             "query": query[:4000],
             "corpora": corpora or ["memory", "jdex"],

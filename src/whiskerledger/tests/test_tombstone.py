@@ -81,7 +81,9 @@ def test_tombstone_purges_vectors_fts_and_appends_audit(tmp_path: Path) -> None:
 
     assert removed == ["retired-1", "retired-2"]
     assert vectors.calls == [(COLLECTION, "memory", SOURCE)]
-    assert store.search("zebrafish", ["memory"], 10) != []  # other source still searchable
+    assert (
+        store.search("zebrafish", ["memory"], 10) != []
+    )  # other source still searchable
     assert _fts_ids(db_path, SOURCE) == []
     assert _fts_ids(db_path, OTHER) == ["kept-1", "kept-2"]
     assert SOURCE not in store.file_states("memory")
@@ -167,7 +169,9 @@ def test_quarantined_statuses_stay_excluded_from_index(tmp_path: Path) -> None:
         assert policy.excluded("memory", SOURCE, {"status": status})
 
 
-TOMBSTONE_BODY = "---\nstatus: tombstone\n---\n# Retired\n\nzebrafish retired procedure\n"
+TOMBSTONE_BODY = (
+    "---\nstatus: tombstone\n---\n# Retired\n\nzebrafish retired procedure\n"
+)
 LIVE_BODY = "# Live\n\nzebrafish live procedure\n"
 
 
@@ -180,7 +184,10 @@ def test_tombstone_file_purged_on_corpus_index_and_never_reindexed(
     doomed.write_text("# Retired\n\nzebrafish retired procedure\n", encoding="utf-8")
     first = test_services.indexer.index_corpus("memory")
     assert first["indexed"] == 2
-    assert test_services.lexical.file_states("memory").keys() >= {"retired.md", "live.md"}
+    assert test_services.lexical.file_states("memory").keys() >= {
+        "retired.md",
+        "live.md",
+    }
 
     doomed.write_text(TOMBSTONE_BODY, encoding="utf-8")
     second = test_services.indexer.index_corpus("memory")
@@ -189,7 +196,9 @@ def test_tombstone_file_purged_on_corpus_index_and_never_reindexed(
     assert "retired.md" not in test_services.lexical.file_states("memory")
     assert _fts_ids(fake_settings.data_dir / "test-index.sqlite3", "retired.md") == []
     assert _fts_ids(fake_settings.data_dir / "test-index.sqlite3", "live.md") != []
-    assert [r["source_path"] for r in test_services.lexical.audit_rows()] == ["retired.md"]
+    assert [r["source_path"] for r in test_services.lexical.audit_rows()] == [
+        "retired.md"
+    ]
 
     # Repeat runs leave the tombstone out: no re-index, no extra audit row.
     third = test_services.indexer.index_corpus("memory")
@@ -212,7 +221,9 @@ def test_tombstone_single_file_purges_and_never_reindexes(
     assert test_services.vectors.count("personal_memory") == 0
     assert "retired.md" not in test_services.lexical.file_states("memory")
     assert _fts_ids(fake_settings.data_dir / "test-index.sqlite3", "retired.md") == []
-    assert [r["action"] for r in test_services.lexical.audit_rows()] == ["tombstone_purge"]
+    assert [r["action"] for r in test_services.lexical.audit_rows()] == [
+        "tombstone_purge"
+    ]
     # Still a tombstone on a later index run: nothing is written back.
     test_services.indexer.index_single_memory_file(doomed)
     assert test_services.vectors.count("personal_memory") == 0

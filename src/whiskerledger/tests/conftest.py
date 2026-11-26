@@ -101,7 +101,9 @@ def test_services(
     services.embeddings = fake_embeddings
     services.vectors = fake_vectors
     services.lexical = fake_lexical
-    services.indexer = MarkdownIndexer(fake_settings, fake_embeddings, fake_vectors, fake_lexical)
+    services.indexer = MarkdownIndexer(
+        fake_settings, fake_embeddings, fake_vectors, fake_lexical
+    )
     return services
 
 

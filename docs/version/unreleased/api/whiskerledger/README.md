@@ -26,7 +26,7 @@ def create_app(app_settings: Settings | None = None) -> fastapi.applications.Fas
 ### hybrid_search
 
 ```python
-def hybrid_search(query: str, *, corpora: list[str], vectors: VectorStore, lexical: LexicalStore, embeddings: EmbeddingProvider, limit: int = 10, k: int = 60) -> list[dict[str, typing.Any]]
+def hybrid_search(query: str, *, corpora: list[str], vectors: VectorStore, lexical: LexicalStore, embeddings: EmbeddingProvider, limit: int = 10, k: int = 60, min_score: float = 0.0) -> list[dict[str, typing.Any]]
 ```
 
 Perform hybrid retrieval: dense vector search fused with FTS5 BM25 lexical search via RRF (k=60).
@@ -34,7 +34,7 @@ Perform hybrid retrieval: dense vector search fused with FTS5 BM25 lexical searc
 ### reciprocal_rank_fusion
 
 ```python
-def reciprocal_rank_fusion(dense: list[dict[str, Any]], lexical: list[dict[str, Any]], limit: int = 10, k: int = 60) -> list[dict[str, typing.Any]]
+def reciprocal_rank_fusion(dense: list[dict[str, Any]], lexical: list[dict[str, Any]], limit: int = 10, k: int = 60, min_score: float = 0.0) -> list[dict[str, typing.Any]]
 ```
 
 Fuse dense vector results and lexical search results via Reciprocal Rank Fusion at k.

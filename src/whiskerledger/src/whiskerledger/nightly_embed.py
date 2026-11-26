@@ -36,7 +36,9 @@ logger = logging.getLogger("whiskerledger.nightly_embed")
 def get_governor_mode(state_dir: Path | None = None) -> str:
     """Read governor throttle mode from state file, defaulting to 'on'."""
     override = os.environ.get("WHISKER_BACKUP_STATE_DIR")
-    base = state_dir or (Path(override) if override else Path("/var/lib/whisker-backup"))
+    base = state_dir or (
+        Path(override) if override else Path("/var/lib/whisker-backup")
+    )
     mode_file = base / "mode"
     try:
         content = mode_file.read_text(encoding="utf-8").strip()
@@ -128,7 +130,9 @@ def clear_corpus_projections(
         try:
             indexer.vectors.client.delete_collection(collection_name)
         except Exception as exc:
-            logger.warning("Could not drop Qdrant collection %s: %s", collection_name, exc)
+            logger.warning(
+                "Could not drop Qdrant collection %s: %s", collection_name, exc
+            )
 
     # Recreate the clean collection
     indexer.vectors.ensure_collection(collection_name)
@@ -193,7 +197,9 @@ def run_nightly_embed(
     if not rebuild and not force:
         has_activity, activity_details = detect_activity(indexer, corpus)
         if not has_activity:
-            logger.info("No activity detected in %s; skipping nightly embed run.", corpus)
+            logger.info(
+                "No activity detected in %s; skipping nightly embed run.", corpus
+            )
             return {
                 "status": "skipped",
                 "reason": "no activity",
@@ -211,19 +217,33 @@ def run_nightly_embed(
     # 4. Wrap indexing with pacing if throttled
     wrapped_progress = progress_callback
     if action == "throttle" and throttle_delay > 0:
+
         def _throttled_progress(info: dict[str, Any]) -> None:
             time.sleep(throttle_delay)
             if progress_callback:
                 progress_callback(info)
+
         wrapped_progress = _throttled_progress
 
     # 5. Execute indexing
+    start_time = time.monotonic()
     stats = indexer.index_corpus(corpus, progress=wrapped_progress)
+    duration = round(time.monotonic() - start_time, 4)
+
+    logger.info(
+        "Nightly embedding completed for %s: chunks=%s, duration=%ss, model=%s",
+        corpus,
+        stats.get("chunks", 0),
+        duration,
+        settings.embedding_model,
+    )
 
     return {
         "status": "completed",
         "corpus": corpus,
         "stats": stats,
+        "duration_seconds": duration,
+        "embedding_model": settings.embedding_model,
         "rebuilt": rebuild,
         "governor_mode": mode,
         "governor_action": action,

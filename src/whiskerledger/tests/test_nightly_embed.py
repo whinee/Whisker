@@ -20,7 +20,9 @@ from whiskerledger.storage import LexicalStore
 @pytest.fixture
 def note_root(fake_settings: Settings) -> Path:
     (fake_settings.jdex_root / "n").mkdir(parents=True)
-    (fake_settings.jdex_root / "n" / "a.md").write_text("## A\nalpha\n", encoding="utf-8")
+    (fake_settings.jdex_root / "n" / "a.md").write_text(
+        "## A\nalpha\n", encoding="utf-8"
+    )
     return fake_settings.jdex_root
 
 
@@ -53,9 +55,14 @@ def test_governor_action_maps_modes_and_activity() -> None:
 
 
 def test_detect_activity_on_cold_cache_then_idle(
-    note_root: Path, fake_settings: Settings, fake_vectors: VectorStore, fake_lexical: LexicalStore
+    note_root: Path,
+    fake_settings: Settings,
+    fake_vectors: VectorStore,
+    fake_lexical: LexicalStore,
 ) -> None:
-    indexer = MarkdownIndexer(fake_settings, FakeEmbeddingProvider(fake_settings), fake_vectors, fake_lexical)
+    indexer = MarkdownIndexer(
+        fake_settings, FakeEmbeddingProvider(fake_settings), fake_vectors, fake_lexical
+    )
 
     assert detect_activity(indexer, "jdex")[0] is True
     indexer.index_corpus("jdex")
@@ -72,7 +79,9 @@ def test_run_skips_when_no_activity(
 ) -> None:
     _run(fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path)
 
-    result = _run(fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path)
+    result = _run(
+        fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path
+    )
 
     assert result["status"] == "skipped"
     assert result["reason"] == "no activity"
@@ -89,7 +98,9 @@ def test_run_indexes_changed_note_after_edit(
     _run(fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path)
     (note_root / "n" / "a.md").write_text("## A\nedited\n", encoding="utf-8")
 
-    result = _run(fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path)
+    result = _run(
+        fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path
+    )
 
     assert result["status"] == "completed"
     assert result["stats"]["indexed"] == 1
@@ -105,9 +116,16 @@ def test_pause_blocks_run_unless_forced(
 ) -> None:
     (tmp_path / "mode").write_text("pause\n", encoding="utf-8")
 
-    paused = _run(fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path)
+    paused = _run(
+        fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path
+    )
     forced = _run(
-        fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path, force=True
+        fake_settings,
+        fake_embeddings,
+        fake_vectors,
+        fake_lexical,
+        state_dir=tmp_path,
+        force=True,
     )
 
     assert paused["status"] == "paused"
@@ -125,7 +143,12 @@ def test_rebuild_reindexes_everything_even_without_activity(
     _run(fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path)
 
     result = _run(
-        fake_settings, fake_embeddings, fake_vectors, fake_lexical, state_dir=tmp_path, rebuild=True
+        fake_settings,
+        fake_embeddings,
+        fake_vectors,
+        fake_lexical,
+        state_dir=tmp_path,
+        rebuild=True,
     )
 
     assert result["status"] == "completed"

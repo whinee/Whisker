@@ -5,7 +5,9 @@ import importlib.util
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
-filter_path = Path(__file__).resolve().parent.parent / "open-webui" / "whiskerledger_filter.py"
+filter_path = (
+    Path(__file__).resolve().parent.parent / "open-webui" / "whiskerledger_filter.py"
+)
 spec = importlib.util.spec_from_file_location("whiskerledger_filter", filter_path)
 assert spec and spec.loader
 filter_module = importlib.util.module_from_spec(spec)
@@ -46,7 +48,9 @@ def test_inlet_ignores_unauthorized_user() -> None:
     flt.valves.OWNER_EMAIL = "authorized@example.com"
     flt.valves.API_KEY = "test-key"
     body = {"messages": [{"role": "user", "content": "What is my task?"}]}
-    result = asyncio.run(flt.inlet(body, __user__={"email": "unauthorized@example.com"}))
+    result = asyncio.run(
+        flt.inlet(body, __user__={"email": "unauthorized@example.com"})
+    )
     assert result == body
     assert len(result["messages"]) == 1
 
@@ -90,7 +94,9 @@ def test_inlet_successful_memory_injection() -> None:
     assert system_msg["role"] == "system"
     assert "<!-- PERSONAL_MEMORY_BEGIN -->" in system_msg["content"]
     assert "<!-- PERSONAL_MEMORY_END -->" in system_msg["content"]
-    assert "jdex:40-49 Hardware and Software/notes.md#Cyberdeck" in system_msg["content"]
+    assert (
+        "jdex:40-49 Hardware and Software/notes.md#Cyberdeck" in system_msg["content"]
+    )
     assert "Cyberdeck uses Pi Zero 2W." in system_msg["content"]
 
 

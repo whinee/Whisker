@@ -7,13 +7,14 @@
 ### purge_tombstone
 
 ```python
-def purge_tombstone(*, vectors: VectorDeleter, lexical: LexicalStore, collection: str, corpus: str, source_path: str, reason: str = 'status: tombstone', actor: str = 'whiskerledger') -> list[str]
+def purge_tombstone(*, vectors: VectorDeleter, lexical: LexicalStore, collection: str, corpus: str, source_path: str, reason: str = 'status: tombstone', actor: str = 'whiskerledger', content: str | None = None, metadata: dict[str, Any] | None = None, consented_research: bool = False, audit_log_path: Path | None = None, research_archive_dir: Path | None = None) -> list[str]
 ```
 
-Erase a tombstoned source from Qdrant and FTS5, then record it in the audit log.
+Erase a tombstoned source from Qdrant and FTS5, then record it in the audit log under RA 10173 Section 16.
 
 Vectors go first. If Qdrant fails, the exception propagates before any SQLite change
 or audit row, so the next index run can retry the whole purge.
+If marked for consented research retention, an anonymization filter strips direct identifiers before archival.
 
 ## Classes
 

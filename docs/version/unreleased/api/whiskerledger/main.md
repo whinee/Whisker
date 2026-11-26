@@ -34,6 +34,12 @@ def healthz() -> dict[str, str]
 def index_status(job_id: str) -> dict[str, typing.Any]
 ```
 
+### purge_tombstone_endpoint
+
+```python
+def purge_tombstone_endpoint(request: TombstonePurgeRequest, services: Services = Depends(dependency=<function get_services>, use_cache=True, scope=None)) -> dict[str, typing.Any]
+```
+
 ### read_document
 
 ```python
@@ -156,6 +162,12 @@ limit: int
 
 ##### model_config
 
+##### purpose
+
+```python
+purpose: str
+```
+
 ##### query
 
 ```python
@@ -166,6 +178,62 @@ query: str
 
 ```python
 class Services(settings: Settings)
+```
+
+### TombstonePurgeRequest
+
+```python
+class TombstonePurgeRequest(**data: Any)
+```
+
+#### Ancestors (in MRO)
+
+- pydantic.main.BaseModel
+
+#### Class variables
+
+##### actor
+
+```python
+actor: str
+```
+
+##### consented_research
+
+```python
+consented_research: bool
+```
+
+##### content
+
+```python
+content: str | None
+```
+
+##### corpus
+
+```python
+corpus: Literal['memory', 'jdex']
+```
+
+##### metadata
+
+```python
+metadata: dict[str, typing.Any]
+```
+
+##### model_config
+
+##### reason
+
+```python
+reason: str
+```
+
+##### source_path
+
+```python
+source_path: str
 ```
 
 ---

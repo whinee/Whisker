@@ -18,6 +18,14 @@ class VectorStore(settings: Settings)
 def count(self, collection: str) -> int
 ```
 
+##### create_snapshot
+
+```python
+def create_snapshot(self, collection: str) -> str
+```
+
+Create a point-in-time snapshot of the collection (LEDGER-006).
+
 ##### delete_source
 
 ```python

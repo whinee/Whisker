@@ -176,7 +176,9 @@ class MarkdownIndexer:
                             "updated_at": indexed_at,
                         }
                         points.append(
-                            models.PointStruct(id=chunk["point_id"], vector=vector, payload=payload)
+                            models.PointStruct(
+                                id=chunk["point_id"], vector=vector, payload=payload
+                            )
                         )
                         lexical_chunks.append(chunk)
                     self.vectors.upsert(collection, points)
@@ -189,7 +191,9 @@ class MarkdownIndexer:
                     )
                     stats["indexed"] += 1
                     stats["chunks"] += len(chunks)
-            except Exception as exc:  # Keep indexing the remaining notes; report the failing path.
+            except (
+                Exception
+            ) as exc:  # Keep indexing the remaining notes; report the failing path.
                 stats["errors"] += 1
                 logger.exception("Indexing failed for %s/%s: %s", corpus, relative, exc)
             if progress:
@@ -210,7 +214,9 @@ class MarkdownIndexer:
                 stats["removed"] += 1
             except Exception:
                 stats["errors"] += 1
-                logger.exception("Failed to remove stale source %s/%s", corpus, stale_path)
+                logger.exception(
+                    "Failed to remove stale source %s/%s", corpus, stale_path
+                )
 
         return stats
 
@@ -220,7 +226,9 @@ class MarkdownIndexer:
         if not resolved.is_relative_to(root):
             raise ValueError("Memory file is outside the writable memory directory")
         relative = resolved.relative_to(root).as_posix()
-        metadata, _ = split_frontmatter(resolved.read_text(encoding="utf-8", errors="replace"))
+        metadata, _ = split_frontmatter(
+            resolved.read_text(encoding="utf-8", errors="replace")
+        )
         if _is_tombstone(metadata):
             purge_tombstone(
                 vectors=self.vectors,

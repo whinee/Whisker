@@ -25,12 +25,12 @@ from pydantic import BaseModel, Field
 
 from .chunking import split_frontmatter
 from .indexer import MarkdownIndexer
-from .policy import IndexPolicy
+from .policy import IndexPolicy, PurposeScopeACL, ScopeAccessDeniedError
 from .providers import EmbeddingProvider
 from .qdrant_store import COLLECTIONS, VectorStore
 from .retrieval import hybrid_search, reciprocal_rank_fusion
 from .settings import Settings
-from .storage import LexicalStore
+from .storage import LexicalStore, purge_tombstone
 
 logging.basicConfig(
     level=logging.INFO,
@@ -45,6 +45,17 @@ class SearchRequest(BaseModel):
         default_factory=lambda: ["memory", "jdex"], max_length=2
     )
     limit: int = Field(default=6, ge=1, le=20)
+    purpose: str = Field(default="software_development", description="RA 10173 retrieval purpose tag")
+
+
+class TombstonePurgeRequest(BaseModel):
+    corpus: Literal["memory", "jdex"] = "memory"
+    source_path: str
+    content: str | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    consented_research: bool = False
+    actor: str = "whiskerledger_dpo"
+    reason: str = "status: tombstone"
 
 
 class ProposalRequest(BaseModel):
@@ -67,7 +78,9 @@ class Services:
         self.embeddings = EmbeddingProvider(settings)
         self.vectors = VectorStore(settings)
         self.lexical = LexicalStore(settings.data_dir / "memory-index.sqlite3")
-        self.indexer = MarkdownIndexer(settings, self.embeddings, self.vectors, self.lexical)
+        self.indexer = MarkdownIndexer(
+            settings, self.embeddings, self.vectors, self.lexical
+        )
 
 
 settings: Settings | None = None
@@ -104,7 +117,9 @@ def _safe_document_path(settings: Settings, corpus: str, relative_path: str) -> 
     try:
         candidate = (root / relative_path).resolve(strict=True)
     except (FileNotFoundError, OSError) as exc:
-        raise HTTPException(status_code=404, detail="Markdown document not found") from exc
+        raise HTTPException(
+            status_code=404, detail="Markdown document not found"
+        ) from exc
     try:
         candidate.relative_to(root)
     except ValueError as exc:
@@ -124,7 +139,9 @@ _rrf_merge = reciprocal_rank_fusion
 
 def _run_index_job(services: Services, job_id: str, corpora: list[str]) -> None:
     with _jobs_lock:
-        _jobs[job_id].update({"status": "running", "started_at": datetime.now(UTC).isoformat()})
+        _jobs[job_id].update(
+            {"status": "running", "started_at": datetime.now(UTC).isoformat()}
+        )
     results: dict[str, Any] = {}
     try:
         for corpus in corpora:
@@ -133,7 +150,9 @@ def _run_index_job(services: Services, job_id: str, corpora: list[str]) -> None:
                 with _jobs_lock:
                     _jobs[job_id]["progress"] = progress
 
-            results[corpus] = services.indexer.index_corpus(corpus, progress=update_progress)
+            results[corpus] = services.indexer.index_corpus(
+                corpus, progress=update_progress
+            )
         with _jobs_lock:
             _jobs[job_id].update(
                 {
@@ -168,16 +187,21 @@ def readyz(services: Services = Depends(get_services)) -> dict[str, Any]:
         qdrant_ok = services.vectors.ready()
         tei_ok = services.embeddings.health()
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"Dependency not ready: {exc}") from exc
+        raise HTTPException(
+            status_code=503, detail=f"Dependency not ready: {exc}"
+        ) from exc
     if not qdrant_ok or not tei_ok:
-        raise HTTPException(status_code=503, detail={"qdrant": qdrant_ok, "tei": tei_ok})
+        raise HTTPException(
+            status_code=503, detail={"qdrant": qdrant_ok, "tei": tei_ok}
+        )
     return {"status": "ready", "qdrant": qdrant_ok, "tei": tei_ok}
 
 
 @router.get("/v1/stats", dependencies=[Depends(require_api_key)])
 def stats(services: Services = Depends(get_services)) -> dict[str, Any]:
     vector_counts = {
-        corpus: services.vectors.count(collection) for corpus, collection in COLLECTIONS.items()
+        corpus: services.vectors.count(collection)
+        for corpus, collection in COLLECTIONS.items()
     }
     return {
         "collections": COLLECTIONS,
@@ -196,6 +220,12 @@ def search(
     corpora = list(dict.fromkeys(request.corpora))
     if not corpora:
         raise HTTPException(status_code=400, detail="At least one corpus is required")
+
+    try:
+        PurposeScopeACL.check_query_intent(request.purpose, request.query)
+    except ScopeAccessDeniedError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
     try:
         results = hybrid_search(
             request.query,
@@ -208,7 +238,25 @@ def search(
         )
     except (httpx.HTTPError, KeyError, RuntimeError) as exc:
         logger.exception("Retrieval failed")
-        raise HTTPException(status_code=503, detail=f"Retrieval dependency failed: {exc}") from exc
+        raise HTTPException(
+            status_code=503, detail=f"Retrieval dependency failed: {exc}"
+        ) from exc
+
+    filtered_results = []
+    for item in results:
+        source_path = item.get("source_path", "")
+        tags = item.get("tags", [])
+        title = item.get("title", "")
+        try:
+            PurposeScopeACL.check_scope_access(
+                request.purpose, source_path, tags=tags, title=title
+            )
+        except ScopeAccessDeniedError as exc:
+            raise HTTPException(
+                status_code=403,
+                detail=f"Unauthorized scope query: routine/coding query cannot retrieve protected records: {exc}",
+            ) from exc
+        filtered_results.append(item)
 
     return {
         "query": request.query,
@@ -224,7 +272,7 @@ def search(
                 "retrieval_methods": item.get("retrieval_methods", []),
                 "updated_at": item.get("updated_at"),
             }
-            for item in results
+            for item in filtered_results
         ],
     }
 
@@ -236,15 +284,28 @@ def read_document(
 ) -> dict[str, Any]:
     corpus = payload.get("corpus", "jdex")
     relative_path = payload.get("path", "")
+    purpose = payload.get("purpose", "software_development")
     if not relative_path:
         raise HTTPException(status_code=400, detail="path is required")
     path = _safe_document_path(services.settings, corpus, relative_path)
     root = (
-        services.settings.jdex_root if corpus == "jdex" else services.settings.memory_root
+        services.settings.jdex_root
+        if corpus == "jdex"
+        else services.settings.memory_root
     ).resolve()
     canonical_relative = path.relative_to(root).as_posix()
     content = path.read_text(encoding="utf-8", errors="replace")
     metadata, body = split_frontmatter(content)
+    try:
+        PurposeScopeACL.check_scope_access(
+            purpose,
+            canonical_relative,
+            tags=metadata.get("tags", []),
+            title=metadata.get("title", ""),
+        )
+    except ScopeAccessDeniedError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
     policy = IndexPolicy(services.settings.index_policy_file)
     if policy.excluded(corpus, canonical_relative, metadata):
         raise HTTPException(
@@ -256,6 +317,34 @@ def read_document(
         "path": canonical_relative,
         "metadata": metadata,
         "content": body,
+    }
+
+
+@router.post("/v1/purge/tombstone", dependencies=[Depends(require_api_key)])
+def purge_tombstone_endpoint(
+    request: TombstonePurgeRequest,
+    services: Services = Depends(get_services),
+) -> dict[str, Any]:
+    collection = COLLECTIONS.get(request.corpus, "personal_memory")
+    removed_point_ids = purge_tombstone(
+        vectors=services.vectors,
+        lexical=services.lexical,
+        collection=collection,
+        corpus=request.corpus,
+        source_path=request.source_path,
+        reason=request.reason,
+        actor=request.actor,
+        content=request.content,
+        metadata=request.metadata,
+        consented_research=request.consented_research,
+    )
+    return {
+        "status": "purged",
+        "statutory_basis": "RA 10173 Section 16 Right to Erasure",
+        "corpus": request.corpus,
+        "source_path": request.source_path,
+        "purged_points": removed_point_ids,
+        "consented_research_retained": request.consented_research,
     }
 
 
@@ -312,7 +401,9 @@ def create_memory_proposal(
     try:
         path.resolve().relative_to(memory_root)
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail="Proposal path escapes memory root") from exc
+        raise HTTPException(
+            status_code=400, detail="Proposal path escapes memory root"
+        ) from exc
 
     frontmatter = {
         "id": f"memory.proposal.{uuid.uuid4().hex[:12]}",
@@ -329,7 +420,9 @@ def create_memory_proposal(
             handle.write(document)
     except OSError as exc:
         logger.exception("Could not create memory proposal")
-        raise HTTPException(status_code=500, detail="Could not write memory proposal") from exc
+        raise HTTPException(
+            status_code=500, detail="Could not write memory proposal"
+        ) from exc
 
     return {
         "status": "created",

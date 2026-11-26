@@ -82,5 +82,30 @@ def test_h2_h3_ast_chunking_bounded_at_400_tokens() -> None:
 
     h3_chunks = [c for c in chunks if "NVMe Partitions" in c.heading]
     assert len(h3_chunks) >= 1
-    assert "Systems Overview > Storage Topology > NVMe Partitions" in h3_chunks[0].heading
+    assert (
+        "Systems Overview > Storage Topology > NVMe Partitions" in h3_chunks[0].heading
+    )
+
+
+def test_atomic_code_block_and_table_preservation() -> None:
+    """Verify code blocks with blank lines and markdown tables are preserved atomically (LEDGER-012)."""
+    text = (
+        "# Document\n\n"
+        "Here is a table:\n\n"
+        "| ID | Service | Port |\n"
+        "|---|---|---|\n"
+        "| 1 | Qdrant | 6333 |\n"
+        "| 2 | TEI | 8080 |\n\n"
+        "And here is a code block:\n\n"
+        "```python\n"
+        "def main():\n"
+        "\n"
+        "    return 'preserved'\n"
+        "```\n"
+    )
+    chunks = chunk_markdown(text, relative_path="atomic.md", max_chars=1000)
+    full_text = "\n\n".join(c.text for c in chunks)
+    assert "| ID | Service | Port |" in full_text
+    assert "| 2 | TEI | 8080 |" in full_text
+    assert "def main():\n\n    return 'preserved'" in full_text
 

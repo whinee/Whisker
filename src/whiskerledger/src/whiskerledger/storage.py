@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures
+import hashlib
 import json
 import logging
 import re
@@ -13,6 +14,8 @@ from typing import Any, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
+
+from .policy import anonymize_for_research, record_audit_log_entry
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +42,9 @@ class _AsyncTransaction:
 
 class _Cursor:
     def __init__(self, result: Any) -> None:
-        self._rows = [dict(row) for row in result.mappings()] if result.returns_rows else []
+        self._rows = (
+            [dict(row) for row in result.mappings()] if result.returns_rows else []
+        )
 
     def fetchone(self) -> dict[str, Any] | None:
         return self._rows[0] if self._rows else None
@@ -70,7 +75,9 @@ class LexicalStore:
         self.path = path
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._engine: AsyncEngine = create_async_engine(
-            f"sqlite+aiosqlite:///{path}", poolclass=NullPool, connect_args={"timeout": 30}
+            f"sqlite+aiosqlite:///{path}",
+            poolclass=NullPool,
+            connect_args={"timeout": 30},
         )
         _run(self.a_initialise())
 
@@ -114,7 +121,7 @@ class LexicalStore:
                     title,
                     heading,
                     text,
-                    tokenize='unicode61'
+                    tokenize='porter unicode61'
                 )
                 """)
             await db.execute(
@@ -170,9 +177,13 @@ class LexicalStore:
     def remove_source(self, corpus: str, source_path: str) -> None:
         _run(self.a_remove_source(corpus, source_path))
 
-    def purge_source(self, *, corpus: str, source_path: str, reason: str, actor: str) -> list[str]:
+    def purge_source(
+        self, *, corpus: str, source_path: str, reason: str, actor: str
+    ) -> list[str]:
         return _run(
-            self.a_purge_source(corpus=corpus, source_path=source_path, reason=reason, actor=actor)
+            self.a_purge_source(
+                corpus=corpus, source_path=source_path, reason=reason, actor=actor
+            )
         )
 
     def audit_rows(self) -> list[dict[str, Any]]:
@@ -181,7 +192,9 @@ class LexicalStore:
     def file_states(self, corpus: str) -> dict[str, str]:
         return _run(self.a_file_states(corpus))
 
-    def search(self, query: str, corpora: list[str], limit: int) -> list[dict[str, Any]]:
+    def search(
+        self, query: str, corpora: list[str], limit: int
+    ) -> list[dict[str, Any]]:
         return _run(self.a_search(query, corpora, limit))
 
     def stats(self) -> dict[str, Any]:
@@ -199,7 +212,9 @@ class LexicalStore:
             ).fetchone()
             return str(row["sha256"]) if row else None
 
-    async def _delete_source_rows(self, db: _AsyncTransaction, corpus: str, source_path: str) -> None:
+    async def _delete_source_rows(
+        self, db: _AsyncTransaction, corpus: str, source_path: str
+    ) -> None:
         rows = (
             await db.execute(
                 "SELECT point_id FROM chunks WHERE corpus=? AND source_path=?",
@@ -311,27 +326,36 @@ class LexicalStore:
         async with self._connect() as db:
             rows = (
                 await db.execute(
-                    "SELECT source_path, sha256 FROM file_state WHERE corpus=?", (corpus,)
+                    "SELECT source_path, sha256 FROM file_state WHERE corpus=?",
+                    (corpus,),
                 )
             ).fetchall()
             return {str(row["source_path"]): str(row["sha256"]) for row in rows}
 
-    async def a_search(self, query: str, corpora: list[str], limit: int) -> list[dict[str, Any]]:
+    async def a_search(
+        self, query: str, corpora: list[str], limit: int
+    ) -> list[dict[str, Any]]:
         terms = re.findall(r"[\w-]{2,}", query, flags=re.UNICODE)
         if not terms:
             return []
         # Quote every term so user punctuation cannot turn into arbitrary FTS syntax.
         if len(terms) > 24:
-            logger.warning("lexical query has %d terms; only the first 24 are searched", len(terms))
-        match_expression = " OR ".join('"' + term.replace('"', '""') + '"' for term in terms[:24])
+            logger.warning(
+                "lexical query has %d terms; only the first 24 are searched", len(terms)
+            )
+        match_expression = " OR ".join(
+            '"' + term.replace('"', '""') + '"' for term in terms[:24]
+        )
         placeholders = ",".join("?" for _ in corpora)
         sql = f"""SELECT point_id, corpus, source_path, title, heading, text,
-                         bm25(chunks_fts) AS rank
+                         bm25(chunks_fts, 0.0, 0.0, 0.0, 5.0, 2.5, 1.0) AS rank
                   FROM chunks_fts
                   WHERE chunks_fts MATCH ? AND corpus IN ({placeholders})
                   ORDER BY rank ASC LIMIT ?"""
         async with self._connect() as db:
-            rows = (await db.execute(sql, (match_expression, *corpora, limit))).fetchall()
+            rows = (
+                await db.execute(sql, (match_expression, *corpora, limit))
+            ).fetchall()
             return [dict(row) for row in rows]
 
     async def a_stats(self) -> dict[str, Any]:
@@ -343,7 +367,9 @@ class LexicalStore:
                 )
             ).fetchall()
             chunk_rows = (
-                await db.execute("SELECT corpus, COUNT(*) AS chunks FROM chunks GROUP BY corpus")
+                await db.execute(
+                    "SELECT corpus, COUNT(*) AS chunks FROM chunks GROUP BY corpus"
+                )
             ).fetchall()
         return {
             "files": {row["corpus"]: row["files"] for row in file_rows},
@@ -360,11 +386,47 @@ def purge_tombstone(
     source_path: str,
     reason: str = "status: tombstone",
     actor: str = "whiskerledger",
+    content: str | None = None,
+    metadata: dict[str, Any] | None = None,
+    consented_research: bool = False,
+    audit_log_path: Path | None = None,
+    research_archive_dir: Path | None = None,
 ) -> list[str]:
-    """Erase a tombstoned source from Qdrant and FTS5, then record it in the audit log.
+    """Erase a tombstoned source from Qdrant and FTS5, then record it in the audit log under RA 10173 Section 16.
 
     Vectors go first. If Qdrant fails, the exception propagates before any SQLite change
     or audit row, so the next index run can retry the whole purge.
+    If marked for consented research retention, an anonymization filter strips direct identifiers before archival.
     """
+    anonymized_hash: str | None = None
+    if consented_research and content:
+        anon_text, anon_meta = anonymize_for_research(content, metadata)
+        anonymized_hash = hashlib.sha256(anon_text.encode("utf-8")).hexdigest()
+        if research_archive_dir is not None:
+            research_archive_dir.mkdir(parents=True, exist_ok=True)
+            safe_name = source_path.replace("/", "_").replace("\\", "_")
+            archive_file = research_archive_dir / f"anon-{safe_name}"
+            archive_file.write_text(anon_text, encoding="utf-8")
+
     vectors.delete_source(collection, corpus, source_path)
-    return lexical.purge_source(corpus=corpus, source_path=source_path, reason=reason, actor=actor)
+    removed_point_ids = lexical.purge_source(
+        corpus=corpus, source_path=source_path, reason=reason, actor=actor
+    )
+
+    content_hash = hashlib.sha256((content or source_path).encode("utf-8")).hexdigest()
+    audit_entry = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        "event": "atomic_tombstone_purge",
+        "statutory_basis": "RA 10173 Section 16 Right to Erasure",
+        "corpus": corpus,
+        "source_path": source_path,
+        "purged_point_ids": removed_point_ids,
+        "cryptographic_hash": content_hash,
+        "consented_research_retained": consented_research,
+        "anonymized_hash": anonymized_hash,
+        "actor": actor,
+        "reason": reason,
+    }
+    record_audit_log_entry(audit_entry, audit_log_path)
+
+    return removed_point_ids
