@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[margin=18mm]{geometry}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\setlist{nosep}
+\pagestyle{empty}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    pdftitle={Tailored Resume},
+    pdfauthor={Lyra Phasma}
+}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE \textbf{<<CANDIDATE_NAME>>}} \\
+    \vspace{3pt}
+    {\small <<CONTACT_INFO>>}
+\end{center}
+
+\vspace{6pt}
+\section*{Professional Summary}
+<<SUMMARY>>
+
+\vspace{6pt}
+\section*{Verified Technical Qualifications}
+\begin{itemize}
+<<SKILLS_BLOCK>>
+\end{itemize}
+
+\vspace{6pt}
+\section*{Relevant Experience}
+<<EXPERIENCE_BLOCK>>
+
+\vspace{6pt}
+\section*{Key Projects}
+<<PROJECTS_BLOCK>>
+
+\vspace{6pt}
+\section*{Education}
+<<EDUCATION_BLOCK>>
+
+\end{document}
