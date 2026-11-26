@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+import json
 import os
+import re
+from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+KEBAB_CASE_REGEX = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
 class FoldHerMetadata(BaseModel):
@@ -174,6 +179,10 @@ class FoldHerProjectTemplate(BaseModel):
         default="1.0.0", description="FoldHer schema specification version."
     )
     metadata: FoldHerMetadata
+    extends: str | None = Field(
+        default=None,
+        description="Optional path, slug, or identifier of parent template to inherit from.",
+    )
     variables: dict[str, FoldHerVariable] = Field(
         default_factory=dict,
         description="Dictionary of configurable template variables.",
@@ -225,3 +234,80 @@ class FoldHerProjectTemplate(BaseModel):
 
 FoldHerNode.model_rebuild()
 FoldHerProjectTemplate.model_rebuild()
+
+
+def load_schema_spec() -> dict[str, Any]:
+    """Load canonical foldher.schema.json Draft-07 / 2020-12 specification."""
+    schema_path = Path(__file__).parent / "foldher.schema.json"
+    if not schema_path.exists():
+        raise FileNotFoundError(f"Canonical schema not found at {schema_path}")
+    with open(schema_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def validate_template_schema(
+    data: dict[str, Any] | str | Path,
+    check_kebab_dirs: bool = False,
+) -> FoldHerProjectTemplate:
+    """Validate template data against FoldHer JSON Schema and Pydantic invariants."""
+    if isinstance(data, Path):
+        with open(data, "r", encoding="utf-8") as f:
+            raw_data: Any = json.load(f)
+    elif isinstance(data, str):
+        if data.strip().startswith("{"):
+            raw_data = json.loads(data)
+        else:
+            p = Path(data)
+            if p.exists():
+                with open(p, "r", encoding="utf-8") as f:
+                    raw_data = json.load(f)
+            else:
+                raw_data = json.loads(data)
+    else:
+        raw_data = data
+
+    if not isinstance(raw_data, dict):
+        raise TypeError("Template data must be a JSON object / dictionary")
+
+    # Validate top-level schema contract keys required by foldher.schema.json Draft-07 specification
+    required_keys = {"schema_version", "metadata", "variables", "features", "tree"}
+    missing = required_keys - set(raw_data.keys())
+    if missing:
+        raise ValueError(f"Template schema missing required fields: {sorted(missing)}")
+
+    template = FoldHerProjectTemplate.model_validate(raw_data)
+    if check_kebab_dirs:
+        assert_kebab_case_directories(template)
+    return template
+
+
+def assert_kebab_case_directories(
+    target: FoldHerProjectTemplate | list[FoldHerNode],
+) -> None:
+    """Assert that all directory nodes in a template or node list strictly match kebab-case regex."""
+    invalid = validate_directory_kebab_case(target)
+    if invalid:
+        raise ValueError(
+            f"Directory names do not match kebab-case regex ('^[a-z0-9]+(-[a-z0-9]+)*$'): {invalid}"
+        )
+
+
+def validate_directory_kebab_case(
+    target: FoldHerProjectTemplate | list[FoldHerNode],
+) -> list[str]:
+    """Return a list of directory names failing the kebab-case regex constraint."""
+    nodes = target.tree if isinstance(target, FoldHerProjectTemplate) else target
+    invalid_names: list[str] = []
+
+    def _check_nodes(node_list: list[FoldHerNode]) -> None:
+        for node in node_list:
+            if node.type == "directory":
+                # Normalize out template interpolation markers like {{ slug }} or {{ project_name }}
+                normalized_name = re.sub(r"\{\{.*?\}\}", "token", node.name).strip()
+                if normalized_name and not KEBAB_CASE_REGEX.match(normalized_name):
+                    invalid_names.append(node.name)
+                if node.children:
+                    _check_nodes(node.children)
+
+    _check_nodes(nodes)
+    return invalid_names

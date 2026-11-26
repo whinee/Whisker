@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "metadata": {
+    "name": "Lyra Cyberdeck Firmware",
+    "slug": "lyra-cyberdeck-firmware",
+    "description": "Standard cyberdeck maker build with PlatformIO, pinouts, and 3D model reproduction log.",
+    "version": "1.0.0",
+    "author": "Lyra Phasma",
+    "tags": ["cyberdeck", "firmware", "embedded", "maker"]
+  },
+  "variables": {
+    "project_name": {
+      "type": "string",
+      "description": "Name of the cyberdeck project",
+      "default": "Whisker Cyberdeck"
+    },
+    "slug": {
+      "type": "string",
+      "description": "Kebab-case project slug",
+      "default": "whisker-cyberdeck"
+    },
+    "baud_rate": {
+      "type": "integer",
+      "description": "Serial monitor baud rate",
+      "default": 115200
+    }
+  },
+  "features": {
+    "docs": {
+      "name": "Documentation",
+      "description": "Lyra versioned documentation pipeline",
+      "default": true,
+      "category": "docs"
+    },
+    "hardware": {
+      "name": "Hardware Configuration",
+      "description": "PlatformIO and wiring pinouts",
+      "default": true,
+      "category": "embedded"
+    },
+    "agent": {
+      "name": "Agent Workspace Hygiene",
+      "description": "Persistent AI agent workspaces and rules",
+      "default": true,
+      "category": "tooling"
+    }
+  },
+  "presets": {
+    "esp32-cyd": {
+      "name": "ESP32 Cheap Yellow Display",
+      "description": "ESP-2432S028R configuration profile",
+      "feature_overrides": {
+        "hardware": true
+      },
+      "variable_defaults": {
+        "baud_rate": 115200
+      }
+    }
+  },
+  "tree": [
+    {
+      "name": "docs",
+      "type": "directory",
+      "when": "features.docs",
+      "children": [
+        {
+          "name": "README.md",
+          "type": "file",
+          "content": "# {{project_name}}\nSlug: {{slug}}\nBaud: {{variables.baud_rate}}"
+        },
+        {
+          "name": "specs",
+          "type": "directory",
+          "git_keep": true
+        }
+      ]
+    },
+    {
+      "name": "hardware",
+      "type": "directory",
+      "when": "features.hardware",
+      "children": [
+        {
+          "name": "platformio.ini",
+          "type": "file",
+          "content": "[env:esp32]\nmonitor_speed = {{variables.baud_rate}}"
+        }
+      ]
+    },
+    {
+      "name": "scripts",
+      "type": "directory",
+      "children": [
+        {
+          "name": "deploy.sh",
+          "type": "file",
+          "executable": true,
+          "content": "#!/usr/bin/env bash\necho 'Deploying {{slug}}'"
+        }
+      ]
+    }
+  ]
+}

@@ -10,7 +10,9 @@ import pytest
 from pydantic import ValidationError
 
 from src.foldher import (
+    CollisionError,
     DeclarativeHierarchyEngine,
+    FeatureFlagParser,
     FoldHerEngine,
     FoldHerFeature,
     FoldHerMetadata,
@@ -18,9 +20,26 @@ from src.foldher import (
     FoldHerPreset,
     FoldHerProjectTemplate,
     FoldHerVariable,
+    GeneratorEngine,
     SafeASTEvaluator,
+    SubtreeParser,
+    assert_kebab_case_directories,
+    assert_no_collisions,
+    detect_collisions,
+    discover_templates,
+    export_jdaml_yaml,
+    extend_template,
     generate_bundle,
     generate_zip,
+    import_folder_structure,
+    load_schema_spec,
+    pack_zip,
+    validate_directory_kebab_case,
+    validate_template_schema,
+    verify_zip_stream,
+)
+from src.foldher import (
+    main as cli_main,
 )
 
 
@@ -549,3 +568,463 @@ def test_tc_ast_security_08_safe_evaluator():
 
     with pytest.raises(ValueError, match="Unsupported AST node type"):
         evaluator.evaluate("open('/etc/passwd').read()")
+
+
+def test_fold_001_validate_template_schema_draft07(tmp_path: Path):
+    """FOLD-001: Validate folder templates against foldher.schema.json Draft-07 specification."""
+    spec = load_schema_spec()
+    assert spec["title"] == "FoldHerProjectTemplate"
+    assert "schema_version" in spec["required"]
+    assert "tree" in spec["required"]
+
+    tmpl = sample_template()
+    dumped = tmpl.model_dump()
+    validated = validate_template_schema(dumped)
+    assert validated.metadata.slug == "sample-cyberdeck-project"
+
+    # From JSON file
+    file_path = tmp_path / "valid_template.json"
+    file_path.write_text(json.dumps(dumped), encoding="utf-8")
+    val_file = validate_template_schema(file_path)
+    assert val_file.schema_version == "1.0.0"
+
+    # Missing required field rejects
+    bad_data = dict(dumped)
+    del bad_data["tree"]
+    with pytest.raises(ValueError, match="missing required fields"):
+        validate_template_schema(bad_data)
+
+
+def test_fold_002_and_009_headless_cli_init_and_dry_run(tmp_path: Path):
+    """FOLD-002 & FOLD-009: Headless CLI 'lyra project init' with --dry-run and live scaffold."""
+    tmpl = sample_template()
+    tmpl_file = tmp_path / "cyberdeck_tmpl.json"
+    tmpl_file.write_text(json.dumps(tmpl.model_dump()), encoding="utf-8")
+
+    dry_dest = tmp_path / "dry_run_destination"
+    # CLI invocation with leading 'lyra project'
+    code_dry = cli_main(
+        [
+            "lyra",
+            "project",
+            "init",
+            str(tmpl_file),
+            str(dry_dest),
+            "--dry-run",
+            "--output-format",
+            "json",
+        ]
+    )
+    assert code_dry == 0
+    assert not dry_dest.exists(), "Dry-run must not create target directory on disk"
+
+    live_dest = tmp_path / "live_destination"
+    code_live = cli_main(
+        [
+            "init",
+            str(tmpl_file),
+            str(live_dest),
+            "--output-format",
+            "json",
+        ]
+    )
+    assert code_live == 0
+    assert live_dest.exists()
+    assert (live_dest / "docs" / "README.md").exists()
+    assert (live_dest / "scripts" / "deploy.sh").exists()
+
+
+def test_fold_003_parser_dynamic_feature_flags():
+    """FOLD-003: Dynamic feature-flag subtree parser enabling and disabling optional directories."""
+    tmpl = sample_template()
+
+    # Disable docs, enable api and hardware
+    ctx = FeatureFlagParser.build_eval_context(
+        tmpl,
+        feature_overrides={"docs": False, "api": True, "hardware": True},
+    )
+    pruned = FeatureFlagParser.prune_nodes(tmpl.tree, ctx)
+    top_names = [n.name for n in pruned]
+
+    assert "docs" not in top_names
+    assert "api" in top_names
+    assert "hardware" in top_names
+    assert "scripts" in top_names
+
+    # Clean empty cascade check
+    ctx_nohw = FeatureFlagParser.build_eval_context(
+        tmpl,
+        feature_overrides={"hardware": False},
+    )
+    pruned_nohw = SubtreeParser.prune_nodes(tmpl.tree, ctx_nohw)
+    names_nohw = [n.name for n in pruned_nohw]
+    assert "prune_container" not in names_nohw
+
+
+def test_fold_004_and_010_generator_dotfiles_and_variable_interpolation(tmp_path: Path):
+    """FOLD-004 & FOLD-010: Dotfile preservation, .gitkeep empty leaf anchors, and {{project_name}} / {{slug}} interpolation."""
+    tmpl = FoldHerProjectTemplate(
+        schema_version="1.0.0",
+        metadata=FoldHerMetadata(
+            name="Dotfile Master",
+            slug="dotfile-master",
+            description="Testing dotfiles and shorthand interpolations.",
+            version="1.0.0",
+        ),
+        tree=[
+            FoldHerNode(
+                name=".config",
+                type="directory",
+                children=[
+                    FoldHerNode(
+                        name=".env",
+                        type="file",
+                        content="PROJECT_NAME={{project_name}}\nSLUG={{slug}}\n",
+                    ),
+                    FoldHerNode(
+                        name=".gitignore",
+                        type="file",
+                        content="*.pyc\n.venv/\n",
+                    ),
+                    FoldHerNode(name="empty_dir", type="directory", git_keep=True),
+                ],
+            ),
+            FoldHerNode(
+                name="src",
+                type="directory",
+                children=[
+                    FoldHerNode(
+                        name="main.py",
+                        type="file",
+                        content="# {{ project_name }} ({{ slug }})\n",
+                    ),
+                ],
+            ),
+        ],
+    )
+
+    dest = tmp_path / "dotfile_project"
+    journal = GeneratorEngine.scaffold(tmpl, dest)
+    assert len(journal) > 0
+
+    env_path = dest / ".config" / ".env"
+    gitignore_path = dest / ".config" / ".gitignore"
+    gitkeep_path = dest / ".config" / "empty_dir" / ".gitkeep"
+
+    assert env_path.exists(), "Preserve .env dotfile"
+    assert gitignore_path.exists(), "Preserve .gitignore dotfile"
+    assert gitkeep_path.exists(), "Generate .gitkeep in empty directory"
+
+    env_content = env_path.read_text(encoding="utf-8")
+    assert "PROJECT_NAME=Dotfile Master" in env_content
+    assert "SLUG=dotfile-master" in env_content
+
+    main_content = (dest / "src" / "main.py").read_text(encoding="utf-8")
+    assert "# Dotfile Master (dotfile-master)" in main_content
+
+
+def test_fold_005_and_013_in_memory_zip_and_streaming_verification():
+    """FOLD-005 & FOLD-013: Client-side in-memory zip archive packager and streaming decompression verification."""
+    tmpl = sample_template()
+    zip_bytes = pack_zip(tmpl, variable_values={"project_slug": "deck-v1"})
+    assert len(zip_bytes) > 0
+
+    # Streaming decompression verification asserting zero archive corruption
+    stats = verify_zip_stream(zip_bytes)
+    assert stats["valid"] is True
+    assert stats["files_count"] >= 3
+    assert stats["total_bytes"] > 0
+
+    # Corrupting the archive bytes must trigger verification failure
+    corrupted_bytes = bytearray(zip_bytes)
+    # Flip bits inside central directory or file data
+    midpoint = len(corrupted_bytes) // 2
+    corrupted_bytes[midpoint : midpoint + 8] = b"\x00\xff\x00\xff\x00\xff\x00\xff"
+    with pytest.raises((ValueError, zipfile.BadZipFile)):
+        verify_zip_stream(bytes(corrupted_bytes))
+
+
+def test_fold_006_and_012_export_jdaml_and_import_folder_structure(tmp_path: Path):
+    """FOLD-006 & FOLD-012: Export to JDaml YAML and import parser reading existing folder structures."""
+    source_dir = tmp_path / "existing_repo"
+    source_dir.mkdir()
+    (source_dir / "src").mkdir()
+    (source_dir / "src" / "app.py").write_text("print('app')", encoding="utf-8")
+    (source_dir / "docs").mkdir()
+    (source_dir / "docs" / "index.md").write_text("# Documentation", encoding="utf-8")
+    (source_dir / "empty_anchor").mkdir()
+
+    # Import existing structure
+    tmpl = import_folder_structure(
+        source_dir, name="Scanned Repository", slug="scanned-repo"
+    )
+    assert tmpl.metadata.slug == "scanned-repo"
+    tree_names = [n.name for n in tmpl.tree]
+    assert "src" in tree_names
+    assert "docs" in tree_names
+    assert "empty_anchor" in tree_names
+
+    empty_node = next(n for n in tmpl.tree if n.name == "empty_anchor")
+    assert empty_node.git_keep is True
+
+    # Export to JDaml YAML
+    jdaml_yaml = export_jdaml_yaml(tmpl)
+    assert isinstance(jdaml_yaml, str)
+    assert "areas" in jdaml_yaml
+
+
+def test_fold_007_preflight_collision_detector(tmp_path: Path):
+    """FOLD-007: Pre-flight collision detector preventing overwrites of existing paths."""
+    tmpl = sample_template()
+    target_dir = tmp_path / "collision_target"
+    target_dir.mkdir()
+    (target_dir / "docs").mkdir()
+    readme_file = target_dir / "docs" / "README.md"
+    readme_file.write_text("Pre-existing readme!", encoding="utf-8")
+
+    collisions = detect_collisions(tmpl, target_dir)
+    assert len(collisions) >= 1
+    assert readme_file in collisions
+
+    # assert_no_collisions fails if overwrite is False
+    with pytest.raises(CollisionError, match="Pre-flight collision detected"):
+        assert_no_collisions(tmpl, target_dir, overwrite=False)
+
+    # assert_no_collisions passes if overwrite is True
+    ok_collisions = assert_no_collisions(tmpl, target_dir, overwrite=True)
+    assert len(ok_collisions) >= 1
+
+
+def test_fold_008_template_inheritance():
+    """FOLD-008: Template inheritance engine allowing child templates to extend parents."""
+    parent = FoldHerProjectTemplate(
+        schema_version="1.0.0",
+        metadata=FoldHerMetadata(
+            name="Base Project",
+            slug="base-project",
+            description="Parent template.",
+            version="1.0.0",
+            tags=["base"],
+        ),
+        features={
+            "docs": FoldHerFeature(name="Docs", description="Docs", default=True),
+        },
+        variables={
+            "env": FoldHerVariable(
+                type="string", description="Environment", default="dev"
+            ),
+        },
+        tree=[
+            FoldHerNode(
+                name="docs",
+                type="directory",
+                children=[
+                    FoldHerNode(
+                        name="README.md", type="file", content="# Parent README"
+                    ),
+                    FoldHerNode(
+                        name="CHANGELOG.md", type="file", content="# Changelog"
+                    ),
+                ],
+            ),
+            FoldHerNode(name="base_tool.sh", type="file", content="# base"),
+        ],
+    )
+
+    child = FoldHerProjectTemplate(
+        schema_version="1.0.0",
+        metadata=FoldHerMetadata(
+            name="Child Extended",
+            slug="child-extended",
+            description="Child template.",
+            version="1.1.0",
+            tags=["extended"],
+        ),
+        features={
+            "api": FoldHerFeature(name="API", description="API", default=True),
+        },
+        variables={
+            "port": FoldHerVariable(type="integer", description="Port", default=8000),
+        },
+        tree=[
+            FoldHerNode(
+                name="docs",
+                type="directory",
+                children=[
+                    FoldHerNode(
+                        name="README.md", type="file", content="# Child Override README"
+                    ),
+                    FoldHerNode(name="API.md", type="file", content="# Child API Spec"),
+                ],
+            ),
+            FoldHerNode(name="child_tool.sh", type="file", content="# child"),
+        ],
+    )
+
+    merged = extend_template(parent, child)
+    assert merged.metadata.name == "Child Extended"
+    assert "base" in merged.metadata.tags
+    assert "extended" in merged.metadata.tags
+    assert "docs" in merged.features
+    assert "api" in merged.features
+    assert "env" in merged.variables
+    assert "port" in merged.variables
+
+    # Verify merged tree: docs should contain overridden README.md, inherited CHANGELOG.md, and new API.md
+    docs_node = next(n for n in merged.tree if n.name == "docs")
+    assert docs_node.children is not None
+    doc_filenames = {c.name: c for c in docs_node.children}
+    assert "README.md" in doc_filenames
+    assert doc_filenames["README.md"].content == "# Child Override README"
+    assert "CHANGELOG.md" in doc_filenames
+    assert "API.md" in doc_filenames
+
+    # Top-level should have both base_tool.sh and child_tool.sh
+    top_names = {n.name for n in merged.tree}
+    assert "base_tool.sh" in top_names
+    assert "child_tool.sh" in top_names
+
+
+def test_fold_011_schema_kebab_case_directory_assertion():
+    """FOLD-011: Schema validation asserting all directory names match kebab-case regex."""
+    valid_tmpl = FoldHerProjectTemplate(
+        schema_version="1.0.0",
+        metadata=FoldHerMetadata(
+            name="Kebab Good", slug="kebab-good", description="Desc", version="1.0.0"
+        ),
+        tree=[
+            FoldHerNode(
+                name="docs-dev",
+                type="directory",
+                children=[
+                    FoldHerNode(name="sub-specs", type="directory"),
+                ],
+            ),
+            FoldHerNode(name="src-api", type="directory"),
+        ],
+    )
+    # Must succeed without error
+    assert_kebab_case_directories(valid_tmpl)
+
+    bad_tmpl = FoldHerProjectTemplate(
+        schema_version="1.0.0",
+        metadata=FoldHerMetadata(
+            name="Kebab Bad", slug="kebab-bad", description="Desc", version="1.0.0"
+        ),
+        tree=[
+            FoldHerNode(name="Docs Dev", type="directory"),
+        ],
+    )
+    with pytest.raises(ValueError, match="kebab-case regex"):
+        assert_kebab_case_directories(bad_tmpl)
+
+
+def test_foldher_circular_template_inheritance_cycle_detection(tmp_path: Path) -> None:
+    """Verifies that circular template inheritance (A -> B -> A and self-extension) raises clean ValueError."""
+    from src.foldher.template import TemplateInheritanceEngine
+
+    # 1. Self-extension (A -> A)
+    p_self = tmp_path / "tmpl_self.json"
+    tmpl_self = {
+        "schema_version": "1.0.0",
+        "metadata": {"name": "SelfRef", "slug": "self-ref", "description": "Self", "version": "1.0.0"},
+        "extends": str(p_self),
+        "variables": {},
+        "features": {},
+        "tree": [],
+    }
+    p_self.write_text(json.dumps(tmpl_self), encoding="utf-8")
+    with pytest.raises(ValueError, match=r"Circular template inheritance detected: SelfRef -> SelfRef"):
+        TemplateInheritanceEngine.load_and_resolve(p_self)
+
+    # 2. Mutual cycle (A -> B -> A)
+    p1 = tmp_path / "tmpl_a.json"
+    p2 = tmp_path / "tmpl_b.json"
+    tmpl_a = {
+        "schema_version": "1.0.0",
+        "metadata": {"name": "A", "slug": "a", "description": "A", "version": "1.0.0"},
+        "extends": str(p2),
+        "variables": {},
+        "features": {},
+        "tree": [],
+    }
+    tmpl_b = {
+        "schema_version": "1.0.0",
+        "metadata": {"name": "B", "slug": "b", "description": "B", "version": "1.0.0"},
+        "extends": str(p1),
+        "variables": {},
+        "features": {},
+        "tree": [],
+    }
+    p1.write_text(json.dumps(tmpl_a), encoding="utf-8")
+    p2.write_text(json.dumps(tmpl_b), encoding="utf-8")
+    with pytest.raises(ValueError, match=r"Circular template inheritance detected: A -> B -> A"):
+        TemplateInheritanceEngine.load_and_resolve(p1)
+
+    # 3. Multi-node cycle (A -> B -> C -> A)
+    p_c = tmp_path / "tmpl_c.json"
+    tmpl_a["extends"] = str(p2)
+    tmpl_b["extends"] = str(p_c)
+    tmpl_c = {
+        "schema_version": "1.0.0",
+        "metadata": {"name": "C", "slug": "c", "description": "C", "version": "1.0.0"},
+        "extends": str(p1),
+        "variables": {},
+        "features": {},
+        "tree": [],
+    }
+    p1.write_text(json.dumps(tmpl_a), encoding="utf-8")
+    p2.write_text(json.dumps(tmpl_b), encoding="utf-8")
+    p_c.write_text(json.dumps(tmpl_c), encoding="utf-8")
+    with pytest.raises(ValueError, match=r"Circular template inheritance detected: A -> B -> C -> A"):
+        TemplateInheritanceEngine.load_and_resolve(p1)
+
+    bad_tmpl_underscore = FoldHerProjectTemplate(
+        schema_version="1.0.0",
+        metadata=FoldHerMetadata(
+            name="Underscore Bad",
+            slug="underscore-bad",
+            description="Desc",
+            version="1.0.0",
+        ),
+        tree=[
+            FoldHerNode(name="bad_directory", type="directory"),
+        ],
+    )
+    invalid_list = validate_directory_kebab_case(bad_tmpl_underscore)
+    assert "bad_directory" in invalid_list
+
+
+def test_fold_014_list_templates_command():
+    """FOLD-014: Discover available templates in dev/templates/."""
+    templates = discover_templates("dev/templates")
+    assert len(templates) >= 1
+    slugs = [t["slug"] for t in templates]
+    assert "lyra-cyberdeck-firmware" in slugs
+
+    code = cli_main(
+        ["list-templates", "--template-dir", "dev/templates", "--output-format", "json"]
+    )
+    assert code == 0
+
+
+def test_fold_015_cli_error_codes(tmp_path: Path):
+    """FOLD-015: CLI error code matrix (0 = success, 2 = validation/not found, 3 = target conflict)."""
+    dest = tmp_path / "error_code_dest"
+
+    # Exit code 2: Missing template file
+    code_missing = cli_main(["init", "nonexistent-template-file.json", str(dest)])
+    assert code_missing == 2
+
+    # Exit code 0: Successful scaffold
+    tmpl_file = Path("dev/templates/foldher/cyberdeck.json")
+    code_ok = cli_main(["init", str(tmpl_file), str(dest)])
+    assert code_ok == 0
+
+    # Exit code 3: Target collision without --overwrite
+    code_conflict = cli_main(["init", str(tmpl_file), str(dest)])
+    assert code_conflict == 3
+
+    # With --overwrite, passes with code 0
+    code_overwritten = cli_main(["init", str(tmpl_file), str(dest), "--overwrite"])
+    assert code_overwritten == 0

@@ -11,6 +11,10 @@
       "enum": ["1.0.0"],
       "description": "FoldHer schema specification version."
     },
+    "extends": {
+      "type": "string",
+      "description": "Optional path, slug, or identifier of parent template to inherit from."
+    },
     "metadata": {
       "type": "object",
       "required": ["name", "slug", "description", "version"],
