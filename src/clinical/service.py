@@ -46,7 +46,9 @@ class ClinicalService:
         """Log a 2D mood coordinate point with automatic circumplex emotion matching and anti-guilt checks."""
         assert_anti_guilt(note)
         mapping = get_closest_emotions(valence, arousal)
-        matched_label = mapping.closest_emotions[0] if mapping.closest_emotions else None
+        matched_label = (
+            mapping.closest_emotions[0] if mapping.closest_emotions else None
+        )
 
         log = MoodLog(
             user_id=user_id or "default",
@@ -80,7 +82,11 @@ class ClinicalService:
             user_id=user_id or "default",
             name=name,
             dosage=Dosage(amount=dosage_amount, unit=dosage_unit),
-            frequency=Frequency(every=frequency_every, unit=frequency_unit, times_per=frequency_times_per),
+            frequency=Frequency(
+                every=frequency_every,
+                unit=frequency_unit,
+                times_per=frequency_times_per,
+            ),
             notes=notes,
         )
         self.db.create_medication(med, user_id=user_id)
@@ -154,6 +160,71 @@ class ClinicalService:
         self.db.log_energy_sleep(log, user_id=user_id)
         return log
 
+    def compute_sleep_mood_correlation(
+        self,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        user_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Compute correlation between sleep hours and next-day mood variance (CLIN-012)."""
+        sleep_logs = self.db.list_energy_sleep_logs(start_date=start_date, end_date=end_date, user_id=user_id)
+        mood_logs = self.db.list_mood_logs(start_date=start_date, end_date=end_date, user_id=user_id)
+
+        # Map sleep by date
+        sleep_by_date: dict[str, float] = {}
+        for s in sleep_logs:
+            d_str = s.timestamp.date().isoformat()
+            sleep_by_date[d_str] = s.sleep_hours
+
+        # Group mood by date
+        mood_by_date: dict[str, list[MoodLog]] = {}
+        for m in mood_logs:
+            d_str = m.timestamp.date().isoformat()
+            mood_by_date.setdefault(d_str, []).append(m)
+
+        pairs: list[tuple[float, float, float]] = []
+        for s_date_str, hours in sleep_by_date.items():
+            s_date = datetime.fromisoformat(s_date_str).date()
+            next_date = (s_date + timedelta(days=1)).isoformat()
+            if next_date in mood_by_date:
+                m_list = mood_by_date[next_date]
+                avg_valence = sum(m.valence for m in m_list) / len(m_list)
+                avg_arousal = sum(m.arousal for m in m_list) / len(m_list)
+                pairs.append((hours, avg_valence, avg_arousal))
+
+        if len(pairs) < 2:
+            return {
+                "sample_count": len(pairs),
+                "correlation_sleep_valence": 0.0,
+                "correlation_sleep_arousal": 0.0,
+                "status": "insufficient_data",
+            }
+
+        n = len(pairs)
+        x_vals = [p[0] for p in pairs]
+        y_val_v = [p[1] for p in pairs]
+        y_val_a = [p[2] for p in pairs]
+
+        def _pearson(x: list[float], y: list[float]) -> float:
+            mean_x = sum(x) / n
+            mean_y = sum(y) / n
+            cov = sum((xi - mean_x) * (yi - mean_y) for xi, yi in zip(x, y))
+            var_x = sum((xi - mean_x) ** 2 for xi in x)
+            var_y = sum((yi - mean_y) ** 2 for yi in y)
+            denom = (var_x * var_y) ** 0.5
+            return cov / denom if denom > 1e-9 else 0.0
+
+        r_v = _pearson(x_vals, y_val_v)
+        r_a = _pearson(x_vals, y_val_a)
+
+        return {
+            "sample_count": n,
+            "correlation_sleep_valence": round(r_v, 4),
+            "correlation_sleep_arousal": round(r_a, 4),
+            "mean_sleep_hours": round(sum(x_vals) / n, 2),
+            "status": "computed",
+        }
+
     # -------------------------------------------------------------------------
     # 3-5 Day Pre-Visit Review Window & WhiskerWork Review Card
     # -------------------------------------------------------------------------
@@ -171,7 +242,11 @@ class ClinicalService:
 
         delta = appt_date - now
         delta_days = delta.total_seconds() / 86400.0
-        return appointment.reminder_window_min_days <= delta_days <= appointment.reminder_window_max_days
+        return (
+            appointment.reminder_window_min_days
+            <= delta_days
+            <= appointment.reminder_window_max_days
+        )
 
     def generate_pre_visit_review_card(
         self,
@@ -189,13 +264,29 @@ class ClinicalService:
         start_date = now - timedelta(days=lookback_days)
         end_date = now
 
-        mood_stats = self.db.compute_mood_statistics(start_date=start_date, end_date=end_date, user_id=user_id)
-        adh_stats = self.db.compute_adherence_statistics(start_date=start_date, end_date=end_date, user_id=user_id)
-        se_summary = self.db.compute_side_effects_summary(start_date=start_date, end_date=end_date, user_id=user_id)
-        energy_logs = self.db.list_energy_sleep_logs(start_date=start_date, end_date=end_date, user_id=user_id)
+        mood_stats = self.db.compute_mood_statistics(
+            start_date=start_date, end_date=end_date, user_id=user_id
+        )
+        adh_stats = self.db.compute_adherence_statistics(
+            start_date=start_date, end_date=end_date, user_id=user_id
+        )
+        se_summary = self.db.compute_side_effects_summary(
+            start_date=start_date, end_date=end_date, user_id=user_id
+        )
+        energy_logs = self.db.list_energy_sleep_logs(
+            start_date=start_date, end_date=end_date, user_id=user_id
+        )
 
-        avg_energy = round(sum(e.energy_level for e in energy_logs) / len(energy_logs), 2) if energy_logs else None
-        avg_sleep = round(sum(e.sleep_hours for e in energy_logs) / len(energy_logs), 1) if energy_logs else None
+        avg_energy = (
+            round(sum(e.energy_level for e in energy_logs) / len(energy_logs), 2)
+            if energy_logs
+            else None
+        )
+        avg_sleep = (
+            round(sum(e.sleep_hours for e in energy_logs) / len(energy_logs), 1)
+            if energy_logs
+            else None
+        )
         energy_citation = SourceCitation(
             section_name="Energy & Sleep Telemetry",
             table_source="energy_sleep_logs",
@@ -256,8 +347,14 @@ class ClinicalService:
                 field_id="field_side_effects_observations",
                 section="Side Effects",
                 label="Reported Side Effect Observations",
-                original_value=", ".join(f"{note} ({cnt}x)" for note, cnt in se_summary.common_notes) or "No adverse side effects logged",
-                edited_value=", ".join(f"{note} ({cnt}x)" for note, cnt in se_summary.common_notes) or "No adverse side effects logged",
+                original_value=", ".join(
+                    f"{note} ({cnt}x)" for note, cnt in se_summary.common_notes
+                )
+                or "No adverse side effects logged",
+                edited_value=", ".join(
+                    f"{note} ({cnt}x)" for note, cnt in se_summary.common_notes
+                )
+                or "No adverse side effects logged",
                 source_citation=se_summary.source_citation,
                 wcag_accessible_label=f"Side effects summary: {se_summary.total_entries} entries recorded across the evaluation window",
             ),

@@ -5,7 +5,11 @@ Tables are defined in ``tables.py`` with Authentik user_id scoping.
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
+import os
 import statistics
 from datetime import UTC, datetime
 from pathlib import Path
@@ -85,6 +89,50 @@ def _range_clauses(
     if end_date:
         clauses.append(column <= _format_iso(end_date))
     return clauses
+
+
+def _get_encryption_key() -> bytes:
+    key_env = os.environ.get("WHISKER_CLINICAL_SECRET_KEY") or os.environ.get("WHISKER_API_KEY") or "whisker-sovereign-local-key"
+    return hashlib.sha256(key_env.encode("utf-8")).digest()
+
+
+def encrypt_note(note: str, key: bytes | None = None) -> str:
+    """Encrypt note text with local symmetric key using HMAC-CTR mode (CLIN-013)."""
+    if not note:
+        return ""
+    if note.startswith("enc:v1:"):
+        return note
+    k = key or _get_encryption_key()
+    nonce = os.urandom(12)
+    plaintext = note.encode("utf-8")
+    block_count = (len(plaintext) + 31) // 32
+    keystream_chunks = []
+    for i in range(block_count):
+        keystream_chunks.append(hmac.new(k, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest())
+    keystream = b"".join(keystream_chunks)[:len(plaintext)]
+    ciphertext = bytes(a ^ b for a, b in zip(plaintext, keystream, strict=True))
+    payload = nonce + ciphertext
+    return f"enc:v1:{base64.b64encode(payload).decode('ascii')}"
+
+
+def decrypt_note(token: str, key: bytes | None = None) -> str:
+    """Decrypt note text with local symmetric key."""
+    if not token or not token.startswith("enc:v1:"):
+        return token
+    k = key or _get_encryption_key()
+    try:
+        raw = base64.b64decode(token[7:])
+        nonce = raw[:12]
+        ciphertext = raw[12:]
+        block_count = (len(ciphertext) + 31) // 32
+        keystream_chunks = []
+        for i in range(block_count):
+            keystream_chunks.append(hmac.new(k, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest())
+        keystream = b"".join(keystream_chunks)[:len(ciphertext)]
+        plaintext = bytes(a ^ b for a, b in zip(ciphertext, keystream, strict=True))
+        return plaintext.decode("utf-8", errors="replace")
+    except Exception:
+        return token
 
 
 class ClinicalDatabase:
@@ -210,7 +258,7 @@ class ClinicalDatabase:
                     valence=log.valence,
                     arousal=log.arousal,
                     emotion_label=log.emotion_label,
-                    note=log.note,
+                    note=encrypt_note(log.note),
                     energy=log.energy,
                     sleep_hours=log.sleep_hours,
                     custom_date=log.custom_date,
@@ -242,7 +290,7 @@ class ClinicalDatabase:
                 valence=r.valence,
                 arousal=r.arousal,
                 emotion_label=r.emotion_label,
-                note=r.note,
+                note=decrypt_note(r.note),
                 energy=r.energy,
                 sleep_hours=r.sleep_hours,
                 custom_date=r.custom_date,
@@ -427,7 +475,7 @@ class ClinicalDatabase:
                     clinic_location=appt.clinic_location,
                     reminder_min_days=appt.reminder_window_min_days,
                     reminder_max_days=appt.reminder_window_max_days,
-                    notes=appt.notes,
+                    notes=encrypt_note(appt.notes),
                     created_at=_format_iso(appt.created_at),
                 )
             )
@@ -445,7 +493,7 @@ class ClinicalDatabase:
             clinic_location=r.clinic_location,
             reminder_window_min_days=r.reminder_min_days,
             reminder_window_max_days=r.reminder_max_days,
-            notes=r.notes,
+            notes=decrypt_note(r.notes),
             created_at=_parse_iso(r.created_at),
         )
 
@@ -503,6 +551,8 @@ class ClinicalDatabase:
                         val, datetime
                     ):
                         setattr(row, field, _format_iso(val))
+                    elif field == "notes":
+                        setattr(row, field, encrypt_note(str(val)))
                     else:
                         setattr(row, field, val)
             session.add(row)

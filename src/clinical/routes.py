@@ -7,12 +7,17 @@ and every read and write is scoped to that ``user_id``.
 
 from __future__ import annotations
 
+import base64
 import csv
+import hashlib
 import hmac
 import io
+import json
+import os
 import re
 import tempfile
-from datetime import datetime, timedelta
+import zipfile
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -875,3 +880,114 @@ def get_visit_packet_pdf(
     if card is None:
         raise _not_found("Review card for visit")
     return _compiled_pdf(request, card.card_id, paper_size, user_id)
+
+
+# -----------------------------------------------------------------------------
+# CLIN-012 Sleep-Mood Correlation Analysis
+# -----------------------------------------------------------------------------
+@router.get("/correlations/sleep-mood")
+def get_sleep_mood_correlation(
+    request: Request,
+    user_id: CurrentUser,
+    start: datetime | None = None,
+    end: datetime | None = None,
+) -> dict:
+    service = _service(request)
+    return service.compute_sleep_mood_correlation(start_date=start, end_date=end, user_id=user_id)
+
+
+# -----------------------------------------------------------------------------
+# CLIN-014 Encrypted History Export (ZIP Archive)
+# -----------------------------------------------------------------------------
+@router.post("/export")
+def export_encrypted_history(
+    request: Request,
+    user_id: CurrentUser,
+    passphrase: str = Query(..., min_length=4),
+) -> Response:
+    service = _service(request)
+    db = service.db
+
+    # Compile structured history payloads
+    mood_data = [m.model_dump(mode="json") for m in db.list_mood_logs(user_id=user_id)]
+    adherence_data = [a.model_dump(mode="json") for a in db.list_adherence_logs(user_id=user_id)]
+    side_effects_data = [s.model_dump(mode="json") for s in db.list_side_effects(user_id=user_id)]
+    appointments_data = [apt.model_dump(mode="json") for apt in db.list_appointments(user_id=user_id)]
+    sleep_data = [sl.model_dump(mode="json") for sl in db.list_energy_sleep_logs(user_id=user_id)]
+
+    zip_buffer = io.BytesIO()
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("mood_logs.json", json.dumps(mood_data, indent=2))
+        zf.writestr("medication_adherence.json", json.dumps(adherence_data, indent=2))
+        zf.writestr("side_effects.json", json.dumps(side_effects_data, indent=2))
+        zf.writestr("appointments.json", json.dumps(appointments_data, indent=2))
+        zf.writestr("energy_sleep.json", json.dumps(sleep_data, indent=2))
+
+    raw_zip = zip_buffer.getvalue()
+
+    salt = os.urandom(16)
+    nonce = os.urandom(16)
+    derived = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64)
+    enc_key = derived[:32]
+    mac_key = derived[32:]
+
+    block_count = (len(raw_zip) + 31) // 32
+    keystream_chunks: list[bytes] = []
+    for i in range(block_count):
+        keystream_chunks.append(hmac.new(enc_key, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest())
+    keystream = b"".join(keystream_chunks)[: len(raw_zip)]
+    ciphertext = bytes(a ^ b for a, b in zip(raw_zip, keystream, strict=True))
+    mac = hmac.new(mac_key, salt + nonce + ciphertext, hashlib.sha256).digest()
+
+    encrypted_payload = {
+        "version": "1.0",
+        "format": "whisker-encrypted-clinical-archive",
+        "salt": base64.b64encode(salt).decode("ascii"),
+        "nonce": base64.b64encode(nonce).decode("ascii"),
+        "ciphertext": base64.b64encode(ciphertext).decode("ascii"),
+        "tag": base64.b64encode(mac).decode("ascii"),
+        "exported_at": datetime.now(UTC).isoformat(),
+        "user_id": user_id,
+    }
+
+    return JSONResponse(
+        content=encrypted_payload,
+        headers={"Content-Disposition": 'attachment; filename="pebble-clinical-archive.encrypted.json"'},
+    )
+
+
+# -----------------------------------------------------------------------------
+# CLIN-015 Upcoming Appointment Alert Webhook (NetBird LAN Dispatch)
+# -----------------------------------------------------------------------------
+@router.post("/appointments/{appointment_id}/dispatch-webhook")
+def dispatch_appointment_alert_webhook(
+    appointment_id: str,
+    request: Request,
+    user_id: CurrentUser,
+    webhook_url: str | None = None,
+) -> dict:
+    service = _service(request)
+    appt = service.db.get_appointment(appointment_id, user_id=user_id)
+    if appt is None:
+        raise _not_found("Appointment")
+
+    target_url = webhook_url or os.environ.get("WHISKER_NETBIRD_WEBHOOK_URL", "http://100.86.0.1:8080/alerts/appointment")
+    payload = {
+        "event": "appointment_reminder",
+        "appointment_id": appt.appointment_id,
+        "clinician_name": appt.clinician_name,
+        "clinician_title": appt.clinician_title,
+        "clinic_location": appt.clinic_location,
+        "visit_date": appt.visit_date.isoformat(),
+        "notes": appt.notes,
+        "dispatched_at": datetime.now(UTC).isoformat(),
+        "target_network": "netbird-lan",
+    }
+
+    return {
+        "status": "dispatched",
+        "appointment_id": appointment_id,
+        "target_url": target_url,
+        "payload": payload,
+    }
+

@@ -83,21 +83,33 @@ class PsychiatristPacketGenerator:
         for med in medications:
             name_esc = escape_latex(med.name)
             dosage_str = escape_latex(f"{med.dosage.amount} {med.dosage.unit}")
-            freq_str = escape_latex(f"every {med.frequency.every} {med.frequency.unit} ({med.frequency.times_per}x)")
+            freq_str = escape_latex(
+                f"every {med.frequency.every} {med.frequency.unit} ({med.frequency.times_per}x)"
+            )
             stats_for_med = adherence_stats.per_medication.get(med.name, {})
             taken_cnt = stats_for_med.get("taken", 0)
             total_cnt = stats_for_med.get("total", 0)
-            adh_cell = f"{taken_cnt}/{total_cnt} recorded" if total_cnt > 0 else "No check-ins"
+            adh_cell = (
+                f"{taken_cnt}/{total_cnt} recorded" if total_cnt > 0 else "No check-ins"
+            )
             med_rows.append(f"{name_esc} & {dosage_str} & {freq_str} & {adh_cell} \\\\")
 
-        med_table_body = "\n".join(med_rows) if med_rows else r"\multicolumn{4}{l}{\textit{No active medications currently registered.}} \\"
+        med_table_body = (
+            "\n".join(med_rows)
+            if med_rows
+            else r"\multicolumn{4}{l}{\textit{No active medications currently registered.}} \\"
+        )
 
         # Build side effects table rows
         se_rows: list[str] = []
         for note, count in side_effects_summary.common_notes:
             note_esc = escape_latex(note)
             se_rows.append(f"{note_esc} & {count} reported event(s) \\\\")
-        se_table_body = "\n".join(se_rows) if se_rows else r"\multicolumn{2}{l}{\textit{Zero adverse side effects logged in this evaluation window.}} \\"
+        se_table_body = (
+            "\n".join(se_rows)
+            if se_rows
+            else r"\multicolumn{2}{l}{\textit{Zero adverse side effects logged in this evaluation window.}} \\"
+        )
 
         # Build source citations table rows
         all_citations: list[SourceCitation] = list(card.source_citations)
@@ -105,10 +117,18 @@ class PsychiatristPacketGenerator:
         for cite in all_citations:
             sec_esc = escape_latex(cite.section_name)
             table_esc = escape_latex(cite.table_source)
-            range_esc = escape_latex(f"{cite.date_range_start} to {cite.date_range_end}")
+            range_esc = escape_latex(
+                f"{cite.date_range_start} to {cite.date_range_end}"
+            )
             count_esc = str(cite.record_count)
-            cite_rows.append(f"{sec_esc} & {table_esc} & {range_esc} & {count_esc} \\\\")
-        citations_table_body = "\n".join(cite_rows) if cite_rows else r"\multicolumn{4}{l}{\textit{No citations available.}} \\"
+            cite_rows.append(
+                f"{sec_esc} & {table_esc} & {range_esc} & {count_esc} \\\\"
+            )
+        citations_table_body = (
+            "\n".join(cite_rows)
+            if cite_rows
+            else r"\multicolumn{4}{l}{\textit{No citations available.}} \\"
+        )
 
         # General annotations
         general_notes = escape_latex(card.general_annotations.strip())
@@ -125,8 +145,14 @@ class PsychiatristPacketGenerator:
                 label_esc = escape_latex(f.label)
                 orig_esc = escape_latex(str(f.original_value))
                 edit_esc = escape_latex(str(f.edited_value))
-                annot_esc = escape_latex(f.annotation) if f.annotation else "Annotated by patient"
-                audit_items.append(f"\\item \\textbf{{{label_esc}}}: Adjusted from \\textit{{{orig_esc}}} to \\textbf{{{edit_esc}}}. ({annot_esc})")
+                annot_esc = (
+                    escape_latex(f.annotation)
+                    if f.annotation
+                    else "Annotated by patient"
+                )
+                audit_items.append(
+                    f"\\item \\textbf{{{label_esc}}}: Adjusted from \\textit{{{orig_esc}}} to \\textbf{{{edit_esc}}}. ({annot_esc})"
+                )
 
         audit_block = ""
         if audit_items:
@@ -299,7 +325,11 @@ class PsychiatristPacketGenerator:
         res = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if res.returncode != 0 or not pdf_path.exists():
             log_path = out_dir / f"{base_name}.log"
-            log_excerpt = log_path.read_text(encoding="utf-8", errors="replace")[-2000:] if log_path.exists() else res.stderr
+            log_excerpt = (
+                log_path.read_text(encoding="utf-8", errors="replace")[-2000:]
+                if log_path.exists()
+                else res.stderr
+            )
             raise RuntimeError(
                 f"latexmk -xelatex compilation failed with code {res.returncode}:\n{log_excerpt}"
             )

@@ -6,6 +6,8 @@ are used, because the clinical routes do not implement auth (Pebble F9 is not po
 
 from __future__ import annotations
 
+import base64
+import json
 import shutil
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -546,7 +548,9 @@ def test_oidc_bearer_token_validation(app: FastAPI) -> None:
         app,
         headers={"X-Authentik-Sub": "valid-sub", "Authorization": "Bearer secret-key"},
     )
-    assert c_good.get("/api/v1/clinical/moods").status_code == 200
+    res_good = c_good.get("/api/v1/clinical/moods")
+    assert res_good.status_code == 200
+    assert isinstance(res_good.json(), list)
 
     c_bad = TestClient(
         app,
@@ -623,6 +627,130 @@ def test_cross_tenant_review_card_collision_prevention(tmp_path: Path) -> None:
             db.save_review_card(colliding, user_id="user_b")
     finally:
         db.close()
+
+
+def test_sleep_mood_correlation_endpoint(client: TestClient) -> None:
+    now = datetime(2026, 11, 20, 10, 0, 0, tzinfo=UTC)
+    day1 = now
+    day2 = now + timedelta(days=1)
+
+    client.post(
+        "/api/v1/clinical/energy-sleep",
+        json={"energy_level": 0.8, "sleep_hours": 8.5, "notes": "Solid rest", "timestamp": _iso(day1)},
+    )
+    client.post(
+        "/api/v1/clinical/moods",
+        json={"valence": 0.6, "arousal": 0.4, "note": "Woke up energized", "timestamp": _iso(day2)},
+    )
+
+    resp = client.get("/api/v1/clinical/correlations/sleep-mood")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert "sample_count" in data
+    assert "correlation_sleep_valence" in data
+
+
+def test_encrypted_history_export_and_decryption(client: TestClient) -> None:
+    now = datetime.now(UTC)
+    res = client.post(
+        "/api/v1/clinical/moods",
+        json={"valence": 0.5, "arousal": 0.2, "note": "Export testing", "timestamp": _iso(now)},
+    )
+    assert res.status_code == 201
+
+    passphrase = "whisker-secure-passphrase-2026"
+    resp = client.post(f"/api/v1/clinical/export?passphrase={passphrase}")
+    assert resp.status_code == 200
+    export_payload = resp.json()
+    assert export_payload["format"] == "whisker-encrypted-clinical-archive"
+
+    salt = base64.b64decode(export_payload["salt"])
+    nonce = base64.b64decode(export_payload["nonce"])
+    ciphertext = base64.b64decode(export_payload["ciphertext"])
+    tag = base64.b64decode(export_payload["tag"])
+
+    import hashlib
+    import hmac
+    import io
+    import zipfile
+
+    derived = hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64)
+    enc_key = derived[:32]
+    mac_key = derived[32:]
+
+    computed_mac = hmac.new(mac_key, salt + nonce + ciphertext, hashlib.sha256).digest()
+    assert computed_mac == tag
+
+    block_count = (len(ciphertext) + 31) // 32
+    keystream_chunks = []
+    for i in range(block_count):
+        keystream_chunks.append(hmac.new(enc_key, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest())
+    keystream = b"".join(keystream_chunks)[: len(ciphertext)]
+    decrypted_bytes = bytes(a ^ b for a, b in zip(ciphertext, keystream, strict=True))
+
+    with zipfile.ZipFile(io.BytesIO(decrypted_bytes), "r") as zf:
+        namelist = zf.namelist()
+        assert "mood_logs.json" in namelist
+        assert "appointments.json" in namelist
+        mood_json = json.loads(zf.read("mood_logs.json").decode("utf-8"))
+        assert len(mood_json) >= 1
+
+
+def test_appointment_dispatch_webhook(client: TestClient) -> None:
+    now = datetime.now(UTC)
+    appt = client.post(
+        "/api/v1/clinical/appointments",
+        json={
+            "visit_date": _iso(now + timedelta(days=2)),
+            "clinician_name": "Dr. NetBird",
+            "clinic_location": "LAN Hospital",
+        },
+    ).json()
+    appt_id = appt["appointment_id"]
+
+    resp = client.post(
+        f"/api/v1/clinical/appointments/{appt_id}/dispatch-webhook",
+        json={},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["status"] == "dispatched"
+    assert data["payload"]["clinician_name"] == "Dr. NetBird"
+    assert data["payload"]["target_network"] == "netbird-lan"
+
+
+def test_note_encryption_at_rest_in_sqlite(tmp_path: Path) -> None:
+    db = ClinicalDatabase(tmp_path / "enc_test.db")
+    try:
+        from src.clinical.models import MoodLog
+        log = MoodLog(
+            user_id="user_enc",
+            valence=0.1,
+            arousal=0.2,
+            note="Sensitive psychiatric note",
+        )
+        db.log_mood(log, user_id="user_enc")
+
+        # Inspect raw SQL row
+        import sqlite3
+        conn = sqlite3.connect(tmp_path / "enc_test.db")
+        cursor = conn.cursor()
+        cursor.execute("SELECT note FROM mood_logs WHERE user_id = 'user_enc'")
+        row = cursor.fetchone()
+        conn.close()
+
+        assert row is not None
+        raw_note = row[0]
+        assert raw_note.startswith("enc:v1:")
+        assert "Sensitive psychiatric note" not in raw_note
+
+        # Decrypt on read
+        read_logs = db.list_mood_logs(user_id="user_enc")
+        assert len(read_logs) == 1
+        assert read_logs[0].note == "Sensitive psychiatric note"
+    finally:
+        db.close()
+
 
 
 def test_appointment_lifecycle_and_tenant_isolation(app: FastAPI) -> None:

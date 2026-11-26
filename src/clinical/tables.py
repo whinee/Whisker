@@ -47,7 +47,9 @@ class MedicationAdherenceRow(SQLModel, table=True):
 
     log_id: str = Field(primary_key=True)
     user_id: str = Field(default="default", index=True)
-    medication_id: str | None = Field(default=None, foreign_key="medications.medication_id", ondelete="SET NULL")
+    medication_id: str | None = Field(
+        default=None, foreign_key="medications.medication_id", ondelete="SET NULL"
+    )
     medication_name: str
     taken: int
     side_effects_note: str = Field(default="", sa_column_kwargs={"server_default": ""})
@@ -89,7 +91,9 @@ class ClinicalAppointmentRow(SQLModel, table=True):
     user_id: str = Field(default="default", index=True)
     visit_date: str = Field(index=True)
     clinician_name: str
-    clinician_title: str = Field(default="Psychiatrist", sa_column_kwargs={"server_default": "Psychiatrist"})
+    clinician_title: str = Field(
+        default="Psychiatrist", sa_column_kwargs={"server_default": "Psychiatrist"}
+    )
     clinic_location: str = Field(default="", sa_column_kwargs={"server_default": ""})
     reminder_min_days: int = Field(default=3, sa_column_kwargs={"server_default": "3"})
     reminder_max_days: int = Field(default=5, sa_column_kwargs={"server_default": "5"})
@@ -103,12 +107,18 @@ class ReviewCardRow(SQLModel, table=True):
 
     card_id: str = Field(primary_key=True)
     user_id: str = Field(default="default", index=True)
-    appointment_id: str = Field(foreign_key="clinical_appointments.appointment_id", ondelete="CASCADE", index=True)
+    appointment_id: str = Field(
+        foreign_key="clinical_appointments.appointment_id",
+        ondelete="CASCADE",
+        index=True,
+    )
     title: str
     status: str
     created_at: str
     updated_at: str
-    general_annotations: str = Field(default="", sa_column_kwargs={"server_default": ""})
+    general_annotations: str = Field(
+        default="", sa_column_kwargs={"server_default": ""}
+    )
     card_data_json: str
 
 
@@ -118,7 +128,9 @@ class ReviewCardEditLogRow(SQLModel, table=True):
 
     edit_id: str = Field(primary_key=True)
     user_id: str = Field(default="default", index=True)
-    card_id: str = Field(foreign_key="review_cards.card_id", ondelete="CASCADE", index=True)
+    card_id: str = Field(
+        foreign_key="review_cards.card_id", ondelete="CASCADE", index=True
+    )
     field_id: str = Field(index=True)
     previous_value_json: str
     new_value_json: str
