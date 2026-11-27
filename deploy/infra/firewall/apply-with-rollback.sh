@@ -11,7 +11,7 @@
 #      On failure, print state and exit 1. The timer stays armed and restores
 #      the saved ruleset after 60 seconds.
 
-set -eu
+set -euo pipefail
 
 usage() {
 	echo "usage: $0 <host> <allowlist.nft> <health-check-command>" >&2
@@ -31,17 +31,18 @@ health=$3
 }
 
 FW_GOOD=${FW_GOOD:-/root/fw-good.nft}
+NFT_BIN="$(command -v nft || echo /usr/sbin/nft)"
 
 echo "[$host] saving current ruleset to $FW_GOOD"
 umask 077
-nft list ruleset >"$FW_GOOD"
+"$NFT_BIN" list ruleset >"$FW_GOOD"
 chmod 600 "$FW_GOOD"
 
 echo "[$host] arming 60s deadman rollback (fw-rollback)"
-systemd-run --on-active=60 --unit=fw-rollback /usr/sbin/nft -f "$FW_GOOD"
+systemd-run --on-active=60 --unit=fw-rollback "$NFT_BIN" -f "$FW_GOOD"
 
 echo "[$host] applying $allowlist"
-if ! nft -f "$allowlist"; then
+if ! "$NFT_BIN" -f "$allowlist"; then
 	echo "[$host] FAILED: nft -f rejected $allowlist. Rollback stays armed." >&2
 	exit 1
 fi
@@ -55,5 +56,5 @@ fi
 
 echo "[$host] FAILED: health check exited non-zero. Rollback stays armed and restores $FW_GOOD in 60s." >&2
 echo "[$host] current ruleset:" >&2
-nft list ruleset >&2 || true
+"$NFT_BIN" list ruleset >&2 || true
 exit 1

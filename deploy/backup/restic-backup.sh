@@ -77,7 +77,7 @@ if [[ "$target_mode" == "mesh" || "$target_mode" == "all" ]]; then
   if [[ -n "$mesh_base" ]]; then
     targets+=("mesh:${mesh_base}/${name}")
   elif [[ "$target_mode" == "mesh" ]]; then
-    echo "target 'mesh' requested but RESTIC_MESH_TARGET is set" >&2
+    echo "ERROR: RESTIC_MESH_TARGET is unset" >&2
     exit 2
   fi
 fi
@@ -110,6 +110,6 @@ if [[ $dry_run -eq 1 ]]; then
   echo "[DRY-RUN] Manifest would be written to ${MANIFEST_DIR}/${name}.sha256"
 else
   mkdir -p "$MANIFEST_DIR"
-  find "$src" -type f -print0 | sort -z | xargs -0 sha256sum > "${MANIFEST_DIR}/${name}.sha256.tmp"
+  find "$src" -type f -print0 | sort -z | xargs -0 -r sha256sum > "${MANIFEST_DIR}/${name}.sha256.tmp"
   mv "${MANIFEST_DIR}/${name}.sha256.tmp" "${MANIFEST_DIR}/${name}.sha256"
 fi

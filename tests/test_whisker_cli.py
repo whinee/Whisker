@@ -198,6 +198,7 @@ def test_cli_sync_git_delegates_to_run_git_sync(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     calls: list[dict] = []
+    import whisker.sync.git_sync
 
     def fake_run(root: Path, *, remote: str, apply: bool, run: object = None) -> dict:
         calls.append({"root": root, "remote": remote, "apply": apply})

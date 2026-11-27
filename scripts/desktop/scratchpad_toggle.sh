@@ -9,7 +9,7 @@
 set -euo pipefail
 
 SCRATCHPAD_CLASS="whiskertalk-scratchpad"
-STATE_FILE="/tmp/whiskertalk_scratchpad_prev_win.state"
+STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/whiskertalk_scratchpad_${UID:-$(id -u)}.state"
 
 toggle_scratchpad() {
   if ! command -v i3-msg >/dev/null 2>&1; then

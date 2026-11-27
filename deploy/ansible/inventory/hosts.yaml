@@ -1,9 +1,18 @@
 all:
+  vars:
+    ansible_winrm_server_cert_validation_default: &winrm_cert_validation "validate"
+    homelab_host_204_ip: &host_204_ip "10.0.0.204"
+    homelab_host_200_ip: &host_200_ip "10.0.0.200"
+    homelab_host_003_ip: &host_003_ip "10.0.0.3"
+    homelab_host_030_ip: &host_030_ip "10.0.0.30"
+    homelab_host_015_ip: &host_015_ip "100.86.0.15"
+    homelab_host_212_ip: &host_212_ip "10.0.0.212"
+    homelab_host_203_ip: &host_203_ip "10.0.0.203"
   children:
     workstations:
       hosts:
         cezanne-shiroi-neko:
-          ansible_host: 10.0.0.204
+          ansible_host: *host_204_ip
           ansible_user: lyra
           device_id: "204"
           hardware_vendor: "AMD"
@@ -11,7 +20,7 @@ all:
           primary_display: "HDMI-A-0"
           secondary_display: "DisplayPort-0"
         yoga-akai-neko:
-          ansible_host: 10.0.0.200
+          ansible_host: *host_200_ip
           ansible_user: lyra
           device_id: "200"
           hardware_vendor: "Intel"
@@ -22,17 +31,17 @@ all:
     servers:
       hosts:
         cezanne-kuro-neko:
-          ansible_host: 10.0.0.3
+          ansible_host: *host_003_ip
           ansible_user: root
           device_id: "003"
           hardware_vendor: "AMD"
         ckn-omv-main:
-          ansible_host: 10.0.0.30
+          ansible_host: *host_030_ip
           ansible_user: root
           device_id: "030"
           hardware_vendor: "AMD"
         digitalfyre-kuro-neko:
-          ansible_host: 100.86.0.15
+          ansible_host: *host_015_ip
           ansible_user: root
           device_id: "015"
           hardware_vendor: "KVM"
@@ -40,7 +49,7 @@ all:
     makers:
       hosts:
         whiskerframe:
-          ansible_host: 10.0.0.212
+          ansible_host: *host_212_ip
           ansible_user: pi
           device_id: "212"
           hardware_vendor: "ARM"
@@ -49,10 +58,10 @@ all:
     family:
       hosts:
         acer-shiroi-fukurou:
-          ansible_host: 10.0.0.203
+          ansible_host: *host_203_ip
           device_id: "203"
           ansible_connection: winrm
-          ansible_winrm_server_cert_validation: ignore
+          ansible_winrm_server_cert_validation: *winrm_cert_validation
 
     amd_hosts:
       hosts:

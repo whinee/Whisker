@@ -6,13 +6,18 @@ jdex:
   exclude_prefixes:
     # Broad personal-administration area: keep excluded until individual scopes are reviewed.
     - "10-19 Life Admin"
+    # Johnny.Decimal 00-09 System and meta categories
+    - "00-09 System"
     # Account inventories, exported private conversations, and machine logs.
+    - "20-29 Sysadmin/20 Sysadmin Management/20.07 Config"
+    - "20-29 Sysadmin/20 Sysadmin Management/20.29 List of Services"
     - "20-29 Sysadmin/22 Accounts"
     - "20-29 Sysadmin/29 Miscellaneous/29.11 Logs"
     - "20-29 Sysadmin/29 Miscellaneous/29.12 Software"
     # AI memory is indexed separately into its own collection.
     - "00-09 System/00 Management/05 AI/memory"
     - "00-09 System/00 Management/05 AI/memory/errata"
+    - "20-29 Sysadmin/21 Devices/000 Device Management/05 AI"
     - "memory/errata"
   exclude_path_terms:
     - "health"
@@ -42,6 +47,15 @@ jdex:
     - "assets"
     - "attachments"
     - "errata"
+  exclude_tags:
+    - "clinical"
+    - "psychiatric"
+    - "therapy"
+    - "medical"
+    - "banking"
+    - "bank"
+    - "bank-records"
+    - "sensitive-banking"
 
 memory:
   exclude_prefixes:

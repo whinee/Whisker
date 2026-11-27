@@ -291,7 +291,7 @@ def test_adv_desk_014_scratchpad_state_file_command_injection_break(
     content = script_file.read_text(encoding="utf-8")
 
     # Verify state file path is defined
-    assert 'STATE_FILE="/tmp/whiskertalk_scratchpad_prev_win.state"' in content
+    assert 'STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/whiskertalk_scratchpad_${UID:-$(id -u)}.state"' in content
 
     # Red Team Break Assertion: The script must validate that prev_win is strictly digits before executing i3-msg
     # In vulnerable code: `i3-msg "[id=\"${prev_win}\"] focus"` allows `12345] focus; exec evil`

@@ -1677,7 +1677,7 @@ Read only the line range for your domain. Machine-readable block:
 # Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge
 
 - **Status:** Ratified / Binding
-- **Applies To:** Per-client encrypted Restic repositories (`P01.9x`, `CLIENT-A.9x`)
+- **Applies To:** Per-client encrypted Restic repositories (`P01.49.12`, `CLIENT-A.49.12`)
 - **Governing Law:** Philippine Data Privacy Act of 2012 (RA 10173), Section 16 (Right to Erasure and Blocking)
 
 ---
@@ -1696,9 +1696,9 @@ Client engagement data is backed up in isolated, per-client encrypted Restic rep
 4. **Four Explicit Operator Actions (Logged with Timestamp):**
    - `extend`: Contract renewed; snooze next review for 180 days.
    - `anonymize`: Extract and sanitize reusable ID layout templates, dummy CSV schemas, and aggregate batch metrics (e.g., card count and render duration) before returning to the card for purge confirmation.
-   - `purge`: Cryptographically shred the repository after a **second confirmation prompt** on the same card—destroying the client's dedicated 32-byte encryption key in Vaultwarden (`08005_vaultwarden`) and deleting the remote Restic repository directory (`rm -rf`) on Eternal Väinämöinen.
+   - `purge`: Cryptographically shred the repository after a **second confirmation prompt** on the same card -- destroying the client's dedicated 32-byte encryption key in Vaultwarden (`08005_vaultwarden`) and deleting the remote Restic repository directory (`rm -rf`) on Eternal Väinämöinen.
    - `hold`: Defer decision; re-surface weekly in WhiskerWork.
-5. **Immutable Audit Entry:** Append a sanitized audit row (`repo-name`, `action`, `timestamp`, `operator`) to the PostgreSQL audit log and `00.05 AI/13 memory-logs/`.
+5. **Immutable Audit Entry:** Append a sanitized audit row (`repo-name`, `action`, `timestamp`, `operator`) to the PostgreSQL audit log and `00-09 System/00 Management/05 AI/13 memory-logs/`.
 <!-- END SOURCE: backup-review-card.md -->
 
 <!-- BEGIN SOURCE: design-system-m3.md -->
@@ -1718,7 +1718,7 @@ The Whisker Design System synthesizes Google's Material Design 3 (M3) design tok
 Core principles:
 - **Expressive and Intentional:** Visual techniques serve structural hierarchy, clear system state, and ergonomic reading. Unpurposed decorative gradients, excessive glassmorphism, and gratuitous glow effects are prohibited.
 - **High Contrast and Accessibility:** Every element complies with WCAG 2.1 AA standards (minimum 4.5:1 contrast for normal text and 3:1 for large graphical elements). Visible `:focus-visible` indicators are mandatory for keyboard navigation.
-- **Tokenized Theming:** All color roles, elevation steps, typography styles, and shape radii are declared as CSS custom properties (`--md-sys-*`), ensuring seamless runtime swapping between dark mode (default) and light mode.
+- **Tokenized Theming:** All color roles, elevation steps, typography styles, and shape radii are declared as CSS custom properties (`--md-sys-*`), enabling flicker-free runtime theme switching between dark mode (default) and light mode.
 
 ---
 
@@ -2560,7 +2560,7 @@ Enforce non-negotiable operational invariants across all tooling, human develope
 
 ## 1. Canonical Nomenclature & Pronunciations
 
-- **`JHdS` ("Hyper.Decimal"):** Johnny Hyper.Decimal System — an opt-in superset of standard 2-digit Johnny.Decimal supporting unbounded ($\infty$) nesting depth with **zero** depth warnings.
+- **`JHdS` ("Hyper.Decimal"):** Johnny Hyper.Decimal System -- an opt-in superset of standard 2-digit Johnny.Decimal supporting unbounded ($\infty$) nesting depth with **zero** depth warnings.
 - **`JDaml` (pronounced `"J-Dam"`):** Standalone YAML AST parser, schema merger, and tree validator package inside `41.29 JDexer`.
 - **`WhDaml` (pronounced `"What Damn Hell"`):** Whisker-side Agent Skill (`skills/jdaml/SKILL.md`) wrapping `jdaml` CLI invocations. Zero parser logic lives in Whisker core.
 - **`JDJudge`:** The deterministic linter inside `41.29 JDexer`.
@@ -2572,7 +2572,7 @@ Enforce non-negotiable operational invariants across all tooling, human develope
 
 1. **Unbounded Nesting:** `SYS.AC.ID[.SUB1.SUB2...]` with arbitrary depth ($\infty$) and arbitrary numeric segment widths, inheriting Reserved Zeroes (`00–09`) and Management (`10`) at every level.
 2. **Explicit Cross-System Prefix Rule:** Bare relative IDs (`21.030`) resolve to the enclosing system (`P01`); cross-system links (`P01` <-> `CLIENT-A` <-> `CLIENT-B` <-> `CLIENT-C`) **must** include the explicit `SYS.` prefix.
-3. **`+` Prefix ("Extend the End" — JD `14.21`):** Folders prefixed with `+` (e.g., `+ITEC50 Web Systems and Technologies`) follow Johnny.Decimal's official *Extend the End* specification (`johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/`), hosting a full `00–99` sub-grid inside an unnumbered domain/course container.
+3. **`+` Prefix ("Extend the End", JD `14.21`):** Folders prefixed with `+` (e.g., `+ITEC50 Web Systems and Technologies`) follow Johnny.Decimal's official *Extend the End* specification (`johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/`), hosting a full `00–99` sub-grid inside an unnumbered domain/course container.
 4. **`00.05 AI` Subfolder Numbering Law:** Per the Johnny.Decimal Handbook, items inside `00.05 AI` start at **`11`** (reserving `00–09` for standard zeros and `10` for management):
    - `11 voice-inbox`
    - `12 memory-proposals`
@@ -2628,7 +2628,7 @@ Enforce non-negotiable operational invariants across all tooling, human develope
 
 ## 2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet
 
-- **Clean-Room Feature Port:** Port 100% of the features and concepts from `41.33 phasmolysis-pebble-recall` (`phasmolysis-team/phasmolysis-pebble-recall`) plus Round 3/4 clinical requirements into Whisker's core stack—**100% anti-guilt UX** (zero streaks, zero absence shaming).
+- **Clean-Room Feature Port:** Port 100% of the features and concepts from `41.33 phasmolysis-pebble-recall` (`phasmolysis-team/phasmolysis-pebble-recall`) plus Round 3/4 clinical requirements into Whisker's core stack -- **100% anti-guilt UX** (zero streaks, zero absence shaming).
 - **3–5 Day Pre-Visit Editable Summary:** Automatically compiles a structured clinical summary (mood states, sleep hours, medication adherence, notable triggers) **3 to 5 days before** every psychiatrist appointment, opening an editable review card in WhiskerWork with source citations so Lyra can remove any AI hallucinations before rendering the printable **`latexmk -xelatex` PDF**.
 
 ---

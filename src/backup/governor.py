@@ -63,11 +63,28 @@ def apply_action(action: str) -> None:
         )
 
 
+def _notify_watchdog() -> None:
+    """Send WATCHDOG=1 heartbeat ping to systemd NOTIFY_SOCKET if configured."""
+    notify_socket = os.environ.get("NOTIFY_SOCKET")
+    if not notify_socket:
+        return
+    try:
+        import socket
+
+        if notify_socket.startswith("@"):
+            notify_socket = "\0" + notify_socket[1:]
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
+            sock.sendto(b"WATCHDOG=1", notify_socket)
+    except OSError:
+        pass
+
+
 def run_governor(poll_seconds: int = POLL_SECONDS) -> None:
     """Poll mode, idle, and load forever, applying the decided action each cycle."""
     while True:
         action = throttle.decide(throttle.read_mode(), user_idle_ms(), load_ratio())
         apply_action(action)
+        _notify_watchdog()
         print(f"[whisker-backup-governor] action={action}", flush=True)
         time.sleep(poll_seconds)
 

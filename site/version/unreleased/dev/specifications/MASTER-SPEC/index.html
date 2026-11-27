@@ -4151,7 +4151,7 @@
 <h1 id="specification-6-month-human-gated-client-review-card-before-cryptographic-purge">Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge<a class="headerlink" href="#specification-6-month-human-gated-client-review-card-before-cryptographic-purge" title="Permanent link">&para;</a></h1>
 <ul>
 <li><strong>Status:</strong> Ratified / Binding</li>
-<li><strong>Applies To:</strong> Per-client encrypted Restic repositories (<code>P01.9x</code>, <code>CLIENT-A.9x</code>)</li>
+<li><strong>Applies To:</strong> Per-client encrypted Restic repositories (<code>P01.49.12</code>, <code>CLIENT-A.49.12</code>)</li>
 <li><strong>Governing Law:</strong> Philippine Data Privacy Act of 2012 (RA 10173), Section 16 (Right to Erasure and Blocking)</li>
 </ul>
 <hr />
@@ -4166,9 +4166,9 @@
 <li><strong>Four Explicit Operator Actions (Logged with Timestamp):</strong></li>
 <li><code>extend</code>: Contract renewed; snooze next review for 180 days.</li>
 <li><code>anonymize</code>: Extract and sanitize reusable ID layout templates, dummy CSV schemas, and aggregate batch metrics (e.g., card count and render duration) before returning to the card for purge confirmation.</li>
-<li><code>purge</code>: Cryptographically shred the repository after a <strong>second confirmation prompt</strong> on the same card—destroying the client's dedicated 32-byte encryption key in Vaultwarden (<code>08005_vaultwarden</code>) and deleting the remote Restic repository directory (<code>rm -rf</code>) on Eternal Väinämöinen.</li>
+<li><code>purge</code>: Cryptographically shred the repository after a <strong>second confirmation prompt</strong> on the same card -- destroying the client's dedicated 32-byte encryption key in Vaultwarden (<code>08005_vaultwarden</code>) and deleting the remote Restic repository directory (<code>rm -rf</code>) on Eternal Väinämöinen.</li>
 <li><code>hold</code>: Defer decision; re-surface weekly in WhiskerWork.</li>
-<li><strong>Immutable Audit Entry:</strong> Append a sanitized audit row (<code>repo-name</code>, <code>action</code>, <code>timestamp</code>, <code>operator</code>) to the PostgreSQL audit log and <code>00.05 AI/13 memory-logs/</code>.</li>
+<li><strong>Immutable Audit Entry:</strong> Append a sanitized audit row (<code>repo-name</code>, <code>action</code>, <code>timestamp</code>, <code>operator</code>) to the PostgreSQL audit log and <code>00-09 System/00 Management/05 AI/13 memory-logs/</code>.</li>
 </ol>
 <!-- END SOURCE: backup-review-card.md -->
 
@@ -4184,7 +4184,7 @@
 <p>Core principles:
 - <strong>Expressive and Intentional:</strong> Visual techniques serve structural hierarchy, clear system state, and ergonomic reading. Unpurposed decorative gradients, excessive glassmorphism, and gratuitous glow effects are prohibited.
 - <strong>High Contrast and Accessibility:</strong> Every element complies with WCAG 2.1 AA standards (minimum 4.5:1 contrast for normal text and 3:1 for large graphical elements). Visible <code>:focus-visible</code> indicators are mandatory for keyboard navigation.
-- <strong>Tokenized Theming:</strong> All color roles, elevation steps, typography styles, and shape radii are declared as CSS custom properties (<code>--md-sys-*</code>), ensuring seamless runtime swapping between dark mode (default) and light mode.</p>
+- <strong>Tokenized Theming:</strong> All color roles, elevation steps, typography styles, and shape radii are declared as CSS custom properties (<code>--md-sys-*</code>), enabling flicker-free runtime theme switching between dark mode (default) and light mode.</p>
 <hr />
 <h2 id="2-lyra-aesthetic-core-tokens">2. Lyra Aesthetic Core Tokens<a class="headerlink" href="#2-lyra-aesthetic-core-tokens" title="Permanent link">&para;</a></h2>
 <p>Whisker adopts Lyra's signature blurple dark base accented by pastel primaries, providing a lively, cute, and anti-corporate visual identity:</p>
@@ -5249,7 +5249,7 @@
 <hr />
 <h2 id="1-canonical-nomenclature-pronunciations">1. Canonical Nomenclature &amp; Pronunciations<a class="headerlink" href="#1-canonical-nomenclature-pronunciations" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><code>JHdS</code> ("Hyper.Decimal"):</strong> Johnny Hyper.Decimal System — an opt-in superset of standard 2-digit Johnny.Decimal supporting unbounded ($\infty$) nesting depth with <strong>zero</strong> depth warnings.</li>
+<li><strong><code>JHdS</code> ("Hyper.Decimal"):</strong> Johnny Hyper.Decimal System -- an opt-in superset of standard 2-digit Johnny.Decimal supporting unbounded ($\infty$) nesting depth with <strong>zero</strong> depth warnings.</li>
 <li><strong><code>JDaml</code> (pronounced <code>"J-Dam"</code>):</strong> Standalone YAML AST parser, schema merger, and tree validator package inside <code>41.29 JDexer</code>.</li>
 <li><strong><code>WhDaml</code> (pronounced <code>"What Damn Hell"</code>):</strong> Whisker-side Agent Skill (<code>skills/jdaml/SKILL.md</code>) wrapping <code>jdaml</code> CLI invocations. Zero parser logic lives in Whisker core.</li>
 <li><strong><code>JDJudge</code>:</strong> The deterministic linter inside <code>41.29 JDexer</code>.</li>
@@ -5260,7 +5260,7 @@
 <ol>
 <li><strong>Unbounded Nesting:</strong> <code>SYS.AC.ID[.SUB1.SUB2...]</code> with arbitrary depth ($\infty$) and arbitrary numeric segment widths, inheriting Reserved Zeroes (<code>00–09</code>) and Management (<code>10</code>) at every level.</li>
 <li><strong>Explicit Cross-System Prefix Rule:</strong> Bare relative IDs (<code>21.030</code>) resolve to the enclosing system (<code>P01</code>); cross-system links (<code>P01</code> &lt;-&gt; <code>CLIENT-A</code> &lt;-&gt; <code>CLIENT-B</code> &lt;-&gt; <code>CLIENT-C</code>) <strong>must</strong> include the explicit <code>SYS.</code> prefix.</li>
-<li><strong><code>+</code> Prefix ("Extend the End" — JD <code>14.21</code>):</strong> Folders prefixed with <code>+</code> (e.g., <code>+ITEC50 Web Systems and Technologies</code>) follow Johnny.Decimal's official <em>Extend the End</em> specification (<code>johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/</code>), hosting a full <code>00–99</code> sub-grid inside an unnumbered domain/course container.</li>
+<li><strong><code>+</code> Prefix ("Extend the End", JD <code>14.21</code>):</strong> Folders prefixed with <code>+</code> (e.g., <code>+ITEC50 Web Systems and Technologies</code>) follow Johnny.Decimal's official <em>Extend the End</em> specification (<code>johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/</code>), hosting a full <code>00–99</code> sub-grid inside an unnumbered domain/course container.</li>
 <li><strong><code>00.05 AI</code> Subfolder Numbering Law:</strong> Per the Johnny.Decimal Handbook, items inside <code>00.05 AI</code> start at <strong><code>11</code></strong> (reserving <code>00–09</code> for standard zeros and <code>10</code> for management):</li>
 <li><code>11 voice-inbox</code></li>
 <li><code>12 memory-proposals</code></li>
@@ -5313,7 +5313,7 @@
 <hr />
 <h2 id="2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet">2. Clinical <code>41.33 Pebble Recall</code> Port &amp; Editable Psychiatrist Packet<a class="headerlink" href="#2-clinical-4133-pebble-recall-port-editable-psychiatrist-packet" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Clean-Room Feature Port:</strong> Port 100% of the features and concepts from <code>41.33 phasmolysis-pebble-recall</code> (<code>phasmolysis-team/phasmolysis-pebble-recall</code>) plus Round 3/4 clinical requirements into Whisker's core stack—<strong>100% anti-guilt UX</strong> (zero streaks, zero absence shaming).</li>
+<li><strong>Clean-Room Feature Port:</strong> Port 100% of the features and concepts from <code>41.33 phasmolysis-pebble-recall</code> (<code>phasmolysis-team/phasmolysis-pebble-recall</code>) plus Round 3/4 clinical requirements into Whisker's core stack -- <strong>100% anti-guilt UX</strong> (zero streaks, zero absence shaming).</li>
 <li><strong>3–5 Day Pre-Visit Editable Summary:</strong> Automatically compiles a structured clinical summary (mood states, sleep hours, medication adherence, notable triggers) <strong>3 to 5 days before</strong> every psychiatrist appointment, opening an editable review card in WhiskerWork with source citations so Lyra can remove any AI hallucinations before rendering the printable <strong><code>latexmk -xelatex</code> PDF</strong>.</li>
 </ul>
 <hr />

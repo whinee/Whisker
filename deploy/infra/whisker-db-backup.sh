@@ -15,6 +15,14 @@ TIMESTAMP="$(date +%Y-%m-%d_%H-%M-%S)"
 BACKUP_DIR="${BACKUP_ROOT}/${TIMESTAMP}"
 LATEST_LINK="${BACKUP_ROOT}/latest"
 
+# Verify backup target mountpoint or create path safely
+if command -v findmnt >/dev/null 2>&1; then
+    if ! findmnt -T "${BACKUP_ROOT}" >/dev/null 2>&1 && [ ! -d "${BACKUP_ROOT}" ]; then
+        echo "ERROR: Backup root target ${BACKUP_ROOT} is neither mounted nor an accessible directory!" >&2
+        exit 1
+    fi
+fi
+
 echo "=== [$(date --iso-8601=seconds)] Starting Whisker Unified Database Backup ==="
 echo "Target directory: ${BACKUP_DIR}"
 
@@ -59,11 +67,11 @@ EOF
 }
 
 # 1.1 Vaultwarden SQLite
-VW_SRC="/root/P01 Lyra Personal/20-29 Sysadmin/21 Devices/21.030 ckn-omv-main/20-29 Services/29 List of Services/08005 Vaultwarden/80-89 File System/87 File System Config/87.11 data/db.sqlite3"
+VW_SRC="${VW_SRC:-/srv/vaultwarden/data/db.sqlite3}"
 hot_backup_sqlite "${VW_SRC}" "${BACKUP_DIR}/sqlite/vaultwarden.db" "Vaultwarden"
 
 # 1.2 OpenWebUI SQLite
-OW_SRC="/root/P01 Lyra Personal/20-29 Sysadmin/21 Devices/21.030 ckn-omv-main/20-29 Services/29 List of Services/08019 open-webui/28 Service Files/28.11 data/webui.db"
+OW_SRC="${OW_SRC:-/srv/open-webui/data/webui.db}"
 hot_backup_sqlite "${OW_SRC}" "${BACKUP_DIR}/sqlite/openwebui.db" "OpenWebUI"
 
 # 1.3 Whisker SQLite (Search standard paths or create registry)
@@ -129,8 +137,13 @@ fi
 KOMODO_MONGO_CONTAINER="08000_komodo-mongo-1"
 if docker ps --format '{{.Names}}' | grep -q "^${KOMODO_MONGO_CONTAINER}$"; then
     echo "[MongoDB] Backing up Komodo MongoDB from container ${KOMODO_MONGO_CONTAINER}..."
+    KOMODO_PASS="${KOMODO_MONGO_PASSWORD:-}"
+    if [ -z "${KOMODO_PASS}" ]; then
+        echo "ERROR: KOMODO_MONGO_PASSWORD environment variable is not set." >&2
+        exit 1
+    fi
     docker exec "${KOMODO_MONGO_CONTAINER}" mongodump \
-        -u admin -p "recycler finch chowtime acetone daily crisply stress" \
+        -u admin -p "${KOMODO_PASS}" \
         --authenticationDatabase admin \
         --db komodo \
         --archive --gzip > "${BACKUP_DIR}/mongodb/komodo-mongo.archive.gz"
@@ -155,7 +168,7 @@ ln -sfn "${BACKUP_DIR}" "${LATEST_LINK}"
 # 6. Retention Pruning: Retain the last 3 rolling daily dump sets locally
 # ------------------------------------------------------------------------------
 echo "[Retention] Enforcing rolling retention of ${RETENTION_SETS} sets in ${BACKUP_ROOT}..."
-CURRENT_SETS=($(find "${BACKUP_ROOT}" -mindepth 1 -maxdepth 1 -type d ! -name "latest" | sort))
+readarray -d '' CURRENT_SETS < <(find "${BACKUP_ROOT}" -mindepth 1 -maxdepth 1 -type d ! -name "latest" -print0 | sort -z)
 TOTAL_SETS="${#CURRENT_SETS[@]}"
 
 if [ "${TOTAL_SETS}" -gt "${RETENTION_SETS}" ]; then
@@ -163,8 +176,10 @@ if [ "${TOTAL_SETS}" -gt "${RETENTION_SETS}" ]; then
     echo "[Retention] Total sets: ${TOTAL_SETS}, pruning ${EXCESS} older set(s)..."
     for ((i=0; i<EXCESS; i++)); do
         OLD_SET="${CURRENT_SETS[$i]}"
-        echo "[Retention] Pruning old dump set: ${OLD_SET}"
-        rm -rf "${OLD_SET}"
+        if [[ -n "${OLD_SET}" && "${OLD_SET}" == "${BACKUP_ROOT}"/* ]]; then
+            echo "[Retention] Pruning old dump set: ${OLD_SET}"
+            rm -rf "${OLD_SET}"
+        fi
     done
 else
     echo "[Retention] Currently ${TOTAL_SETS} sets exist (<= limit ${RETENTION_SETS}); no pruning required."

@@ -79,7 +79,7 @@ if [[ $dry_run -eq 1 ]]; then
 fi
 
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+trap '[[ -n "${tmp:-}" && -d "${tmp}" ]] && rm -rf "${tmp}"' EXIT
 
 restic restore latest --target "$tmp/out" "${includes[@]}"
 
@@ -88,7 +88,12 @@ checked=0
 while IFS= read -r line; do
   expected="${line:0:64}"
   path="${line:66}"
-  got="$(sha256sum "$tmp/out$path" | cut -c1-64)"
+  if [[ -f "$tmp/out$path" ]]; then
+    got="$(sha256sum "$tmp/out$path" | awk '{print $1}')"
+  else
+    echo "FAIL: Restored file missing: $tmp/out$path" >&2
+    exit 1
+  fi
   checked=$((checked + 1))
   if [[ "$got" != "$expected" ]]; then
     echo "SHA-256 MISMATCH repo=${name} path=${path}" >&2

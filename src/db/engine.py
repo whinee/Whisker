@@ -20,6 +20,7 @@ from types import TracebackType
 from typing import Any, Self
 
 from sqlalchemy import Connection, Engine, Result, create_engine, event, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 from sqlalchemy.pool import NullPool
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -118,13 +119,22 @@ def build_async_engine(
     if not is_sqlite(url):
         if url.startswith("postgresql+psycopg://"):
             return create_async_engine(url, pool_pre_ping=pool_pre_ping)
-        async_url = url
-        if async_url.startswith("postgresql+psycopg2://"):
-            async_url = (
-                "postgresql+asyncpg://" + async_url[len("postgresql+psycopg2://") :]
-            )
-        elif not async_url.startswith("postgresql+asyncpg://"):
-            async_url = "postgresql+asyncpg://" + async_url.split("://", 1)[-1]
+        try:
+            parsed = make_url(url)
+            if parsed.drivername.startswith("postgresql") or parsed.drivername == "postgres":
+                async_url = parsed.set(drivername="postgresql+asyncpg").render_as_string(
+                    hide_password=False
+                )
+            else:
+                async_url = url
+        except Exception:
+            async_url = url
+            if async_url.startswith("postgresql+psycopg2://"):
+                async_url = (
+                    "postgresql+asyncpg://" + async_url[len("postgresql+psycopg2://") :]
+                )
+            elif not async_url.startswith("postgresql+asyncpg://"):
+                async_url = "postgresql+asyncpg://" + async_url.split("://", 1)[-1]
         return create_async_engine(
             async_url,
             pool_pre_ping=pool_pre_ping,

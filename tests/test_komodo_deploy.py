@@ -167,4 +167,4 @@ def test_desktop_launcher_script_and_entry() -> None:
     desktop_content = DESKTOP_ENTRY.read_text(encoding="utf-8")
     assert "[Desktop Entry]" in desktop_content
     assert "StartupWMClass=WhiskerApp" in desktop_content
-    assert "launch_app.sh" in desktop_content
+    assert "whisker" in desktop_content

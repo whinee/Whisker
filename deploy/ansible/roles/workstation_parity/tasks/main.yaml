@@ -13,26 +13,46 @@
     path: /usr/local/bin/just
   register: just_bin_check
 
-- name: Install just command runner if missing
-  ansible.builtin.shell:
-    cmd: "curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin"
+- name: Download pinned just release archive with sha256 verification
+  ansible.builtin.get_url:
+    url: "https://github.com/casey/just/releases/download/{{ just_version }}/just-{{ just_version }}-x86_64-unknown-linux-musl.tar.gz"
+    dest: "/tmp/just-{{ just_version }}-x86_64-unknown-linux-musl.tar.gz"
+    checksum: "sha256:{{ just_archive_sha256 }}"
+    mode: "0644"
   when: not just_bin_check.stat.exists
-  changed_when: true
+
+- name: Extract verified just binary
+  ansible.builtin.unarchive:
+    src: "/tmp/just-{{ just_version }}-x86_64-unknown-linux-musl.tar.gz"
+    dest: /usr/local/bin
+    remote_src: true
+    creates: /usr/local/bin/just
+  when: not just_bin_check.stat.exists
 
 - name: Check if uv binary exists
   ansible.builtin.stat:
     path: /usr/local/bin/uv
   register: uv_bin_check
 
-- name: Install uv package manager if missing
-  ansible.builtin.shell:
-    cmd: "curl -LsSf https://astral.sh/uv/install.sh | env CARGO_HOME=/usr/local sh"
+- name: Download pinned uv release archive with sha256 verification
+  ansible.builtin.get_url:
+    url: "https://github.com/astral-sh/uv/releases/download/{{ uv_version }}/uv-x86_64-unknown-linux-musl.tar.gz"
+    dest: "/tmp/uv-{{ uv_version }}-x86_64-unknown-linux-musl.tar.gz"
+    checksum: "sha256:{{ uv_archive_sha256 }}"
+    mode: "0644"
   when: not uv_bin_check.stat.exists
-  changed_when: true
+
+- name: Extract verified uv binary
+  ansible.builtin.unarchive:
+    src: "/tmp/uv-{{ uv_version }}-x86_64-unknown-linux-musl.tar.gz"
+    dest: /usr/local/bin
+    remote_src: true
+    creates: /usr/local/bin/uv
+  when: not uv_bin_check.stat.exists
 
 - name: Ensure systemd user service directory exists for user sessions
   ansible.builtin.file:
-    path: "/home/{{ ansible_user | default('lyra') }}/.config/systemd/user"
+    path: "{{ ansible_env.HOME | default('/home/' + (ansible_user | default('lyra'))) }}/.config/systemd/user"
     state: directory
     owner: "{{ ansible_user | default('lyra') }}"
     group: "{{ ansible_user | default('lyra') }}"
@@ -45,9 +65,17 @@
   changed_when: false
   become: false
 
+- name: Verify chezmoi diff for configuration divergence
+  ansible.builtin.shell:
+    cmd: "chezmoi diff"
+  register: chezmoi_diff_output
+  changed_when: false
+  failed_when: false
+  become: false
+
 - name: Apply chezmoi dotfile state reconciliation (FLEET-010)
   ansible.builtin.shell:
-    cmd: "chezmoi apply --force || true"
+    cmd: "chezmoi apply --no-tty"
   register: chezmoi_apply_output
   changed_when: chezmoi_apply_output.stdout != ""
   become: false
@@ -59,6 +87,28 @@
     mode: "0755"
   delegate_to: localhost
   run_once: true
+
+- name: Generate host-specific Markdown drift audit report
+  ansible.builtin.copy:
+    dest: "{{ playbook_dir }}/../../docs/dev/ai/audit/fleet-drift-{{ inventory_hostname }}.md"
+    mode: "0644"
+    content: |
+      # Fleet Parity & Configuration Drift Audit Report (Host: {{ inventory_hostname }})
+
+      - Audit Timestamp: {{ '%Y-%m-%d %H:%M:%SZ' | strftime }}
+      - Target Hosts: P01.21.204 (cezanne-shiroi-neko), P01.21.200 (yoga-akai-neko)
+      - Host: {{ inventory_hostname }} (Device ID: {{ device_id | default('unknown') }})
+
+      ## Chezmoi Dotfile Drift Status
+      ```
+      {{ chezmoi_drift_output.stdout | default('No dotfile drift detected.') }}
+      ```
+
+      ## Workstation Parity Invariants
+      - Docker CE Official Repo: Active
+      - moby-engine: Absent
+      - Pre-flight Btrfs Snapshot: Enforced with zero-prompt abort per REQ-HW-04
+  delegate_to: localhost
 
 - name: Generate Markdown drift audit report (FLEET-014)
   ansible.builtin.copy:

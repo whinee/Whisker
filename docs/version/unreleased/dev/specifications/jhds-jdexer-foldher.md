@@ -7,7 +7,7 @@
 
 ## 1. Canonical Nomenclature & Pronunciations
 
-- **`JHdS` ("Hyper.Decimal"):** Johnny Hyper.Decimal System — an opt-in superset of standard 2-digit Johnny.Decimal supporting unbounded ($\infty$) nesting depth with **zero** depth warnings.
+- **`JHdS` ("Hyper.Decimal"):** Johnny Hyper.Decimal System -- an opt-in superset of standard 2-digit Johnny.Decimal supporting unbounded ($\infty$) nesting depth with **zero** depth warnings.
 - **`JDaml` (pronounced `"J-Dam"`):** Standalone YAML AST parser, schema merger, and tree validator package inside `41.29 JDexer`.
 - **`WhDaml` (pronounced `"What Damn Hell"`):** Whisker-side Agent Skill (`skills/jdaml/SKILL.md`) wrapping `jdaml` CLI invocations. Zero parser logic lives in Whisker core.
 - **`JDJudge`:** The deterministic linter inside `41.29 JDexer`.
@@ -19,7 +19,7 @@
 
 1. **Unbounded Nesting:** `SYS.AC.ID[.SUB1.SUB2...]` with arbitrary depth ($\infty$) and arbitrary numeric segment widths, inheriting Reserved Zeroes (`00–09`) and Management (`10`) at every level.
 2. **Explicit Cross-System Prefix Rule:** Bare relative IDs (`21.030`) resolve to the enclosing system (`P01`); cross-system links (`P01` <-> `CLIENT-A` <-> `CLIENT-B` <-> `CLIENT-C`) **must** include the explicit `SYS.` prefix.
-3. **`+` Prefix ("Extend the End" — JD `14.21`):** Folders prefixed with `+` (e.g., `+ITEC50 Web Systems and Technologies`) follow Johnny.Decimal's official *Extend the End* specification (`johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/`), hosting a full `00–99` sub-grid inside an unnumbered domain/course container.
+3. **`+` Prefix ("Extend the End", JD `14.21`):** Folders prefixed with `+` (e.g., `+ITEC50 Web Systems and Technologies`) follow Johnny.Decimal's official *Extend the End* specification (`johnnydecimal.com/10-19-concepts/14-advanced/14.21-extend-the-end/`), hosting a full `00–99` sub-grid inside an unnumbered domain/course container.
 4. **`00.05 AI` Subfolder Numbering Law:** Per the Johnny.Decimal Handbook, items inside `00.05 AI` start at **`11`** (reserving `00–09` for standard zeros and `10` for management):
    - `11 voice-inbox`
    - `12 memory-proposals`

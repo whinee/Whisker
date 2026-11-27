@@ -117,14 +117,14 @@ ROUTINE_PURPOSES: frozenset[str] = frozenset(
 
 CLINICAL_PATH_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
-        r"(?:00-09\s+System/00\s+Management/05\s+AI/memory/clinical/|memory/clinical/|clinical/)",
+        r"(?:00-09\s+System/00\s+Management/05\s+AI/memory/clinical/|20-29\s+Sysadmin/21\s+Devices/000\s+Device\s+Management/05\s+AI/memory/clinical/|10-19\s+Life Admin/11\s+Me[^/]*/11\.1[23][^/]*/|memory/clinical/|clinical/)",
         re.IGNORECASE,
     ),
 )
 
 BANKING_PATH_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
-        r"(?:40-49\s+Finance/41\s+Banking/|banking|bank_accounts|bank_statements|finance/accounts)",
+        r"(?:10-19\s+Life Admin/13\s+Money[^/]*/|40-49\s+Finance/41\s+Banking/|banking|bank_accounts|bank_statements|finance/accounts)",
         re.IGNORECASE,
     ),
 )
@@ -135,7 +135,7 @@ FORBIDDEN_QUERY_PATTERNS: tuple[re.Pattern[str], ...] = (
         re.IGNORECASE,
     ),
     re.compile(
-        r"\b(?:bank\s+accounts?|banking\s+records?|bank\s+statements?|account\s+numbers?|routing\s+numbers?|sensitive\s+banking)\b",
+        r"(?:10-19\s+Life Admin/13\s+Money[^/]*|\b(?:bank\s+accounts?|banking\s+records?|bank\s+statements?|account\s+numbers?|routing\s+numbers?|sensitive\s+banking)\b)",
         re.IGNORECASE,
     ),
 )
@@ -377,4 +377,19 @@ class IndexPolicy:
         normalized = relative_path.replace("\\", "/").strip("/")
         if relative_path.startswith("inbox/") or normalized.startswith("inbox/"):
             return True
+
+        section = self.raw.get("jdex" if corpus == "jdex" else "memory", {})
+        if not isinstance(section, dict):
+            section = {}
+        excluded_tags = {
+            str(tag).casefold()
+            for tag in section.get("exclude_tags", []) or []
+        }
+        note_tags = metadata.get("tags") or []
+        if isinstance(note_tags, str):
+            note_tags = [note_tags]
+        if isinstance(note_tags, (list, tuple, set)):
+            if any(str(tag).casefold() in excluded_tags for tag in note_tags):
+                return True
+
         return self.excluded_path(corpus, relative_path)

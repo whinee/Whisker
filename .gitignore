@@ -369,4 +369,6 @@ docs/dev/ai/suggestions/
 
 !mobile/src/lib/
 !mobile/src/lib/**
+!ui/src/lib/
+!ui/src/lib/**
 

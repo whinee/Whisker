@@ -22,6 +22,7 @@ from pathlib import Path
 
 from sqlalchemy import Connection, create_engine, pool
 from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.engine import make_url
 from sqlmodel import SQLModel
 
 from alembic import context
@@ -72,6 +73,13 @@ def _database_url() -> str:
 
 def _migration_url(url: str) -> str:
     """Return synchronous migration URL, ensuring PostgreSQL migrations use psycopg2 and strip asyncpg."""
+    try:
+        parsed = make_url(url)
+        if parsed.drivername.startswith("postgresql") or parsed.drivername == "postgres":
+            parsed = parsed.set(drivername="postgresql+psycopg2")
+            return parsed.render_as_string(hide_password=False)
+    except Exception:
+        pass
     if "+asyncpg" in url:
         url = url.replace("+asyncpg", "+psycopg2")
     elif url.startswith("postgresql://"):

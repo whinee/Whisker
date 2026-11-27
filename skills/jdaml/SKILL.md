@@ -1,6 +1,13 @@
 ---
 name: jdaml
 description: Validate Johnny.Decimal directory trees and Markdown frontmatter against JDaml specifications using the external jdaml CLI tool.
+metadata:
+  author: Lyra Phasma
+  version: 1.0.0
+  tags:
+    - jdaml
+    - validation
+    - johnny-decimal
 ---
 
 # JDaml Johnny.Decimal Validation Skill

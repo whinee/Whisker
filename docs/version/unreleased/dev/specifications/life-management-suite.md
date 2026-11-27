@@ -18,7 +18,7 @@
 
 ## 2. Clinical `41.33 Pebble Recall` Port & Editable Psychiatrist Packet
 
-- **Clean-Room Feature Port:** Port 100% of the features and concepts from `41.33 phasmolysis-pebble-recall` (`phasmolysis-team/phasmolysis-pebble-recall`) plus Round 3/4 clinical requirements into Whisker's core stack—**100% anti-guilt UX** (zero streaks, zero absence shaming).
+- **Clean-Room Feature Port:** Port 100% of the features and concepts from `41.33 phasmolysis-pebble-recall` (`phasmolysis-team/phasmolysis-pebble-recall`) plus Round 3/4 clinical requirements into Whisker's core stack -- **100% anti-guilt UX** (zero streaks, zero absence shaming).
 - **3–5 Day Pre-Visit Editable Summary:** Automatically compiles a structured clinical summary (mood states, sleep hours, medication adherence, notable triggers) **3 to 5 days before** every psychiatrist appointment, opening an editable review card in WhiskerWork with source citations so Lyra can remove any AI hallucinations before rendering the printable **`latexmk -xelatex` PDF**.
 
 ---

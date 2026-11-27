@@ -27,7 +27,9 @@ common_packages_debian:
   - ca-certificates
   - gnupg
 
-netbird_management_url: "https://netbird.lyra-on.top"
+fleet_domain: "node.whisker.internal"
+internal_domain: "node.whisker.internal"
+netbird_management_url: "https://netbird.node.whisker.internal"
 netbird_package_name: "netbird"
 
 docker_official_packages_fedora:

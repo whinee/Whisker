@@ -5,31 +5,72 @@
 # omitting git metadata, environment files, local databases, and caches.
 #
 # Usage:
-#   ./scripts/export_standalone.sh /path/to/destination_directory
+#   ./scripts/export_standalone.sh [--dry-run] /path/to/destination_directory
 
 set -euo pipefail
 
-if [ "$#" -ne 1 ]; then
-    echo "Usage: $0 <destination_directory>" >&2
+DRY_RUN=0
+DEST_DIR=""
+
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run)
+            DRY_RUN=1
+            ;;
+        -*)
+            echo "Error: Unknown option: $arg" >&2
+            echo "Usage: $0 [--dry-run] <destination_directory>" >&2
+            exit 1
+            ;;
+        *)
+            if [ -n "${DEST_DIR}" ]; then
+                echo "Error: Multiple destination directories specified." >&2
+                echo "Usage: $0 [--dry-run] <destination_directory>" >&2
+                exit 1
+            fi
+            DEST_DIR="$arg"
+            ;;
+    esac
+done
+
+if [ -z "${DEST_DIR}" ]; then
+    echo "Usage: $0 [--dry-run] <destination_directory>" >&2
     exit 1
 fi
 
-DEST_DIR="$1"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PACKAGE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${PACKAGE_DIR}/../.." && pwd)"
 
-# Resolve destination path
-mkdir -p "${DEST_DIR}"
-DEST_DIR="$(cd "${DEST_DIR}" && pwd)"
+# Verify DEST_DIR is non-empty and points inside expected safe path
+if [ -z "${DEST_DIR}" ] || [ "${DEST_DIR}" = "/" ] || [ "${DEST_DIR}" = "${HOME:-}" ] || [ "${DEST_DIR}" = "/home" ] || [ "${DEST_DIR}" = "/root" ]; then
+    echo "Error: Refusing to export to empty, root, or home directory: '${DEST_DIR}'" >&2
+    exit 1
+fi
+
+DEST_DIR="$(realpath -m "${DEST_DIR}")"
+
+if [ "${DEST_DIR}" = "/" ] || [ "${DEST_DIR}" = "${HOME:-}" ] || [ "${DEST_DIR}" = "/home" ] || [ "${DEST_DIR}" = "/root" ]; then
+    echo "Error: Refusing to export to root or home directory: '${DEST_DIR}'" >&2
+    exit 1
+fi
 
 if [ "${PACKAGE_DIR}" = "${DEST_DIR}" ]; then
     echo "Error: Destination cannot be the same as the package source directory." >&2
     exit 1
 fi
 
+if [ "${REPO_ROOT}" = "${DEST_DIR}" ]; then
+    echo "Error: Refusing to export directly onto the repository root: ${DEST_DIR}" >&2
+    exit 1
+fi
+
 echo "Exporting WhiskerLedger package..."
 echo "Source:      ${PACKAGE_DIR}"
 echo "Destination: ${DEST_DIR}"
+if [ "${DRY_RUN}" -eq 1 ]; then
+    echo "Mode:        DRY RUN (no modifications)"
+fi
 
 # Synchronization using rsync with strict exclusions
 EXCLUDES=(
@@ -62,8 +103,37 @@ EXCLUDES=(
     "--exclude=compose.fragment.yaml"
 )
 
+# Verify destination directory state before deletion
+if [ -d "${DEST_DIR}" ] && [ -n "$(ls -A "${DEST_DIR}" 2>/dev/null)" ]; then
+    if [ ! -f "${DEST_DIR}/.whiskerledger-target" ]; then
+        if [ "${DRY_RUN}" -eq 1 ]; then
+            echo "[DRY-RUN] Notice: Destination '${DEST_DIR}' is non-empty and lacks .whiskerledger-target marker."
+        elif [ -t 0 ]; then
+            read -r -p "Warning: Destination '${DEST_DIR}' is non-empty and lacks .whiskerledger-target marker. Files will be wiped by --delete. Continue? [y/N] " confirm
+            if [[ ! "${confirm}" =~ ^[Yy]$ ]]; then
+                echo "Aborted by user." >&2
+                exit 1
+            fi
+        else
+            echo "Error: Destination '${DEST_DIR}' is non-empty and lacks .whiskerledger-target marker. Refusing to wipe non-interactively (fail closed)." >&2
+            exit 1
+        fi
+    fi
+fi
+
+if [ "${DRY_RUN}" -eq 1 ]; then
+    echo "[DRY-RUN] Would synchronize package subtree to ${DEST_DIR} with rsync --delete"
+    rsync -an --delete "${EXCLUDES[@]}" "${PACKAGE_DIR}/" "${DEST_DIR}/"
+    echo "[DRY-RUN] Export dry-run completed successfully."
+    exit 0
+fi
+
+# Ensure destination exists before export
+mkdir -p "${DEST_DIR}"
+
 # Use rsync to perform clean export
 rsync -a --delete "${EXCLUDES[@]}" "${PACKAGE_DIR}/" "${DEST_DIR}/"
+touch "${DEST_DIR}/.whiskerledger-target"
 
 # Re-copy .gitignore explicitly if it was excluded by the blanket pattern
 if [ -f "${PACKAGE_DIR}/.gitignore" ]; then

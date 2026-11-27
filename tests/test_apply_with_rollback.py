@@ -80,9 +80,10 @@ def test_success_saves_arms_applies_then_cancels(env: dict[str, str]) -> None:
     assert fw_good.exists()
     assert stat.S_IMODE(os.stat(fw_good).st_mode) == 0o600
 
+    expected_nft = env["PATH"].split(":")[0] + "/nft"
     assert calls(env) == [
         "nft list ruleset",
-        "systemd-run --on-active=60 --unit=fw-rollback /usr/sbin/nft -f "
+        f"systemd-run --on-active=60 --unit=fw-rollback {expected_nft} -f "
         + env["FW_GOOD"],
         "nft -f " + env["ALLOWLIST"],
         "systemctl stop fw-rollback.timer",

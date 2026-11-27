@@ -1,7 +1,7 @@
 # Specification: 6-Month Human-Gated Client Review Card Before Cryptographic Purge
 
 - **Status:** Ratified / Binding
-- **Applies To:** Per-client encrypted Restic repositories (`P01.9x`, `CLIENT-A.9x`)
+- **Applies To:** Per-client encrypted Restic repositories (`P01.49.12`, `CLIENT-A.49.12`)
 - **Governing Law:** Philippine Data Privacy Act of 2012 (RA 10173), Section 16 (Right to Erasure and Blocking)
 
 ---
@@ -20,6 +20,6 @@ Client engagement data is backed up in isolated, per-client encrypted Restic rep
 4. **Four Explicit Operator Actions (Logged with Timestamp):**
    - `extend`: Contract renewed; snooze next review for 180 days.
    - `anonymize`: Extract and sanitize reusable ID layout templates, dummy CSV schemas, and aggregate batch metrics (e.g., card count and render duration) before returning to the card for purge confirmation.
-   - `purge`: Cryptographically shred the repository after a **second confirmation prompt** on the same card—destroying the client's dedicated 32-byte encryption key in Vaultwarden (`08005_vaultwarden`) and deleting the remote Restic repository directory (`rm -rf`) on Eternal Väinämöinen.
+   - `purge`: Cryptographically shred the repository after a **second confirmation prompt** on the same card -- destroying the client's dedicated 32-byte encryption key in Vaultwarden (`08005_vaultwarden`) and deleting the remote Restic repository directory (`rm -rf`) on Eternal Väinämöinen.
    - `hold`: Defer decision; re-surface weekly in WhiskerWork.
-5. **Immutable Audit Entry:** Append a sanitized audit row (`repo-name`, `action`, `timestamp`, `operator`) to the PostgreSQL audit log and `00.05 AI/13 memory-logs/`.
+5. **Immutable Audit Entry:** Append a sanitized audit row (`repo-name`, `action`, `timestamp`, `operator`) to the PostgreSQL audit log and `00-09 System/00 Management/05 AI/13 memory-logs/`.

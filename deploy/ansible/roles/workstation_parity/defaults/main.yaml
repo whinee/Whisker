@@ -24,3 +24,9 @@ workstation_packages_fedora:
 developer_toolchains:
   - uv
   - just
+
+just_version: "1.39.0"
+just_archive_sha256: "b625cf048c26f63eb077d2fa955f2d4e8c15dbf1a265691f16bfdaffae7e786b"
+
+uv_version: "0.5.11"
+uv_archive_sha256: "7217319e64e52ec77f10352cb223c6bf1ecaa9c47e7d692881cfd23b37bfa37b"

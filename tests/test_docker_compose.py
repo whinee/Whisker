@@ -268,3 +268,51 @@ def test_environment_substitutions() -> None:
     assert "/srv/fast-nvme/whisker/api" in res.stdout
     assert "/srv/fast-nvme/whisker/qdrant/storage" in res.stdout
     assert "/srv/bulk-hdd/whisker/qdrant/snapshots" in res.stdout
+
+
+def test_whisker_supervisor_network_connectivity() -> None:
+    """Validate whisker-supervisor communicates with whisker-api over whisker-net (HOL-141)."""
+    with open(COMPOSE_PROD, encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+    services = data.get("services", {})
+    assert "whisker-supervisor" in services, f"whisker-supervisor missing from {COMPOSE_PROD}"
+    assert "whisker-api" in services, f"whisker-api missing from {COMPOSE_PROD}"
+
+    supervisor_networks = services["whisker-supervisor"].get("networks", [])
+    supervisor_nets = set(supervisor_networks.keys()) if isinstance(supervisor_networks, dict) else set(supervisor_networks)
+
+    api_networks = services["whisker-api"].get("networks", {})
+    api_nets = set(api_networks.keys()) if isinstance(api_networks, dict) else set(api_networks)
+
+    assert "whisker-net" in supervisor_nets, "whisker-supervisor must be connected to whisker-net"
+    assert "whisker-net" in api_nets, "whisker-api must be connected to whisker-net to communicate with supervisor"
+
+
+def test_bootstrap_script_provisioning(tmp_path: Path) -> None:
+    """Verify deploy/bootstrap.sh exists, is executable, and provisions directories (HOL-142)."""
+    bootstrap_sh = DEPLOY_DIR / "bootstrap.sh"
+    assert bootstrap_sh.exists(), f"Missing {bootstrap_sh}"
+    assert os.access(bootstrap_sh, os.X_OK), f"{bootstrap_sh} is not executable"
+
+    content = bootstrap_sh.read_text(encoding="utf-8")
+    assert "set -euo pipefail" in content, "bootstrap.sh must enforce set -euo pipefail"
+
+    test_data = tmp_path / "data"
+    test_jdex = tmp_path / "jdex"
+    env = {
+        **os.environ,
+        "DATA_DIR": str(test_data),
+        "JDEX_PATH": str(test_jdex),
+    }
+    res = subprocess.run([str(bootstrap_sh)], env=env, capture_output=True, text=True, check=False)
+    assert res.returncode == 0, f"bootstrap.sh execution failed: {res.stderr}"
+    assert test_data.exists()
+    assert test_jdex.exists()
+    assert (test_data / "api").exists()
+    assert (test_data / "memory").exists()
+    assert (test_data / "whiskerledger").exists()
+    assert (test_data / "qdrant" / "storage").exists()
+    assert (test_data / "qdrant" / "snapshots").exists()
+    assert (test_data / "tei").exists()
+    assert (test_data / "postgres").exists()
+

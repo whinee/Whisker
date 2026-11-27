@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from whiskerledger.policy import IndexPolicy
+from whiskerledger.policy import IndexPolicy, PurposeScopeACL
 
 
 def test_default_policy_excludes_life_admin_and_ai_memory():
@@ -84,3 +84,23 @@ def test_errata_and_file_of_shame_are_excluded():
     assert policy.excluded_path("jdex", "memory/errata/test.md") is True
     assert policy.excluded("jdex", "file-of-shame.md", {}) is True
     assert policy.excluded_path("jdex", "file-of-shame.md") is True
+
+
+def test_policy_excludes_00_09_system_and_clinical_banking_tags():
+    policy = IndexPolicy(Path(__file__).parents[1] / "config" / "index-policy.yaml")
+    # Area 00-09 System top-level prefix exclusion
+    assert policy.excluded_path("jdex", "00-09 System/01 Inbox/inbox.md") is True
+    assert policy.excluded("jdex", "00-09 System/05 Templates/template.md", {}) is True
+
+    # Note tags exclusion for clinical and banking notes
+    assert policy.excluded("jdex", "notes/public.md", {"tags": ["clinical"]}) is True
+    assert policy.excluded("jdex", "notes/public.md", {"tags": ["psychiatric"]}) is True
+    assert policy.excluded("jdex", "notes/public.md", {"tags": ["banking"]}) is True
+    assert policy.excluded("jdex", "notes/public.md", {"tags": ["sensitive-banking"]}) is True
+    assert policy.excluded("jdex", "notes/public.md", {"tags": ["development"]}) is False
+
+    # Canonical Johnny.Decimal banking path conformance in PurposeScopeACL
+    canonical_banking = "10-19 Life Admin/13 Money earned, saved, owed, & spent/ledger.md"
+    assert PurposeScopeACL.is_banking_scope(canonical_banking) is True
+    assert PurposeScopeACL.is_scope_forbidden("software_development", canonical_banking) is True
+    assert PurposeScopeACL.is_scope_forbidden("personal_planning", canonical_banking) is False

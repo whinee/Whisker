@@ -2,6 +2,8 @@
 # SEC-01 host 003 (Cezanne Kuro Neko, Proxmox). Accept policy kept; listed ports drop unless from allowlist.
 # Allowlist: NetBird 100.86.0.0/16 and LAN 10.0.0.0/24.
 
+define ADMIN_SUBNET = { 100.86.0.0/16, 10.0.0.0/24 }
+
 table inet whisker
 delete table inet whisker
 
@@ -9,7 +11,7 @@ table inet whisker {
 	set allowlist_v4 {
 		type ipv4_addr
 		flags interval
-		elements = { 100.86.0.0/16, 10.0.0.0/24 }
+		elements = $ADMIN_SUBNET
 	}
 
 	chain input {

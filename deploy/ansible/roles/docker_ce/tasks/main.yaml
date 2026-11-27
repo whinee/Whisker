@@ -3,6 +3,12 @@
 # Governed by Hardware & Runtime Ground Truth (005-complete-archive.md:151)
 # Fedora Docker Standard: Standardize strictly on official Docker CE packages; never install moby-engine.
 
+- name: Ensure Fedora upstream moby-engine package is absent
+  ansible.builtin.dnf:
+    name: moby-engine
+    state: absent
+  when: ansible_facts["os_family"] == 'RedHat'
+
 - name: Guard against Fedora upstream moby-engine conflict (check installed packages)
   ansible.builtin.command:
     cmd: rpm -q moby-engine
@@ -20,12 +26,6 @@
   when:
     - ansible_facts["os_family"] == 'RedHat'
     - moby_engine_guard_strict | default(true) | bool
-
-- name: Ensure Fedora upstream moby-engine package is absent
-  ansible.builtin.dnf:
-    name: moby-engine
-    state: absent
-  when: ansible_facts["os_family"] == 'RedHat'
 
 - name: Assert moby-engine is absent after removal pass
   ansible.builtin.command:
@@ -56,9 +56,51 @@
     state: present
   when: ansible_facts["os_family"] == 'RedHat'
 
+- name: Install prerequisite packages for Docker on Debian
+  ansible.builtin.apt:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+    state: present
+    update_cache: true
+  when: ansible_facts["os_family"] == 'Debian'
+
+- name: Create directory for Docker apt keyrings on Debian
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: ansible_facts["os_family"] == 'Debian'
+
+- name: Add official Docker GPG key on Debian
+  ansible.builtin.get_url:
+    url: "https://download.docker.com/linux/debian/gpg"
+    dest: /etc/apt/keyrings/docker.asc
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_facts["os_family"] == 'Debian'
+
+- name: Add official Docker repository on Debian
+  ansible.builtin.apt_repository:
+    repo: "deb [arch={{ ansible_architecture | default('amd64') }} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian {{ ansible_facts['distribution_release'] }} stable"
+    state: present
+    filename: docker
+  when: ansible_facts["os_family"] == 'Debian'
+
+- name: Install official Docker CE packages on Debian
+  ansible.builtin.apt:
+    name: "{{ docker_ce_packages_debian }}"
+    state: present
+    update_cache: true
+  when: ansible_facts["os_family"] == 'Debian'
+
 - name: Enable and start Docker systemd service
   ansible.builtin.systemd:
     name: docker
     state: started
     enabled: true
-  ignore_errors: true

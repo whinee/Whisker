@@ -64,17 +64,6 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# Configuration & Paths (Generic with OMV Defaults)
-SOURCE_ROOT="${SOURCE_ROOT:-/srv/whisker/data}"
-TARGET_MOUNT="${TARGET_MOUNT:-$(find /srv -maxdepth 1 -name "dev-disk-by-uuid-*" 2>/dev/null | head -n 1)}"
-TARGET_ROOT="${TARGET_ROOT:-${TARGET_MOUNT:-/srv/dev-disk-by-uuid-secondary}/services/whisker/data}"
-FAST_STORAGE_ROOT="${FAST_STORAGE_ROOT:-/srv/whisker/fast-storage}"
-BACKUP_DIR="${TARGET_ROOT}/.migration_backup_$(date +%Y%m%d_%H%M%S)"
-COMPOSE_FILE="${COMPOSE_FILE:-/srv/whisker/compose.yaml}"
-
-# Services / directories that must REMAIN on fast NVMe storage
-FAST_SERVICES=("qdrant" "whiskerledger" "sqlite" "db")
-
 log_info() {
   printf '[INFO] %s\n' "$1"
 }
@@ -86,6 +75,36 @@ log_warn() {
 log_error() {
   printf '[ERROR] %s\n' "$1" >&2
 }
+
+# Configuration & Paths (Generic with OMV Defaults)
+SOURCE_ROOT="${SOURCE_ROOT:-/srv/whisker/data}"
+
+# Enforce explicit UUID or filesystem label verification on target mount
+if [[ -z "${TARGET_MOUNT:-}" ]]; then
+  if [[ -n "${TARGET_UUID:-}" ]]; then
+    TARGET_MOUNT="/srv/dev-disk-by-uuid-${TARGET_UUID}"
+  elif [[ -n "${TARGET_LABEL:-}" ]]; then
+    TARGET_MOUNT="/srv/dev-disk-by-label-${TARGET_LABEL}"
+  else
+    DISKS=($(find /srv -maxdepth 1 \( -name "dev-disk-by-uuid-*" -o -name "dev-disk-by-label-*" \) 2>/dev/null || true))
+    if [[ ${#DISKS[@]} -eq 1 ]]; then
+      TARGET_MOUNT="${DISKS[0]}"
+    fi
+  fi
+fi
+
+if [[ -z "${TARGET_MOUNT:-}" || ! -d "${TARGET_MOUNT}" || "${TARGET_MOUNT}" == "/" || "${TARGET_MOUNT}" == "/srv" || "${TARGET_MOUNT}" == "${SOURCE_ROOT}" ]]; then
+  log_error "TARGET_MOUNT is empty or invalid ('${TARGET_MOUNT:-}'). Enforce explicit UUID or filesystem label verification."
+  exit 1
+fi
+
+TARGET_ROOT="${TARGET_ROOT:-${TARGET_MOUNT}/services/whisker/data}"
+FAST_STORAGE_ROOT="${FAST_STORAGE_ROOT:-/srv/whisker/fast-storage}"
+BACKUP_DIR="${TARGET_ROOT}/.migration_backup_$(date +%Y%m%d_%H%M%S)"
+COMPOSE_FILE="${COMPOSE_FILE:-/srv/whisker/compose.yaml}"
+
+# Services / directories that must REMAIN on fast NVMe storage
+FAST_SERVICES=("qdrant" "whiskerledger" "sqlite" "db")
 
 is_protected_service() {
   local name="$1"
@@ -149,8 +168,9 @@ if [[ ! -d "${SOURCE_ROOT}" && ${DRY_RUN} -eq 0 ]]; then
   exit 1
 fi
 
-if [[ -z "${TARGET_MOUNT}" || ! -d "${TARGET_MOUNT}" ]] && [[ ${DRY_RUN} -eq 0 ]]; then
-  log_warn "Target mount '${TARGET_MOUNT:-}' not automatically detected. Creating directory structure on target root."
+if [[ -z "${TARGET_MOUNT}" || ! -d "${TARGET_MOUNT}" ]]; then
+  log_error "Target mount '${TARGET_MOUNT:-}' is invalid or missing. Aborting."
+  exit 1
 fi
 
 # Check free disk space on target partition
@@ -186,6 +206,8 @@ fi
 # Phase 3: Stop Docker Services Gracefully
 # ------------------------------------------------------------------------------
 log_info "Phase 3: Stopping running containers..."
+
+trap 'docker compose -f "${COMPOSE_FILE}" up -d 2>/dev/null || true' ERR
 
 if [[ -f "${COMPOSE_FILE}" ]]; then
   if [[ ${DRY_RUN} -eq 1 ]]; then
@@ -344,5 +366,7 @@ elif command -v docker >/dev/null 2>&1; then
     docker start ${RUNNING_WHISKER_CONTAINERS}
   fi
 fi
+
+trap - ERR
 
 log_info "Storage migration procedure completed successfully."

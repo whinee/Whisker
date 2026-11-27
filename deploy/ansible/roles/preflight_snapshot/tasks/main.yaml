@@ -67,6 +67,19 @@
 
 - name: Perform automated pre-flight Borg backup hook
   block:
+    - name: Check if borg executable is installed on host
+      ansible.builtin.command:
+        cmd: "which borg"
+      register: borg_binary_check
+      changed_when: false
+      failed_when: false
+
+    - name: Assert borg executable is present before snapshot task
+      ansible.builtin.assert:
+        that:
+          - borg_binary_check.rc == 0
+        fail_msg: "CRITICAL: borg executable is not installed or not in PATH. Pre-flight backup cannot proceed per REQ-HW-04."
+
     - name: Ensure Borg backup repository directory exists
       ansible.builtin.file:
         path: "{{ preflight_snapshot.borg_repo_dir }}"

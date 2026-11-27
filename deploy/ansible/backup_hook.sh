@@ -39,7 +39,20 @@ rollback_snapshot() {
   log_error "Command failed during state mutation. Initiating automatic Btrfs snapshot rollback..."
   if [[ -d "$SNAPSHOT_PATH" ]]; then
     log_info "Rolling back state using prior snapshot: ${SNAPSHOT_PATH}"
+    if [[ $DRY_RUN -eq 1 ]]; then
+      log_info "[DRY-RUN] Would rollback subvolume: btrfs subvolume set-default ${SNAPSHOT_PATH}"
+    else
+      if ! btrfs subvolume set-default "$SNAPSHOT_PATH" 2>/dev/null; then
+        log_error "CRITICAL: Btrfs snapshot rollback failed to restore default subvolume to ${SNAPSHOT_PATH}. Zero-prompt abort enforced per REQ-HW-04."
+        exit 1
+      fi
+      log_info "Btrfs snapshot rollback successfully restored default subvolume to ${SNAPSHOT_PATH}."
+    fi
+  else
+    log_error "CRITICAL: Btrfs snapshot directory ${SNAPSHOT_PATH} missing. Cannot perform rollback. Zero-prompt abort enforced per REQ-HW-04."
+    exit 1
   fi
+  exit 1
 }
 trap rollback_snapshot ERR
 

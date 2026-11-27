@@ -3,6 +3,7 @@ Description=WhiskerLedger nightly vector embed job
 
 [Service]
 Type=oneshot
+TimeoutStartSec=3600
 ExecStart=%h/.local/bin/whiskerledger-nightly-embed
 Nice=10
 IOSchedulingClass=idle

@@ -5,10 +5,9 @@ ConditionPathExists=/etc/whisker-backup/backup.env
 
 [Service]
 Type=simple
+WatchdogSec=60s
 # Root is needed for `systemctl set-property` on the system job unit.
-# xprintidle needs an X session. Set DISPLAY and XAUTHORITY to the desktop user's values.
-Environment=DISPLAY=:0
-Environment=XAUTHORITY=/home/lyra/.Xauthority
+# Dynamic display parameters (DISPLAY, XAUTHORITY) can be supplied via EnvironmentFile.
 EnvironmentFile=/etc/whisker-backup/backup.env
 WorkingDirectory=/opt/whisker
 ExecStart=/opt/whisker/.venv/bin/python -m whisker.backup governor

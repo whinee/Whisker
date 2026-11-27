@@ -42,3 +42,33 @@ def test_job_unit_runs_gate_before_backup() -> None:
     gate_line = "ExecCondition=/opt/whisker/deploy/backup/backup-gate.sh"
     assert gate_line in lines
     assert any(line.startswith("ExecStart=") for line in lines)
+    assert any(line.strip() == "TimeoutStartSec=14400" for line in lines)
+
+
+def test_governor_service_unit_properties() -> None:
+    gov_unit = DEPLOY / "whisker-backup-governor.service"
+    content = gov_unit.read_text(encoding="utf-8")
+    assert "WatchdogSec=60s" in content
+    assert "Environment=DISPLAY=:0" not in content
+
+
+def test_governor_notify_watchdog(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    import socket
+    from whisker.backup.governor import _notify_watchdog
+
+    # Test without NOTIFY_SOCKET
+    monkeypatch.delenv("NOTIFY_SOCKET", raising=False)
+    _notify_watchdog()  # No-op, no exception
+
+    # Test with simulated UNIX domain socket
+    sock_path = str(tmp_path / "notify.sock")
+    server = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+    server.bind(sock_path)
+    monkeypatch.setenv("NOTIFY_SOCKET", sock_path)
+    try:
+        _notify_watchdog()
+        data, _ = server.recvfrom(1024)
+        assert data == b"WATCHDOG=1"
+    finally:
+        server.close()
+

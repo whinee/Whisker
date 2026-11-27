@@ -227,3 +227,32 @@ def test_services_flag_missing_argument(migration_env: dict[str, str]) -> None:
     )
     assert result.returncode == 1
     assert "--services requires a comma-separated list of services." in result.stderr
+
+
+def test_target_mount_empty_aborts(migration_env: dict[str, str]) -> None:
+    """Empty TARGET_MOUNT must abort with code 1 and UUID/label verification message."""
+    env = {**migration_env, "TARGET_MOUNT": ""}
+    result = subprocess.run(
+        ["bash", str(SCRIPT_PATH), "--dry-run"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "TARGET_MOUNT is empty or invalid" in result.stderr
+
+
+def test_target_mount_invalid_aborts(migration_env: dict[str, str]) -> None:
+    """Invalid TARGET_MOUNT (non-existent path or root/srv) must abort with code 1."""
+    env = {**migration_env, "TARGET_MOUNT": "/nonexistent/dev-disk-invalid"}
+    result = subprocess.run(
+        ["bash", str(SCRIPT_PATH), "--dry-run"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "TARGET_MOUNT is empty or invalid" in result.stderr
+

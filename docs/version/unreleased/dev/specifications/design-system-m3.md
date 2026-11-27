@@ -14,7 +14,7 @@ The Whisker Design System synthesizes Google's Material Design 3 (M3) design tok
 Core principles:
 - **Expressive and Intentional:** Visual techniques serve structural hierarchy, clear system state, and ergonomic reading. Unpurposed decorative gradients, excessive glassmorphism, and gratuitous glow effects are prohibited.
 - **High Contrast and Accessibility:** Every element complies with WCAG 2.1 AA standards (minimum 4.5:1 contrast for normal text and 3:1 for large graphical elements). Visible `:focus-visible` indicators are mandatory for keyboard navigation.
-- **Tokenized Theming:** All color roles, elevation steps, typography styles, and shape radii are declared as CSS custom properties (`--md-sys-*`), ensuring seamless runtime swapping between dark mode (default) and light mode.
+- **Tokenized Theming:** All color roles, elevation steps, typography styles, and shape radii are declared as CSS custom properties (`--md-sys-*`), enabling flicker-free runtime theme switching between dark mode (default) and light mode.
 
 ---
 

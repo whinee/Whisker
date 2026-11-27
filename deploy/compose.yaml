@@ -86,6 +86,7 @@ services:
           - whisker-api
           - api-backend
       whisker-internal:
+      whisker-net:
     depends_on:
       whiskerledger:
         condition: service_started
@@ -314,6 +315,7 @@ services:
       - ALL
     environment:
       WHISKER_API_KEY: ${WHISKER_API_KEY:-replace_with_32_char_random_hex_key}
+      WHISKER_API_URL: ${WHISKER_API_URL:-http://whisker-api:8000}
       WHISKER_DB_PATH: /data/whisker.db
       DATABASE_URL: ${DATABASE_URL:-sqlite:////data/whisker.db}
       PYTHONUNBUFFERED: "1"
@@ -326,6 +328,9 @@ services:
           create_host_path: false
     networks:
       - whisker-net
+    depends_on:
+      whisker-api:
+        condition: service_healthy
     security_opt:
       - no-new-privileges:true
     logging:

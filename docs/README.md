@@ -4,7 +4,7 @@
 
 > Whisker? I barely know 'er!
 
-Whisker is a personal life and automation management system designed for Lyra Phasma. Its core objective is to reduce cognitive overhead, manage personal computing infrastructure across homelab and mobile nodes, and supervise autonomous and semi-autonomous AI agent workflows with structural safety guarantees.
+Whisker is a modular personal cyberdeck and life automation management system designed for Lyra Phasma. Its core objective is to reduce cognitive overhead, manage personal computing infrastructure across homelab and mobile nodes, and supervise autonomous and semi-autonomous AI agent workflows with structural safety guarantees.
 
 ## Documentation Index
 

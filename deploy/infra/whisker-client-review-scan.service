@@ -3,6 +3,7 @@ Description=Whisker client repo 6-month review scan
 
 [Service]
 Type=oneshot
+TimeoutStartSec=3600
 ExecStart=%h/.local/bin/whisker client-review-scan
 Nice=10
 IOSchedulingClass=best-effort

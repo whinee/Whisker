@@ -1,6 +1,6 @@
-# Getting Started with Whisker
+# Whisker Setup and Deployment Guide
 
-Whisker is a personal life and automation management system designed to reduce cognitive overhead, coordinate self-hosted computing infrastructure across homelab and workstation nodes, and supervise autonomous agent workflows with structural safety guarantees.
+Whisker is a modular personal cyberdeck and life automation management system designed to reduce cognitive overhead, coordinate self-hosted computing infrastructure across homelab and workstation nodes, and supervise autonomous agent workflows with structural safety guarantees.
 
 This guide details host prerequisites, three quickstart deployment methods (Docker Compose, 1-click Komodo, and desktop standalone), and an architectural overview of all Whisker subsystems.
 
@@ -284,7 +284,7 @@ Whisker is divided into bounded, cohesive subsystems:
 
 ---
 
-## 6. Next Steps & Documentation Map
+## 6. Subsystem Guides and Technical References
 
 - **[Desktop App Guide](guides/desktop-app.md):** Configure Castlabs Electron, Widevine CDM, and embedded openvscode-server.
 - **[Audio Intake Guide](guides/audio-intake.md):** Set up the phone microphone PipeWire loopback bridge and systemd service.

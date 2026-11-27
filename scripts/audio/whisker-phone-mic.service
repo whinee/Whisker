@@ -4,9 +4,9 @@ After=pipewire.service
 
 [Service]
 Type=simple
-ExecStart="%h/systems/P01 Lyra Personal/40-49 Hardware and Software/41 Software Projects/41.42 Whisker/scripts/audio/phone_mic_bridge.sh"
-Restart=always
-RestartSec=3
+ExecStart=%h/.local/bin/whisker-phone-mic-bridge
+Restart=on-failure
+RestartSec=5s
 
 [Install]
 WantedBy=default.target
