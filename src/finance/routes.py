@@ -452,6 +452,11 @@ def parse_maribank_statement_csv(
             csv_content=payload.csv_content,
             auto_deduct=payload.auto_deduct,
         )
+    except GCashBlockedError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

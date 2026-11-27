@@ -72,6 +72,7 @@ class DatabaseLockRetry(ExponentialBackoffRetry):
         base_delay: float = 0.05,
         max_delay: float = 2.0,
         backoff_factor: float = 2.0,
+        jitter: bool = True,
     ) -> None:
         super().__init__(
             max_retries=max_retries,
@@ -83,6 +84,7 @@ class DatabaseLockRetry(ExponentialBackoffRetry):
                 sqlite3.OperationalError,
                 DBAPIError,
             ),
+            jitter=jitter,
         )
 
     async def execute_async(

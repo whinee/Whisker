@@ -6,6 +6,7 @@ import asyncio
 import functools
 import inspect
 import logging
+import random
 import time
 from collections.abc import Callable, Coroutine
 from typing import Any, TypeVar
@@ -35,16 +36,20 @@ class ExponentialBackoffRetry:
         max_delay: float = 60.0,
         backoff_factor: float = 2.0,
         retryable_exceptions: tuple[type[BaseException], ...] = (Exception,),
+        jitter: bool = False,
     ) -> None:
         self.max_retries = max_retries
         self.base_delay = base_delay
         self.max_delay = max_delay
         self.backoff_factor = backoff_factor
         self.retryable_exceptions = retryable_exceptions
+        self.jitter = jitter
 
     def compute_delay(self, attempt: int) -> float:
         """Compute exponential delay for given retry attempt."""
-        delay = self.base_delay * (self.backoff_factor**attempt)
+        delay = min(self.base_delay * (self.backoff_factor**attempt), self.max_delay)
+        if self.jitter:
+            delay += random.uniform(0.0, delay * 0.5)
         return min(delay, self.max_delay)
 
     async def execute_async(

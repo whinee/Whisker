@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import re
+import unicodedata
 from collections import defaultdict
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -56,6 +57,33 @@ CATEGORY_ALIASES: dict[str, str] = {
     "SECRET": "API_SECRET",
     "API_SECRET": "API_SECRET",
 }
+
+HOMOGLYPH_MAP: dict[str, str] = {
+    "а": "a", "с": "c", "е": "e", "о": "o", "р": "p", "ѕ": "s", "х": "x", "у": "y", "і": "i", "ј": "j", "ԛ": "q", "ԁ": "d", "ԝ": "w",
+    "А": "A", "В": "B", "С": "C", "Е": "E", "Н": "H", "І": "I", "Ј": "J", "К": "K", "М": "M", "О": "O", "Р": "P", "Ѕ": "S", "Т": "T", "Х": "X", "Ү": "Y", "Ԛ": "Q", "Ԝ": "W",
+    "α": "a", "β": "b", "γ": "y", "ε": "e", "ι": "i", "κ": "k", "ν": "v", "ο": "o", "ρ": "p", "τ": "t", "υ": "u", "χ": "x", "ω": "w",
+    "Α": "A", "Β": "B", "Γ": "r", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T", "Υ": "Y", "Χ": "X",
+}
+
+ZERO_WIDTH_CHARS: frozenset[str] = frozenset({
+    "​", "‌", "‍", "‎", "‏", "﻿", "⁠",
+    "‪", "‫", "‬", "‭", "‮", "­",
+})
+
+
+def _build_shadow_mapping(text: str) -> tuple[str, list[int]]:
+    """Build normalized shadow string and index mapping back to original text."""
+    norm_chars: list[str] = []
+    orig_indices: list[int] = []
+    for idx, char in enumerate(text):
+        if char in ZERO_WIDTH_CHARS:
+            continue
+        mapped = HOMOGLYPH_MAP.get(char, char)
+        decomposed = unicodedata.normalize("NFKD", mapped)
+        for dchar in decomposed:
+            norm_chars.append(dchar)
+            orig_indices.append(idx)
+    return "".join(norm_chars), orig_indices
 
 
 def is_lan_ipv4(
@@ -178,11 +206,15 @@ class BidirectionalRedactor:
         """Return a copy of the raw-to-token mapping dictionary."""
         return dict(self._raw_to_token)
 
-    def _generate_token(self, category: str) -> str:
+    def _generate_token(self, category: str, text: str = "") -> str:
         """Generate next sequential alphanumeric surrogate token for given category."""
-        idx = self._counters[category]
-        self._counters[category] += 1
-        return f"VAR_{category}_{idx:03d}"
+        while True:
+            idx = self._counters[category]
+            self._counters[category] += 1
+            token = f"VAR_{category}_{idx:03d}"
+            if text and token in text:
+                continue
+            return token
 
     def register_entity(
         self,
@@ -276,34 +308,64 @@ class BidirectionalRedactor:
             return "", {}
 
         candidates: list[tuple[int, int, str, str]] = []
+        shadow_text, orig_indices = _build_shadow_mapping(text)
 
         for term, cat, case_sens in self._custom_entities:
             if not term:
                 continue
+            flags = 0 if case_sens else re.IGNORECASE
             prefix = r"\b" if term[0].isalnum() else ""
             suffix = r"\b" if term[-1].isalnum() else ""
-            flags = 0 if case_sens else re.IGNORECASE
             pattern = re.compile(prefix + re.escape(term) + suffix, flags=flags)
             for m in pattern.finditer(text):
                 candidates.append((m.start(), m.end(), m.group(0), cat))
+            if shadow_text:
+                norm_term, _ = _build_shadow_mapping(term)
+                if norm_term and norm_term != term:
+                    norm_pattern = re.compile(prefix + re.escape(norm_term) + suffix, flags=flags)
+                    for m in norm_pattern.finditer(shadow_text):
+                        c_start = orig_indices[m.start()]
+                        c_end = orig_indices[m.end() - 1] + 1
+                        candidates.append((c_start, c_end, text[c_start:c_end], cat))
 
         if self.redact_emails:
             for m in EMAIL_PATTERN.finditer(text):
                 candidates.append((m.start(), m.end(), m.group(0), "USER_EMAIL"))
+            if shadow_text:
+                for m in EMAIL_PATTERN.finditer(shadow_text):
+                    c_start = orig_indices[m.start()]
+                    c_end = orig_indices[m.end() - 1] + 1
+                    candidates.append((c_start, c_end, text[c_start:c_end], "USER_EMAIL"))
 
         if self.redact_lan_ips:
             for m in IPV4_PATTERN.finditer(text):
                 ip_cand = m.group(0)
                 if is_lan_ipv4(ip_cand, self._lan_networks):
                     candidates.append((m.start(), m.end(), ip_cand, "LAN_IP"))
+            if shadow_text:
+                for m in IPV4_PATTERN.finditer(shadow_text):
+                    if is_lan_ipv4(m.group(0), self._lan_networks):
+                        c_start = orig_indices[m.start()]
+                        c_end = orig_indices[m.end() - 1] + 1
+                        candidates.append((c_start, c_end, text[c_start:c_end], "LAN_IP"))
 
         if self.redact_phones:
             for m in PHONE_PATTERN.finditer(text):
                 candidates.append((m.start(), m.end(), m.group(0), "PHONE_NUM"))
+            if shadow_text:
+                for m in PHONE_PATTERN.finditer(shadow_text):
+                    c_start = orig_indices[m.start()]
+                    c_end = orig_indices[m.end() - 1] + 1
+                    candidates.append((c_start, c_end, text[c_start:c_end], "PHONE_NUM"))
 
         if self.redact_secrets:
             for m in SECRET_PATTERN.finditer(text):
                 candidates.append((m.start(), m.end(), m.group(0), "API_SECRET"))
+            if shadow_text:
+                for m in SECRET_PATTERN.finditer(shadow_text):
+                    c_start = orig_indices[m.start()]
+                    c_end = orig_indices[m.end() - 1] + 1
+                    candidates.append((c_start, c_end, text[c_start:c_end], "API_SECRET"))
 
         candidates.sort(key=lambda c: (-(c[1] - c[0]), c[0]))
 
@@ -327,11 +389,16 @@ class BidirectionalRedactor:
         for match_start, match_end, raw_str, category in selected:
             result_parts.append(text[last_idx:match_start])
 
-            if raw_str in self._raw_to_token:
-                token = self._raw_to_token[raw_str]
-            else:
+            token: str | None = self._raw_to_token.get(raw_str)
+            if token is not None:
+                text_without_match = text[:match_start] + text[match_end:]
+                if re.search(r"\b" + re.escape(token) + r"\b", text_without_match):
+                    self._token_to_raw.pop(token, None)
+                    token = None
+
+            if token is None:
                 norm_cat = normalize_category(category)
-                token = self._generate_token(norm_cat)
+                token = self._generate_token(norm_cat, text=text)
                 self._raw_to_token[raw_str] = token
                 self._token_to_raw[token] = raw_str
 
