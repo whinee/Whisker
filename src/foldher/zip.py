@@ -141,7 +141,9 @@ class ZipPackager:
             raise ValueError(f"Archive corruption detected: {err}") from err
 
     @classmethod
-    def unpack_zip(cls, archive_data: bytes | io.BytesIO, dest_dir: str | Path) -> list[Path]:
+    def unpack_zip(
+        cls, archive_data: bytes | io.BytesIO, dest_dir: str | Path
+    ) -> list[Path]:
         """Safely unpack zip archive with strict Zip Slip path traversal confinement."""
         dest_path = Path(dest_dir).resolve()
         dest_path.mkdir(parents=True, exist_ok=True)
@@ -156,7 +158,11 @@ class ZipPackager:
         with zipfile.ZipFile(stream, "r") as zf:
             for member in zf.infolist():
                 target = (dest_path / member.filename).resolve()
-                if not (str(target) == str(dest_path) or str(target).startswith(dest_prefix) or target.is_relative_to(dest_path)):
+                if not (
+                    str(target) == str(dest_path)
+                    or str(target).startswith(dest_prefix)
+                    or target.is_relative_to(dest_path)
+                ):
                     raise ValueError("Zip Slip directory traversal detected")
                 zf.extract(member, dest_path)
                 extracted.append(target)

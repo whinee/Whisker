@@ -212,7 +212,7 @@
     padding: 2px 6px;
     border-radius: var(--radius-pill, 9999px);
     background: var(--surface-high, #2a2b3c);
-    color: var(--text-muted, #8f8c9d);
+    color: var(--text-muted, #a6a3b8);
     font-family: var(--font-mono, monospace);
   }
   .anti-guilt-badge {
@@ -254,7 +254,7 @@
   }
   .sub-label {
     font-size: 10px;
-    color: var(--text-muted, #8f8c9d);
+    color: var(--text-muted, #a6a3b8);
   }
   .range-slider {
     width: 100%;

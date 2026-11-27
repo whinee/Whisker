@@ -10,6 +10,7 @@ import re
 import shutil
 import sqlite3
 import subprocess
+import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -94,11 +95,15 @@ class PersonalQualificationsLedger:
                 rejected.append(clean)
         return verified, rejected
 
-    def validate_freeform_text(self, text: str, disallowed_skills: list[str] | None = None) -> None:
+    def validate_freeform_text(
+        self, text: str, disallowed_skills: list[str] | None = None
+    ) -> None:
         """Scan freeform text blocks to prevent smuggling unverified skills."""
         if disallowed_skills:
             for s in disallowed_skills:
-                if re.search(rf"\b{re.escape(str(s).strip())}\b", text, flags=re.IGNORECASE):
+                if re.search(
+                    rf"\b{re.escape(str(s).strip())}\b", text, flags=re.IGNORECASE
+                ):
                     raise HallucinatedSkillError(
                         f"Rejected hallucinated skill in free-form field: '{s}'"
                     )
@@ -107,7 +112,11 @@ class PersonalQualificationsLedger:
         """Validate candidate skills and ensure no unverified skills are smuggled through free-form fields."""
         raw_skills = candidate_data.get("skills", [])
         self.validate_skills(raw_skills)
-        disallowed = candidate_data.get("disallowed_skills") or candidate_data.get("unverified_skills") or []
+        disallowed = (
+            candidate_data.get("disallowed_skills")
+            or candidate_data.get("unverified_skills")
+            or []
+        )
         if disallowed:
             freeform_blocks = [
                 str(candidate_data.get("summary", "")),
@@ -502,7 +511,7 @@ class CoverLetterGenerator:
         self,
         ledger: PersonalQualificationsLedger,
         candidate_name: str = "Lyra Phasma",
-        contact_info: str = "whinyaan@disroot.org | github.com/whinee",
+        contact_info: str = "applicant@example.com | github.com/example",
         experience_summary: str = "Software Developer specializing in resilient infrastructure automation, self-hosted systems, and Python backends.",
     ) -> None:
         self.ledger = ledger
@@ -656,7 +665,7 @@ class ApplicationWorkflowSession:
                 raise RuntimeError(
                     f"Headful browser process terminated abnormally with exit code {code}"
                 )
-            return code
+            return int(code) if code is not None else None
         return None
 
     def pause_at_captcha(self) -> None:
@@ -772,6 +781,9 @@ class JobApplicationTracker:
 
     def __init__(self, db_path: str | Path = ":memory:") -> None:
         self.db_path = str(db_path)
+        if self.db_path != ":memory:":
+            Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
         self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._init_db()
@@ -781,11 +793,14 @@ class JobApplicationTracker:
 
     def close(self) -> None:
         """Close SQLite database connection."""
-        if self._conn:
-            self._conn.close()
+        with self._lock:
+            if self._conn:
+                self._conn.close()
 
     def _init_db(self) -> None:
-        with self._get_connection() as conn:
+        with self._lock, self._get_connection() as conn:
+            conn.execute("PRAGMA journal_mode = WAL;")
+            conn.execute("PRAGMA busy_timeout = 5000;")
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS applications (
                     id TEXT PRIMARY KEY,
@@ -826,7 +841,7 @@ class JobApplicationTracker:
         applied_time = applied_at or datetime.now(UTC)
         follow_up_time = applied_time + timedelta(days=7)
 
-        with self._get_connection() as conn:
+        with self._lock, self._get_connection() as conn:
             conn.execute(
                 """
                 INSERT INTO applications (id, job_id, title, company, platform, url, salary, status, applied_at, follow_up_date, notes)
@@ -855,7 +870,7 @@ class JobApplicationTracker:
 
     def get_application(self, application_id: str) -> JobApplicationRecord | None:
         """Retrieve single application by ID."""
-        with self._get_connection() as conn:
+        with self._lock, self._get_connection() as conn:
             row = conn.execute(
                 "SELECT * FROM applications WHERE id = ?", (application_id,)
             ).fetchone()
@@ -867,7 +882,7 @@ class JobApplicationTracker:
         self, status: str | None = None
     ) -> list[JobApplicationRecord]:
         """List applications, optionally filtered by status."""
-        with self._get_connection() as conn:
+        with self._lock, self._get_connection() as conn:
             if status:
                 cursor = conn.execute(
                     "SELECT * FROM applications WHERE status = ? ORDER BY applied_at DESC",
@@ -883,7 +898,7 @@ class JobApplicationTracker:
         self, application_id: str, status: str, notes: str | None = None
     ) -> JobApplicationRecord:
         """Update status and optional notes of an application."""
-        with self._get_connection() as conn:
+        with self._lock, self._get_connection() as conn:
             if notes is not None:
                 conn.execute(
                     "UPDATE applications SET status = ?, notes = ? WHERE id = ?",
@@ -909,7 +924,7 @@ class JobApplicationTracker:
         """
         ref_time = as_of or datetime.now(UTC)
         ref_iso = ref_time.isoformat()
-        with self._get_connection() as conn:
+        with self._lock, self._get_connection() as conn:
             cursor = conn.execute(
                 """
                 SELECT * FROM applications
@@ -965,6 +980,10 @@ class JobApplicationTracker:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(csv_content, encoding="utf-8")
         return csv_content
+
+
+# Alias for repository pattern compatibility
+JobRepository = JobApplicationTracker
 
 
 @dataclass

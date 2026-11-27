@@ -484,8 +484,12 @@ class ClinicalDatabase:
     ) -> str:
         if isinstance(appt_or_id, str):
             uid_resolved = _resolve_user_id(user_id or kwargs.get("user_id", "default"))
-            min_days = kwargs.get("reminder_min_days", kwargs.get("reminder_window_min_days", 3))
-            max_days = kwargs.get("reminder_max_days", kwargs.get("reminder_window_max_days", 5))
+            min_days = kwargs.get(
+                "reminder_min_days", kwargs.get("reminder_window_min_days", 3)
+            )
+            max_days = kwargs.get(
+                "reminder_max_days", kwargs.get("reminder_window_max_days", 5)
+            )
             appt = Appointment(
                 appointment_id=appt_or_id,
                 user_id=uid_resolved,
@@ -586,15 +590,23 @@ class ClinicalDatabase:
 
             # VULN-CLIN-002, VULN-CLIN-003: Prevent ownership hijacking and primary key mutation
             for immutable in ("user_id", "appointment_id", "created_at"):
-                if immutable in updates and updates[immutable] != getattr(row, immutable, None):
-                    raise ValueError(f"Cannot mutate immutable appointment field '{immutable}'")
+                if immutable in updates and updates[immutable] != getattr(
+                    row, immutable, None
+                ):
+                    raise ValueError(
+                        f"Cannot mutate immutable appointment field '{immutable}'"
+                    )
 
             # VULN-CLIN-004: Map reminder window fields to row columns
             mapped_updates = dict(updates)
             if "reminder_window_min_days" in mapped_updates:
-                mapped_updates["reminder_min_days"] = mapped_updates.pop("reminder_window_min_days")
+                mapped_updates["reminder_min_days"] = mapped_updates.pop(
+                    "reminder_window_min_days"
+                )
             if "reminder_window_max_days" in mapped_updates:
-                mapped_updates["reminder_max_days"] = mapped_updates.pop("reminder_window_max_days")
+                mapped_updates["reminder_max_days"] = mapped_updates.pop(
+                    "reminder_window_max_days"
+                )
 
             # VULN-CLIN-008: Validate anti-guilt invariants BEFORE database commit
             if "notes" in mapped_updates and mapped_updates["notes"] is not None:
@@ -634,7 +646,9 @@ class ClinicalDatabase:
     # Review Cards Persistence and Edit Log (R1)
     # -------------------------------------------------------------------------
     def save_review_card(
-        self, card: WhiskerWorkReviewCard | ClinicalReviewCardIn | Any, user_id: str | None = None
+        self,
+        card: WhiskerWorkReviewCard | ClinicalReviewCardIn | Any,
+        user_id: str | None = None,
     ) -> Any:
         uid = _resolve_user_id(user_id or getattr(card, "user_id", "default"))
         if hasattr(card, "user_id"):
@@ -646,7 +660,11 @@ class ClinicalDatabase:
                     ClinicalAppointmentRow.appointment_id == card.appointment_id
                 )
                 appt = session.exec(appt_stmt).first()
-                if appt is not None and getattr(appt, "user_id", None) != uid and uid != "*":
+                if (
+                    appt is not None
+                    and getattr(appt, "user_id", None) != uid
+                    and uid != "*"
+                ):
                     raise PermissionError(
                         f"Cross-tenant access denied: appointment {card.appointment_id!r} is owned by user {appt.user_id!r}, not {uid!r}"
                     )

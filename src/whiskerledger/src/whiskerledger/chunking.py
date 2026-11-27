@@ -129,7 +129,9 @@ def _chunk_section(
             if len(candidate_prefix) <= max_prefix_len:
                 prefix_block = candidate_prefix
             else:
-                prefix_block = f"{first_line}\n{short_sec}"[:max_prefix_len].rstrip() + "...\n\n"
+                prefix_block = (
+                    f"{first_line}\n{short_sec}"[:max_prefix_len].rstrip() + "...\n\n"
+                )
         else:
             prefix_block = prefix[:max_prefix_len].rstrip() + "...\n\n"
 

@@ -12,7 +12,6 @@ from typing import Any
 
 from .jobs import PersonalQualificationsLedger
 
-
 _LATEX_ESCAPES: dict[str, str] = {
     "\\": r"\textbackslash{}",
     "&": r"\&",
@@ -122,7 +121,7 @@ class ResumeCompiler:
             str(
                 candidate_data.get(
                     "contact",
-                    "whinyaan@disroot.org | github.com/whinee | Dasmariñas, PH",
+                    "applicant@example.com | github.com/example | Example City",
                 )
             )
         )

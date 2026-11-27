@@ -16,6 +16,7 @@ import ipaddress
 import json
 import os
 import re
+import shutil
 import socket
 import tempfile
 import zipfile
@@ -27,6 +28,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field, field_validator
+from starlette.background import BackgroundTask
 
 from .database import ClinicalDatabase
 from .latex_packet import PsychiatristPacketGenerator
@@ -286,11 +288,13 @@ def list_moods(
     user_id: CurrentUser,
     start: datetime | None = None,
     end: datetime | None = None,
+    limit: int = Query(500, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
 ) -> list[dict]:
     logs = _service(request).db.list_mood_logs(
         start_date=start, end_date=end, user_id=user_id
     )
-    return [log.model_dump(mode="json") for log in logs]
+    return [log.model_dump(mode="json") for log in logs[offset : offset + limit]]
 
 
 @router.get("/moods/latest")
@@ -301,11 +305,14 @@ def latest_mood(request: Request, user_id: CurrentUser) -> dict | None:
 
 @router.post("/moods", status_code=201)
 def add_mood(payload: MoodIn, request: Request, user_id: CurrentUser) -> dict:
+    valence = max(-1.0, min(1.0, payload.valence))
+    arousal = max(-1.0, min(1.0, payload.arousal))
+    timestamp = payload.timestamp if payload.timestamp is not None else datetime.now(UTC)
     log = _service(request).log_mood(
-        payload.valence,
-        payload.arousal,
+        valence,
+        arousal,
         note=payload.note,
-        timestamp=payload.timestamp,
+        timestamp=timestamp,
         user_id=user_id,
     )
     return log.model_dump(mode="json")
@@ -320,11 +327,13 @@ def list_energy_sleep(
     user_id: CurrentUser,
     start: datetime | None = None,
     end: datetime | None = None,
+    limit: int = Query(500, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
 ) -> list[dict]:
     logs = _service(request).db.list_energy_sleep_logs(
         start_date=start, end_date=end, user_id=user_id
     )
-    return [log.model_dump(mode="json") for log in logs]
+    return [log.model_dump(mode="json") for log in logs[offset : offset + limit]]
 
 
 @router.get("/energy-sleep/latest")
@@ -422,13 +431,14 @@ def add_adherence(payload: AdherenceIn, request: Request, user_id: CurrentUser) 
             if m.name.lower() == payload.medication_name.lower():
                 med_id = m.medication_id
                 break
+    timestamp = payload.timestamp if payload.timestamp is not None else datetime.now(UTC)
     log = service.checkin_medication(
         payload.medication_name,
         taken=payload.taken,
         side_effects_note=payload.side_effects_note,
         medication_id=med_id,
         custom_date=payload.custom_date,
-        timestamp=payload.timestamp,
+        timestamp=timestamp,
         user_id=user_id,
     )
     return log.model_dump(mode="json")
@@ -827,10 +837,11 @@ def _compiled_pdf(
             tex, output_dir=out_dir, base_name=f"psychiatrist-packet-{card_id}", raise_on_error=True
         )
     except RuntimeError as exc:
+        shutil.rmtree(out_dir, ignore_errors=True)
         raise HTTPException(
             status_code=500, detail="latexmk -xelatex failed; see server log"
         ) from exc
-    return FileResponse(pdf, media_type="application/pdf", filename=pdf.name)
+    return FileResponse(pdf, media_type="application/pdf", filename=pdf.name, background=BackgroundTask(shutil.rmtree, out_dir, ignore_errors=True))
 
 
 @router.post("/review-cards/{card_id}/packet/pdf")
@@ -904,12 +915,20 @@ def get_sleep_mood_correlation(
 # -----------------------------------------------------------------------------
 # CLIN-014 Encrypted History Export (ZIP Archive)
 # -----------------------------------------------------------------------------
+class EncryptedExportRequest(BaseModel):
+    passphrase: str = Field(..., min_length=4)
+
+
 @router.post("/export")
 def export_encrypted_history(
     request: Request,
     user_id: CurrentUser,
-    passphrase: str = Query(..., min_length=4),
+    payload: EncryptedExportRequest | None = None,
+    passphrase: str | None = Query(None, min_length=4),
 ) -> Response:
+    effective_passphrase = (payload.passphrase if payload and payload.passphrase else passphrase)
+    if not effective_passphrase:
+        raise HTTPException(status_code=422, detail="Missing passphrase")
     service = _service(request)
     db = service.db
 
@@ -941,7 +960,7 @@ def export_encrypted_history(
     salt = os.urandom(16)
     nonce = os.urandom(16)
     derived = hashlib.pbkdf2_hmac(
-        "sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64
+        "sha256", effective_passphrase.encode("utf-8"), salt, 100_000, dklen=64
     )
     enc_key = derived[:32]
     mac_key = derived[32:]

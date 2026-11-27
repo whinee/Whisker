@@ -63,7 +63,9 @@ class PDFPathResult(Path):
     success: bool
     exit_code: int
 
-    def __init__(self, *args: Any, success: bool = True, exit_code: int = 0, **kwargs: Any) -> None:
+    def __init__(
+        self, *args: Any, success: bool = True, exit_code: int = 0, **kwargs: Any
+    ) -> None:
         super().__init__(*args)
         self.success = success
         self.exit_code = exit_code
@@ -221,7 +223,9 @@ class PsychiatristPacketGenerator:
         )
 
         # General annotations
-        general_notes = escape_latex(sanitize_latex_macro_text(card.general_annotations.strip()))
+        general_notes = escape_latex(
+            sanitize_latex_macro_text(card.general_annotations.strip())
+        )
         general_notes_block = (
             f"\\noindent\\textbf{{Patient Pre-Visit Observations:}}\\\\\n{general_notes}\n\\vspace{{3mm}}"
             if general_notes
@@ -233,7 +237,9 @@ class PsychiatristPacketGenerator:
         for f in active_fields:
             if f.is_edited:
                 label_esc = escape_latex(sanitize_latex_macro_text(f.label))
-                orig_esc = escape_latex(sanitize_latex_macro_text(str(f.original_value)))
+                orig_esc = escape_latex(
+                    sanitize_latex_macro_text(str(f.original_value))
+                )
                 edit_esc = escape_latex(sanitize_latex_macro_text(str(f.edited_value)))
                 annot_esc = (
                     escape_latex(sanitize_latex_macro_text(f.annotation))

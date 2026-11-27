@@ -38,6 +38,14 @@ operation opens its own aiosqlite connection and works from any event loop.
 async def a_audit_rows(self) -> list[dict[str, typing.Any]]
 ```
 
+##### a_close
+
+```python
+async def a_close(self) -> None
+```
+
+Dispose of the underlying SQLAlchemy async engine and release resources.
+
 ##### a_file_states
 
 ```python
@@ -96,6 +104,14 @@ async def a_stats(self) -> dict[str, typing.Any]
 ```python
 def audit_rows(self) -> list[dict[str, typing.Any]]
 ```
+
+##### close
+
+```python
+def close(self) -> None
+```
+
+Synchronously dispose of the engine.
 
 ##### file_states
 

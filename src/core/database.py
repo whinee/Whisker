@@ -56,7 +56,11 @@ T = TypeVar("T")
 
 def _is_db_locked_error(exc: BaseException) -> bool:
     msg = str(exc).lower()
-    return "database is locked" in msg or "database table is locked" in msg or "busy" in msg
+    return (
+        "database is locked" in msg
+        or "database table is locked" in msg
+        or "busy" in msg
+    )
 
 
 class DatabaseLockRetry(ExponentialBackoffRetry):
@@ -74,7 +78,11 @@ class DatabaseLockRetry(ExponentialBackoffRetry):
             base_delay=base_delay,
             max_delay=max_delay,
             backoff_factor=backoff_factor,
-            retryable_exceptions=(OperationalError, sqlite3.OperationalError, DBAPIError),
+            retryable_exceptions=(
+                OperationalError,
+                sqlite3.OperationalError,
+                DBAPIError,
+            ),
         )
 
     async def execute_async(
@@ -111,19 +119,7 @@ class DatabaseLockRetry(ExponentialBackoffRetry):
 
 @asynccontextmanager
 async def async_transaction(engine: AsyncEngine) -> Any:
-    handler = DatabaseLockRetry(max_retries=5, base_delay=0.05, max_delay=2.0)
     async with _base_async_transaction(engine) as tx:
-        orig_execute = tx.execute
-        orig_executemany = tx.executemany
-
-        async def _execute_with_retry(*args: Any, **kwargs: Any) -> Any:
-            return await handler.execute_async(orig_execute, *args, **kwargs)
-
-        async def _executemany_with_retry(*args: Any, **kwargs: Any) -> Any:
-            return await handler.execute_async(orig_executemany, *args, **kwargs)
-
-        tx.execute = _execute_with_retry  # type: ignore[method-assign]
-        tx.executemany = _executemany_with_retry  # type: ignore[method-assign]
         yield tx
 
 
@@ -135,10 +131,14 @@ def _configure_sqlite_wal(dbapi_connection: Any, _record: Any) -> None:
     cursor.close()
 
 
-def with_db_lock_retry[R](fn: Callable[..., Coroutine[Any, Any, R]]) -> Callable[..., Coroutine[Any, Any, R]]:
+def with_db_lock_retry[R](
+    fn: Callable[..., Coroutine[Any, Any, R]],
+) -> Callable[..., Coroutine[Any, Any, R]]:
     @functools.wraps(fn)
     async def wrapper(self: Any, *args: Any, **kwargs: Any) -> R:
-        handler: DatabaseLockRetry = getattr(self, "retry_handler", None) or DatabaseLockRetry()
+        handler: DatabaseLockRetry = (
+            getattr(self, "retry_handler", None) or DatabaseLockRetry()
+        )
         return await handler.execute_async(fn, self, *args, **kwargs)
 
     return wrapper
@@ -146,7 +146,11 @@ def with_db_lock_retry[R](fn: Callable[..., Coroutine[Any, Any, R]]) -> Callable
 
 def _apply_db_lock_retries[C: type](cls: C) -> C:
     for attr_name, attr_val in list(cls.__dict__.items()):
-        if inspect.iscoroutinefunction(attr_val) and not attr_name.startswith("__") and attr_name not in ("close",):
+        if (
+            inspect.iscoroutinefunction(attr_val)
+            and not attr_name.startswith("__")
+            and attr_name not in ("close",)
+        ):
             setattr(cls, attr_name, with_db_lock_retry(attr_val))
     return cls
 
@@ -167,12 +171,23 @@ class Database:
                 "Database needs a file path; ':memory:' is not shared across pooled connections"
             )
         self.db_path = str(db_path)
-        if not self.db_path.startswith("file:"):
-            Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
+        clean_path = self.db_path.removeprefix("sqlite+aiosqlite:///").removeprefix(
+            "sqlite:///"
+        )
+        if (
+            not self.db_path.startswith("file:")
+            and clean_path
+            and clean_path != ":memory:"
+        ):
+            p = Path(clean_path)
+            if p.parent and str(p.parent) != ".":
+                p.parent.mkdir(parents=True, exist_ok=True)
         url = resolve_url(self.db_path)
         ensure_schema(url)
         self.url = url
-        self.retry_handler = DatabaseLockRetry(max_retries=5, base_delay=0.05, max_delay=2.0)
+        self.retry_handler = DatabaseLockRetry(
+            max_retries=5, base_delay=0.05, max_delay=2.0
+        )
 
         if self.url.startswith("sqlite") or is_sqlite(self.url):
             self._engine: AsyncEngine = build_async_engine(url)

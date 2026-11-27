@@ -15,7 +15,7 @@ export default {
           tertiary: "#75beff",
           warning: "#f8e789",
           text: "#e4e1ee",
-          muted: "#8f8c9d",
+          muted: "#a6a3b8",
         },
       },
     },

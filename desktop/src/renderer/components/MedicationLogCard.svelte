@@ -217,7 +217,7 @@
     padding: 2px 6px;
     border-radius: var(--radius-pill, 9999px);
     background: var(--surface-high, #2a2b3c);
-    color: var(--text-muted, #8f8c9d);
+    color: var(--text-muted, #a6a3b8);
     font-family: var(--font-mono, monospace);
   }
   .anti-guilt-badge {
@@ -240,7 +240,7 @@
   }
   .sub-hint {
     font-size: 10px;
-    color: var(--text-muted, #8f8c9d);
+    color: var(--text-muted, #a6a3b8);
   }
   .select-input, .text-input, .date-input {
     background: var(--surface-lowest, #0e0f18);

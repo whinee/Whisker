@@ -559,6 +559,17 @@ def detect_system_from_path(path: str | Path) -> System | None:
     return None
 
 
+SENSITIVE_HOST_PREFIXES: tuple[str, ...] = (
+    "/etc",
+    "/proc",
+    "/sys",
+    "/dev",
+    "/root",
+    "/boot",
+    "/var",
+)
+
+
 def check_file_boundary(
     file_path: str | Path,
     current_system: System,
@@ -566,6 +577,14 @@ def check_file_boundary(
     audit_log_path: Path | None = None,
 ) -> None:
     """Verify that reading file_path does not cross system boundaries without an active override."""
+    resolved = Path(file_path).resolve()
+    resolved_str = str(resolved)
+    if any(
+        resolved_str == prefix or resolved_str.startswith(f"{prefix}/")
+        for prefix in SENSITIVE_HOST_PREFIXES
+    ) or any(s in resolved_str for s in ("/.ssh", "/.gnupg", "/.aws")):
+        raise BoundaryViolation(f"Access to sensitive host path forbidden: {file_path}")
+
     target_system = detect_system_from_path(file_path)
     if target_system is not None and target_system != current_system:
         guard.check(

@@ -299,7 +299,7 @@ class VaultItemCreate(BaseModel):
 class VaultInterceptRequest(BaseModel):
     url: str
     title: str = ""
-    price: float = 0.0
+    price: float = Field(default=0.0, ge=0.0, le=100_000_000.0, allow_inf_nan=False)
     notes: str = ""
 
 
@@ -399,7 +399,9 @@ def record_transaction(
 def get_transaction(transaction_id: str, service: FinanceDep) -> ReceiptTransaction:
     """Retrieves a specific transaction by its ID or reference number."""
     lookup_id: int | str = (
-        int(transaction_id) if transaction_id.isdigit() else transaction_id
+        int(transaction_id)
+        if len(transaction_id) <= 32 and transaction_id.isdigit()
+        else transaction_id
     )
     tx = service.tracker.get_transaction(lookup_id)
     if not tx:
@@ -430,6 +432,11 @@ def parse_receipt(
     except GCashBlockedError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=str(exc),
         ) from exc
 
@@ -595,12 +602,18 @@ def intercept_ecommerce_link(
     service: FinanceDep,
 ) -> dict[str, Any]:
     """Intercepts an ecommerce product or checkout URL and automatically routes it to the cooling vault."""
-    intercepted, item = service.vault.intercept_link(
-        url=payload.url,
-        title=payload.title,
-        price=payload.price,
-        notes=payload.notes,
-    )
+    try:
+        intercepted, item = service.vault.intercept_link(
+            url=payload.url,
+            title=payload.title,
+            price=payload.price,
+            notes=payload.notes,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
     return {
         "intercepted": intercepted,
         "item": (
@@ -914,7 +927,10 @@ def _validate_webhook_url(url: str) -> None:
     hostname = parsed.hostname
     if not hostname:
         raise HTTPException(status_code=400, detail="Missing hostname")
-    if hostname.lower() in ("localhost", "metadata.google.internal") or "localhost" in hostname.lower():
+    if (
+        hostname.lower() in ("localhost", "metadata.google.internal")
+        or "localhost" in hostname.lower()
+    ):
         raise HTTPException(status_code=400, detail="Prohibited host")
     try:
         ip = ipaddress.ip_address(int(hostname) if hostname.isdigit() else hostname)
@@ -971,4 +987,3 @@ def dispatch_subscription_alert_webhook(
         "status": "dispatched",
         "target_url": target_url,
     }
-

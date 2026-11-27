@@ -324,7 +324,9 @@ def test_adv_mus_017_playerctl_multiline_dbus_race_and_reconnection() -> None:
     assert now.position_s == 90.0
 
     # Float microsecond representation robustness
-    float_us_output = "chromium\ttrack_float\tTitle\tArtist\t120000000.0\t60000000.0\tPlaying\n"
+    float_us_output = (
+        "chromium\ttrack_float\tTitle\tArtist\t120000000.0\t60000000.0\tPlaying\n"
+    )
 
     def float_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
         return _done(stdout=float_us_output)
@@ -344,7 +346,9 @@ def test_adv_mus_018_playback_monitor_resilience_under_dbus_socket_death(
 
     def toggle_dbus_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
         if not dbus_alive:
-            raise subprocess.SubprocessError("org.freedesktop.DBus.Error.NoReply: Message recipient disconnected")
+            raise subprocess.SubprocessError(
+                "org.freedesktop.DBus.Error.NoReply: Message recipient disconnected"
+            )
         return _done(
             stdout="chromium\ttrack_mon_01\tCyber City\tSynth\t100000000\t60000000\tPlaying\t\n"
         )
@@ -376,7 +380,9 @@ def test_adv_mus_019_ytdlp_network_drop_and_retry_recovery(tmp_path: Path) -> No
         nonlocal attempts
         attempts += 1
         if attempts == 1:
-            raise subprocess.SubprocessError("Connection reset by peer: yt-dlp socket dropped")
+            raise subprocess.SubprocessError(
+                "Connection reset by peer: yt-dlp socket dropped"
+            )
         # Attempt 2 succeeds and writes target FLAC
         target = tmp_path / "recovered_track.flac"
         target.write_bytes(b"fLaC_DATA_RECOVERED")
@@ -395,8 +401,11 @@ def test_adv_mus_019_ytdlp_network_drop_and_retry_recovery(tmp_path: Path) -> No
     assert attempts == 2
 
 
-def test_adv_mus_020_ytdlp_permanent_network_drop_orphan_cleanup(tmp_path: Path) -> None:
+def test_adv_mus_020_ytdlp_permanent_network_drop_orphan_cleanup(
+    tmp_path: Path,
+) -> None:
     """Attack download_track with unrecoverable network drop leaving orphaned partial .part files."""
+
     def failed_network_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
         # Simulate partial file written by aborted yt-dlp process
         part = tmp_path / "dropped_track.flac.part"
@@ -443,7 +452,10 @@ def test_adv_mus_021_whisker_music_sync_network_partition_recovery(
     # Listen count 3 triggers download, but network is down
     tracker.record_listen("net_track", "yt", 100.0, 60.0)
     tracker.record_listen("net_track", "yt", 100.0, 60.0)
-    assert wm.on_listen("net_track", "yt", 100.0, 60.0, url="https://example.com/net") is True
+    assert (
+        wm.on_listen("net_track", "yt", 100.0, 60.0, url="https://example.com/net")
+        is True
+    )
     # Download failed, track must NOT be marked downloaded
     track = tracker.get_track("net_track")
     assert track is not None
@@ -463,11 +475,16 @@ def test_adv_mus_021_whisker_music_sync_network_partition_recovery(
 # --- Adversarial Attack Suite: EasyEffects Daemon Crash Resilience ---
 def test_adv_mus_022_easyeffects_daemon_sigsegv_and_pactl_disconnection() -> None:
     """Attack EffectsSwitcher when EasyEffects daemon crashes with SIGSEGV and pactl socket is unavailable."""
-    def crashing_easyeffects_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
+
+    def crashing_easyeffects_runner(
+        argv: list[str],
+    ) -> subprocess.CompletedProcess[str]:
         if "pactl" in argv[0]:
             raise OSError("No such file or directory: /run/user/1000/pulse/native")
         if "easyeffects" in argv[0]:
-            raise subprocess.SubprocessError("Process terminated by SIGSEGV (core dumped)")
+            raise subprocess.SubprocessError(
+                "Process terminated by SIGSEGV (core dumped)"
+            )
         return _done(returncode=1)
 
     switcher = EffectsSwitcher(
@@ -484,8 +501,11 @@ def test_adv_mus_022_easyeffects_daemon_sigsegv_and_pactl_disconnection() -> Non
     assert switcher.sync_sink() is False
 
 
-def test_adv_mus_023_easyeffects_event_loop_crash_resilience(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_adv_mus_023_easyeffects_event_loop_crash_resilience(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Attack listen_pactl_events when pactl process fails to spawn or crashes during event subscription."""
+
     def crashing_popen(*args: object, **kwargs: object) -> Any:
         raise OSError("pactl: command not found or bus disconnected")
 

@@ -6,8 +6,10 @@ import asyncio
 import json
 import os
 import re
+import subprocess
 import uuid
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -17,7 +19,7 @@ import yaml
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from ..backup import governor, throttle
@@ -409,10 +411,14 @@ async def update_kanban_task(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail=str(exc),
                 ) from exc
-            except KeyError as exc:
+            except (KeyError, PermissionError) as exc:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Bypass prevented: linked vault item not found",
+                    detail=(
+                        f"Bypass prevented: {exc}"
+                        if isinstance(exc, PermissionError)
+                        else "Bypass prevented: linked vault item not found"
+                    ),
                 ) from exc
             finally:
                 await vault.aclose()
@@ -475,6 +481,11 @@ async def process_voice_memo_endpoint(
     except FileNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
     except Exception as exc:
@@ -974,6 +985,11 @@ async def action_client_review(
             )
         try:
             shredder.shred(card.repo_name)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid repository slug: {exc}",
+            ) from exc
         except PurgeError as exc:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -1025,7 +1041,7 @@ def get_backup_status() -> dict[str, Any]:
 class ReviewScanRequest(BaseModel):
     """Client repo slugs to check for the 6-month review mark."""
 
-    repo_names: list[str]
+    repo_names: list[str] = Field(default_factory=list, max_length=50)
 
 
 async def _run_client_review_scan(repo_names: list[str], db: Database) -> list[str]:
@@ -1040,16 +1056,27 @@ async def _run_client_review_scan(repo_names: list[str], db: Database) -> list[s
     open_repos = [c.repo_name for c in await db.list_client_review_cards(status="open")]
     payloads: list[dict[str, Any]] = []
     # restic runs as a subprocess per repo, so the scan runs on a worker thread.
-    titles = await asyncio.to_thread(
-        run_scan,
-        repo_names=repo_names,
-        list_snapshots=lambda repo: restic_snapshot_times(
-            repo_base, repo, password_file
-        ),
-        open_repo_names=open_repos,
-        post_card=payloads.append,
-        now=datetime.now(UTC),
-    )
+    try:
+        titles = await asyncio.to_thread(
+            run_scan,
+            repo_names=repo_names,
+            list_snapshots=lambda repo: restic_snapshot_times(
+                repo_base, repo, password_file
+            ),
+            open_repo_names=open_repos,
+            post_card=payloads.append,
+            now=datetime.now(UTC),
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid repository slug: {exc}",
+        ) from exc
+    except (subprocess.SubprocessError, FileNotFoundError, OSError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Restic snapshot scan failed",
+        ) from exc
     for payload in payloads:
         await db.create_client_review_card(ClientReviewCard(**payload))
     return titles
@@ -1127,6 +1154,33 @@ def get_now_playing(request: Request) -> dict[str, Any] | None:
 # --- Application Factory ---
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    yield
+    db = getattr(app.state, "db", None)
+    if db is not None:
+        if hasattr(db, "engine") and hasattr(db.engine, "dispose"):
+            res = db.engine.dispose()
+            if asyncio.iscoroutine(res):
+                await res
+        elif hasattr(db, "close"):
+            res = db.close()
+            if asyncio.iscoroutine(res):
+                await res
+    clinical_service = getattr(app.state, "clinical_service", None)
+    if clinical_service is not None:
+        c_db = getattr(clinical_service, "db", None)
+        if c_db is not None:
+            if hasattr(c_db, "engine") and hasattr(c_db.engine, "dispose"):
+                res = c_db.engine.dispose()
+                if asyncio.iscoroutine(res):
+                    await res
+            elif hasattr(c_db, "close"):
+                res = c_db.close()
+                if asyncio.iscoroutine(res):
+                    await res
+
+
 def create_app(
     db_path: str | Path | None = None,
     api_key: str | None = None,
@@ -1142,7 +1196,7 @@ def create_app(
     ``system`` is the entity whose data this database holds. ``boundary_guard`` gates
     cross-system access; the operator opens an override on it in-process.
     """
-    app_instance = FastAPI(title="Whisker Core", version="0.1.0")
+    app_instance = FastAPI(title="Whisker Core", version="0.1.0", lifespan=lifespan)
 
     app_instance.add_middleware(
         CORSMiddleware,
@@ -1229,8 +1283,8 @@ def create_app(
             db_inst: Database = request.app.state.db
             async with async_transaction(db_inst.engine) as tx:
                 await tx.execute("SELECT 1")
-        except (SQLAlchemyError, OSError) as exc:
-            db_status = f"unhealthy: {exc}"
+        except Exception:
+            db_status = "unhealthy"
 
         qdrant_status = "ok"
         qdrant_client = getattr(request.app.state, "qdrant_client", None)
@@ -1242,8 +1296,8 @@ def create_app(
                         qdrant_status = "unhealthy"
                 elif hasattr(qdrant_client, "get_collections"):
                     qdrant_client.get_collections()
-            except (AttributeError, RuntimeError, ValueError, OSError) as exc:
-                qdrant_status = f"unhealthy: {exc}"
+            except Exception:
+                qdrant_status = "unhealthy"
         else:
             qdrant_url = os.environ.get("QDRANT_URL", "").strip()
             if qdrant_url:
@@ -1251,9 +1305,9 @@ def create_app(
                     async with httpx.AsyncClient(timeout=1.0) as client:
                         resp = await client.get(f"{qdrant_url.rstrip('/')}/healthz")
                         if resp.status_code != 200:
-                            qdrant_status = f"unhealthy: status {resp.status_code}"
-                except (httpx.HTTPError, OSError):
-                    qdrant_status = "unreachable"
+                            qdrant_status = "unhealthy"
+                except Exception:
+                    qdrant_status = "unhealthy"
 
         overall_status = (
             "ok"

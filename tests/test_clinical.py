@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -556,3 +557,25 @@ def test_latexmk_xelatex_compiles_valid_pdf(clinical_service: ClinicalService) -
         assert pdf_path.exists()
         assert pdf_path.is_file()
         assert pdf_path.stat().st_size > 1000  # Valid non-empty PDF document
+
+
+def test_clinical_make_engine_strip_sqlite_scheme(tmp_path: Path) -> None:
+    """Verify make_engine strips sqlite URI scheme and configures pragmas without spurious directories."""
+    from sqlalchemy import text
+
+    from src.clinical.db import make_engine
+
+    target_db = tmp_path / "sub_clinical" / "test.db"
+    uri = f"sqlite:///{target_db}"
+    engine = make_engine(uri)
+    assert not Path("sqlite:").exists()
+    assert target_db.parent.exists()
+
+    with engine.connect() as conn:
+        fk = conn.execute(text("PRAGMA foreign_keys;")).scalar()
+        jm = conn.execute(text("PRAGMA journal_mode;")).scalar()
+        bt = conn.execute(text("PRAGMA busy_timeout;")).scalar()
+        assert fk == 1
+        assert str(jm).lower() == "wal"
+        assert bt == 5000
+    engine.dispose()

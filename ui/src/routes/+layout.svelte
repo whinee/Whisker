@@ -61,15 +61,15 @@
 
 <div class="min-h-screen flex flex-col bg-[#191a28] text-[#e4e1ee]">
   {#if isElectron}
-    <div class="h-8 bg-[#222436] flex items-center justify-between px-3 select-none app-drag-region border-b border-[#353648]">
+    <div class="min-h-[44px] bg-[#222436] flex items-center justify-between px-3 select-none app-drag-region border-b border-[#353648]">
       <span class="text-xs font-mono text-[#8f8c9d]">Whisker Desktop</span>
-      <div class="flex items-center space-x-2 no-drag">
-        <button onclick={toggleTheme} aria-label="Toggle theme" class="text-xs text-[#8f8c9d] hover:text-white px-2">
+      <div class="flex items-center space-x-1 no-drag">
+        <button onclick={toggleTheme} aria-label="Toggle theme" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-xs text-[#8f8c9d] hover:text-white">
           {theme === "dark" ? "☀" : "🌙"}
         </button>
-        <button onclick={windowMinimize} aria-label="Minimize window" class="text-xs text-[#8f8c9d] hover:text-white px-1">−</button>
-        <button onclick={windowMaximize} aria-label="Maximize window" class="text-xs text-[#8f8c9d] hover:text-white px-1">□</button>
-        <button onclick={windowClose} aria-label="Close window" class="text-xs text-[#8f8c9d] hover:text-[#fd7da6] px-1">✕</button>
+        <button onclick={windowMinimize} aria-label="Minimize window" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-xs text-[#8f8c9d] hover:text-white">−</button>
+        <button onclick={windowMaximize} aria-label="Maximize window" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-xs text-[#8f8c9d] hover:text-white">□</button>
+        <button onclick={windowClose} aria-label="Close window" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-xs text-[#8f8c9d] hover:text-[#fd7da6]">✕</button>
       </div>
     </div>
   {/if}

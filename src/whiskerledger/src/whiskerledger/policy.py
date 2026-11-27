@@ -16,34 +16,55 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_PRIVACY_AUDIT_LOG = Path("docs/dev/ai/audit/privacy-audit-log.jsonl")
 
+
+def get_direct_identifier_patterns() -> tuple[tuple[re.Pattern[str], str], ...]:
+    """Compile and return direct identifier regex patterns for RA 10173 research anonymization."""
+    base_names = ["Lyra\\s+Phasma", "Jane\\s+Doe", "John\\s+Doe"]
+    redact_env = os.environ.get("WHISKER_REDACT_NAMES", "")
+    if redact_env:
+        for name in redact_env.split(","):
+            cleaned = name.strip()
+            if cleaned:
+                pattern = r"\s+".join(re.escape(part) for part in cleaned.split())
+                if pattern not in base_names:
+                    base_names.append(pattern)
+    name_regex = rf"\b(?:{'|'.join(base_names)})\b"
+    return (
+        (
+            re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+            "USER_EMAIL",
+        ),
+        (
+            re.compile(
+                r"(?<!\d)(?:(?:\+63|0063|\(\+63\))[\s.-]?(?:\(0\))?9\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|09\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|\(09\d{2}\)[\s.-]?\d{3}[\s.-]?\d{4}\b|\+[1-9]\d{0,2}[\s.-]?(?:\(\d{1,4}\)[\s.-]?|\d{1,4}[\s.-]?){1,3}\d{3,4}\b)"
+            ),
+            "PHONE_NUM",
+        ),
+        (
+            re.compile(
+                r"\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|Bearer\s+[A-Za-z0-9._~+/-]{20,})\b"
+            ),
+            "API_SECRET",
+        ),
+        (
+            re.compile(
+                r"\b(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\/(?:3[0-2]|[12]?[0-9]))?\b"
+            ),
+            "LAN_IP",
+        ),
+        (
+            re.compile(
+                name_regex,
+                re.IGNORECASE,
+            ),
+            "USER_GOV_NAME",
+        ),
+        (re.compile(r"\b\d{4}-\d{5}\b"), "STUDENT_ID"),
+    )
+
+
 DIRECT_IDENTIFIER_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"), "USER_EMAIL"),
-    (
-        re.compile(
-            r"(?<!\d)(?:(?:\+63|0063|\(\+63\))[\s.-]?(?:\(0\))?9\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|09\d{2}[\s.-]?\d{3}[\s.-]?\d{4}\b|\(09\d{2}\)[\s.-]?\d{3}[\s.-]?\d{4}\b|\+[1-9]\d{0,2}[\s.-]?(?:\(\d{1,4}\)[\s.-]?|\d{1,4}[\s.-]?){1,3}\d{3,4}\b)"
-        ),
-        "PHONE_NUM",
-    ),
-    (
-        re.compile(
-            r"\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|Bearer\s+[A-Za-z0-9._~+/-]{20,})\b"
-        ),
-        "API_SECRET",
-    ),
-    (
-        re.compile(
-            r"\b(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?:\/(?:3[0-2]|[12]?[0-9]))?\b"
-        ),
-        "LAN_IP",
-    ),
-    (
-        re.compile(
-            r"\b(?:Lyra\s+Phasma|Jeremy\s+Vien\s+G\.?\s+Arriola|Jeremy\s+Vien\s+Arriola|Jane\s+Doe|John\s+Doe)\b",
-            re.IGNORECASE,
-        ),
-        "USER_GOV_NAME",
-    ),
-    (re.compile(r"\b\d{4}-\d{5}\b"), "STUDENT_ID"),
+    get_direct_identifier_patterns()
 )
 
 
@@ -53,12 +74,12 @@ def anonymize_for_research(
     """Strips all direct personal identifiers and retains de-identified interaction metrics for research under RA 10173."""
     text = content
     counters: dict[str, int] = {}
-    for pattern, cat in DIRECT_IDENTIFIER_PATTERNS:
+    for pattern, cat in get_direct_identifier_patterns():
 
-        def repl(match: re.Match[str]) -> str:
-            val = counters.get(cat, 1)
-            counters[cat] = val + 1
-            return f"VAR_{cat}_{val:03d}"
+        def repl(match: re.Match[str], category: str = cat) -> str:
+            val = counters.get(category, 1)
+            counters[category] = val + 1
+            return f"VAR_{category}_{val:03d}"
 
         text = pattern.sub(repl, text)
 

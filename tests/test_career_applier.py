@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from src.career import (
     JobAlertEmailParser,
     JobApplicationTracker,
     JobOpening,
+    JobRepository,
     PersonalQualificationsLedger,
     PhilippineSalaryBenchmark,
     PortfolioPackager,
@@ -124,6 +126,9 @@ class TestCareerApplier:
         assert "—" not in cover_letter.text
         assert "Dear Nexar Systems Hiring Team," in cover_letter.text
         assert "Nexar Systems" in cover_letter.text
+        assert gen.contact_info == "applicant@example.com | github.com/example"
+        assert "applicant@example.com | github.com/example" in cover_letter.text
+        assert "whinyaan@disroot.org" not in cover_letter.text
 
     # CAR-004: Headful Browser Popup
     def test_car_004_headful_browser_popup(self) -> None:
@@ -203,6 +208,36 @@ class TestCareerApplier:
         assert updated["status"] == "interviewing"
         assert "Technical interview" in str(updated["notes"])
 
+    def test_e04_job_repository_thread_safety_and_wal(self, tmp_path: Path) -> None:
+        db_file = tmp_path / "concurrent_jobs.db"
+        repo = JobRepository(db_path=db_file)
+        assert hasattr(repo, "_lock")
+
+        with repo._lock, repo._get_connection() as conn:
+            timeout = conn.execute("PRAGMA busy_timeout;").fetchone()[0]
+            assert timeout == 5000
+
+        def worker(worker_id: int) -> None:
+            for i in range(10):
+                app = repo.record_application(
+                    job_id=f"job-{worker_id}-{i}",
+                    title=f"Engineer {worker_id}-{i}",
+                    company=f"Company {worker_id}",
+                    status="submitted",
+                )
+                repo.get_application(app["id"])
+                repo.update_status(app["id"], status="active")
+
+        threads = [threading.Thread(target=worker, args=(t,)) for t in range(5)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        records = repo.list_applications()
+        assert len(records) == 50
+        repo.close()
+
     # CAR-007: LaTeX CV Compiler via XeLaTeX
     def test_car_007_latex_cv_compiler(self, tmp_path: Path) -> None:
         compiler = ResumeCompiler()
@@ -229,6 +264,13 @@ class TestCareerApplier:
         assert "Lyra Phasma" in latex_src
         assert "Klik-A-Snap" in latex_src
         assert "\\textbf{Python}" in latex_src
+
+        fallback_latex = compiler.render_latex({})
+        assert (
+            "applicant@example.com | github.com/example | Example City"
+            in fallback_latex
+        )
+        assert "whinyaan@disroot.org" not in fallback_latex
 
         ledger = PersonalQualificationsLedger()
         bad_candidate = dict(candidate)

@@ -934,3 +934,128 @@ def test_cross_tenant_review_card_edit_log_prevention(tmp_path: Path) -> None:
             db.log_review_card_edit(edit_entry, user_id="user_b")
     finally:
         db.close()
+
+
+def test_encrypted_history_export_request_body_and_validation(
+    client: TestClient,
+) -> None:
+    now = datetime.now(UTC)
+    client.post(
+        "/api/v1/clinical/moods",
+        json={
+            "valence": 0.3,
+            "arousal": 0.1,
+            "note": "Body test",
+            "timestamp": _iso(now),
+        },
+    )
+
+    # Test export via request body
+    body_passphrase = "body-secure-passphrase-2026"
+    resp = client.post("/api/v1/clinical/export", json={"passphrase": body_passphrase})
+    assert resp.status_code == 200
+    export_payload = resp.json()
+    assert export_payload["format"] == "whisker-encrypted-clinical-archive"
+
+    # Test missing passphrase returns 422
+    resp_missing = client.post("/api/v1/clinical/export")
+    assert resp_missing.status_code == 422
+
+    # Test short passphrase in body (<4 chars) returns 422
+    resp_short_body = client.post("/api/v1/clinical/export", json={"passphrase": "abc"})
+    assert resp_short_body.status_code == 422
+
+    # Test short passphrase in query (<4 chars) returns 422
+    resp_short_query = client.post("/api/v1/clinical/export?passphrase=abc")
+    assert resp_short_query.status_code == 422
+
+
+def test_compiled_pdf_background_task_cleans_tempdir(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = datetime.now(UTC)
+    appt = client.post(
+        "/api/v1/clinical/appointments",
+        json={
+            "visit_date": _iso(now + timedelta(days=4)),
+            "clinician_name": "Dr. Cleanup",
+        },
+    ).json()
+    card = client.post(
+        f"/api/v1/clinical/appointments/{appt['appointment_id']}/review-card"
+    ).json()
+
+    captured_dirs: list[Path] = []
+
+    def _mock_compile_pdf(
+        self,
+        tex: str,
+        output_dir: Path,
+        base_name: str = "packet",
+        raise_on_error: bool = True,
+    ) -> Path:
+        captured_dirs.append(output_dir)
+        fake_pdf = output_dir / f"{base_name}.pdf"
+        fake_pdf.write_bytes(b"%PDF-1.4 mock")
+        return fake_pdf
+
+    monkeypatch.setattr(
+        "src.clinical.routes.PsychiatristPacketGenerator.compile_pdf", _mock_compile_pdf
+    )
+    resp = client.post(f"/api/v1/clinical/review-cards/{card['card_id']}/packet/pdf")
+    assert resp.status_code == 200
+    assert resp.content == b"%PDF-1.4 mock"
+    assert len(captured_dirs) == 1
+    # BackgroundTask should have executed shutil.rmtree on captured_dirs[0]
+    assert captured_dirs[0].exists() is False
+
+
+def test_forgiving_fallbacks_and_pagination(client: TestClient) -> None:
+    # Mood with omitted timestamp defaults to UTC now
+    mood_resp = client.post(
+        "/api/v1/clinical/moods", json={"valence": 0.5, "arousal": -0.5}
+    )
+    assert mood_resp.status_code == 201
+    mood_data = mood_resp.json()
+    assert mood_data["timestamp"] is not None
+
+    # Adherence with omitted timestamp defaults to UTC now
+    client.post(
+        "/api/v1/clinical/medications",
+        json={"name": "ForgivingMed", "dosage_amount": 25, "dosage_unit": "mg"},
+    )
+    adh_resp = client.post(
+        "/api/v1/clinical/medications/logs",
+        json={"medication_name": "ForgivingMed", "taken": True},
+    )
+    assert adh_resp.status_code == 201
+    adh_data = adh_resp.json()
+    assert adh_data["timestamp"] is not None
+
+    # Pagination on /moods
+    paged_moods = client.get("/api/v1/clinical/moods", params={"limit": 1, "offset": 0})
+    assert paged_moods.status_code == 200
+    assert len(paged_moods.json()) <= 1
+
+    # Invalid pagination params rejected
+    assert client.get("/api/v1/clinical/moods", params={"limit": 0}).status_code == 422
+    assert (
+        client.get("/api/v1/clinical/moods", params={"limit": 1001}).status_code == 422
+    )
+    assert (
+        client.get("/api/v1/clinical/moods", params={"offset": -1}).status_code == 422
+    )
+
+    # Pagination on /energy-sleep
+    client.post(
+        "/api/v1/clinical/energy-sleep", json={"energy_level": 0.7, "sleep_hours": 7.5}
+    )
+    paged_es = client.get(
+        "/api/v1/clinical/energy-sleep", params={"limit": 1, "offset": 0}
+    )
+    assert paged_es.status_code == 200
+    assert len(paged_es.json()) <= 1
+    assert (
+        client.get("/api/v1/clinical/energy-sleep", params={"limit": 0}).status_code
+        == 422
+    )

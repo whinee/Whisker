@@ -13,7 +13,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, ClassVar
 
-from sqlalchemy import Column, DateTime, Index, String
+from sqlalchemy import Column, DateTime, Index, String, Text
 from sqlmodel import Field, SQLModel
 
 # --- core ---
@@ -25,7 +25,7 @@ class ChatSessionRow(SQLModel, table=True):
     session_id: str = Field(primary_key=True)
     title: str
     created_at: str
-    updated_at: str
+    updated_at: str = Field(index=True)
     model: str
     metadata_json: str = Field(sa_column=Column("metadata", String, nullable=False))
 
@@ -135,8 +135,12 @@ class SupervisorTaskRow(SQLModel, table=True):
     assigned_team: str = Field(
         default="planner", index=True, sa_column_kwargs={"server_default": "planner"}
     )
-    dependencies: str = Field(default="[]", sa_column_kwargs={"server_default": "[]"})
-    verification_report: str | None = None
+    dependencies: str = Field(
+        default="[]", sa_column=Column(Text, nullable=False, server_default="[]")
+    )
+    verification_report: str | None = Field(
+        default=None, sa_column=Column(Text, nullable=True)
+    )
     created_at: str
     updated_at: str
     last_activity_at: str

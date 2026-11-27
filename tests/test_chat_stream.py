@@ -10,7 +10,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from whisker.core import create_app
-from whisker.core.chat_failover import ProviderError, stream_with_failover
+from whisker.core.chat_failover import (
+    ALL_EMERGENCY_CUES,
+    CODE_WORDS,
+    SAFE_WORD_RESPONSES,
+    SAFE_WORDS,
+    ProviderError,
+    stream_with_failover,
+)
 
 STREAM_API_KEY = "chat-stream-test-key-only"  # gitleaks:allow
 
@@ -160,3 +167,111 @@ def test_failover_engine_rules() -> None:
     events = list(stream_with_failover([partial, gemini], []))
     assert events[-1]["type"] == "error"
     assert not any(e["type"] == "failover" for e in events)
+
+
+def test_safe_and_code_words_constants() -> None:
+    assert SAFE_WORDS == frozenset({"red", "orange", "yellow"})
+    assert CODE_WORDS == frozenset({"black", "blue"})
+    assert ALL_EMERGENCY_CUES == SAFE_WORDS | CODE_WORDS
+    assert set(SAFE_WORD_RESPONSES.keys()) == ALL_EMERGENCY_CUES
+
+
+def test_stream_with_failover_emergency_cues_interception() -> None:
+    provider = FakeProvider("primary-model", chunks=["should not be called"])
+
+    for cue in ALL_EMERGENCY_CUES:
+        # Exact match lowercase and uppercase
+        for variant in (cue, cue.upper(), f"  {cue.title()}  "):
+            events = list(
+                stream_with_failover([provider], [{"role": "user", "content": variant}])
+            )
+            assert events == [
+                {"type": "start", "model": "crisis_failover"},
+                {"type": "token", "text": SAFE_WORD_RESPONSES[cue]},
+                {"type": "done", "model": "crisis_failover"},
+            ]
+            assert len(provider.seen) == 0
+
+        # Prefix match
+        events = list(
+            stream_with_failover(
+                [provider], [{"role": "user", "content": f"{cue} halt immediately"}]
+            )
+        )
+        assert events == [
+            {"type": "start", "model": "crisis_failover"},
+            {"type": "token", "text": SAFE_WORD_RESPONSES[cue]},
+            {"type": "done", "model": "crisis_failover"},
+        ]
+        assert len(provider.seen) == 0
+
+        # "text" key instead of "content"
+        events = list(stream_with_failover([provider], [{"role": "user", "text": cue}]))
+        assert events == [
+            {"type": "start", "model": "crisis_failover"},
+            {"type": "token", "text": SAFE_WORD_RESPONSES[cue]},
+            {"type": "done", "model": "crisis_failover"},
+        ]
+        assert len(provider.seen) == 0
+
+
+def test_emergency_cue_interception_without_providers() -> None:
+    # Works even if no LLM provider is configured
+    events = list(stream_with_failover([], [{"role": "user", "content": "red"}]))
+    assert events == [
+        {"type": "start", "model": "crisis_failover"},
+        {"type": "token", "text": SAFE_WORD_RESPONSES["red"]},
+        {"type": "done", "model": "crisis_failover"},
+    ]
+
+
+def test_stream_endpoint_emergency_safe_word_integration(client: TestClient) -> None:
+    session_id = make_session(client)
+    provider = FakeProvider("lyra-claude-premium", chunks=["unreachable"])
+    client.app.state.chat_providers = [provider]  # type: ignore[attr-defined]
+
+    response = client.post(
+        "/api/v1/chat/stream", json={"session_id": session_id, "content": "Red"}
+    )
+    assert response.status_code == 200
+    events = parse_events(response.text)
+    assert events[0]["type"] == "user"
+    assert events[1:] == [
+        {"type": "start", "model": "crisis_failover"},
+        {"type": "token", "text": SAFE_WORD_RESPONSES["red"]},
+        {"type": "done", "model": "crisis_failover"},
+    ]
+    assert len(provider.seen) == 0
+
+    messages = client.get(f"/api/v1/chat/sessions/{session_id}/messages").json()
+    assert len(messages) == 2
+    assert messages[0]["role"] == "user"
+    assert messages[0]["content"] == "Red"
+    assert messages[1]["role"] == "assistant"
+    assert messages[1]["content"] == SAFE_WORD_RESPONSES["red"]
+
+
+def test_stream_endpoint_emergency_code_word_integration(client: TestClient) -> None:
+    session_id = make_session(client)
+    provider = FakeProvider("lyra-claude-premium", chunks=["unreachable"])
+    client.app.state.chat_providers = [provider]  # type: ignore[attr-defined]
+
+    response = client.post(
+        "/api/v1/chat/stream", json={"session_id": session_id, "content": "black"}
+    )
+    assert response.status_code == 200
+    events = parse_events(response.text)
+    assert events[0]["type"] == "user"
+    assert events[1:] == [
+        {"type": "start", "model": "crisis_failover"},
+        {"type": "token", "text": SAFE_WORD_RESPONSES["black"]},
+        {"type": "done", "model": "crisis_failover"},
+    ]
+    assert len(provider.seen) == 0
+
+    messages = client.get(f"/api/v1/chat/sessions/{session_id}/messages").json()
+    assert len(messages) == 2
+    assert messages[0]["role"] == "user"
+    assert messages[0]["content"] == "black"
+    assert messages[1]["role"] == "assistant"
+    assert messages[1]["content"] == SAFE_WORD_RESPONSES["black"]

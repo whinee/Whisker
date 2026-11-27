@@ -6,6 +6,7 @@ Schema comes from the unified tree in ``alembic/``, shared with core, music and 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from alembic.config import Config
 from sqlalchemy import Engine, create_engine, event
@@ -24,16 +25,28 @@ def make_engine(db_path: str | Path | None) -> Engine:
             poolclass=StaticPool,
         )
     else:
-        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        engine = create_engine(
-            f"sqlite:///{Path(db_path)}",
-            connect_args={"check_same_thread": False},
-        )
+        clean_path = str(db_path).removeprefix("sqlite:///").removeprefix("sqlite://")
+        if clean_path and clean_path != ":memory:":
+            p = Path(clean_path)
+            if p.parent and str(p.parent) != ".":
+                p.parent.mkdir(parents=True, exist_ok=True)
+            engine = create_engine(
+                f"sqlite:///{p.resolve()}",
+                connect_args={"check_same_thread": False},
+            )
+        else:
+            engine = create_engine(
+                "sqlite://",
+                connect_args={"check_same_thread": False},
+                poolclass=StaticPool,
+            )
 
     @event.listens_for(engine, "connect")
-    def _enable_foreign_keys(dbapi_connection, _record):  # type: ignore[no-untyped-def]
+    def _enable_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys = ON;")
+        cursor.execute("PRAGMA journal_mode = WAL;")
+        cursor.execute("PRAGMA busy_timeout = 5000;")
         cursor.close()
 
     return engine
@@ -50,17 +63,20 @@ def migrate(engine: Engine) -> None:
 
 # Dynamic re-exports to avoid circular import with database.py
 def __getattr__(name: str) -> Any:
-    if name in ("ClinicalDatabase", "ClinicalAppointmentRow"):
-        from .database import ClinicalDatabase as _CD, ClinicalAppointmentRow as _CAR
-        if name == "ClinicalDatabase":
-            return _CD
-        return _CAR
+    if name == "ClinicalDatabase":
+        from .database import ClinicalDatabase
+
+        return ClinicalDatabase
+    if name == "ClinicalAppointmentRow":
+        from .tables import ClinicalAppointmentRow
+
+        return ClinicalAppointmentRow
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 __all__ = [
+    "ClinicalAppointmentRow",  # noqa: F822
+    "ClinicalDatabase",  # noqa: F822
     "make_engine",
     "migrate",
-    "ClinicalDatabase",
-    "ClinicalAppointmentRow",
 ]

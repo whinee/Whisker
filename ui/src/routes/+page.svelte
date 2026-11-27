@@ -272,6 +272,10 @@
   let evalResult = $state<EvaluateResponse | null>(null);
   let evalError = $state<string | null>(null);
 
+  // --- Rapid Health & ADHD Single Task Focus State ---
+  let rapidHealthStatus = $state<string | null>(null);
+  let singleTaskFocus = $state(false);
+
   // --- Derived Task Filters (Kanban & DAG) ---
   const queuedTasks = $derived(tasks.filter((t) => t.status === "queued" || t.status === "planning"));
   const inProgressTasks = $derived(tasks.filter((t) => t.status === "in_progress"));
@@ -279,26 +283,11 @@
   const doneTasks = $derived(tasks.filter((t) => t.status === "done"));
   const blockedTasks = $derived(tasks.filter((t) => t.status === "blocked" || t.status === "failed"));
 
-  // Derived current bubbled question for 120s micro-triage bulletin
+  // Derived current bubbled question for 120s micro-triage bulletin (Task D04)
   const currentTriage = $derived(
     bubbledQueries.length > 0
       ? bubbledQueries[activeTriageIndex % bubbledQueries.length]
-      : {
-          query_id: "triage-default",
-          root_problem: "Schema migration ambiguity between local SQLite and remote constellation store",
-          source_agent: "coder",
-          card_id: "WORK-006",
-          status: "pending_adjudication",
-          options: [
-            { label: "Approve WAL Migration", description: "Apply Write-Ahead Logging schema migration with zero rollback", recommended: true },
-            { label: "Fork Sandbox Worktree", description: "Isolate experimental migration in ephemeral branch", recommended: false },
-            { label: "Escalate to Human", description: "Pause DAG and summon human architect review", recommended: false }
-          ],
-          appeal_history: [
-            { agent: "planner", thought: "Evaluated impact: low risk to existing tables.", timestamp: "2026-11-26T12:00:00Z" },
-            { agent: "coder", thought: "Alembic revision 4e9a7b1c2d3f verified in local dry-run.", timestamp: "2026-11-26T12:01:00Z" }
-          ]
-        }
+      : null
   );
 
   // --- Fetch API Methods ---
@@ -480,6 +469,7 @@
   // --- 120-Second Micro-Triage Decision Action ---
   async function applyTriageDecision(optionLabel: string) {
     const current = currentTriage;
+    if (!current) return;
     try {
       await fetch(`/api/v1/work/supervisor/tray/${current.query_id}/appeal`, {
         method: "POST",
@@ -538,6 +528,20 @@
     };
     chatMessages = [...chatMessages, userMsg];
 
+    // D01: Intercept RFC #001 Safe Words and Code Words immediately
+    if (["red", "orange", "yellow", "black", "blue"].includes(userText.toLowerCase())) {
+      chatMessages = [
+        ...chatMessages,
+        {
+          id: `msg-${Date.now() + 1}`,
+          sender: "planner",
+          text: "Safe word acknowledged. All tasks paused. No action required from you right now. Take all the time and space you need.",
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        }
+      ];
+      return;
+    }
+
     // Simulate reactive agent response
     setTimeout(() => {
       const replyMsg: ChatMessage = {
@@ -548,6 +552,35 @@
       };
       chatMessages = [...chatMessages, replyMsg];
     }, 600);
+  }
+
+  // --- Rapid Health Actions (Task D02) ---
+  async function logRapidMeds() {
+    try {
+      await fetch("/api/v1/clinical/medications/logs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ medication: "Evening Meds", taken: true, timestamp: new Date().toISOString() })
+      });
+      rapidHealthStatus = "Meds logged";
+      addToast("Evening meds logged successfully", "success");
+    } catch {
+      addToast("Failed to log meds", "error");
+    }
+  }
+
+  async function logRapidMood(quadrant: string, valence: number, arousal: number) {
+    try {
+      await fetch("/api/v1/clinical/mood/logs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quadrant, valence, arousal, timestamp: new Date().toISOString() })
+      });
+      rapidHealthStatus = `Mood logged: ${quadrant}`;
+      addToast(`Mood recorded: ${quadrant}`, "success");
+    } catch {
+      addToast("Failed to record mood", "error");
+    }
   }
 
   // --- Evaluation Form Handlers ---
@@ -700,6 +733,7 @@
       <button
         type="button"
         onclick={() => setCognitiveMode("low_energy")}
+        aria-pressed={status?.cognitive_mode === "low_energy"}
         class="px-3 py-1.5 text-xs rounded-lg font-medium transition-colors border {status?.cognitive_mode === 'low_energy' ? 'bg-[#75beff] text-[#003256] border-[#75beff]' : 'bg-[#191a28] text-[#8f8c9d] border-[#353648] hover:text-[#e4e1ee]'}"
       >
         Low Energy
@@ -707,6 +741,7 @@
       <button
         type="button"
         onclick={() => setCognitiveMode("steady")}
+        aria-pressed={status?.cognitive_mode === "steady"}
         class="px-3 py-1.5 text-xs rounded-lg font-medium transition-colors border {status?.cognitive_mode === 'steady' ? 'bg-[#ae89ff] text-[#2a0068] border-[#ae89ff]' : 'bg-[#191a28] text-[#8f8c9d] border-[#353648] hover:text-[#e4e1ee]'}"
       >
         Steady
@@ -714,6 +749,7 @@
       <button
         type="button"
         onclick={() => setCognitiveMode("high_dopamine")}
+        aria-pressed={status?.cognitive_mode === "high_dopamine"}
         class="px-3 py-1.5 text-xs rounded-lg font-medium transition-colors border {status?.cognitive_mode === 'high_dopamine' ? 'bg-[#fd7da6] text-[#5c002f] border-[#fd7da6]' : 'bg-[#191a28] text-[#8f8c9d] border-[#353648] hover:text-[#e4e1ee]'}"
       >
         High Dopamine
@@ -736,6 +772,7 @@
       <button
         type="button"
         onclick={toggleAutoRefresh}
+        aria-pressed={autoRefresh}
         class="px-3 py-1.5 text-xs rounded-lg border transition-colors {autoRefresh ? 'bg-[#ae89ff]/20 text-[#ae89ff] border-[#ae89ff]' : 'bg-[#191a28] text-[#8f8c9d] border-[#353648]'}"
       >
         Auto: {autoRefresh ? "ON" : "OFF"}
@@ -745,7 +782,7 @@
 
   <!-- Error State Banner -->
   {#if error}
-    <div class="bg-[#93000a]/20 border border-[#ffb4ab] text-[#ffdad6] p-4 rounded-xl flex items-center justify-between gap-4">
+    <div role="alert" class="bg-[#93000a]/20 border border-[#ffb4ab] text-[#ffdad6] p-4 rounded-xl flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <span class="font-bold">Notice:</span>
         <span class="text-sm">{error}</span>
@@ -759,6 +796,59 @@
       </button>
     </div>
   {/if}
+
+  <!-- D02: Top-Level Rapid Health Bar for Low-Energy Check-Ins (2-click / 2-minute exhaustion threshold) -->
+  <section class="bg-[#222436] p-3.5 rounded-xl border border-[#353648] flex flex-wrap items-center justify-between gap-3 text-xs" aria-label="Rapid Health Bar">
+    <div class="flex items-center gap-2">
+      <span class="text-sm">🩺</span>
+      <span class="font-bold text-[#e4e1ee]">Rapid Health:</span>
+      {#if rapidHealthStatus}
+        <span class="text-[#50fa7b] font-medium text-[11px] bg-[#50fa7b]/10 px-2 py-0.5 rounded border border-[#50fa7b]/30">
+          ✓ {rapidHealthStatus}
+        </span>
+      {/if}
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onclick={logRapidMeds}
+        class="px-2.5 py-1 rounded-lg bg-[#50fa7b]/20 text-[#50fa7b] border border-[#50fa7b]/40 hover:bg-[#50fa7b] hover:text-[#0a2f14] font-semibold transition-colors flex items-center gap-1.5"
+      >
+        <span>💊</span>
+        <span>Evening Meds Taken</span>
+      </button>
+      <span class="text-[#8f8c9d] mx-1">|</span>
+      <span class="text-[#8f8c9d] text-[11px]">Mood:</span>
+      <button
+        type="button"
+        onclick={() => logRapidMood("Energized", 0.8, 0.8)}
+        class="px-2 py-1 rounded bg-[#191a28] text-[#50fa7b] border border-[#353648] hover:border-[#50fa7b] transition-colors"
+      >
+        Energized
+      </button>
+      <button
+        type="button"
+        onclick={() => logRapidMood("Calm", 0.8, -0.5)}
+        class="px-2 py-1 rounded bg-[#191a28] text-[#75beff] border border-[#353648] hover:border-[#75beff] transition-colors"
+      >
+        Calm
+      </button>
+      <button
+        type="button"
+        onclick={() => logRapidMood("Depleted", -0.6, -0.6)}
+        class="px-2 py-1 rounded bg-[#191a28] text-[#f8e789] border border-[#353648] hover:border-[#f8e789] transition-colors"
+      >
+        Depleted
+      </button>
+      <button
+        type="button"
+        onclick={() => logRapidMood("Distressed", -0.8, 0.8)}
+        class="px-2 py-1 rounded bg-[#191a28] text-[#fd7da6] border border-[#353648] hover:border-[#fd7da6] transition-colors"
+      >
+        Distressed
+      </button>
+    </div>
+  </section>
 
   <!-- KPI Metric Cards Grid -->
   <section id="dashboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Supervisor KPI metrics">
@@ -824,90 +914,97 @@
       </div>
     </div>
 
-    <!-- Root Problem Verbatim Display -->
-    <div class="bg-[#191a28] p-4 rounded-lg border border-[#353648] flex flex-col gap-2">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold uppercase tracking-wider text-[#ae89ff]">
-          Root Problem (Verbatim from Worker):
-        </span>
-        <span class="text-[11px] px-2 py-0.5 rounded bg-[#222436] text-[#8f8c9d] border border-[#353648]">
-          Query ID: {currentTriage.query_id}
-        </span>
+    <!-- Root Problem Verbatim Display or Empty State Card (Task D04) -->
+    {#if !currentTriage || bubbledQueries.length === 0}
+      <div class="bg-[#191a28] p-6 rounded-lg border border-[#353648] text-center flex flex-col items-center justify-center gap-2">
+        <span class="text-sm text-[#50fa7b] font-semibold">✓ All supervisor queries resolved</span>
+        <p class="text-xs text-[#8f8c9d]">All supervisor queries resolved. No pending adjudications.</p>
       </div>
-      <p class="text-sm text-[#e4e1ee] font-mono leading-relaxed">
-        {currentTriage.root_problem}
-      </p>
-
-      <!-- Cumulative Middle-Manager Appeal History -->
-      {#if currentTriage.appeal_history && currentTriage.appeal_history.length > 0}
-        <div class="mt-2 pt-2 border-t border-[#353648]/80 flex flex-col gap-1.5">
-          <span class="text-[11px] font-medium text-[#8f8c9d]">Middle-Manager Appeal History:</span>
-          <div class="space-y-1">
-            {#each currentTriage.appeal_history as appeal}
-              <div class="text-xs text-[#8f8c9d] flex items-baseline gap-2">
-                <span class="text-[#ae89ff] font-semibold capitalize">[{appeal.agent ?? "supervisor"}]:</span>
-                <span class="text-[#e4e1ee]">{appeal.thought}</span>
-              </div>
-            {/each}
-          </div>
+    {:else}
+      <div class="bg-[#191a28] p-4 rounded-lg border border-[#353648] flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#ae89ff]">
+            Root Problem (Verbatim from Worker):
+          </span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-[#222436] text-[#8f8c9d] border border-[#353648]">
+            Query ID: {currentTriage.query_id}
+          </span>
         </div>
-      {/if}
-    </div>
+        <p class="text-sm text-[#e4e1ee] font-mono leading-relaxed">
+          {currentTriage.root_problem}
+        </p>
 
-    <!-- 120-Second Rapid Decision Buttons -->
-    <div class="flex flex-col gap-2">
-      <span class="text-xs font-semibold text-[#8f8c9d]">Rapid Decision Actions (120-Second Micro-Adjudication):</span>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {#if currentTriage.options && currentTriage.options.length > 0}
-          {#each currentTriage.options as option}
-            <button
-              type="button"
-              onclick={() => applyTriageDecision(option.label)}
-              class="flex flex-col items-start p-3 rounded-lg border transition-all text-left {option.recommended ? 'bg-[#ae89ff]/15 border-[#ae89ff] hover:bg-[#ae89ff]/25' : 'bg-[#191a28] border-[#353648] hover:border-[#ae89ff]'}"
-            >
-              <div class="flex items-center justify-between w-full">
-                <span class="text-xs font-bold {option.recommended ? 'text-[#ae89ff]' : 'text-[#e4e1ee]'}">
-                  {option.label}
-                </span>
-                {#if option.recommended}
-                  <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#ae89ff] text-[#2a0068]">
-                    Rec
-                  </span>
-                {/if}
-              </div>
-              <span class="text-[11px] text-[#8f8c9d] mt-1 leading-normal">
-                {option.description}
-              </span>
-            </button>
-          {/each}
-        {:else}
-          <button
-            type="button"
-            onclick={() => applyTriageDecision("Approve Autonomous Resolution")}
-            class="p-3 rounded-lg border bg-[#ae89ff]/15 border-[#ae89ff] text-left hover:bg-[#ae89ff]/25"
-          >
-            <span class="text-xs font-bold text-[#ae89ff]">Approve Resolution</span>
-            <p class="text-[11px] text-[#8f8c9d] mt-0.5">Proceed with planner recommendation</p>
-          </button>
-          <button
-            type="button"
-            onclick={() => applyTriageDecision("Delegate to Coder")}
-            class="p-3 rounded-lg border bg-[#191a28] border-[#353648] text-left hover:border-[#ae89ff]"
-          >
-            <span class="text-xs font-bold text-[#75beff]">Delegate to Coder</span>
-            <p class="text-[11px] text-[#8f8c9d] mt-0.5">Request unit test verification</p>
-          </button>
-          <button
-            type="button"
-            onclick={() => applyTriageDecision("Escalate to Architect")}
-            class="p-3 rounded-lg border bg-[#191a28] border-[#353648] text-left hover:border-[#fd7da6]"
-          >
-            <span class="text-xs font-bold text-[#fd7da6]">Escalate to Architect</span>
-            <p class="text-[11px] text-[#8f8c9d] mt-0.5">Trigger full architecture review</p>
-          </button>
+        <!-- Cumulative Middle-Manager Appeal History -->
+        {#if currentTriage.appeal_history && currentTriage.appeal_history.length > 0}
+          <div class="mt-2 pt-2 border-t border-[#353648]/80 flex flex-col gap-1.5">
+            <span class="text-[11px] font-medium text-[#8f8c9d]">Middle-Manager Appeal History:</span>
+            <div class="space-y-1">
+              {#each currentTriage.appeal_history as appeal}
+                <div class="text-xs text-[#8f8c9d] flex items-baseline gap-2">
+                  <span class="text-[#ae89ff] font-semibold capitalize">[{appeal.agent ?? "supervisor"}]:</span>
+                  <span class="text-[#e4e1ee]">{appeal.thought}</span>
+                </div>
+              {/each}
+            </div>
+          </div>
         {/if}
       </div>
-    </div>
+
+      <!-- 120-Second Rapid Decision Buttons -->
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-semibold text-[#8f8c9d]">Rapid Decision Actions (120-Second Micro-Adjudication):</span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {#if currentTriage.options && currentTriage.options.length > 0}
+            {#each currentTriage.options as option}
+              <button
+                type="button"
+                onclick={() => applyTriageDecision(option.label)}
+                class="flex flex-col items-start p-3 rounded-lg border transition-all text-left {option.recommended ? 'bg-[#ae89ff]/15 border-[#ae89ff] hover:bg-[#ae89ff]/25' : 'bg-[#191a28] border-[#353648] hover:border-[#ae89ff]'}"
+              >
+                <div class="flex items-center justify-between w-full">
+                  <span class="text-xs font-bold {option.recommended ? 'text-[#ae89ff]' : 'text-[#e4e1ee]'}">
+                    {option.label}
+                  </span>
+                  {#if option.recommended}
+                    <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#ae89ff] text-[#2a0068]">
+                      Rec
+                    </span>
+                  {/if}
+                </div>
+                <span class="text-[11px] text-[#8f8c9d] mt-1 leading-normal">
+                  {option.description}
+                </span>
+              </button>
+            {/each}
+          {:else}
+            <button
+              type="button"
+              onclick={() => applyTriageDecision("Approve Autonomous Resolution")}
+              class="p-3 rounded-lg border bg-[#ae89ff]/15 border-[#ae89ff] text-left hover:bg-[#ae89ff]/25"
+            >
+              <span class="text-xs font-bold text-[#ae89ff]">Approve Resolution</span>
+              <p class="text-[11px] text-[#8f8c9d] mt-0.5">Proceed with planner recommendation</p>
+            </button>
+            <button
+              type="button"
+              onclick={() => applyTriageDecision("Delegate to Coder")}
+              class="p-3 rounded-lg border bg-[#191a28] border-[#353648] text-left hover:border-[#ae89ff]"
+            >
+              <span class="text-xs font-bold text-[#75beff]">Delegate to Coder</span>
+              <p class="text-[11px] text-[#8f8c9d] mt-0.5">Request unit test verification</p>
+            </button>
+            <button
+              type="button"
+              onclick={() => applyTriageDecision("Escalate to Architect")}
+              class="p-3 rounded-lg border bg-[#191a28] border-[#353648] text-left hover:border-[#fd7da6]"
+            >
+              <span class="text-xs font-bold text-[#fd7da6]">Escalate to Architect</span>
+              <p class="text-[11px] text-[#8f8c9d] mt-0.5">Trigger full architecture review</p>
+            </button>
+          {/if}
+        </div>
+      </div>
+    {/if}
   </section>
 
   <!-- WORK-007 & WORK-008: Reactive Task DAG & Kanban Pipeline Board -->
@@ -918,173 +1015,252 @@
         <p class="text-xs text-[#8f8c9d]">Oficina team roles: Planner (DAG) → Coder (Impl) → Verifier (Zero Self-Cert Test Exit Code 0)</p>
       </div>
       <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick={() => singleTaskFocus = !singleTaskFocus}
+          aria-pressed={singleTaskFocus}
+          class="px-2.5 py-1 text-xs rounded border transition-colors {singleTaskFocus ? 'bg-[#75beff]/20 text-[#75beff] border-[#75beff]' : 'bg-[#191a28] text-[#8f8c9d] border-[#353648] hover:text-[#e4e1ee]'}"
+        >
+          Single Task Focus: {singleTaskFocus ? "ON" : "OFF"}
+        </button>
         <span class="text-xs px-2.5 py-1 rounded bg-[#191a28] border border-[#353648] text-[#8f8c9d]">
           Total Tasks: {tasks.length}
         </span>
       </div>
     </div>
 
-    <!-- Kanban Grid Columns -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Column 1: Queued / Planning (Planner) -->
-      <div class="bg-[#191a28] p-4 rounded-xl border border-[#353648] flex flex-col gap-3 min-h-[280px]">
+    <!-- Kanban Grid Columns or Single Task Focus Mode (Task D03) -->
+    {#if singleTaskFocus}
+      <div class="bg-[#191a28] p-5 rounded-xl border border-[#75beff] flex flex-col gap-4">
         <div class="flex items-center justify-between border-b border-[#353648] pb-2">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#ae89ff]"></span>
-            <span class="text-xs font-bold uppercase text-[#e4e1ee]">Planner Queue</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#75beff] animate-pulse"></span>
+            <span class="text-xs font-bold uppercase text-[#e4e1ee]">Single Task Focus (Active In-Progress)</span>
           </div>
-          <span class="text-xs font-mono text-[#8f8c9d] bg-[#222436] px-2 py-0.5 rounded">{queuedTasks.length}</span>
+          <span class="text-[11px] text-[#8f8c9d]">ADHD Low Cognitive Load</span>
         </div>
-        <div class="flex flex-col gap-2.5 overflow-y-auto">
-          {#each queuedTasks as task}
-            <div class="bg-[#222436] p-3.5 rounded-lg border border-[#353648] hover:border-[#ae89ff] transition-all flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-[#ae89ff]">{task.task_id}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#ae89ff]/20 text-[#ae89ff] uppercase font-semibold">
-                  {task.assigned_team}
-                </span>
-              </div>
-              <h3 class="text-xs font-bold text-[#e4e1ee]">{task.title}</h3>
-              <p class="text-[11px] text-[#8f8c9d] line-clamp-2">{task.description}</p>
-              {#if task.dependencies.length > 0}
-                <div class="text-[10px] text-[#8f8c9d]">
-                  Deps: {task.dependencies.join(", ")}
+        {#if inProgressTasks.length > 0}
+          <div class="space-y-3">
+            {#each inProgressTasks as task}
+              <div class="bg-[#222436] p-4 rounded-lg border border-[#75beff] flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#75beff]">{task.task_id}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#75beff]/20 text-[#75beff] uppercase font-semibold">
+                    {task.assigned_team}
+                  </span>
                 </div>
-              {/if}
-              <div class="pt-2 border-t border-[#353648] flex items-center justify-end">
-                <button
-                  type="button"
-                  onclick={() => openPlanningModal(task)}
-                  class="px-2.5 py-1 text-xs rounded bg-[#ae89ff]/20 text-[#ae89ff] hover:bg-[#ae89ff] hover:text-[#2a0068] font-semibold transition-colors"
-                >
-                  Plan & Chat
-                </button>
-              </div>
-            </div>
-          {/each}
-          {#if queuedTasks.length === 0}
-            <div class="text-xs text-[#8f8c9d] text-center py-8">Queue empty</div>
-          {/if}
-        </div>
-      </div>
-
-      <!-- Column 2: In Progress (Coder) -->
-      <div class="bg-[#191a28] p-4 rounded-xl border border-[#353648] flex flex-col gap-3 min-h-[280px]">
-        <div class="flex items-center justify-between border-b border-[#353648] pb-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#75beff]"></span>
-            <span class="text-xs font-bold uppercase text-[#e4e1ee]">Coder (In Progress)</span>
-          </div>
-          <span class="text-xs font-mono text-[#8f8c9d] bg-[#222436] px-2 py-0.5 rounded">{inProgressTasks.length}</span>
-        </div>
-        <div class="flex flex-col gap-2.5 overflow-y-auto">
-          {#each inProgressTasks as task}
-            <div class="bg-[#222436] p-3.5 rounded-lg border border-[#353648] hover:border-[#75beff] transition-all flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-[#75beff]">{task.task_id}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#75beff]/20 text-[#75beff] uppercase font-semibold">
-                  {task.assigned_team}
-                </span>
-              </div>
-              <h3 class="text-xs font-bold text-[#e4e1ee]">{task.title}</h3>
-              <p class="text-[11px] text-[#8f8c9d] line-clamp-2">{task.description}</p>
-              <div class="pt-2 border-t border-[#353648] flex items-center justify-between">
-                <span class="text-[10px] text-[#f8e789]">Implementing</span>
-                <button
-                  type="button"
-                  onclick={() => openPlanningModal(task)}
-                  class="px-2.5 py-1 text-xs rounded bg-[#75beff]/20 text-[#75beff] hover:bg-[#75beff] hover:text-[#003256] font-semibold transition-colors"
-                >
-                  Plan & Chat
-                </button>
-              </div>
-            </div>
-          {/each}
-          {#if inProgressTasks.length === 0}
-            <div class="text-xs text-[#8f8c9d] text-center py-8">No tasks in progress</div>
-          {/if}
-        </div>
-      </div>
-
-      <!-- Column 3: Verifying (Verifier) -->
-      <div class="bg-[#191a28] p-4 rounded-xl border border-[#353648] flex flex-col gap-3 min-h-[280px]">
-        <div class="flex items-center justify-between border-b border-[#353648] pb-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#fd7da6]"></span>
-            <span class="text-xs font-bold uppercase text-[#e4e1ee]">Verifier (Testing)</span>
-          </div>
-          <span class="text-xs font-mono text-[#8f8c9d] bg-[#222436] px-2 py-0.5 rounded">{verifyingTasks.length}</span>
-        </div>
-        <div class="flex flex-col gap-2.5 overflow-y-auto">
-          {#each verifyingTasks as task}
-            <div class="bg-[#222436] p-3.5 rounded-lg border border-[#353648] hover:border-[#fd7da6] transition-all flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-[#fd7da6]">{task.task_id}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#fd7da6]/20 text-[#fd7da6] uppercase font-semibold">
-                  {task.assigned_team}
-                </span>
-              </div>
-              <h3 class="text-xs font-bold text-[#e4e1ee]">{task.title}</h3>
-              <p class="text-[11px] text-[#8f8c9d] line-clamp-2">{task.description}</p>
-              <div class="pt-2 border-t border-[#353648] flex items-center justify-between">
-                <span class="text-[10px] text-[#fd7da6] animate-pulse">Running pytest...</span>
-                <button
-                  type="button"
-                  onclick={() => openPlanningModal(task)}
-                  class="px-2.5 py-1 text-xs rounded bg-[#fd7da6]/20 text-[#fd7da6] hover:bg-[#fd7da6] hover:text-[#5c002f] font-semibold transition-colors"
-                >
-                  Plan & Chat
-                </button>
-              </div>
-            </div>
-          {/each}
-          {#if verifyingTasks.length === 0}
-            <div class="text-xs text-[#8f8c9d] text-center py-8">No tasks in verification</div>
-          {/if}
-        </div>
-      </div>
-
-      <!-- Column 4: Done (Zero Self-Cert Verified) -->
-      <div class="bg-[#191a28] p-4 rounded-xl border border-[#353648] flex flex-col gap-3 min-h-[280px]">
-        <div class="flex items-center justify-between border-b border-[#353648] pb-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#50fa7b]"></span>
-            <span class="text-xs font-bold uppercase text-[#e4e1ee]">Done (Exit 0 Verified)</span>
-          </div>
-          <span class="text-xs font-mono text-[#8f8c9d] bg-[#222436] px-2 py-0.5 rounded">{doneTasks.length}</span>
-        </div>
-        <div class="flex flex-col gap-2.5 overflow-y-auto">
-          {#each doneTasks as task}
-            <div class="bg-[#222436] p-3.5 rounded-lg border border-[#50fa7b]/40 flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-[#50fa7b]">{task.task_id}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#50fa7b]/20 text-[#50fa7b] uppercase font-semibold">
-                  Test Exit 0
-                </span>
-              </div>
-              <h3 class="text-xs font-bold text-[#e4e1ee]">{task.title}</h3>
-              {#if task.verification_report}
-                <div class="text-[10px] text-[#8f8c9d] bg-[#191a28] p-1.5 rounded font-mono truncate">
-                  ✓ {task.verification_report.output || "Automated test suite passed"}
+                <h3 class="text-xs font-bold text-[#e4e1ee]">{task.title}</h3>
+                <p class="text-[11px] text-[#8f8c9d]">{task.description}</p>
+                {#if task.dependencies.length > 0}
+                  <div class="text-[10px] text-[#8f8c9d]">
+                    Deps: {task.dependencies.join(", ")}
+                  </div>
+                {/if}
+                <div class="pt-2 border-t border-[#353648] flex items-center justify-between">
+                  <span class="text-[10px] text-[#f8e789]">Currently in execution</span>
+                  <button
+                    type="button"
+                    onclick={() => openPlanningModal(task)}
+                    class="px-2.5 py-1 text-xs rounded bg-[#75beff]/20 text-[#75beff] hover:bg-[#75beff] hover:text-[#003256] font-semibold transition-colors"
+                  >
+                    Plan & Chat
+                  </button>
                 </div>
-              {/if}
-              <div class="pt-2 border-t border-[#353648] flex items-center justify-end">
-                <button
-                  type="button"
-                  onclick={() => openPlanningModal(task)}
-                  class="px-2.5 py-1 text-xs rounded bg-[#2a2b3c] text-[#e4e1ee] hover:bg-[#353648] transition-colors"
-                >
-                  View Plan
-                </button>
               </div>
+            {/each}
+          </div>
+        {:else if verifyingTasks.length > 0}
+          <div class="space-y-3">
+            {#each verifyingTasks as task}
+              <div class="bg-[#222436] p-4 rounded-lg border border-[#fd7da6] flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#fd7da6]">{task.task_id}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#fd7da6]/20 text-[#fd7da6] uppercase font-semibold">
+                    {task.assigned_team}
+                  </span>
+                </div>
+                <h3 class="text-xs font-bold text-[#e4e1ee]">{task.title}</h3>
+                <p class="text-[11px] text-[#8f8c9d]">{task.description}</p>
+                <div class="pt-2 border-t border-[#353648] flex items-center justify-between">
+                  <span class="text-[10px] text-[#fd7da6] animate-pulse">Running pytest...</span>
+                  <button
+                    type="button"
+                    onclick={() => openPlanningModal(task)}
+                    class="px-2.5 py-1 text-xs rounded bg-[#fd7da6]/20 text-[#fd7da6] hover:bg-[#fd7da6] hover:text-[#5c002f] font-semibold transition-colors"
+                  >
+                    Plan & Chat
+                  </button>
+                </div>
+              </div>
+            {/each}
+          </div>
+        {:else}
+          <div class="text-xs text-[#8f8c9d] text-center py-8">No active in-progress task. Select a task from queue to begin.</div>
+        {/if}
+      </div>
+    {:else}
+      <!-- Kanban Grid Columns -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Column 1: Queued / Planning (Planner) -->
+        <div class="bg-[#191a28] p-4 rounded-xl border border-[#353648] flex flex-col gap-3 min-h-[280px]">
+          <div class="flex items-center justify-between border-b border-[#353648] pb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#ae89ff]"></span>
+              <span class="text-xs font-bold uppercase text-[#e4e1ee]">Planner Queue</span>
             </div>
-          {/each}
-          {#if doneTasks.length === 0}
-            <div class="text-xs text-[#8f8c9d] text-center py-8">No verified tasks yet</div>
-          {/if}
+            <span class="text-xs font-mono text-[#8f8c9d] bg-[#222436] px-2 py-0.5 rounded">{queuedTasks.length}</span>
+          </div>
+          <div class="flex flex-col gap-2.5 overflow-y-auto">
+            {#each queuedTasks as task}
+              <div class="bg-[#222436] p-3.5 rounded-lg border border-[#353648] hover:border-[#ae89ff] transition-all flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#ae89ff]">{task.task_id}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#ae89ff]/20 text-[#ae89ff] uppercase font-semibold">
+                    {task.assigned_team}
+                  </span>
+                </div>
+                <h3 class="text-xs font-bold text-[#e4e1ee]">{task.title}</h3>
+                <p class="text-[11px] text-[#8f8c9d] line-clamp-2">{task.description}</p>
+                {#if task.dependencies.length > 0}
+                  <div class="text-[10px] text-[#8f8c9d]">
+                    Deps: {task.dependencies.join(", ")}
+                  </div>
+                {/if}
+                <div class="pt-2 border-t border-[#353648] flex items-center justify-end">
+                  <button
+                    type="button"
+                    onclick={() => openPlanningModal(task)}
+                    class="px-2.5 py-1 text-xs rounded bg-[#ae89ff]/20 text-[#ae89ff] hover:bg-[#ae89ff] hover:text-[#2a0068] font-semibold transition-colors"
+                  >
+                    Plan & Chat
+                  </button>
+                </div>
+              </div>
+            {/each}
+            {#if queuedTasks.length === 0}
+              <div class="text-xs text-[#8f8c9d] text-center py-8">Queue empty</div>
+            {/if}
+          </div>
+        </div>
+
+        <!-- Column 2: In Progress (Coder) -->
+        <div class="bg-[#191a28] p-4 rounded-xl border border-[#353648] flex flex-col gap-3 min-h-[280px]">
+          <div class="flex items-center justify-between border-b border-[#353648] pb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#75beff]"></span>
+              <span class="text-xs font-bold uppercase text-[#e4e1ee]">Coder (In Progress)</span>
+            </div>
+            <span class="text-xs font-mono text-[#8f8c9d] bg-[#222436] px-2 py-0.5 rounded">{inProgressTasks.length}</span>
+          </div>
+          <div class="flex flex-col gap-2.5 overflow-y-auto">
+            {#each inProgressTasks as task}
+              <div class="bg-[#222436] p-3.5 rounded-lg border border-[#353648] hover:border-[#75beff] transition-all flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#75beff]">{task.task_id}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#75beff]/20 text-[#75beff] uppercase font-semibold">
+                    {task.assigned_team}
+                  </span>
+                </div>
+                <h3 class="text-xs font-bold text-[#e4e1ee]">{task.title}</h3>
+                <p class="text-[11px] text-[#8f8c9d] line-clamp-2">{task.description}</p>
+                <div class="pt-2 border-t border-[#353648] flex items-center justify-between">
+                  <span class="text-[10px] text-[#f8e789]">Implementing</span>
+                  <button
+                    type="button"
+                    onclick={() => openPlanningModal(task)}
+                    class="px-2.5 py-1 text-xs rounded bg-[#75beff]/20 text-[#75beff] hover:bg-[#75beff] hover:text-[#003256] font-semibold transition-colors"
+                  >
+                    Plan & Chat
+                  </button>
+                </div>
+              </div>
+            {/each}
+            {#if inProgressTasks.length === 0}
+              <div class="text-xs text-[#8f8c9d] text-center py-8">No tasks in progress</div>
+            {/if}
+          </div>
+        </div>
+
+        <!-- Column 3: Verifying (Verifier) -->
+        <div class="bg-[#191a28] p-4 rounded-xl border border-[#353648] flex flex-col gap-3 min-h-[280px]">
+          <div class="flex items-center justify-between border-b border-[#353648] pb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#fd7da6]"></span>
+              <span class="text-xs font-bold uppercase text-[#e4e1ee]">Verifier (Testing)</span>
+            </div>
+            <span class="text-xs font-mono text-[#8f8c9d] bg-[#222436] px-2 py-0.5 rounded">{verifyingTasks.length}</span>
+          </div>
+          <div class="flex flex-col gap-2.5 overflow-y-auto">
+            {#each verifyingTasks as task}
+              <div class="bg-[#222436] p-3.5 rounded-lg border border-[#353648] hover:border-[#fd7da6] transition-all flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#fd7da6]">{task.task_id}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#fd7da6]/20 text-[#fd7da6] uppercase font-semibold">
+                    {task.assigned_team}
+                  </span>
+                </div>
+                <h3 class="text-xs font-bold text-[#e4e1ee]">{task.title}</h3>
+                <p class="text-[11px] text-[#8f8c9d] line-clamp-2">{task.description}</p>
+                <div class="pt-2 border-t border-[#353648] flex items-center justify-between">
+                  <span class="text-[10px] text-[#fd7da6] animate-pulse">Running pytest...</span>
+                  <button
+                    type="button"
+                    onclick={() => openPlanningModal(task)}
+                    class="px-2.5 py-1 text-xs rounded bg-[#fd7da6]/20 text-[#fd7da6] hover:bg-[#fd7da6] hover:text-[#5c002f] font-semibold transition-colors"
+                  >
+                    Plan & Chat
+                  </button>
+                </div>
+              </div>
+            {/each}
+            {#if verifyingTasks.length === 0}
+              <div class="text-xs text-[#8f8c9d] text-center py-8">No tasks in verification</div>
+            {/if}
+          </div>
+        </div>
+
+        <!-- Column 4: Done (Zero Self-Cert Verified) -->
+        <div class="bg-[#191a28] p-4 rounded-xl border border-[#353648] flex flex-col gap-3 min-h-[280px]">
+          <div class="flex items-center justify-between border-b border-[#353648] pb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#50fa7b]"></span>
+              <span class="text-xs font-bold uppercase text-[#e4e1ee]">Done (Exit 0 Verified)</span>
+            </div>
+            <span class="text-xs font-mono text-[#8f8c9d] bg-[#222436] px-2 py-0.5 rounded">{doneTasks.length}</span>
+          </div>
+          <div class="flex flex-col gap-2.5 overflow-y-auto">
+            {#each doneTasks as task}
+              <div class="bg-[#222436] p-3.5 rounded-lg border border-[#50fa7b]/40 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#50fa7b]">{task.task_id}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#50fa7b]/20 text-[#50fa7b] uppercase font-semibold">
+                    Test Exit 0
+                  </span>
+                </div>
+                <h3 class="text-xs font-bold text-[#e4e1ee]">{task.title}</h3>
+                {#if task.verification_report}
+                  <div class="text-[10px] text-[#8f8c9d] bg-[#191a28] p-1.5 rounded font-mono truncate">
+                    ✓ {task.verification_report.output || "Automated test suite passed"}
+                  </div>
+                {/if}
+                <div class="pt-2 border-t border-[#353648] flex items-center justify-end">
+                  <button
+                    type="button"
+                    onclick={() => openPlanningModal(task)}
+                    class="px-2.5 py-1 text-xs rounded bg-[#2a2b3c] text-[#e4e1ee] hover:bg-[#353648] transition-colors"
+                  >
+                    View Plan
+                  </button>
+                </div>
+              </div>
+            {/each}
+            {#if doneTasks.length === 0}
+              <div class="text-xs text-[#8f8c9d] text-center py-8">No verified tasks yet</div>
+            {/if}
+          </div>
         </div>
       </div>
-    </div>
+    {/if}
   </section>
 
   <!-- WORK-009: Expandable Conversational Planning Chat Modal -->
@@ -1140,7 +1316,7 @@
             bind:value={chatInputText}
             onkeydown={(e) => e.key === "Enter" && sendPlanningMessage()}
             placeholder="Type planning instructions or refine task requirements..."
-            class="flex-1 px-3 py-2 bg-[#222436] border border-[#353648] rounded-lg text-xs text-[#e4e1ee] focus:border-[#ae89ff]"
+            class="flex-1 px-3 py-2 bg-[#222436] border border-[#72748e] rounded-lg text-xs text-[#e4e1ee] focus:border-[#ae89ff]"
             aria-label="Planning instructions input"
           />
           <button
@@ -1171,7 +1347,7 @@
             type="text"
             bind:value={evalCardId}
             required
-            class="px-3 py-2 rounded-lg bg-[#191a28] border border-[#353648] text-sm text-[#e4e1ee] focus:border-[#ae89ff]"
+            class="px-3 py-2 rounded-lg bg-[#191a28] border border-[#72748e] text-sm text-[#e4e1ee] focus:border-[#ae89ff]"
           />
         </div>
 
@@ -1182,7 +1358,7 @@
             type="text"
             bind:value={evalAgent}
             required
-            class="px-3 py-2 rounded-lg bg-[#191a28] border border-[#353648] text-sm text-[#e4e1ee] focus:border-[#ae89ff]"
+            class="px-3 py-2 rounded-lg bg-[#191a28] border border-[#72748e] text-sm text-[#e4e1ee] focus:border-[#ae89ff]"
           />
         </div>
       </div>
@@ -1194,7 +1370,7 @@
           type="text"
           bind:value={evalProblem}
           required
-          class="px-3 py-2 rounded-lg bg-[#191a28] border border-[#353648] text-sm text-[#e4e1ee] focus:border-[#ae89ff]"
+          class="px-3 py-2 rounded-lg bg-[#191a28] border border-[#72748e] text-sm text-[#e4e1ee] focus:border-[#ae89ff]"
         />
       </div>
 
@@ -1225,7 +1401,7 @@
           id="thought-input"
           bind:value={evalThought}
           rows="2"
-          class="px-3 py-2 rounded-lg bg-[#191a28] border border-[#353648] text-sm text-[#e4e1ee] focus:border-[#ae89ff]"
+          class="px-3 py-2 rounded-lg bg-[#191a28] border border-[#72748e] text-sm text-[#e4e1ee] focus:border-[#ae89ff]"
         ></textarea>
       </div>
 
@@ -1239,14 +1415,14 @@
               aria-label="Option 1 Label"
               bind:value={evalOption1.label}
               placeholder="Option 1 Label"
-              class="px-2 py-1 bg-[#222436] rounded text-xs text-[#e4e1ee] border border-[#353648]"
+              class="px-2 py-1 bg-[#222436] rounded text-xs text-[#e4e1ee] border border-[#72748e]"
             />
             <input
               type="text"
               aria-label="Option 1 Description"
               bind:value={evalOption1.description}
               placeholder="Option 1 Description"
-              class="px-2 py-1 bg-[#222436] rounded text-xs text-[#8f8c9d] border border-[#353648]"
+              class="px-2 py-1 bg-[#222436] rounded text-xs text-[#8f8c9d] border border-[#72748e]"
             />
           </div>
           <div class="p-3 bg-[#191a28] rounded-lg border border-[#353648] flex flex-col gap-2">
@@ -1255,14 +1431,14 @@
               aria-label="Option 2 Label"
               bind:value={evalOption2.label}
               placeholder="Option 2 Label"
-              class="px-2 py-1 bg-[#222436] rounded text-xs text-[#e4e1ee] border border-[#353648]"
+              class="px-2 py-1 bg-[#222436] rounded text-xs text-[#e4e1ee] border border-[#72748e]"
             />
             <input
               type="text"
               aria-label="Option 2 Description"
               bind:value={evalOption2.description}
               placeholder="Option 2 Description"
-              class="px-2 py-1 bg-[#222436] rounded text-xs text-[#8f8c9d] border border-[#353648]"
+              class="px-2 py-1 bg-[#222436] rounded text-xs text-[#8f8c9d] border border-[#72748e]"
             />
           </div>
         </div>
@@ -1349,7 +1525,7 @@
           type="text"
           bind:value={customLatexInput}
           placeholder={"Enter LaTeX formula e.g. E = mc^2 or \\frac{a}{b}"}
-          class="flex-1 px-3 py-2 bg-[#222436] border border-[#353648] rounded-lg text-xs text-[#e4e1ee] font-mono focus:border-[#ae89ff]"
+          class="flex-1 px-3 py-2 bg-[#222436] border border-[#72748e] rounded-lg text-xs text-[#e4e1ee] font-mono focus:border-[#ae89ff]"
         />
         <button
           type="button"
@@ -1405,7 +1581,7 @@
             multiple
             accept=".md,.markdown,.txt,.pdf,.png,.jpg,.jpeg,.webp"
             onchange={handleFileInputChange}
-            class="hidden"
+            class="sr-only focus:not-sr-only"
           />
         </label>
       </div>
@@ -1444,6 +1620,8 @@
             </button>
           </div>
         </div>
+      {:else}
+        <div class="text-xs text-[#8f8c9d] text-center py-6 col-span-full">No local files loaded. Drop documents or click browse.</div>
       {/each}
     </div>
   </section>
@@ -1476,6 +1654,7 @@
             <button
               type="button"
               onclick={zoomOut}
+              aria-label="Zoom out"
               class="px-2 py-1 text-xs rounded bg-[#222436] text-[#e4e1ee] border border-[#353648] hover:bg-[#353648]"
               title="Zoom Out"
             >
@@ -1487,6 +1666,7 @@
             <button
               type="button"
               onclick={zoomIn}
+              aria-label="Zoom in"
               class="px-2 py-1 text-xs rounded bg-[#222436] text-[#e4e1ee] border border-[#353648] hover:bg-[#353648]"
               title="Zoom In"
             >
@@ -1503,6 +1683,7 @@
             <button
               type="button"
               onclick={() => enableTextSelection = !enableTextSelection}
+              aria-pressed={enableTextSelection}
               class="px-2.5 py-1 text-xs rounded border transition-colors {enableTextSelection ? 'bg-[#ae89ff]/20 text-[#ae89ff] border-[#ae89ff]' : 'bg-[#222436] text-[#8f8c9d] border-[#353648]'}"
               title="Toggle Text Selection"
             >
@@ -1535,7 +1716,7 @@
               <iframe
                 src={activeViewerFile.url}
                 title={activeViewerFile.name}
-                class="w-[600px] h-[450px] rounded border border-[#353648] bg-white"
+                class="w-full max-w-[600px] h-[55vh] min-h-[300px] rounded border border-[#353648] bg-white"
               ></iframe>
             {:else}
               <div class="max-w-2xl bg-[#222436] p-5 rounded-lg border border-[#353648] text-xs font-mono text-[#e4e1ee] whitespace-pre-wrap leading-relaxed shadow-lg">
@@ -1549,7 +1730,7 @@
   {/if}
 
   <!-- DESK-017: Toast Notification System with 5-Second Dismissal and Tactile Action -->
-  <aside class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none" aria-label="Notifications">
+  <aside role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none" aria-label="Notifications">
     {#each toasts as toast (toast.id)}
       <div
         class="pointer-events-auto p-3.5 rounded-xl border shadow-xl flex items-center justify-between gap-3 text-xs {toast.type === 'error' ? 'bg-[#93000a]/90 border-[#ffb4ab] text-[#ffdad6]' : toast.type === 'warning' ? 'bg-[#f8e789]/20 border-[#f8e789] text-[#f8e789]' : toast.type === 'success' ? 'bg-[#50fa7b]/20 border-[#50fa7b] text-[#50fa7b]' : 'bg-[#222436] border-[#ae89ff] text-[#e4e1ee]'}"

@@ -209,6 +209,7 @@ def download_track(
                 pass
         if attempt < max_retries and retry_delay_s > 0:
             import time
+
             time.sleep(retry_delay_s)
 
     if not success or not target.exists():
@@ -318,16 +319,18 @@ class WhiskerMusic:
             self.on_dislike(track_id, source=source)
             return False
 
-        counted = bool(self.tracker.record_listen(
-            track_id,
-            source,
-            duration_s,
-            listened_s,
-            skipped=skipped,
-            thumbs_down=thumbs_down,
-            title=title,
-            artist=artist,
-        ))
+        counted = bool(
+            self.tracker.record_listen(
+                track_id,
+                source,
+                duration_s,
+                listened_s,
+                skipped=skipped,
+                thumbs_down=thumbs_down,
+                title=title,
+                artist=artist,
+            )
+        )
         if counted and self.tracker.should_download(track_id) and url:
             self.download_and_sync(track_id, url, title=title, artist=artist)
         return counted

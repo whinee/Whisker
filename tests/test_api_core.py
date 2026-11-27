@@ -1381,3 +1381,35 @@ def test_bearer_token_non_ascii_and_size_dos_hardening(client: TestClient) -> No
         verify_api_key(huge_token, TEST_API_KEY)
     assert exc_huge.value.status_code == 401
     assert exc_huge.value.detail == "Invalid authentication credentials"
+
+
+def test_healthz_sanitized_error_does_not_leak_paths(client: TestClient) -> None:
+    """Verify unauthenticated healthcheck returns static unhealthy string without path leaks (Task A04)."""
+    # Simulate DB error by pointing app.state.db to invalid engine/closed state
+    orig_db = client.app.state.db
+    class FailingEngine:
+        def connect(self) -> None:
+            raise sqlite3.OperationalError("unable to open database file: /etc/whisker/secret_path.db")
+    class FailingDb:
+        engine = FailingEngine()
+    try:
+        client.app.state.db = FailingDb()
+        res = client.get("/healthz")
+        assert res.status_code == 200
+        data = res.json()
+        assert data["database"] == "unhealthy"
+        assert "/etc/whisker" not in str(data)
+        assert "secret_path" not in str(data)
+    finally:
+        client.app.state.db = orig_db
+
+
+def test_review_scan_repo_count_constrained(client: TestClient) -> None:
+    """Verify ReviewScanRequest rejects lists exceeding 50 repositories (Task B06)."""
+    too_many_repos = [f"client-repo-{i}" for i in range(51)]
+    res = client.post(
+        "/api/v1/work/client-reviews/scan",
+        json={"repo_names": too_many_repos},
+    )
+    assert res.status_code == 422
+

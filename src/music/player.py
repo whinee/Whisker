@@ -20,16 +20,20 @@ Runner = Callable[[list[str]], subprocess.CompletedProcess[str]]
 try:
     from gi.repository import GLib  # type: ignore
 except (ImportError, ModuleNotFoundError):
+
     class _GLib:
         class Error(Exception):
             """GLib Error placeholder."""
+
     GLib = _GLib()
 
 try:
     from dbus.exceptions import DBusException  # type: ignore
 except (ImportError, ModuleNotFoundError):
+
     class DBusException(Exception):  # type: ignore
         """DBus Exception placeholder."""
+
 
 # Substrings matched against the MPRIS player name (playerctl -l).
 SOURCE_PLAYERS: dict[str, str] = {
@@ -312,12 +316,15 @@ class PlayerCtl:
     ) -> subprocess.CompletedProcess[str] | None:
         """Execute runner with retry loop catching GLib.Error, DBusException, and SubprocessError."""
         import time
+
         for attempt in range(max_retries + 1):
             try:
                 return self._run(argv)
             except FileNotFoundError as err:
                 if self._raise_on_missing:
-                    raise PlayerNotFoundError("playerctl binary not found in PATH") from err
+                    raise PlayerNotFoundError(
+                        "playerctl binary not found in PATH"
+                    ) from err
                 return None
             except (GLib.Error, DBusException, subprocess.SubprocessError, OSError):
                 if attempt < max_retries:
@@ -391,9 +398,7 @@ class PlayerCtl:
         """List active MPRIS players via playerctl -l."""
         result = self._run_with_retry(["playerctl", "-l"])
         if result is not None and result.returncode == 0 and result.stdout.strip():
-            return [
-                p.strip() for p in result.stdout.strip().splitlines() if p.strip()
-            ]
+            return [p.strip() for p in result.stdout.strip().splitlines() if p.strip()]
         return []
 
     def now_playing(self) -> NowPlaying | None:

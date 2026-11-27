@@ -224,15 +224,18 @@ def anonymize_for_research(
     content: str, metadata: dict[str, Any] | None = None
 ) -> tuple[str, dict[str, Any]]:
     """Strip direct personal identifiers and retain de-identified metrics before archival under RA 10173."""
-    redactor = BidirectionalRedactor(
-        custom_entities={
-            "Lyra Phasma": "USER_GOV_NAME",
-            "Jeremy Vien G. Arriola": "USER_GOV_NAME",
-            "Jeremy Vien Arriola": "USER_GOV_NAME",
-            "Jane Doe": "USER_GOV_NAME",
-            "John Doe": "USER_GOV_NAME",
-        }
-    )
+    custom_entities: dict[str, str] = {
+        "Lyra Phasma": "USER_GOV_NAME",
+        "Jane Doe": "USER_GOV_NAME",
+        "John Doe": "USER_GOV_NAME",
+    }
+    redact_env = os.environ.get("WHISKER_REDACT_NAMES", "")
+    if redact_env:
+        for name in redact_env.split(","):
+            cleaned = name.strip()
+            if cleaned:
+                custom_entities[cleaned] = "USER_GOV_NAME"
+    redactor = BidirectionalRedactor(custom_entities=custom_entities)
     redacted_text, context = redactor.redact(content)
     # Redact student IDs if present
     redacted_text = re.sub(r"\b\d{4}-\d{5}\b", "VAR_STUDENT_ID_001", redacted_text)

@@ -77,7 +77,9 @@ async def test_supervisor_transition_card_respects_dag_dependencies(
 
     # Transition A to done with valid test verification report
     rep = VerificationReport(exit_code=0, passed=True)
-    ok_a, _, _ = await supervisor.transition_card("card-dep-a", "done", verification_report=rep)
+    ok_a, _, _ = await supervisor.transition_card(
+        "card-dep-a", "done", verification_report=rep
+    )
     assert ok_a
 
     # Now transitioning B to in_progress must succeed

@@ -12,6 +12,14 @@ def anonymize_for_research(content: str, metadata: dict[str, Any] | None = None)
 
 Strips all direct personal identifiers and retains de-identified interaction metrics for research under RA 10173.
 
+### get_direct_identifier_patterns
+
+```python
+def get_direct_identifier_patterns() -> tuple[tuple[re.Pattern[str], str], ...]
+```
+
+Compile and return direct identifier regex patterns for RA 10173 research anonymization.
+
 ### record_audit_log_entry
 
 ```python

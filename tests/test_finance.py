@@ -1082,3 +1082,91 @@ def test_fastapi_finance_routes(tmp_path: Path) -> None:
         )
         assert import_res.status_code == 200
         assert import_res.json()["status"] == "success"
+
+
+def test_get_transaction_oversized_integer_string_guard(tmp_path: Path) -> None:
+    api_key = "test-finance-secret-key"
+    app = create_app(db_path=tmp_path / "whisker_core.db", api_key=api_key)
+    with TestClient(app, headers={"Authorization": f"Bearer {api_key}"}) as client:
+        # 4,500 digits of '9' would exceed Python's 4300-digit string conversion limit
+        oversized_id = "9" * 4500
+        res = client.get(f"/api/v1/finance/transactions/{oversized_id}")
+        assert res.status_code == 404
+        assert res.json()["detail"] == f"Transaction '{oversized_id}' not found"
+
+
+def test_vault_intercept_price_validation_and_url_error(tmp_path: Path) -> None:
+    api_key = "test-finance-secret-key"
+    app = create_app(db_path=tmp_path / "whisker_core.db", api_key=api_key)
+    with TestClient(app, headers={"Authorization": f"Bearer {api_key}"}) as client:
+        # Invalid / non-finite price rejected by Pydantic validation (allow_inf_nan=False or bounds)
+        res_inf = client.post(
+            "/api/v1/finance/vault/intercept",
+            json={"url": "https://shopee.ph/product/123/456", "price": "Infinity"},
+        )
+        assert res_inf.status_code == 422
+
+        res_nan = client.post(
+            "/api/v1/finance/vault/intercept",
+            json={"url": "https://shopee.ph/product/123/456", "price": "NaN"},
+        )
+        assert res_nan.status_code == 422
+
+        res_neg = client.post(
+            "/api/v1/finance/vault/intercept",
+            json={"url": "https://shopee.ph/product/123/456", "price": -50.0},
+        )
+        assert res_neg.status_code == 422
+
+        res_huge = client.post(
+            "/api/v1/finance/vault/intercept",
+            json={"url": "https://shopee.ph/product/123/456", "price": 200_000_000.0},
+        )
+        assert res_huge.status_code == 422
+
+        # Invalid URL scheme triggers ValueError in intercept_link, caught and mapped to 422
+        res_bad_url = client.post(
+            "/api/v1/finance/vault/intercept",
+            json={"url": "ftp://shopee.ph/product/123/456", "price": 100.0},
+        )
+        assert res_bad_url.status_code == 422
+        assert "Invalid ecommerce URL scheme" in res_bad_url.json()["detail"]
+
+
+def test_parse_receipt_missing_numerical_value_422(tmp_path: Path) -> None:
+    api_key = "test-finance-secret-key"
+    app = create_app(db_path=tmp_path / "whisker_core.db", api_key=api_key)
+    with TestClient(app, headers={"Authorization": f"Bearer {api_key}"}) as client:
+        # Receipt text missing numerical price amounts
+        res = client.post(
+            "/api/v1/finance/receipts/parse",
+            json={
+                "email_text": "Thank you for shopping at Acme Store! Have a great day.",
+                "subject": "Order Confirmation",
+                "sender": "store@acme.com",
+            },
+        )
+        assert res.status_code == 422
+        assert "Could not extract transaction amount" in res.json()["detail"]
+
+
+def test_finance_make_engine_strip_sqlite_scheme(tmp_path: Path) -> None:
+    """Verify make_engine strips sqlite URI scheme and configures pragmas without spurious directories."""
+    from sqlalchemy import text
+
+    from src.finance.db import make_engine
+
+    target_db = tmp_path / "sub_finance" / "test.db"
+    uri = f"sqlite:///{target_db}"
+    engine = make_engine(uri)
+    assert not Path("sqlite:").exists()
+    assert target_db.parent.exists()
+
+    with engine.connect() as conn:
+        fk = conn.execute(text("PRAGMA foreign_keys;")).scalar()
+        jm = conn.execute(text("PRAGMA journal_mode;")).scalar()
+        bt = conn.execute(text("PRAGMA busy_timeout;")).scalar()
+        assert fk == 1
+        assert str(jm).lower() == "wal"
+        assert bt == 5000
+    engine.dispose()

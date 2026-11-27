@@ -509,7 +509,7 @@
   }
   .window-inactive {
     background: var(--surface-high, #2a2b3c);
-    color: var(--text-muted, #8f8c9d);
+    color: var(--text-muted, #a6a3b8);
   }
   .spec-open-tag {
     background: rgba(255, 224, 130, 0.15);
@@ -559,7 +559,7 @@
   }
   .field-section {
     font-size: 10px;
-    color: var(--text-muted, #8f8c9d);
+    color: var(--text-muted, #a6a3b8);
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
@@ -617,11 +617,11 @@
   }
   .accessible-label {
     font-size: 11px;
-    color: var(--text-muted, #8f8c9d);
+    color: var(--text-muted, #a6a3b8);
   }
   .citation-tag {
     font-size: 10px;
-    color: var(--text-muted, #8f8c9d);
+    color: var(--text-muted, #a6a3b8);
     font-family: var(--font-mono, monospace);
     background: var(--surface-low, #161724);
     padding: 3px 6px;
@@ -638,7 +638,7 @@
   }
   .field-sub-label {
     font-size: 10px;
-    color: var(--text-muted, #8f8c9d);
+    color: var(--text-muted, #a6a3b8);
   }
   .edit-input, .notes-textarea, .paper-select {
     background: var(--surface-lowest, #0e0f18);
@@ -680,7 +680,7 @@
     margin-bottom: 4px;
   }
   .audit-time {
-    color: var(--text-muted, #8f8c9d);
+    color: var(--text-muted, #a6a3b8);
     margin-right: 6px;
     font-family: var(--font-mono, monospace);
   }

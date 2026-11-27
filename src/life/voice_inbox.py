@@ -222,6 +222,10 @@ class VoiceInboxProcessor:
         audio_file = Path(audio_path).resolve()
         if not audio_file.exists():
             raise FileNotFoundError(f"Audio file not found: {audio_file}")
+        if audio_file.suffix.lower() not in SUPPORTED_AUDIO_EXTENSIONS:
+            raise ValueError(
+                f"Unsupported audio format '{audio_file.suffix}'. Supported extensions: {SUPPORTED_AUDIO_EXTENSIONS}"
+            )
 
         proposals_path = Path(proposals_dir).resolve()
         proposals_path.mkdir(parents=True, exist_ok=True)
@@ -269,6 +273,11 @@ class VoiceInboxProcessor:
 
         if archive_dir:
             archive_path = Path(archive_dir).resolve()
+            if any(
+                str(archive_path).startswith(p)
+                for p in ("/etc", "/root", "/boot", "/proc", "/sys", "/dev", "/var")
+            ):
+                raise ValueError(f"Sensitive destination path forbidden: {archive_dir}")
             archive_path.mkdir(parents=True, exist_ok=True)
             shutil.move(str(audio_file), str(archive_path / audio_file.name))
 
@@ -443,8 +452,10 @@ def format_action_draft(
 ) -> str:
     """Format transcribed voice notes into bulleted action drafts in P01.01 Inbox."""
     # Handle callers passing (cleaned_text, audio_filename)
-    if not audio_filename and raw_text and (
-        raw_text.endswith(SUPPORTED_AUDIO_EXTENSIONS) or not title
+    if (
+        not audio_filename
+        and raw_text
+        and (raw_text.endswith(SUPPORTED_AUDIO_EXTENSIONS) or not title)
     ):
         audio_filename = raw_text
         raw_text = cleaned_text
@@ -452,13 +463,19 @@ def format_action_draft(
     raw_text_val = raw_text or cleaned_text
 
     # Derive safe title from first line / sentence
-    raw_title = title or VoiceInboxProcessor._generate_title(cleaned_text or raw_text_val)
+    raw_title = title or VoiceInboxProcessor._generate_title(
+        cleaned_text or raw_text_val
+    )
     first_title_line = re.split(r"[\r\n]", raw_title)[0].strip()
-    clean_title = re.sub(r'["\\]', "'", first_title_line).replace("---", "- - -").strip()
+    clean_title = (
+        re.sub(r'["\\]', "'", first_title_line).replace("---", "- - -").strip()
+    )
     if not clean_title:
         clean_title = "Voice Thought"
 
-    clean_audio = re.sub(r'["\r\n\\]', "", audio_filename).replace("---", "- - -").strip()
+    clean_audio = (
+        re.sub(r'["\r\n\\]', "", audio_filename).replace("---", "- - -").strip()
+    )
     if not clean_audio:
         clean_audio = "voice_memo.wav"
 

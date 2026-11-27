@@ -81,6 +81,14 @@ class LexicalStore:
         )
         _run(self.a_initialise())
 
+    async def a_close(self) -> None:
+        """Dispose of the underlying SQLAlchemy async engine and release resources."""
+        await self._engine.dispose()
+
+    def close(self) -> None:
+        """Synchronously dispose of the engine."""
+        _run(self.a_close())
+
     @asynccontextmanager
     async def _connect(self) -> AsyncIterator[_AsyncTransaction]:
         """One transaction: commits on clean exit, rolls back on error."""

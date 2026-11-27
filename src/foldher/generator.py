@@ -102,7 +102,11 @@ class GeneratorEngine:
 
                 if node.children:
                     cls.materialize_nodes(
-                        node.children, current_path, eval_ctx, journal, root_dir=target_root
+                        node.children,
+                        current_path,
+                        eval_ctx,
+                        journal,
+                        root_dir=target_root,
                     )
 
             elif node.type == "file":
@@ -173,7 +177,9 @@ class GeneratorEngine:
         journal: list[Path] = []
         try:
             target.mkdir(parents=True, exist_ok=True)
-            cls.materialize_nodes(pruned_tree, target, eval_ctx, journal, root_dir=target)
+            cls.materialize_nodes(
+                pruned_tree, target, eval_ctx, journal, root_dir=target
+            )
             return journal
         except Exception:
             # Atomic Rollback Protocol: clean up all created entries in reverse order

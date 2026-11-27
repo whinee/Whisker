@@ -31,6 +31,9 @@ from whisker.core import create_app
 from whisker.core.purge import (
     AtomicTombstonePurge,
 )
+from whisker.core.purge import (
+    anonymize_for_research as core_anonymize,
+)
 from whisker.privacy import (
     OVERRIDE_NAME,
     BoundaryGuard,
@@ -482,7 +485,9 @@ def test_atomic_tombstone_purge_core_purge(tmp_path: Path) -> None:
     mock_lexical = MagicMock()
     mock_lexical.purge_source.return_value = ["point_101"]
 
-    content = "Jeremy Vien Arriola enrolled under student ID 2021-00123. IP address was 192.168.1.55."
+    content = (
+        "Jane Doe enrolled under student ID 2021-00123. IP address was 192.168.1.55."
+    )
     source_path = "systems/P01/academic/student_record.md"
 
     purger = AtomicTombstonePurge(vectors=mock_vectors, lexical=mock_lexical)
@@ -509,7 +514,7 @@ def test_atomic_tombstone_purge_core_purge(tmp_path: Path) -> None:
     archived_files = list(archive_dir.glob("*"))
     assert len(archived_files) == 1
     anon_text = archived_files[0].read_text(encoding="utf-8")
-    assert "Jeremy Vien Arriola" not in anon_text
+    assert "Jane Doe" not in anon_text
     assert "192.168.1.55" not in anon_text
     assert "2021-00123" not in anon_text
     assert "USER_GOV_NAME" in anon_text
@@ -519,8 +524,8 @@ def test_atomic_tombstone_purge_core_purge(tmp_path: Path) -> None:
 def test_anonymize_for_research_strips_direct_identifiers() -> None:
     dummy_secret = "sk-" + "abcdef1234567890abcdef1234567890"  # gitleaks:allow
     raw_text = (
-        "Name: Jeremy Vien G. Arriola, alias Lyra Phasma.\n"
-        "Email: jeremy@whisker.local and lyra@test.org.\n"
+        "Name: Jane Doe, alias Lyra Phasma.\n"
+        "Email: jane@whisker.local and lyra@test.org.\n"
         "Contact: +63 917 123 4567, 0918-987-6543.\n"
         f"Secret: {dummy_secret}\n"
         "Host: 10.0.0.12, Student: 2020-54321.\n"
@@ -528,9 +533,9 @@ def test_anonymize_for_research_strips_direct_identifiers() -> None:
 
     anonymized, metrics = ledger_anonymize(raw_text, metadata={"tags": ["research"]})
 
-    assert "Jeremy Vien G. Arriola" not in anonymized
+    assert "Jane Doe" not in anonymized
     assert "Lyra Phasma" not in anonymized
-    assert "jeremy@whisker.local" not in anonymized
+    assert "jane@whisker.local" not in anonymized
     assert "lyra@test.org" not in anonymized
     assert "0917 123 4567" not in anonymized
     assert "0918-987-6543" not in anonymized
@@ -549,3 +554,22 @@ def test_anonymize_for_research_strips_direct_identifiers() -> None:
     assert metrics["char_count"] > 0
     assert "anonymized_at" in metrics
     assert metrics["tags"] == ["research"]
+
+
+def test_anonymize_for_research_environment_redact_names(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("WHISKER_REDACT_NAMES", "Custom Redacted Name, Another Person")
+    raw_text = "Name: Custom Redacted Name and Another Person should be stripped."
+
+    # Test core purge
+    core_anon, _ = core_anonymize(raw_text)
+    assert "Custom Redacted Name" not in core_anon
+    assert "Another Person" not in core_anon
+    assert "USER_GOV_NAME" in core_anon
+
+    # Test whiskerledger policy
+    ledger_anon, _ = ledger_anonymize(raw_text)
+    assert "Custom Redacted Name" not in ledger_anon
+    assert "Another Person" not in ledger_anon
+    assert "VAR_USER_GOV_NAME" in ledger_anon
